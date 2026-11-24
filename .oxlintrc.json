@@ -28,6 +28,29 @@
     "import/no-default-export": "error",
     "oxc/no-barrel-file": "error",
     "import/no-relative-parent-imports": "error",
+    // React Compiler memoises; `ref` is a prop. Base UI is wrapped by `src/ui/`. Effects live in a `use-*.ts` hook
+    // or in `src/ui/`, never in a screen. An override replaces the whole option: the two below repeat this list
+    // minus what they allow.
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "react",
+            "importNames": ["useMemo", "useCallback", "memo", "forwardRef"],
+            "message": "React Compiler memoises, and `ref` is a regular prop."
+          },
+          {
+            "name": "react",
+            "importNames": ["useEffect", "useLayoutEffect", "useInsertionEffect"],
+            "message": "Derive during render, act in the event handler, reset with `key`. An effect that synchronises an external system goes in a `use-*.ts` hook."
+          }
+        ],
+        "patterns": [
+          { "group": ["@base-ui/**"], "message": "Base UI is imported only in `src/ui/`." }
+        ]
+      }
+    ],
     // Pas de `test.only` ni de `test.skip` (CLAUDE.md « Tests »).
     "vitest/no-focused-tests": "error",
     "vitest/no-disabled-tests": "error",
@@ -50,6 +73,45 @@
         "import/no-default-export": "off",
         "import/no-nodejs-modules": "off",
         "no-console": "off"
+      }
+    },
+    {
+      // Hook files: effects allowed.
+      "files": ["**/use-*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["useMemo", "useCallback", "memo", "forwardRef"],
+                "message": "React Compiler memoises, and `ref` is a regular prop."
+              }
+            ],
+            "patterns": [
+              { "group": ["@base-ui/**"], "message": "Base UI is imported only in `src/ui/`." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // Base components: effects and Base UI allowed.
+      "files": ["src/ui/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "importNames": ["useMemo", "useCallback", "memo", "forwardRef"],
+                "message": "React Compiler memoises, and `ref` is a regular prop."
+              }
+            ]
+          }
+        ]
       }
     },
     {

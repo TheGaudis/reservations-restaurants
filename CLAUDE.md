@@ -71,8 +71,19 @@ readable at the `v1-react` tag, and plan steps name the v1 files worth reading. 
 
 ## React
 
-- A `useEffect` only synchronises an external system.
-- No reflex `useMemo`, `useCallback`, `memo` (React Compiler); no `forwardRef`.
+Lint enforces the first two. The rest is checked in review: when in doubt, write less React.
+
+- An effect only synchronises an external system, and lives in a `use-*.ts` hook or in `src/ui/`, never in a screen.
+  Otherwise: derive during render, act in the event handler, reset state with `key`.
+- No `useMemo`, `useCallback`, `memo` (React Compiler); no `forwardRef`.
+- No state copied from props or query data. No `useState` flag for loading or error: pending and error come from the
+  query, the mutation or the form.
+- Loading and errors belong to the route: the loader preloads, the component reads with a suspense query, the route's
+  pending and error components render the rest. No `isLoading` ladder in a component.
+- No component defined inside another, no `renderX()` helper: extract a component. Keys are ids, never indexes.
+- A custom hook wraps an external system or is used twice. No `usePageLogic` hook holding a screen's whole body.
+- No `as` cast and no defensive `?.` or `??` on a value typed as present. Narrow, or fix the type at its source.
+- Variants as `data-*` or composition (`children`), not a growing list of boolean props.
 - Navigation through `<Link>`. Imperative `navigate` only in an event handler or a mutation's `onSuccess`.
 - Staff and admin features are routes under `/staff`, not panels toggled on a public page (design § 9).
 
@@ -116,6 +127,7 @@ readable at the `v1-react` tag, and plan steps name the v1 files worth reading. 
 ## Lint and types
 
 - `pnpm check` must pass. Fix the code.
+- `tsconfig.json` extends `@tsconfig/strictest`.
 - No inline `oxlint-disable`, no loosened `tsconfig` option. A proven false positive gets a commented override by file
   pattern in `.oxlintrc.json`.
 

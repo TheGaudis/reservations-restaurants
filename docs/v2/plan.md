@@ -25,6 +25,7 @@ None of these blocks phases 0 and 1. Each names the phase that needs it.
       sessions use a local backend)
 - [ ] Resend account and sender domain (phase 3, for real emails; tests never send)
 - [ ] Florian's answers on design § 3, at least points 1, 2, 7 before phase 4 and points 3 to 6 before phase 6
+- [ ] Baseline target for CSS and web APIs, given the phones students use (phase 2; then one line in `CLAUDE.md`)
 - [ ] Print layouts wanted for each restaurant (phase 5)
 - [ ] Reminder timing: day before or morning (phase 8)
 - [ ] Retention of personal data (phase 10)
@@ -87,7 +88,9 @@ Goal: the v1 app is gone, an empty v2 app talks to Convex.
       `e2e/smoke-production.spec.ts`, msw, zustand if nothing uses it, their env files and scripts. Keep toolchain,
       `src/styles/`, `src/ui/`, `src/intl/` setup.
 - [ ] Convex client and TanStack Query adapter in `main.tsx`
-- [ ] Route skeleton of design § 9 with placeholder pages; `/staff` guarded by role
+- [ ] Route skeleton of design § 9 with placeholder pages; `/staff` guarded by role. The home route is the reference
+      for the loading and error convention of `CLAUDE.md` « React »: loader, suspense query, pending and error
+      components
 - [ ] Home page lists upcoming services from the seeded backend (read-only)
 - [ ] E2E: Playwright against the local backend, one smoke flow; CI updated
 
@@ -98,6 +101,8 @@ Goal: the v1 app is gone, an empty v2 app talks to Convex.
 - [ ] Convex Auth: password and email code; address verified before booking; school domains only (design § 6);
       domain list in backend configuration
 - [ ] Email sending through Resend, replaced by a recorder in tests and local dev
+- [ ] Field components in `src/ui/form/` take `autocomplete`, `inputmode` and `enterkeyhint`; errors show on blur
+      (`:user-invalid`), submit focuses the first invalid field; no `type="number"` for a code; paste never blocked
 - [ ] Sign-up, sign-in, sign-out, password reset screens
 - [ ] `/me`: profile (name, class)
 - [ ] Tests: refused domain, unverified account cannot book, role checks with real identities
@@ -180,6 +185,9 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-24: React rules extended in `CLAUDE.md`; lint now bans memo hooks everywhere, effects outside `use-*.ts`
+  and `src/ui/`, and Base UI outside `src/ui/`. `tsconfig.json` extends `@tsconfig/strictest` 2.0.9 (same options as
+  before, now following upstream).
 - 2026-11-24: dependencies refreshed to the newest versions at least 7 days old (`pnpm update --latest
   --config.minimumReleaseAge=10080`, the Dependabot cooldown). Held back: `oxc-transform-react` 0.156.0
   (`@vitejs/plugin-react` 6.3.0 accepts < 0.157), `@axe-core/playwright` 4.13.0 (goes with the `axe-core` override in
