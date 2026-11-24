@@ -14,7 +14,7 @@ import "@/styles/base.css";
 import "@/styles/print.css";
 
 /**
- * A query cache with no backend behind it: a test fills it with `queryClient.setQueryData(convexQuery(…).queryKey,
+ * A query cache with no backend behind it: a test fills it with `queryClient.setQueryData(liveQuery(…).queryKey,
  * data)` before rendering. A query the test did not fill fails, which names what is missing.
  */
 export function testQueryClient(): QueryClient {

@@ -47,8 +47,10 @@ A base component that no v2 screen uses goes away with its tests.
 - `pnpm dev:backend`: `convex dev` against a local backend, no account needed. It pushes `convex/`, regenerates
   `convex/_generated/` and writes `VITE_CONVEX_URL` to `.env.local`. In a session, run it once with
   `CONVEX_AGENT_MODE=anonymous pnpm dev:backend --once` after changing the schema or a function signature.
-- `pnpm exec convex run seed:restaurants` creates the two restaurants; `seed:demo` adds sample services to an empty
-  development backend.
+- `pnpm exec convex run seed:demo` fills an empty development backend: the two restaurants and sample services.
+  `seed:restaurants` creates the restaurants alone.
+- `pnpm test:e2e` needs `pnpm build` first; Playwright starts the local backend with the demo data and serves
+  `dist/`.
 
 ## Hard rules
 
@@ -74,6 +76,8 @@ A base component that no v2 screen uses goes away with its tests.
 
 - URL (valibot search params with `v.fallback`): filters, selected day, view.
 - Convex, read through its TanStack Query adapter: everything the server knows, including the signed-in user.
+  Query options come from `liveQuery` (`src/live-query.ts`): the route loader preloads them with
+  `ensureQueryData`, the component reads them with `useSuspenseQuery`.
 - TanStack Form: form input (no `useState` for a form value).
 - `useState`: ephemeral UI only. Everything else is derived with `domain/`.
 

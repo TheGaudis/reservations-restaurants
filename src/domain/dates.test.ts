@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  isIsoDate,
   addDays,
   addMonthsClamped,
   dayOfMonth,
@@ -156,4 +157,17 @@ describe("keyboard target", () => {
   it.each(["Enter", " ", "Tab", "a", "Escape"])("ignores %j", (key) => {
     expect(keyTargetIso(key, TODAY)).toBeNull();
   });
+});
+
+it.each([
+  ["2026-10-05", true],
+  ["2028-02-29", true],
+  ["2026-02-29", false],
+  ["2026-02-31", false],
+  ["2026-13-01", false],
+  ["2026-1-5", false],
+  ["05/10/2026", false],
+  ["", false],
+])("isIsoDate(%j) is %s", (text, expected) => {
+  expect(isIsoDate(text)).toBe(expected);
 });

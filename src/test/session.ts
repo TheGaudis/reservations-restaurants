@@ -1,0 +1,45 @@
+import type { QueryClient } from "@tanstack/react-query";
+
+import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restaurant-query";
+import { meQuery, type Me, type Role } from "@/features/session/me";
+import { testQueryClient } from "@/test/render";
+
+const PRICES = { student: 495, staff: 610, external: 990 };
+
+const RESTAURANTS: Restaurant[] = [
+  {
+    slug: "aristide",
+    name: "Aristide",
+    description: "Selon les jours, un menu servi sur place ou des plats à emporter.",
+    allowedModes: ["menu", "items"],
+    defaultPrices: PRICES,
+  },
+  {
+    slug: "pedagogique",
+    name: "Restaurant Pédagogique",
+    description: "Un menu servi à table, réservé par nombre de couverts.",
+    allowedModes: ["menu"],
+    defaultPrices: PRICES,
+  },
+];
+
+/** An account as `users.me` answers it. */
+function account(role: Role): Me {
+  return {
+    // Test double: only the backend mints an `Id<"users">`, a branded string.
+    id: `${role}-id` as Me["id"],
+    name: "Camille Martin",
+    email: `${role}@example.test`,
+    className: "2 MHR",
+    role,
+    notifyNewDays: false,
+  };
+}
+
+/** A query cache holding what every route preloads: who is signed in (`null`: nobody) and the restaurants. */
+export function sessionCache(who: Role | null): QueryClient {
+  const queryClient = testQueryClient();
+  queryClient.setQueryData(meQuery.queryKey, who === null ? null : account(who));
+  queryClient.setQueryData(restaurantsQuery.queryKey, RESTAURANTS);
+  return queryClient;
+}

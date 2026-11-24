@@ -13,6 +13,7 @@ import type * as functions from "../functions.js";
 import type * as restaurants from "../restaurants.js";
 import type * as seed from "../seed.js";
 import type * as services from "../services.js";
+import type * as users from "../users.js";
 
 import type {
   ApiFromModules,
@@ -26,6 +27,7 @@ declare const fullApi: ApiFromModules<{
   restaurants: typeof restaurants;
   seed: typeof seed;
   services: typeof services;
+  users: typeof users;
 }>;
 
 /**

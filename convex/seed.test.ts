@@ -82,7 +82,9 @@ it("adds no demo service to a backend that already has one", async () => {
   expect(await t.query(api.services.list, { from: "2026-10-05" })).toHaveLength(5);
 });
 
-it("refuses demo services before the restaurants exist", async () => {
+it("creates the restaurants along with the demo services", async () => {
   const t = backend();
-  await expect(t.mutation(internal.seed.demo)).rejects.toThrow("Run seed:restaurants first");
+  await t.mutation(internal.seed.demo);
+  expect(await t.query(api.restaurants.list)).toHaveLength(2);
+  expect(await t.query(api.services.list, { from: "2026-10-05" })).toHaveLength(5);
 });

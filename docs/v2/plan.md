@@ -89,7 +89,7 @@ Goal: the v1 app is gone, an empty v2 app talks to Convex.
       `e2e/smoke-production.spec.ts`, msw, zustand if nothing uses it, their env files and scripts. Keep toolchain,
       `src/styles/`, `src/ui/`, `src/intl/` setup.
 - [x] Convex client and TanStack Query adapter in `main.tsx`
-- [ ] Route skeleton of design § 9 with placeholder pages; `/staff` guarded by role. The home route is the reference
+- [x] Route skeleton of design § 9 with placeholder pages; `/staff` guarded by role. The home route is the reference
       for the loading and error convention of `CLAUDE.md` « React »: loader, suspense query, pending and error
       components
 - [ ] Home page lists upcoming services from the seeded backend (read-only)
@@ -186,6 +186,12 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-24: route skeleton. `RequireRole` guards `/staff`, the admin pages, `/me` and the booking page in the
+  component, not in `beforeLoad`: the signed-in account comes from a live query. `src/live-query.ts` wraps the
+  adapter's `convexQuery`, whose options type fails `exactOptionalPropertyTypes`. Playwright starts the local backend
+  itself (`pnpm dev:backend --run seed:demo`); E2E and `pnpm dev` share that backend and its data for now.
+- 2026-11-24: no Temporal. Safari does not ship it (Technology Preview only), so `src/domain/paris.ts` and
+  `dates.ts` stay on `Intl` and UTC arithmetic. Node 26 and the Convex runtime have it; revisit when Safari does.
 - 2026-11-24: v1 deleted; the tests went from 1546 to 422. An empty shell (root route, placeholder home, not-found)
   keeps every check passing. Removed packages: `msw`, `@msw/playwright`, `msw-storybook-addon`, `zustand`.
   `valibot` and `@axe-core/playwright` are unused until the routes and the E2E flows need them (knip ignores them).

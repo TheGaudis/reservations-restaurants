@@ -10,33 +10,190 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RestaurantRouteImport } from './routes/$restaurant'
+import { Route as MeRouteImport } from './routes/me'
+import { Route as StaffRouteImport } from './routes/staff'
+import { Route as RestaurantIndexRouteImport } from './routes/$restaurant.index'
+import { Route as RestaurantDateRouteImport } from './routes/$restaurant.$date'
+import { Route as StaffIndexRouteImport } from './routes/staff.index'
+import { Route as StaffRestaurantRouteImport } from './routes/staff.$restaurant'
+import { Route as StaffRestaurantsRouteImport } from './routes/staff.restaurants'
+import { Route as StaffUsersRouteImport } from './routes/staff.users'
+import { Route as RestaurantDateIndexRouteImport } from './routes/$restaurant.$date.index'
+import { Route as RestaurantDateBookRouteImport } from './routes/$restaurant.$date.book'
+import { Route as StaffRestaurantDateRouteImport } from './routes/staff.$restaurant.$date'
+import { Route as StaffRestaurantOpenRouteImport } from './routes/staff.$restaurant.open'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RestaurantRoute = RestaurantRouteImport.update({
+  id: '/$restaurant',
+  path: '/$restaurant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MeRoute = MeRouteImport.update({
+  id: '/me',
+  path: '/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StaffRoute = StaffRouteImport.update({
+  id: '/staff',
+  path: '/staff',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RestaurantIndexRoute = RestaurantIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => RestaurantRoute,
+} as any)
+const RestaurantDateRoute = RestaurantDateRouteImport.update({
+  id: '/$date',
+  path: '/$date',
+  getParentRoute: () => RestaurantRoute,
+} as any)
+const StaffIndexRoute = StaffIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => StaffRoute,
+} as any)
+const StaffRestaurantRoute = StaffRestaurantRouteImport.update({
+  id: '/$restaurant',
+  path: '/$restaurant',
+  getParentRoute: () => StaffRoute,
+} as any)
+const StaffRestaurantsRoute = StaffRestaurantsRouteImport.update({
+  id: '/restaurants',
+  path: '/restaurants',
+  getParentRoute: () => StaffRoute,
+} as any)
+const StaffUsersRoute = StaffUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => StaffRoute,
+} as any)
+const RestaurantDateIndexRoute = RestaurantDateIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => RestaurantDateRoute,
+} as any)
+const RestaurantDateBookRoute = RestaurantDateBookRouteImport.update({
+  id: '/book',
+  path: '/book',
+  getParentRoute: () => RestaurantDateRoute,
+} as any)
+const StaffRestaurantDateRoute = StaffRestaurantDateRouteImport.update({
+  id: '/$date',
+  path: '/$date',
+  getParentRoute: () => StaffRestaurantRoute,
+} as any)
+const StaffRestaurantOpenRoute = StaffRestaurantOpenRouteImport.update({
+  id: '/open',
+  path: '/open',
+  getParentRoute: () => StaffRestaurantRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$restaurant': typeof RestaurantRouteWithChildren
+  '/me': typeof MeRoute
+  '/staff': typeof StaffRouteWithChildren
+  '/$restaurant/$date': typeof RestaurantDateRouteWithChildren
+  '/staff/$restaurant': typeof StaffRestaurantRouteWithChildren
+  '/staff/restaurants': typeof StaffRestaurantsRoute
+  '/staff/users': typeof StaffUsersRoute
+  '/$restaurant/': typeof RestaurantIndexRoute
+  '/staff/': typeof StaffIndexRoute
+  '/$restaurant/$date/book': typeof RestaurantDateBookRoute
+  '/staff/$restaurant/$date': typeof StaffRestaurantDateRoute
+  '/staff/$restaurant/open': typeof StaffRestaurantOpenRoute
+  '/$restaurant/$date/': typeof RestaurantDateIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/me': typeof MeRoute
+  '/staff/$restaurant': typeof StaffRestaurantRouteWithChildren
+  '/staff/restaurants': typeof StaffRestaurantsRoute
+  '/staff/users': typeof StaffUsersRoute
+  '/$restaurant': typeof RestaurantIndexRoute
+  '/staff': typeof StaffIndexRoute
+  '/$restaurant/$date/book': typeof RestaurantDateBookRoute
+  '/staff/$restaurant/$date': typeof StaffRestaurantDateRoute
+  '/staff/$restaurant/open': typeof StaffRestaurantOpenRoute
+  '/$restaurant/$date': typeof RestaurantDateIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$restaurant': typeof RestaurantRouteWithChildren
+  '/me': typeof MeRoute
+  '/staff': typeof StaffRouteWithChildren
+  '/$restaurant/$date': typeof RestaurantDateRouteWithChildren
+  '/staff/$restaurant': typeof StaffRestaurantRouteWithChildren
+  '/staff/restaurants': typeof StaffRestaurantsRoute
+  '/staff/users': typeof StaffUsersRoute
+  '/$restaurant/': typeof RestaurantIndexRoute
+  '/staff/': typeof StaffIndexRoute
+  '/$restaurant/$date/book': typeof RestaurantDateBookRoute
+  '/staff/$restaurant/$date': typeof StaffRestaurantDateRoute
+  '/staff/$restaurant/open': typeof StaffRestaurantOpenRoute
+  '/$restaurant/$date/': typeof RestaurantDateIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/$restaurant'
+    | '/me'
+    | '/staff'
+    | '/$restaurant/$date'
+    | '/staff/$restaurant'
+    | '/staff/restaurants'
+    | '/staff/users'
+    | '/$restaurant/'
+    | '/staff/'
+    | '/$restaurant/$date/book'
+    | '/staff/$restaurant/$date'
+    | '/staff/$restaurant/open'
+    | '/$restaurant/$date/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/me'
+    | '/staff/$restaurant'
+    | '/staff/restaurants'
+    | '/staff/users'
+    | '/$restaurant'
+    | '/staff'
+    | '/$restaurant/$date/book'
+    | '/staff/$restaurant/$date'
+    | '/staff/$restaurant/open'
+    | '/$restaurant/$date'
+  id:
+    | '__root__'
+    | '/'
+    | '/$restaurant'
+    | '/me'
+    | '/staff'
+    | '/$restaurant/$date'
+    | '/staff/$restaurant'
+    | '/staff/restaurants'
+    | '/staff/users'
+    | '/$restaurant/'
+    | '/staff/'
+    | '/$restaurant/$date/book'
+    | '/staff/$restaurant/$date'
+    | '/staff/$restaurant/open'
+    | '/$restaurant/$date/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  RestaurantRoute: typeof RestaurantRouteWithChildren
+  MeRoute: typeof MeRoute
+  StaffRoute: typeof StaffRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +205,163 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$restaurant': {
+      id: '/$restaurant'
+      path: '/$restaurant'
+      fullPath: '/$restaurant'
+      preLoaderRoute: typeof RestaurantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/me': {
+      id: '/me'
+      path: '/me'
+      fullPath: '/me'
+      preLoaderRoute: typeof MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/staff': {
+      id: '/staff'
+      path: '/staff'
+      fullPath: '/staff'
+      preLoaderRoute: typeof StaffRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$restaurant/': {
+      id: '/$restaurant/'
+      path: '/'
+      fullPath: '/$restaurant/'
+      preLoaderRoute: typeof RestaurantIndexRouteImport
+      parentRoute: typeof RestaurantRoute
+    }
+    '/$restaurant/$date': {
+      id: '/$restaurant/$date'
+      path: '/$date'
+      fullPath: '/$restaurant/$date'
+      preLoaderRoute: typeof RestaurantDateRouteImport
+      parentRoute: typeof RestaurantRoute
+    }
+    '/staff/': {
+      id: '/staff/'
+      path: '/'
+      fullPath: '/staff/'
+      preLoaderRoute: typeof StaffIndexRouteImport
+      parentRoute: typeof StaffRoute
+    }
+    '/staff/$restaurant': {
+      id: '/staff/$restaurant'
+      path: '/$restaurant'
+      fullPath: '/staff/$restaurant'
+      preLoaderRoute: typeof StaffRestaurantRouteImport
+      parentRoute: typeof StaffRoute
+    }
+    '/staff/restaurants': {
+      id: '/staff/restaurants'
+      path: '/restaurants'
+      fullPath: '/staff/restaurants'
+      preLoaderRoute: typeof StaffRestaurantsRouteImport
+      parentRoute: typeof StaffRoute
+    }
+    '/staff/users': {
+      id: '/staff/users'
+      path: '/users'
+      fullPath: '/staff/users'
+      preLoaderRoute: typeof StaffUsersRouteImport
+      parentRoute: typeof StaffRoute
+    }
+    '/$restaurant/$date/': {
+      id: '/$restaurant/$date/'
+      path: '/'
+      fullPath: '/$restaurant/$date/'
+      preLoaderRoute: typeof RestaurantDateIndexRouteImport
+      parentRoute: typeof RestaurantDateRoute
+    }
+    '/$restaurant/$date/book': {
+      id: '/$restaurant/$date/book'
+      path: '/book'
+      fullPath: '/$restaurant/$date/book'
+      preLoaderRoute: typeof RestaurantDateBookRouteImport
+      parentRoute: typeof RestaurantDateRoute
+    }
+    '/staff/$restaurant/$date': {
+      id: '/staff/$restaurant/$date'
+      path: '/$date'
+      fullPath: '/staff/$restaurant/$date'
+      preLoaderRoute: typeof StaffRestaurantDateRouteImport
+      parentRoute: typeof StaffRestaurantRoute
+    }
+    '/staff/$restaurant/open': {
+      id: '/staff/$restaurant/open'
+      path: '/open'
+      fullPath: '/staff/$restaurant/open'
+      preLoaderRoute: typeof StaffRestaurantOpenRouteImport
+      parentRoute: typeof StaffRestaurantRoute
+    }
   }
 }
 
+interface RestaurantDateRouteChildren {
+  RestaurantDateBookRoute: typeof RestaurantDateBookRoute
+  RestaurantDateIndexRoute: typeof RestaurantDateIndexRoute
+}
+
+const RestaurantDateRouteChildren: RestaurantDateRouteChildren = {
+  RestaurantDateBookRoute: RestaurantDateBookRoute,
+  RestaurantDateIndexRoute: RestaurantDateIndexRoute,
+}
+
+const RestaurantDateRouteWithChildren = RestaurantDateRoute._addFileChildren(
+  RestaurantDateRouteChildren,
+)
+
+interface RestaurantRouteChildren {
+  RestaurantDateRoute: typeof RestaurantDateRouteWithChildren
+  RestaurantIndexRoute: typeof RestaurantIndexRoute
+}
+
+const RestaurantRouteChildren: RestaurantRouteChildren = {
+  RestaurantDateRoute: RestaurantDateRouteWithChildren,
+  RestaurantIndexRoute: RestaurantIndexRoute,
+}
+
+const RestaurantRouteWithChildren = RestaurantRoute._addFileChildren(
+  RestaurantRouteChildren,
+)
+
+interface StaffRestaurantRouteChildren {
+  StaffRestaurantDateRoute: typeof StaffRestaurantDateRoute
+  StaffRestaurantOpenRoute: typeof StaffRestaurantOpenRoute
+}
+
+const StaffRestaurantRouteChildren: StaffRestaurantRouteChildren = {
+  StaffRestaurantDateRoute: StaffRestaurantDateRoute,
+  StaffRestaurantOpenRoute: StaffRestaurantOpenRoute,
+}
+
+const StaffRestaurantRouteWithChildren = StaffRestaurantRoute._addFileChildren(
+  StaffRestaurantRouteChildren,
+)
+
+interface StaffRouteChildren {
+  StaffRestaurantRoute: typeof StaffRestaurantRouteWithChildren
+  StaffRestaurantsRoute: typeof StaffRestaurantsRoute
+  StaffUsersRoute: typeof StaffUsersRoute
+  StaffIndexRoute: typeof StaffIndexRoute
+}
+
+const StaffRouteChildren: StaffRouteChildren = {
+  StaffRestaurantRoute: StaffRestaurantRouteWithChildren,
+  StaffRestaurantsRoute: StaffRestaurantsRoute,
+  StaffUsersRoute: StaffUsersRoute,
+  StaffIndexRoute: StaffIndexRoute,
+}
+
+const StaffRouteWithChildren = StaffRoute._addFileChildren(StaffRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RestaurantRoute: RestaurantRouteWithChildren,
+  MeRoute: MeRoute,
+  StaffRoute: StaffRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

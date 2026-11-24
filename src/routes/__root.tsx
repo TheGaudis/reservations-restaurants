@@ -1,10 +1,12 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { createRootRouteWithContext, Link, Outlet } from "@tanstack/react-router";
+import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { useRef } from "react";
-import { FormattedMessage } from "react-intl";
 
+import { meQuery } from "@/features/session/me";
+import { NotFound } from "@/features/shell/NotFound";
+import { SiteHeader } from "@/features/shell/SiteHeader";
 import { Toaster } from "@/ui/feedback/Toaster";
 
 interface RouterContext {
@@ -12,6 +14,7 @@ interface RouterContext {
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
+  loader: ({ context }) => context.queryClient.ensureQueryData(meQuery),
   component: AppRoot,
   notFoundComponent: NotFound,
 });
@@ -23,6 +26,7 @@ function AppRoot() {
   return (
     <>
       <div className="app-root">
+        <SiteHeader />
         <Outlet />
       </div>
       <div ref={toasts} />
@@ -31,28 +35,5 @@ function AppRoot() {
       <TanStackRouterDevtools />
       <ReactQueryDevtools />
     </>
-  );
-}
-
-function NotFound() {
-  return (
-    <main>
-      <h1>
-        <FormattedMessage
-          id="notFound.title"
-          defaultMessage="Page introuvable"
-          description="titre de la page affichée pour une adresse inconnue"
-        />
-      </h1>
-      <p>
-        <Link to="/">
-          <FormattedMessage
-            id="notFound.home"
-            defaultMessage="Revenir à l'accueil"
-            description="lien de la page introuvable vers l'accueil"
-          />
-        </Link>
-      </p>
-    </main>
   );
 }

@@ -123,3 +123,8 @@ export function keyTargetIso(key: string, iso: IsoDate): IsoDate | null {
     }
   }
 }
+
+/** Whether `text` is a real calendar day written `YYYY-MM-DD` (« 2026-02-31 » is not). */
+export function isIsoDate(text: string): boolean {
+  return ISO_DATE.test(text) && fromUtcTime(utcTime(text)) === text;
+}

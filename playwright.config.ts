@@ -21,7 +21,15 @@ export default defineConfig({
     ...(executablePath === undefined ? {} : { launchOptions: { executablePath } }),
   },
   projects: [{ name: "chromium" }],
-  // Serves dist/ as GitHub Pages does: run `pnpm build` first. A server left by another worktree must never answer
-  // for this one.
-  webServer: { command: "pnpm serve", url: baseURL, reuseExistingServer: false },
+  // A local Convex backend with the demo data, then dist/ served as GitHub Pages does: run `pnpm build` first, with
+  // VITE_CONVEX_URL set to the backend below. A server left by another worktree must never answer for this one.
+  webServer: [
+    {
+      command: "pnpm dev:backend --run seed:demo",
+      env: { CONVEX_AGENT_MODE: "anonymous" },
+      url: "http://127.0.0.1:3210/version",
+      reuseExistingServer: process.env["CI"] === undefined,
+    },
+    { command: "pnpm serve", url: baseURL, reuseExistingServer: false },
+  ],
 });

@@ -31,16 +31,20 @@ async function restaurantId(ctx: MutationCtx, slug: string): Promise<Id<"restaur
   return found === null ? null : found._id;
 }
 
+async function ensureRestaurants(ctx: MutationCtx): Promise<void> {
+  for (const restaurant of RESTAURANTS) {
+    if ((await restaurantId(ctx, restaurant.slug)) === null) {
+      await ctx.db.insert("restaurants", restaurant);
+    }
+  }
+}
+
 /** The two restaurants, created once at install time. An existing restaurant keeps what an admin changed. */
 export const restaurants = internalMutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
-    for (const restaurant of RESTAURANTS) {
-      if ((await restaurantId(ctx, restaurant.slug)) === null) {
-        await ctx.db.insert("restaurants", restaurant);
-      }
-    }
+    await ensureRestaurants(ctx);
     return null;
   },
 });
@@ -51,18 +55,19 @@ function dayAfter(now: number, days: number): string {
 }
 
 /**
- * Sample services for a development backend: a few days of both restaurants from tomorrow on. Does nothing when a
- * service already exists, so it cannot add to real data.
+ * A development backend ready to use: the restaurants, and a few days of both from tomorrow on. Adds no service when
+ * one already exists, so it cannot add to real data.
  */
 export const demo = internalMutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
+    await ensureRestaurants(ctx);
     if ((await ctx.db.query("services").first()) !== null) return null;
     const pedagogique = await restaurantId(ctx, "pedagogique");
     const aristide = await restaurantId(ctx, "aristide");
     if (pedagogique === null || aristide === null) {
-      throw new Error("Run seed:restaurants first");
+      throw new Error("The seeded restaurants are missing");
     }
     const now = Date.now();
     const prices = { student: 495, staff: 610, external: 990 };

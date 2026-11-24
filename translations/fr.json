@@ -1,4 +1,12 @@
 {
+  "booking.kicker": {
+    "defaultMessage": "{restaurant} · {date}",
+    "description": "ligne au-dessus du titre de la page de réservation : restaurant et jour du service"
+  },
+  "booking.title": {
+    "defaultMessage": "Réserver",
+    "description": "titre de la page de réservation"
+  },
   "common.action.cancel": {
     "defaultMessage": "Annuler",
     "description": "bouton de fermeture d'un formulaire"
@@ -22,6 +30,10 @@
   "home.title": {
     "defaultMessage": "Réservations",
     "description": "titre de la page d'accueil"
+  },
+  "me.title": {
+    "defaultMessage": "Mon compte",
+    "description": "titre de la page des réservations et du profil du compte"
   },
   "notFound.home": {
     "defaultMessage": "Revenir à l'accueil",
@@ -66,6 +78,66 @@
   "public.dayCard.status.full": {
     "defaultMessage": "Complet",
     "description": "mot d'état à côté de la jauge, état rouge"
+  },
+  "session.forbidden.text": {
+    "defaultMessage": "Votre compte n'a pas accès à cette page.",
+    "description": "message affiché à un compte qui n'a pas le rôle demandé par la page"
+  },
+  "session.forbidden.title": {
+    "defaultMessage": "Accès réservé",
+    "description": "titre de la page affichée à un compte qui n'a pas le rôle demandé"
+  },
+  "session.signInRequired.text": {
+    "defaultMessage": "Connectez-vous pour accéder à cette page.",
+    "description": "message affiché à un visiteur non connecté sur une page réservée aux comptes"
+  },
+  "session.signInRequired.title": {
+    "defaultMessage": "Connexion requise",
+    "description": "titre de la page affichée à un visiteur non connecté sur une page réservée aux comptes"
+  },
+  "shell.brand": {
+    "defaultMessage": "Réservations",
+    "description": "nom du site dans l'en-tête, lien vers l'accueil"
+  },
+  "shell.error.retry": {
+    "defaultMessage": "Réessayer",
+    "description": "bouton qui relance le chargement d'une page en échec"
+  },
+  "shell.error.text": {
+    "defaultMessage": "Le chargement a échoué. Vérifiez votre connexion, puis réessayez.",
+    "description": "message de la page affichée quand le chargement a échoué"
+  },
+  "shell.error.title": {
+    "defaultMessage": "Page indisponible",
+    "description": "titre de la page affichée quand le chargement a échoué"
+  },
+  "shell.nav.label": {
+    "defaultMessage": "Navigation principale",
+    "description": "nom accessible de la navigation de l'en-tête"
+  },
+  "shell.nav.me": {
+    "defaultMessage": "Mon compte",
+    "description": "lien de l'en-tête vers les réservations et le profil du compte"
+  },
+  "shell.nav.staff": {
+    "defaultMessage": "Équipe",
+    "description": "lien de l'en-tête vers l'espace de l'équipe, affiché aux comptes de l'équipe"
+  },
+  "staff.dashboard.title": {
+    "defaultMessage": "Équipe",
+    "description": "titre du tableau de bord de l'équipe"
+  },
+  "staff.open.title": {
+    "defaultMessage": "Ouvrir un jour",
+    "description": "titre de la page où l'équipe ouvre un jour de service"
+  },
+  "staff.restaurants.title": {
+    "defaultMessage": "Restaurants",
+    "description": "titre de la page où un administrateur modifie les textes et les tarifs des restaurants"
+  },
+  "staff.users.title": {
+    "defaultMessage": "Comptes",
+    "description": "titre de la page où un administrateur gère les comptes et leurs rôles"
   },
   "ui.calendar.nextMonth": {
     "defaultMessage": "Mois suivant",
