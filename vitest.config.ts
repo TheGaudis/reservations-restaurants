@@ -1,7 +1,12 @@
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
 import formatjs from "@formatjs/unplugin/vite";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 // No router plugin here: routes are tested with the committed routeTree.gen.ts.
@@ -22,6 +27,28 @@ const browserMode = (portOffset: number) => ({
       ...(executablePath === undefined ? {} : { launchOptions: { executablePath } }),
     }),
     instances: [{ browser: "chromium" as const }],
+  },
+});
+
+// Convex Auth hashes passwords in WebAssembly and imports the `.wasm` file as a compiled module, which the Convex
+// bundler provides. For the backend tests, each `.wasm` import resolves to a JavaScript file written next to
+// Vite's cache, which compiles the same bytes. A real file: Vitest reads module ids as paths.
+const WASM_DIR = path.resolve("node_modules/.vite/wasm-modules");
+const wasmModule = (): Plugin => ({
+  name: "wasm-module",
+  enforce: "pre",
+  resolveId(source, importer) {
+    if (!source.endsWith(".wasm") || importer === undefined) return null;
+    const wasm = readFileSync(path.resolve(path.dirname(importer), source));
+    const file = path.join(WASM_DIR, `${createHash("sha256").update(wasm).digest("hex")}.js`);
+    if (!existsSync(file)) {
+      mkdirSync(WASM_DIR, { recursive: true });
+      writeFileSync(
+        file,
+        `export default new WebAssembly.Module(Uint8Array.from(atob("${wasm.toString("base64")}"), (c) => c.charCodeAt(0)));\n`,
+      );
+    }
+    return file;
   },
 });
 
@@ -71,11 +98,12 @@ export default defineConfig({
       // Backend functions on convex-test, in the edge runtime as Convex runs them.
       {
         extends: true,
+        plugins: [wasmModule()],
         test: {
           name: "convex",
           environment: "edge-runtime",
           include: ["convex/**/*.test.ts"],
-          server: { deps: { inline: ["convex-test"] } },
+          server: { deps: { inline: ["convex-test", "@convex-dev/auth", "password-hash-wasm"] } },
         },
       },
       {

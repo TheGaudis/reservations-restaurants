@@ -1,37 +1,91 @@
-import { expect, it } from "vitest";
+import { ConvexError } from "convex/values";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { api } from "./_generated/api.js";
-import { backend } from "./test.setup.ts";
+import { backend, signedIn } from "./test.setup.ts";
+import { isAllowedEmail } from "./users.ts";
 
-it("answers null to an anonymous caller", async () => {
-  const t = backend();
-  expect(await t.query(api.users.me)).toBeNull();
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
-it("answers the caller's own account, and only that one", async () => {
-  const t = backend();
-  const [camille] = await t.run(async (ctx) => [
-    await ctx.db.insert("users", {
+describe("users.me", () => {
+  it("answers null to an anonymous caller", async () => {
+    const t = backend();
+    expect(await t.query(api.users.me)).toBeNull();
+  });
+
+  it("answers the caller's own account, and only that one", async () => {
+    const t = backend();
+    const camille = await signedIn(t, "user", "Camille Martin");
+    await signedIn(t, "admin", "Florian Durand");
+    expect(await camille.as.query(api.users.me)).toEqual({
+      id: camille.userId,
       name: "Camille Martin",
-      email: "camille@example.test",
+      email: "user.camille.martin@lycee.example",
       className: "2 MHR",
       role: "user",
-      notifyNewDays: true,
-    }),
-    await ctx.db.insert("users", {
-      name: "Florian Durand",
-      email: "florian@example.test",
-      role: "admin",
       notifyNewDays: false,
-    }),
-  ]);
-  const asCamille = t.withIdentity({ subject: `${camille}|session` });
-  expect(await asCamille.query(api.users.me)).toEqual({
-    id: camille,
-    name: "Camille Martin",
-    email: "camille@example.test",
-    className: "2 MHR",
-    role: "user",
-    notifyNewDays: true,
+    });
+  });
+});
+
+describe("users.updateProfile", () => {
+  it("writes the trimmed name and class of the caller, and of nobody else", async () => {
+    const t = backend();
+    const camille = await signedIn(t, "user", "Camille Martin");
+    const other = await signedIn(t, "user", "Sacha Petit");
+    await camille.as.mutation(api.users.updateProfile, {
+      name: "  Camille Dupont ",
+      className: " T MHR ",
+    });
+    expect(await camille.as.query(api.users.me)).toMatchObject({
+      name: "Camille Dupont",
+      className: "T MHR",
+    });
+    expect(await other.as.query(api.users.me)).toMatchObject({ name: "Sacha Petit" });
+  });
+
+  it("keeps the class when it is sent empty", async () => {
+    const t = backend();
+    const { as } = await signedIn(t, "staff");
+    await as.mutation(api.users.updateProfile, { name: "Camille Martin", className: "" });
+    expect(await as.query(api.users.me)).toMatchObject({ className: "2 MHR" });
+  });
+
+  it.each([
+    ["an empty name", { name: "   ", className: "" }, "name"],
+    ["a name over 80 characters", { name: "a".repeat(81), className: "" }, "name"],
+    ["a class over 40 characters", { name: "Camille", className: "b".repeat(41) }, "className"],
+  ])("refuses %s", async (_case, args, field) => {
+    const t = backend();
+    const { as } = await signedIn(t, "user");
+    const error = await as
+      .mutation(api.users.updateProfile, args)
+      .catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(ConvexError);
+    expect(error).toMatchObject({ data: { code: "invalidProfile", field } });
+  });
+
+  it("refuses an anonymous caller", async () => {
+    const t = backend();
+    const call = t.mutation(api.users.updateProfile, { name: "Camille", className: "" });
+    await expect(call).rejects.toMatchObject({ data: { code: "unauthenticated" } });
+  });
+});
+
+describe("isAllowedEmail", () => {
+  it.each([
+    ["camille@lycee.example", true],
+    ["Camille@LYCEE.example", true],
+    ["camille@ac-strasbourg.example", true],
+    ["camille@elsewhere.example", false],
+    ["camille@sub.lycee.example", false],
+    ["camille@lycee.example.evil.test", false],
+    ["lycee.example", false],
+    ["@lycee.example", false],
+    ["", false],
+  ])("%j: %s", (email, expected) => {
+    expect(isAllowedEmail(email, ["lycee.example", "ac-strasbourg.example"])).toBe(expected);
   });
 });

@@ -1,3 +1,4 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError } from "convex/values";
 
 import type { Doc } from "./_generated/dataModel";
@@ -14,11 +15,7 @@ function accessError(code: AccessError["code"]): ConvexError<AccessError> {
 
 /** The signed-in user, or `null` for an anonymous caller or an account that no longer exists. */
 export async function currentUser(ctx: Ctx): Promise<Doc<"users"> | null> {
-  const identity = await ctx.auth.getUserIdentity();
-  if (identity === null) return null;
-  // Convex Auth writes the subject as `userId|sessionId`.
-  const [id = ""] = identity.subject.split("|");
-  const userId = ctx.db.normalizeId("users", id);
+  const userId = await getAuthUserId(ctx);
   return userId === null ? null : await ctx.db.get("users", userId);
 }
 

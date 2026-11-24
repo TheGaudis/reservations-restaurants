@@ -1,23 +1,12 @@
 import { ConvexError } from "convex/values";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { Doc } from "./_generated/dataModel";
 import { currentUser, requireAdmin, requireStaff, requireUser } from "./access.ts";
-import { backend, type Backend } from "./test.setup.ts";
+import { backend, signedIn } from "./test.setup.ts";
 
-type Role = Doc<"users">["role"];
-
-async function signedIn(t: Backend, role: Role) {
-  const userId = await t.run((ctx) =>
-    ctx.db.insert("users", {
-      name: "Camille Martin",
-      email: `${role}@example.test`,
-      role,
-      notifyNewDays: false,
-    }),
-  );
-  return { userId, as: t.withIdentity({ subject: `${userId}|session` }) };
-}
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 const guards = { requireUser, requireStaff, requireAdmin };
 
@@ -63,10 +52,11 @@ describe("access guards", () => {
     expect(await outcome(as.query((ctx) => requireUser(ctx)))).toBe("unauthenticated");
   });
 
-  it("refuses a subject that is not a user id", async () => {
+  it("refuses a token whose session does not exist", async () => {
     const t = backend();
-    const as = t.withIdentity({ subject: "not-an-id|session" });
-    expect(await outcome(as.query((ctx) => requireUser(ctx)))).toBe("unauthenticated");
+    const { userId } = await signedIn(t, "admin");
+    const forged = t.withIdentity({ subject: userId });
+    expect(await outcome(forged.query((ctx) => requireUser(ctx)))).toBe("unauthenticated");
   });
 
   it("returns the user document of the caller", async () => {

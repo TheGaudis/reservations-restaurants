@@ -1,0 +1,174 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { api } from "./_generated/api.js";
+import { sentEmails, sessionIdentity } from "./auth.helpers.js";
+import { backend } from "./test.setup.ts";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
+const PASSWORD = "correct horse battery staple";
+
+/** The backend as a browser calls it: Convex Auth rate-limits by client address and refuses a call without one. */
+function browser() {
+  return backend().withRequestMetadata({ ip: "203.0.113.7", userAgent: "vitest" });
+}
+
+type Backend = ReturnType<typeof browser>;
+
+/** The `code` of the link in the last email sent to `to`. */
+async function emailedCode(t: Backend, to: string): Promise<string> {
+  const email = (await sentEmails(t)).findLast((sent) => sent.to.includes(to));
+  const link = /^https:\/\/\S+$/mu.exec(email?.text ?? "")?.[0];
+  if (link === undefined) throw new Error(`No link was emailed to ${to}`);
+  const code = new URL(link).searchParams.get("code");
+  if (code === null) throw new Error(`The link emailed to ${to} has no code`);
+  return code;
+}
+
+async function signUp(t: Backend, email: string) {
+  const started = await t.mutation(api.auth.signUpWithEmailPassword, { email, password: PASSWORD });
+  if (!started.success) throw new Error(`Sign-up failed: ${started.userError.error}`);
+  return started.browserSecret;
+}
+
+describe("sign-up", () => {
+  it("emails a French message with a link to the confirmation page", async () => {
+    const t = browser();
+    await signUp(t, "camille@lycee.example");
+    const [email, ...others] = await sentEmails(t);
+    expect(others).toEqual([]);
+    expect(email).toMatchObject({
+      from: "Réservations <reservations@lycee.example>",
+      to: ["camille@lycee.example"],
+      subject: "Confirmez votre adresse e-mail",
+    });
+    expect(email?.text).toContain("https://site.example/reservations/sign-up/confirm?code=");
+    expect(email?.text).toContain("Ce lien est valable");
+  });
+
+  it("opens a session once the link is followed, and writes the address on the account", async () => {
+    const t = browser();
+    const browserSecret = await signUp(t, "camille@lycee.example");
+    const emailCode = await emailedCode(t, "camille@lycee.example");
+    const completed = await t.mutation(api.auth.completeSignUpWithEmailPassword, {
+      emailCode,
+      browserSecret,
+    });
+    expect(completed.status).toBe("complete");
+    if (completed.status !== "complete") return;
+    const camille = t.withIdentity(sessionIdentity(completed.tokens));
+    expect(await camille.query(api.users.me)).toMatchObject({
+      name: "",
+      email: "camille@lycee.example",
+      role: "user",
+    });
+  });
+
+  it("does not let an account sign in before its address is confirmed", async () => {
+    const t = browser();
+    await signUp(t, "camille@lycee.example");
+    const result = await t.mutation(api.auth.signInWithEmailPassword, {
+      email: "camille@lycee.example",
+      password: PASSWORD,
+    });
+    expect(result.status).not.toBe("complete");
+  });
+
+  it("refuses the link in a browser that did not start the sign-up", async () => {
+    const t = browser();
+    await signUp(t, "camille@lycee.example");
+    const emailCode = await emailedCode(t, "camille@lycee.example");
+    const completed = await t.mutation(api.auth.completeSignUpWithEmailPassword, {
+      emailCode,
+      browserSecret: "not-the-secret-of-this-browser",
+    });
+    expect(completed.status).not.toBe("complete");
+  });
+
+  it("refuses to open a session for an address outside the school domains", async () => {
+    const t = browser();
+    const browserSecret = await signUp(t, "visitor@elsewhere.example");
+    const emailCode = await emailedCode(t, "visitor@elsewhere.example");
+    const completion = t.mutation(api.auth.completeSignUpWithEmailPassword, {
+      emailCode,
+      browserSecret,
+    });
+    await expect(completion).rejects.toMatchObject({ data: { code: "domainNotAllowed" } });
+    const signIn = t.mutation(api.auth.signInWithEmailPassword, {
+      email: "visitor@elsewhere.example",
+      password: PASSWORD,
+    });
+    await expect(signIn).resolves.not.toMatchObject({ status: "complete" });
+  });
+
+  it("refuses everyone when no domain is configured", async () => {
+    const t = browser();
+    vi.stubEnv("ALLOWED_EMAIL_DOMAINS", "");
+    const browserSecret = await signUp(t, "camille@lycee.example");
+    const emailCode = await emailedCode(t, "camille@lycee.example");
+    const completion = t.mutation(api.auth.completeSignUpWithEmailPassword, {
+      emailCode,
+      browserSecret,
+    });
+    await expect(completion).rejects.toMatchObject({ data: { code: "domainNotAllowed" } });
+  });
+});
+
+describe("sign-in", () => {
+  async function confirmedAccount(t: Backend, email: string) {
+    const browserSecret = await signUp(t, email);
+    const emailCode = await emailedCode(t, email);
+    await t.mutation(api.auth.completeSignUpWithEmailPassword, { emailCode, browserSecret });
+  }
+
+  it("opens a session with the right password", async () => {
+    const t = browser();
+    await confirmedAccount(t, "camille@lycee.example");
+    const result = await t.mutation(api.auth.signInWithEmailPassword, {
+      email: "camille@lycee.example",
+      password: PASSWORD,
+    });
+    expect(result.status).toBe("complete");
+    if (result.status !== "complete") return;
+    const camille = t.withIdentity(sessionIdentity(result.tokens));
+    expect(await camille.query(api.users.me)).toMatchObject({ email: "camille@lycee.example" });
+  });
+
+  it.each([
+    ["a wrong password", "camille@lycee.example", "wrong horse battery staple"],
+    ["an unknown address", "nobody@lycee.example", PASSWORD],
+  ])("refuses %s", async (_case, email, password) => {
+    const t = browser();
+    await confirmedAccount(t, "camille@lycee.example");
+    const result = await t.mutation(api.auth.signInWithEmailPassword, { email, password });
+    expect(result.status).not.toBe("complete");
+  });
+
+  it("emails a French reset link, and the new password then signs in", async () => {
+    const t = browser();
+    await confirmedAccount(t, "camille@lycee.example");
+    const started = await t.mutation(api.auth.startPasswordRecovery, {
+      email: "camille@lycee.example",
+    });
+    expect(started.success).toBe(true);
+    if (!started.success) return;
+    const reset = (await sentEmails(t)).at(-1);
+    expect(reset?.subject).toBe("Choisissez un nouveau mot de passe");
+    expect(reset?.text).toContain("https://site.example/reservations/reset-password/confirm?code=");
+    const emailCode = await emailedCode(t, "camille@lycee.example");
+    const newPassword = "another horse battery staple";
+    const completed = await t.mutation(api.auth.completePasswordRecovery, {
+      emailCode,
+      browserSecret: started.browserSecret,
+      newPassword,
+    });
+    expect(completed.status).toBe("complete");
+    const result = await t.mutation(api.auth.signInWithEmailPassword, {
+      email: "camille@lycee.example",
+      password: newPassword,
+    });
+    expect(result.status).toBe("complete");
+  });
+});

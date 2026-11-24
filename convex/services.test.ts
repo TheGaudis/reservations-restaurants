@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { api, internal } from "./_generated/api.js";
-import { backend, type Backend } from "./test.setup.ts";
+import { backend, sessionOf, type Backend } from "./test.setup.ts";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 const PRICES = { student: 495, staff: 610, external: 990 };
 
@@ -261,7 +265,7 @@ describe("public answers", () => {
       if (user === null) throw new Error("missing user");
       return user._id;
     });
-    const asStaff = t.withIdentity({ subject: `${staff}|session` });
+    const asStaff = await sessionOf(t, staff);
     const args = { from: "2026-01-01" };
     expect(await asStaff.query(api.services.list, args)).toEqual(
       await t.query(api.services.list, args),

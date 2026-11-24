@@ -9,6 +9,9 @@
  */
 
 import type * as access from "../access.js";
+import type * as auth from "../auth.js";
+import type * as email from "../email.js";
+import type * as emailCopy from "../emailCopy.js";
 import type * as functions from "../functions.js";
 import type * as restaurants from "../restaurants.js";
 import type * as seed from "../seed.js";
@@ -23,6 +26,9 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   access: typeof access;
+  auth: typeof auth;
+  email: typeof email;
+  emailCopy: typeof emailCopy;
   functions: typeof functions;
   restaurants: typeof restaurants;
   seed: typeof seed;
@@ -56,4 +62,9 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  auth: import("@convex-dev/auth/_generated/component.js").ComponentApi<"auth">;
+  authPassword: import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
+  authEmail: import("@convex-dev/auth/components/email/_generated/component.js").ComponentApi<"authEmail">;
+  resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
+};

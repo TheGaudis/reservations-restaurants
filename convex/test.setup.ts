@@ -1,13 +1,79 @@
 /// <reference types="vite/client" />
 import { convexTest } from "convex-test";
+import type { AnyDataModel, GenericMutationCtx } from "convex/server";
+import { vi } from "vitest";
 
+import type { Doc, Id } from "./_generated/dataModel.js";
+import {
+  registerCore,
+  registerEmail,
+  registerPassword,
+  registerResendStub,
+} from "./auth.helpers.js";
 import schema from "./schema.ts";
 
 const modules = import.meta.glob(["./**/*.ts", "./_generated/*.js", "!./**/*.*.ts"]);
 
-/** A fresh in-memory backend with the schema and every function of `convex/`. */
+/** Domain of the addresses the tests sign up with; `backend()` allows it and no other. */
+export const SCHOOL_DOMAIN = "lycee.example";
+
+/**
+ * A fresh in-memory backend with the schema, every function of `convex/` and the components of Convex Auth. The
+ * Resend component is a stub that records the emails: read them with `sentEmails` of
+ * `auth.helpers.js`. Each test file calls `vi.unstubAllEnvs()` after each test.
+ */
 export function backend() {
-  return convexTest(schema, modules);
+  vi.stubEnv("ALLOWED_EMAIL_DOMAINS", SCHOOL_DOMAIN);
+  vi.stubEnv("RESEND_API_KEY", "re_test_key");
+  vi.stubEnv("SENDER_EMAIL", "reservations@lycee.example");
+  vi.stubEnv("SITE_URL", "https://site.example/reservations");
+  // Convex sets it on a real deployment; Convex Auth checks the issuer of its tokens against it.
+  vi.stubEnv("CONVEX_CLOUD_URL", "https://backend.example");
+  const t = convexTest(schema, modules);
+  registerCore(t);
+  registerPassword(t);
+  registerEmail(t);
+  registerResendStub(t);
+  return t;
 }
 
 export type Backend = ReturnType<typeof backend>;
+
+type ComponentCtx = GenericMutationCtx<AnyDataModel>;
+
+/** Runs `handler` against a component's own tables. convex-test has it at runtime and does not declare it yet. */
+function runInComponent<Output>(
+  t: Backend,
+  path: string,
+  handler: (ctx: ComponentCtx) => Promise<Output>,
+): Promise<Output> {
+  const withComponents = t as unknown as {
+    runInComponent(path: string, handler: (ctx: ComponentCtx) => Promise<Output>): Promise<Output>;
+  };
+  return withComponents.runInComponent(path, handler);
+}
+
+/**
+ * An account with `role`, and the backend as called from one of its sessions. The session is written straight into
+ * Convex Auth's tables, the way the library's own tests do; `auth.test.ts` covers the real sign-up and sign-in.
+ */
+export async function signedIn(t: Backend, role: Doc<"users">["role"], name = "Camille Martin") {
+  const userId: Id<"users"> = await t.run((ctx) =>
+    ctx.db.insert("users", {
+      name,
+      email: `${role}.${name.toLowerCase().replaceAll(" ", ".")}@${SCHOOL_DOMAIN}`,
+      className: "2 MHR",
+      role,
+      notifyNewDays: false,
+    }),
+  );
+  return { userId, as: await sessionOf(t, userId) };
+}
+
+/** The backend as called from a new session of an existing account. */
+export async function sessionOf(t: Backend, userId: Id<"users">) {
+  const sessionId = await runInComponent(t, "auth", (ctx) =>
+    ctx.db.insert("sessions", { userId, component: "authPassword" }),
+  );
+  return t.withIdentity({ subject: sessionId });
+}

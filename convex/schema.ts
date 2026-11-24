@@ -20,6 +20,8 @@ export const optionGroup = v.object({
 });
 
 export default defineSchema({
+  // Created by Convex Auth at sign-up through `users.createUser`. `email` is empty until the address is confirmed,
+  // `name` until the profile is filled.
   users: defineTable({
     name: v.string(),
     email: v.string(),
@@ -107,6 +109,9 @@ export default defineSchema({
     .index("by_service", ["serviceId"])
     .index("by_user", ["userId"])
     .index("by_contact", ["contact"]), // attaches imported bookings to an account at its first login
+
+  // Emails kept instead of sent, on a backend without a Resend key (development).
+  devOutbox: defineTable({ to: v.array(v.string()), subject: v.string(), text: v.string() }),
 
   pushSubscriptions: defineTable({
     userId: v.id("users"),

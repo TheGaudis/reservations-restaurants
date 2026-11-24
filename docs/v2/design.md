@@ -33,7 +33,7 @@ const optionGroup = v.object({
 const prices = v.object({ student: v.number(), staff: v.number(), external: v.number() });
 
 export default defineSchema({
-  // The auth library's table, extended.
+  // Ours: Convex Auth only stores the id. `name` and `email` are empty strings until filled (§ 6).
   users: defineTable({
     name: v.string(),
     email: v.string(),
@@ -186,13 +186,20 @@ The whole history goes into the same tables. The "import" fields exist for that,
 
 ## 6. Sign-in
 
-Until CAS: password, or a one-time code sent by email, with the official Convex Auth library. The email code also
-verifies the address at sign-up and resets a password.
+Until CAS: an address and a password, with Convex Auth version 2 (decided 24 November 2026; version 1, which had
+one-time codes, only gets security fixes).
 
-- Sign-up refuses an address outside the school domains (§ 3, point 9).
-- An account can book only once its address is verified. Attaching the history (§ 5) depends on it.
-- Passkeys: wanted, but the official library does not support them (checked 24 November 2026). Revisit if it adds
-  them.
+- Sign-up asks for an address and a password, then emails a link. The account can sign in once the link is opened,
+  and the link only works in the browser that asked for it. A forgotten password is reset the same way.
+- Name and class are not part of sign-up: the account fills them in its profile, and booking asks for them first.
+- Only an address of the school domains can open a session (§ 3, point 9). The library has no hook before the
+  sign-up email, so the server refuses when the session opens; the form checks the domain before sending.
+- An account can book only once it can sign in, so only with a confirmed address. Attaching the history (§ 5)
+  depends on it.
+- The emails of the library are in English and cannot be configured yet: `convex/email.ts` rewrites them in French
+  before they leave. Sending goes through Convex's Resend component.
+- An account cannot change its address for now.
+- Passkeys: the library has a passkey method. Not evaluated yet.
 
 ## 7. Access rules
 

@@ -47,6 +47,9 @@ A base component that no v2 screen uses goes away with its tests.
 - `pnpm dev:backend`: `convex dev` against a local backend, no account needed. It pushes `convex/`, regenerates
   `convex/_generated/` and writes `VITE_CONVEX_URL` to `.env.local`. In a session, run it once with
   `CONVEX_AGENT_MODE=anonymous pnpm dev:backend --once` after changing the schema or a function signature.
+- Variables of the backend are declared in `convex/convex.config.ts` and set with `pnpm exec convex env set`.
+  Sign-in needs `ALLOWED_EMAIL_DOMAINS` (comma-separated). Without `RESEND_API_KEY`, emails are kept in the
+  `devOutbox` table: `pnpm exec convex data devOutbox` shows the link of a sign-up.
 - `pnpm exec convex run seed:demo` fills an empty development backend: the two restaurants and sample services.
   `seed:restaurants` creates the restaurants alone.
 - `pnpm test:e2e` needs `pnpm build` first; Playwright starts the local backend with the demo data and serves

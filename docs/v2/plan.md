@@ -32,8 +32,8 @@ None of these blocks phases 0 and 1. Each names the phase that needs it.
 - [ ] Retention of personal data (phase 10)
 - [ ] An export of the Sheets data to develop the import against (phase 9)
 
-Packages this plan adds, to approve once: `convex`, `@convex-dev/auth` and its peer `@auth/core`,
-`@convex-dev/react-query`, `convex-test`, `resend` (or Convex's Resend component), a web push library for Convex
+Packages this plan adds, to approve once: `convex`, `@convex-dev/auth`, `@convex-dev/resend` and its peer
+`convex-helpers`, `@convex-dev/react-query`, `convex-test` and `@edge-runtime/vm`, a web push library for Convex
 actions, `vite-plugin-pwa`. Exact versions chosen when each is added and noted in the log.
 
 ## Reading version 1
@@ -99,14 +99,14 @@ Goal: the v1 app is gone, an empty v2 app talks to Convex.
 
 ## Phase 3: accounts
 
-- [ ] Convex Auth: password and email code; address verified before booking; school domains only (design § 6);
-      domain list in backend configuration
-- [ ] Email sending through Resend, replaced by a recorder in tests and local dev
+- [x] Convex Auth 2: password, address confirmed by an emailed link before the first sign-in; school domains only
+      (design § 6); domain list in the `ALLOWED_EMAIL_DOMAINS` variable of the deployment
+- [x] Email sending through Resend, replaced by a recorder in tests and local dev
 - [ ] Field components in `src/ui/form/` take `autocomplete`, `inputmode` and `enterkeyhint`; errors show on blur
       (`:user-invalid`), submit focuses the first invalid field; no `type="number"` for a code; paste never blocked
 - [ ] Sign-up, sign-in, sign-out, password reset screens
 - [ ] `/me`: profile (name, class)
-- [ ] Tests: refused domain, unverified account cannot book, role checks with real identities
+- [x] Tests: refused domain, unconfirmed account cannot sign in, role checks with real sessions
 
 **Checkpoint 3.** Quentin signs up on the dev deployment with a real address and promotes himself in the dashboard.
 
@@ -186,6 +186,16 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-24: accounts, backend. `@convex-dev/auth` 2.0.0 (2.1.0 is inside the 7-day cooldown), `@convex-dev/resend`
+  0.2.10, `convex-helpers` 0.1.135 (required peer of the Resend component, approved by Quentin). What the library
+  imposes: an emailed link, not a code, usable only in the browser that asked; sign-up takes an address and a
+  password only, so name and class are filled in the profile afterwards; emails in fixed English, which
+  `convex/email.ts` rewrites in French on the way out; no hook before the sign-up email, so the school-domain rule
+  is applied when a session opens (`users.onSignIn`) and the form checks it first. Changing one's address is not
+  offered. The library also has passkeys (`username-passkey`), not looked at yet. Backend tests load its WebAssembly
+  password hashing through a small Vite plugin in `vitest.config.ts`, and its TypeScript test helpers through
+  `convex/auth.helpers.js`. The Convex project now exists (team go10, linked to the local deployment); its region
+  is still to check before a cloud deployment is created.
 - 2026-11-24: phase 2 done. CI builds the site under test with `VITE_CONVEX_URL` set to the local backend, and the
   published build with the repository variable `VITE_CONVEX_URL`, which does not exist yet (phase 10). No story for
   `ServiceCard`: it holds a `<Link>` and Storybook has no router; its states are covered by the home route test.
