@@ -1,0 +1,234 @@
+# Version 2: design draft
+
+State on 24 November 2026. Working document for replacing Google Apps Script and Google Sheets with a real backend.
+Nothing is coded yet. The points in § 3 wait for Florian's input and can change. Delete this file once v2 ships and
+its content lives in the code and the regular docs.
+
+## 1. Principle
+
+Both restaurants share one model. A **service** is one restaurant open on one day, and it carries a **mode**:
+
+- `menu`: a single menu, eaten on site. A booking counts people, at canteen prices (student, staff, external).
+- `items`: several takeaway items. Each item has its own price, the same for everyone, and its own stock.
+
+The restaurant pédagogique only opens in `menu` mode. The other restaurant opens in either mode.
+
+Backend: Convex (transactional mutations, live queries). Check that the deployment can run in the EU region.
+Hosting: GitHub Pages, unchanged.
+
+## 2. Schema
+
+Money in integer cents. Days as ISO strings `YYYY-MM-DD`, Paris time. Fields marked "import" are optional so that old
+Sheets rows fit (§ 5).
+
+```ts
+const optionGroup = v.object({
+  id: v.string(),
+  label: v.string(), // "Garniture", "Sans oignons"
+  min: v.number(), // 1 and 1: one required choice; 0 and n: optional extras
+  max: v.number(),
+  choices: v.array(v.object({ id: v.string(), label: v.string() })),
+});
+
+const prices = v.object({ student: v.number(), staff: v.number(), external: v.number() });
+
+export default defineSchema({
+  // The auth library's table, extended.
+  users: defineTable({
+    name: v.string(),
+    email: v.string(),
+    className: v.optional(v.string()),
+    role: v.union(v.literal("user"), v.literal("staff"), v.literal("admin")),
+    notifyNewDays: v.boolean(), // opt-in: notify when a restaurant opens a new day
+  }).index("by_email", ["email"]),
+
+  // Two rows created at install time.
+  restaurants: defineTable({
+    slug: v.string(),
+    name: v.string(),
+    description: v.string(),
+    allowedModes: v.array(v.union(v.literal("menu"), v.literal("items"))),
+    defaultPrices: prices,
+  }).index("by_slug", ["slug"]),
+
+  services: defineTable({
+    restaurantId: v.id("restaurants"),
+    date: v.string(),
+    theme: v.string(),
+    note: v.string(),
+    openedBy: v.optional(v.id("users")), // import: absent
+    openedByName: v.optional(v.string()), // import: name typed in the old site
+    closesAt: v.number(), // cutoff instant; defaults to 10:00 on the service day
+    status: v.union(v.literal("open"), v.literal("cancelled")),
+    detail: v.union(
+      v.object({
+        mode: v.literal("menu"),
+        menu: v.string(),
+        capacity: v.number(),
+        seatsBooked: v.number(),
+        prices: v.optional(prices), // copied when the service opens; import: absent before prices existed
+      }),
+      v.object({ mode: v.literal("items") }),
+    ),
+  }).index("by_restaurant_date", ["restaurantId", "date"]),
+
+  // `items` mode only.
+  items: defineTable({
+    serviceId: v.id("services"),
+    name: v.string(),
+    price: v.optional(v.number()), // import: absent for a voucher dish
+    legacyVoucher: v.optional(v.boolean()), // import: "ticket restaurant" dish
+    stock: v.number(),
+    booked: v.number(),
+    position: v.number(),
+    optionGroups: v.array(optionGroup),
+  }).index("by_service", ["serviceId"]),
+
+  bookings: defineTable({
+    serviceId: v.id("services"),
+    userId: v.optional(v.id("users")), // absent: free-text entry by staff, or import
+    createdBy: v.optional(v.id("users")), // import: absent
+    name: v.string(), // copied from the profile at booking time
+    className: v.string(),
+    contact: v.string(),
+    observation: v.string(),
+    status: v.union(v.literal("active"), v.literal("cancelled")),
+    detail: v.union(
+      v.object({
+        mode: v.literal("menu"),
+        seats: v.number(),
+        // import: absent on bookings older than the prices
+        guests: v.optional(v.object({ students: v.number(), staff: v.number(), externals: v.number() })),
+      }),
+      v.object({
+        mode: v.literal("items"),
+        legacyServiceMode: v.optional(v.union(v.literal("dineIn"), v.literal("takeaway"))), // import
+        lines: v.array(
+          v.object({
+            itemId: v.id("items"),
+            quantity: v.number(),
+            unitPrice: v.optional(v.number()), // copied at booking time; import: absent for a voucher dish
+            selections: v.array(v.object({ groupId: v.string(), choiceIds: v.array(v.string()) })),
+          }),
+        ),
+      }),
+    ),
+    total: v.optional(v.number()), // import: absent without prices
+  })
+    .index("by_service", ["serviceId"])
+    .index("by_user", ["userId"])
+    .index("by_contact", ["contact"]), // attaches imported bookings to accounts (§ 5)
+
+  pushSubscriptions: defineTable({
+    userId: v.id("users"),
+    endpoint: v.string(),
+    keys: v.object({ p256dh: v.string(), auth: v.string() }),
+  }).index("by_user", ["userId"]),
+});
+```
+
+### Rules the schema carries
+
+- The booking mutation reads then updates `seatsBooked` or `booked` in the same transaction: two simultaneous bookings
+  exceed neither capacity nor stock.
+- Public pages read these counters and never read `bookings`. No personal data leaves without a login.
+- Prices are copied: restaurant → service when it opens → booking. A price change leaves the past untouched.
+- Cancelling sets `status` and frees the seats; it deletes nothing.
+- Convex has no unique constraints: the open-a-day mutation checks the `by_restaurant_date` index, and the booking
+  mutation checks that the user has no active booking on the service.
+
+## 3. Provisional decisions, to confirm with Florian
+
+Each row gives the current choice and what reversing it would cost.
+
+| # | Question | Current choice | If it changes |
+| --- | --- | --- | --- |
+| 1 | Booking cutoff | One `closesAt` instant per service, 10:00 by default, editable by staff. After it a user can no longer book, edit or cancel; staff still can. | Cancelling open for longer, or two separate times: a second field on `services`. |
+| 2 | Both modes on the same day in one restaurant | No: one service per restaurant per day. | Drop the uniqueness check; calendar and print views must then show two services. |
+| 3 | Dine-in/takeaway choice and "ticket restaurant" dishes | Removed. `menu` mode replaces the voucher; `items` mode is takeaway. | Put a choice back on the `items` booking. |
+| 4 | Limit in `items` mode beyond per-item stock | None. | An order cap or pickup slots: new fields on `services`. |
+| 5 | Item options (filling, ingredient left out) | No effect on price, carried by the item. | A paid extra: a price per choice in `optionGroup`. |
+| 6 | Options, or a choice between menus, in `menu` mode | Not modelled. | Same price and capacity: `optionGroups` on the `menu` service and a tally of choices on the booking. Different prices or capacities: rethink. |
+| 7 | Several bookings by one person on one service | One, which they edit. They add their guests to it, externals included. | Drop the check; "my booking" becomes a list. |
+| 8 | Notifications | Confirmation, edit or cancellation by staff, reminder before the service. New day opened: opt-in. | Adjust the event list; no schema impact. |
+| 9 | Who can create an account | School addresses (MBN, académie). An external comes as a guest. | Open sign-up: abuse protection, approval by an admin. |
+
+Also for Florian: reminder the day before or the morning of the service; print layouts for each restaurant.
+
+## 4. Decisions made
+
+- Login is required to book. Calendar, menus, prices and remaining seats stay public.
+- Three roles: `user` books and manages their own bookings; `staff` opens days, sees and edits all bookings of both
+  restaurants, adds bookings by hand; `admin` assigns roles and edits restaurant texts and default prices.
+- Every account starts as `user`. An admin promotes it.
+- A staff member adding a booking by hand types a name or picks an account. A picked user sees and edits that booking
+  like their own.
+- Cancelling a service deletes nothing: after a confirmation that states how many bookings are affected, the service
+  and its bookings become `cancelled` and each person is notified.
+- Restaurant names, descriptions and default prices: a small admin-only screen. A new default applies to services
+  opened afterwards; an open service keeps its copied prices.
+- School SSO (CAS, MBN) remains the goal. The schema does not depend on the sign-in method; signing up with the MBN
+  address lets a later CAS login find the account by email.
+
+## 5. Importing the Sheets data
+
+The whole history goes into the same tables. The "import" fields exist for that, and every screen must accept them.
+
+- R1 days → `menu` services; R2 days and their dishes → `items` services. `openedByName` takes the typed name.
+- R1 bookings without the student/staff/external breakdown: `seats` only, no `guests`, no `total`.
+- "Ticket restaurant" dish: `legacyVoucher`, no `price`.
+- R2 bookings: the old sheet writes one row per dish, with no order id. The import groups into one booking the rows
+  sharing date, name, contact, class, mode, observation and booking day. Two separate orders by one person on the same
+  day merge.
+- No imported booking has an account. At first login, bookings whose `contact` equals the verified address get the
+  new account's `userId`.
+- Imported `closesAt`: 10:00 on the service day.
+
+## 6. Sign-in
+
+Until CAS: password, or a one-time code sent by email, with the official Convex Auth library. The email code also
+verifies the address at sign-up and resets a password.
+
+- Sign-up refuses an address outside the school domains (§ 3, point 9).
+- An account can book only once its address is verified. Attaching the history (§ 5) depends on it.
+- Passkeys: wanted, but the official library does not support them (checked 24 November 2026). Revisit if it adds
+  them.
+
+## 7. Access rules
+
+The server checks the role in every Convex function, through one shared helper. Hiding a button protects nothing.
+
+| Action | Anonymous | `user` | `staff` | `admin` |
+| --- | --- | --- | --- | --- |
+| Read restaurants, services, items, prices, remaining seats and portions | yes | yes | yes | yes |
+| Read `openedBy`, `openedByName` | no | no | yes | yes |
+| Read bookings | no | own | all | all |
+| Book for oneself (one active booking per service) | no | before `closesAt` | yes | yes |
+| Edit or cancel one's own booking | no | before `closesAt` | yes | yes |
+| Add a booking for someone else, as free text or attached to an account | no | no | yes | yes |
+| Edit or cancel someone else's booking | no | no | yes | yes |
+| Open or edit a service; manage its items; change `closesAt` | no | no | yes | yes |
+| Cancel a service | no | no | yes | yes |
+| Print the lists | no | no | yes | yes |
+| Edit a restaurant's name, description and default prices | no | no | no | yes |
+| Edit one's own profile (name, class, notifications) | no | yes | yes | yes |
+| List accounts, assign roles | no | no | no | yes |
+
+Details:
+
+- Public queries return objects built field by field. They never return a `bookings` document or a staff-only field.
+- Staff write after `closesAt`; capacity and stock apply to them too.
+- An admin cannot remove their own role if they are the last admin.
+- The first admin signs up like anyone else, then sets their `role` by hand in the Convex dashboard. No code for it.
+
+## 8. Frontend and rollout
+
+- Same repo and stack: toolchain, design tokens and base UI components stay. Screens, routes, state and data code get
+  rewritten for the new model wherever that is simpler. The old spec (`docs/spec/`), the parity scenarios and the
+  Apps Script-era rules of `CLAUDE.md` (local copy, etag, staff password in memory, `requestId`) stop being binding;
+  `CLAUDE.md` needs a rewrite when v2 work starts.
+- Data: Convex through its TanStack Query adapter.
+- Notifications: web push from day one, email for everyone who has not enabled it. The site becomes installable, with
+  a screen that explains how to install it and turn notifications on (required on iPhone).
+- Switch: build v2 alongside, import the Sheets data, replace the site in one go during a school break. The old site
+  stays tagged for rollback.
