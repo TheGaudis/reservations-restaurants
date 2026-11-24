@@ -227,8 +227,44 @@ Details:
   rewritten for the new model wherever that is simpler. The old spec (`docs/spec/`), the parity scenarios and the
   Apps Script-era rules of `CLAUDE.md` (local copy, etag, staff password in memory, `requestId`) stop being binding;
   `CLAUDE.md` needs a rewrite when v2 work starts.
+- The UI is open for redesign. The current "mode collègue" (one page with panels toggled by search params, inherited
+  from the vanilla JS site) goes away: staff and admin features become real routes and screens.
 - Data: Convex through its TanStack Query adapter.
+- Email (sign-in codes, notifications): Resend. Needs a sender domain.
+- Tests: backend functions (capacity, stock, access rules, cutoff) in Vitest with `convex-test`; components against
+  mocked query data; a few Playwright flows against a local Convex backend.
+- Language: commits, PRs, `CLAUDE.md` and developer docs in English from v2 on. Only displayed text stays French.
 - Notifications: web push from day one, email for everyone who has not enabled it. The site becomes installable, with
   a screen that explains how to install it and turn notifications on (required on iPhone).
 - Switch: build v2 alongside, import the Sheets data, replace the site in one go during a school break. The old site
   stays tagged for rollback.
+
+- Handover: once the app is mature, Florian maintains it with Claude, in French. The architecture has to make that
+  safe: rules enforced on the server and by tests and lint, not by convention. Developer docs get a French pass then.
+
+## 9. Routes
+
+Public and user pages only book. Staff work in a separate area with its own navigation.
+
+```
+/                              upcoming open services of both restaurants, in date order;
+                               the user's own bookings marked; restaurant as a filter
+/:restaurant                   calendar of one restaurant
+/:restaurant/:date             service page: menu or items, remaining seats
+/:restaurant/:date/book        booking form, also used to edit one's booking
+/me                            my bookings, profile, notification settings
+
+/staff                         dashboard: upcoming services
+/staff/:restaurant/:date       bookings, edit service, print
+/staff/:restaurant/open        open a day
+/staff/users                   (admin) roles
+/staff/restaurants             (admin) texts, default prices
+```
+
+The booking form is a page, not a dialog: it works with the back button and with links from notifications, and leaves
+room for item options on a phone.
+
+## 10. Open
+
+- Retention of personal data: how long bookings keep names and contacts, account deletion. To settle before launch.
+- Sender domain for Resend.
