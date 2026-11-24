@@ -36,6 +36,9 @@ export default function globalSetup() {
   if (!domains.includes(TEST_DOMAIN)) {
     convex("env", "set", "ALLOWED_EMAIL_DOMAINS", [...domains, TEST_DOMAIN].join(","));
   }
+  // Several checkouts may run their E2E tests against the same backend at once: a purge would then delete the
+  // accounts of the others. They set E2E_NO_PURGE and leave the cleaning to a later run.
+  if (process.env["E2E_NO_PURGE"] !== undefined) return undefined;
   purgeTestData();
   return purgeTestData;
 }
