@@ -12,6 +12,8 @@ and stays untouched until the switch.
 - `docs/v2/design.md`: the v2 design and its decisions (schema, roles, access rules, routes, rollout). It wins over
   everything below it in this list. Its § 3 lists provisional choices awaiting Florian (the teacher who runs the
   restaurants): build them so they stay cheap to reverse.
+- `docs/v2/plan.md`: the ordered steps, their checkboxes, the checkpoints where Quentin verifies, and a log. To
+  continue the work, follow its « How to use this file ».
 - `docs/spec/`, `docs/migration/`: version 1 behaviour and the history of its React migration. Reference for wording
   and existing UX, no longer binding. No parity requirement with version 1.
 - `docs/v2/notes-discussion-florian.md`: raw notes behind the design.

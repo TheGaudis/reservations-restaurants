@@ -1,0 +1,153 @@
+# Version 2: plan and tracking
+
+What to build is in `design.md`. This file says in what order, and tracks where we are.
+
+## How to use this file
+
+Starting a session with no context:
+
+1. Read `CLAUDE.md`, `design.md`, then this file.
+2. Find the first unchecked step. Check the log at the bottom for anything left half-done.
+3. Do the steps in order. One step is one commit on top of `v2`; tick its box in the same commit.
+4. At a **Checkpoint**, stop. Tell Quentin what to try and how, and wait for his go-ahead before the next phase.
+5. A step that turns out wrong or too big: fix the plan in the same commit and say so. A decision that changes the
+   design goes into `design.md` too.
+6. Add a line to the log when something would surprise the next session: a deviation, a blocker, a version pinned
+   for a reason.
+
+`pnpm check:fast` passes before every commit, `pnpm check` before every checkpoint.
+
+## Needed from Quentin
+
+None of these blocks phase 1. Each names the phase that needs it.
+
+- [ ] Convex project created in the EU region, dev deployment access for sessions (phase 3 at the latest; before that,
+      sessions use a local backend)
+- [ ] Resend account and sender domain (phase 3, for real emails; tests never send)
+- [ ] Florian's answers on design § 3, at least points 1, 2, 7 before phase 4 and points 3 to 6 before phase 6
+- [ ] Print layouts wanted for each restaurant (phase 5)
+- [ ] Reminder timing: day before or morning (phase 8)
+- [ ] Retention of personal data (phase 10)
+- [ ] An export of the Sheets data to develop the import against (phase 9)
+
+Packages this plan adds, to approve once: `convex`, `@convex-dev/auth` and its peer `@auth/core`,
+`@convex-dev/react-query`, `convex-test`, `resend` (or Convex's Resend component), a web push library for Convex
+actions, `vite-plugin-pwa`. Exact versions chosen when each is added and noted in the log.
+
+## Phase 1: backend foundation
+
+Goal: the schema and the rules of design § 2 and § 7 exist and are tested, with no UI.
+
+- [ ] Add Convex; local backend for dev and tests; `convex/` folder; scripts and their documentation in `CLAUDE.md`;
+      lint, `tsc` and knip cover `convex/`
+- [ ] Schema of design § 2
+- [ ] Access helper (`requireUser`, `requireStaff`, `requireAdmin`) and its tests
+- [ ] Seed: the two restaurants with their allowed modes and default prices
+- [ ] Public queries: restaurants, upcoming services, one service with its items and counters; a test proves no
+      booking field leaks
+- [ ] Vitest project for `convex-test`, wired into `pnpm check:fast` and CI
+
+**Checkpoint 1.** Quentin reviews the schema as code and the test list.
+
+## Phase 2: new app shell
+
+Goal: the v1 app is gone, an empty v2 app talks to Convex.
+
+- [ ] Remove v1: `src/api/`, `src/mocks/`, `src/queries/`, `src/mutations/`, `src/session/`, `src/background/`
+      (keep the clock if still useful), v1 routes and features, early-fetch in `index.html` and `vite.config.ts`,
+      `e2e/regression/`, `e2e/smoke-production.spec.ts`, msw, zustand if nothing uses it. `Code.gs` and `docs/spec/`
+      stay until the switch.
+- [ ] Convex client and TanStack Query adapter in `main.tsx`
+- [ ] Route skeleton of design § 9 with placeholder pages; `/staff` guarded by role
+- [ ] Home page lists upcoming services from the seeded backend (read-only)
+- [ ] E2E: Playwright against the local backend, one smoke flow; CI updated
+
+**Checkpoint 2.** Quentin runs `pnpm dev` and sees the seeded services.
+
+## Phase 3: accounts
+
+- [ ] Convex Auth: password and email code; address verified before booking; school domains only (design § 6);
+      domain list in backend configuration
+- [ ] Email sending through Resend, replaced by a recorder in tests and local dev
+- [ ] Sign-up, sign-in, sign-out, password reset screens
+- [ ] `/me`: profile (name, class)
+- [ ] Tests: refused domain, unverified account cannot book, role checks with real identities
+
+**Checkpoint 3.** Quentin signs up on the dev deployment with a real address and promotes himself in the dashboard.
+
+## Phase 4: `menu` mode, end to end
+
+Goal: the restaurant pédagogique works for a user and, minimally, for staff.
+
+- [ ] Staff: open a day in `menu` mode (date, menu, theme, capacity, cutoff prefilled at 10:00, prices copied)
+- [ ] Service page: menu, prices, remaining seats, live
+- [ ] Booking mutation: counts per person type, total, capacity in the same transaction, one active booking per user
+      per service, cutoff; tests including concurrent bookings
+- [ ] Booking page, also editing; cancel
+- [ ] `/me`: my upcoming and past bookings
+- [ ] Home: own bookings marked, restaurant filter
+
+**Checkpoint 4.** Quentin books, edits and cancels as a user, on a phone. Good moment to show Florian.
+
+## Phase 5: staff area
+
+- [ ] `/staff` dashboard: upcoming services with fill level
+- [ ] Service screen: bookings list, edit the service, change the cutoff
+- [ ] Add a booking by hand (free text or an account), edit and cancel any booking, after the cutoff too
+- [ ] Cancel a service with confirmation and count of affected bookings
+- [ ] Print layout for `menu` mode; PDF test
+
+**Checkpoint 5.** Quentin runs a full day as staff. Second moment to show Florian.
+
+## Phase 6: `items` mode
+
+- [ ] Staff: open a day in `items` mode; manage items (name, price, stock, order) and their option groups
+- [ ] Service page for items with remaining stock
+- [ ] Booking mutation for lines and selections: stock per item in the same transaction, unit price copied; tests
+- [ ] Booking page for items with options; edit, cancel
+- [ ] Staff bookings list, by-hand entry and print layout for `items` mode (per item totals for the kitchen)
+
+**Checkpoint 6.** Quentin orders several items with options and prints the list.
+
+## Phase 7: admin
+
+- [ ] `/staff/users`: list, search, change role; last admin protected
+- [ ] `/staff/restaurants`: name, description, default prices
+
+**Checkpoint 7.** Folded into checkpoint 8 unless something looks off.
+
+## Phase 8: notifications
+
+- [ ] Emails: booking confirmed, booking changed or cancelled by staff, service cancelled
+- [ ] Reminder before the service (scheduled function)
+- [ ] New day opened, opt-in in `/me`
+- [ ] Installable site (manifest, service worker, icons) and the screen explaining installation on iPhone
+- [ ] Web push: subscription stored per device, sent alongside or instead of email, dead subscriptions removed
+
+**Checkpoint 8.** Quentin installs the site on an iPhone and an Android phone and receives each notification type.
+
+## Phase 9: import
+
+- [ ] Import script from a Sheets export into the dev deployment, following design § 5; rerunnable; dry-run mode
+      that reports counts and rows it could not place
+- [ ] Screens accept imported shapes (no breakdown, no price, voucher, legacy dine-in/takeaway)
+- [ ] First login attaches imported bookings by verified address; test
+
+**Checkpoint 9.** Quentin runs the dry run on real data and reviews the report.
+
+## Phase 10: launch
+
+- [ ] Retention rule implemented once decided; account deletion
+- [ ] Accessibility pass (axe) and a pass on a small phone
+- [ ] README rewritten for v2; `docs/spec/`, `docs/migration/`, `Code.gs` removed; this folder trimmed to what is
+      still true
+- [ ] CI deploys the Convex backend and the site together from `main`
+- [ ] Switch procedure and rollback written; rehearsal on a copy
+
+**Checkpoint 10.** Quentin does the switch during a school break: production import, `v2` becomes `main`.
+
+## Log
+
+Newest first. Date, what, why.
+
+- 2026-11-24: plan written. Design decisions so far in `design.md`; § 3 still provisional.
