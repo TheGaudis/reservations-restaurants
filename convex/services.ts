@@ -1,8 +1,9 @@
-import { v, type Infer } from "convex/values";
+import { ConvexError, v, type Infer } from "convex/values";
 
+import { parisDate, parisInstant } from "../src/domain/paris.ts";
 import type { Doc } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
-import { publicQuery } from "./functions.ts";
+import { publicQuery, staffMutation } from "./functions.ts";
 import { optionGroup, prices } from "./schema.ts";
 
 // What anyone may read of a service: no `openedBy`, no `openedByName`, nothing from `bookings`. The `returns`
@@ -136,5 +137,111 @@ export const get = publicQuery({
       )
       .unique();
     return service === null ? null : await publicView(ctx, restaurant, service);
+  },
+});
+
+const MENU_MAX_LENGTH = 600;
+const SHORT_TEXT_MAX_LENGTH = 200;
+const CAPACITY_MAX = 500;
+/** Paris hour at which a service stops taking bookings from users, unless staff chose another instant. */
+const DEFAULT_CUTOFF_HOUR = 10;
+
+/** Data of the `ConvexError` a refused opening throws; the form shows a sentence per `code`. */
+export type OpenServiceError = {
+  code:
+    | "restaurantNotFound"
+    | "modeNotAllowed"
+    | "invalidDate"
+    | "pastDate"
+    | "alreadyOpen"
+    | "menuRequired"
+    | "textTooLong"
+    | "invalidCapacity"
+    | "invalidCutoff";
+};
+
+function refuseOpening(code: OpenServiceError["code"]): never {
+  throw new ConvexError<OpenServiceError>({ code });
+}
+
+/** Noon in Paris on `date`, or `null` when `date` is not a calendar day written `YYYY-MM-DD`. */
+function middayOf(date: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) return null;
+  const midday = parisInstant(date, 12);
+  // « 2026-02-31 » rolls over to March.
+  return parisDate(midday) === date ? midday : null;
+}
+
+/**
+ * Opens a day of a restaurant in `menu` mode: one menu, a number of seats, and the restaurant's prices copied as
+ * they are today. One service per restaurant and day; cancelled ones count, a cancelled day is not reopened here.
+ */
+export const openMenu = staffMutation({
+  args: {
+    restaurant: v.string(),
+    date: v.string(),
+    menu: v.string(),
+    theme: v.string(),
+    note: v.string(),
+    capacity: v.number(),
+    /** Instant after which users can no longer book, edit or cancel. Unset: 10:00 in Paris on the day. */
+    closesAt: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const restaurant = await ctx.db
+      .query("restaurants")
+      .withIndex("by_slug", (q) => q.eq("slug", args.restaurant))
+      .unique();
+    if (restaurant === null) refuseOpening("restaurantNotFound");
+    if (!restaurant.allowedModes.includes("menu")) refuseOpening("modeNotAllowed");
+
+    const midday = middayOf(args.date);
+    if (midday === null) refuseOpening("invalidDate");
+    if (args.date < parisDate(Date.now())) refuseOpening("pastDate");
+
+    const menu = args.menu.trim();
+    const theme = args.theme.trim();
+    const note = args.note.trim();
+    if (menu === "") refuseOpening("menuRequired");
+    if (
+      menu.length > MENU_MAX_LENGTH ||
+      theme.length > SHORT_TEXT_MAX_LENGTH ||
+      note.length > SHORT_TEXT_MAX_LENGTH
+    ) {
+      refuseOpening("textTooLong");
+    }
+    if (!Number.isInteger(args.capacity) || args.capacity < 1 || args.capacity > CAPACITY_MAX) {
+      refuseOpening("invalidCapacity");
+    }
+
+    const closesAt = args.closesAt ?? parisInstant(args.date, DEFAULT_CUTOFF_HOUR);
+    // A cutoff belongs to the day of the service or to the days before it.
+    if (!Number.isFinite(closesAt) || parisDate(closesAt) > args.date)
+      refuseOpening("invalidCutoff");
+
+    const existing = await ctx.db
+      .query("services")
+      .withIndex("by_restaurant_date", (q) =>
+        q.eq("restaurantId", restaurant._id).eq("date", args.date),
+      )
+      .first();
+    if (existing !== null) refuseOpening("alreadyOpen");
+
+    return await ctx.db.insert("services", {
+      restaurantId: restaurant._id,
+      date: args.date,
+      theme,
+      note,
+      openedBy: ctx.user._id,
+      closesAt,
+      status: "open",
+      detail: {
+        mode: "menu",
+        menu,
+        capacity: args.capacity,
+        seatsBooked: 0,
+        prices: restaurant.defaultPrices,
+      },
+    });
   },
 });

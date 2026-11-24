@@ -117,7 +117,7 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 - [ ] Staff: open a day in `menu` mode (date, menu, theme, capacity, cutoff prefilled at 10:00, prices copied)
 - [ ] Service page: menu, prices, remaining seats, live (v1: `src/domain/gauge.ts` for the fill thresholds,
       `src/features/calendar/` and `src/features/r1/` for layout and wording)
-- [ ] Booking mutation: counts per person type, total, capacity in the same transaction, one active booking per user
+- [x] Booking mutation: counts per person type, total, capacity in the same transaction, one active booking per user
       per service, cutoff; tests including concurrent bookings
 - [ ] Booking page, also editing; cancel (v1: `src/features/booking/` and `src/domain/validation.ts` for field rules
       and wording, `src/domain/pricing.ts` for the total)
@@ -186,6 +186,11 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-25: Quentin on seeing the running app: the v1 look must come back. Decision « old look, new routes »:
+  the v1 visual identity (header with logo, footer, day cards, calendars, form layout, read from `v1-react`) on the
+  routes of design § 9, done before the phase 4 screens. Phase 2 had deleted the v1 screens as its step said and
+  left bare placeholders. Phase 4 backend written meanwhile: `services.openMenu`, `bookings.book`, `update`,
+  `cancel`, `mine`. A refusal is a `ConvexError` with a `code` the forms translate.
 - 2026-11-24: phase 3 done. The account screens use the hooks of Convex Auth; their forms take an `onSubmit` and
   are plain components. Route tests run under `StaticSession` (no Convex Auth), so the sign-in pages themselves are
   only covered by `e2e/account.spec.ts`, which reads the emailed link from `devOutbox` with `convex run`.

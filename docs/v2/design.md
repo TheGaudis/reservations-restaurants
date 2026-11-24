@@ -234,7 +234,8 @@ Details:
   rewritten for the new model wherever that is simpler. The old spec (`docs/spec/`), the parity scenarios and the
   Apps Script-era rules of `CLAUDE.md` (local copy, etag, staff password in memory, `requestId`) stop being binding;
   `CLAUDE.md` needs a rewrite when v2 work starts.
-- The UI is open for redesign. The current "mode collègue" (one page with panels toggled by search params, inherited
+- The look stays: the v1 visual identity (header with the logo, footer, restaurant colours, day cards, calendars,
+  form layout) carries over to the v2 screens. What changes is the structure. The "mode collègue" (one page with panels toggled by search params, inherited
   from the vanilla JS site) goes away: staff and admin features become real routes and screens.
 - Data: Convex through its TanStack Query adapter.
 - Email (sign-in codes, notifications): Resend. Needs a sender domain.
