@@ -1,12 +1,15 @@
 // Calendar arithmetic on ISO days (`YYYY-MM-DD`), computed in UTC so that the device's time zone and the
-// daylight saving changes never shift a day (PLAN § 3.7). Adapted from AppResaAristide `src/lib/dates.ts`.
+// daylight saving changes never shift a day.
 
-import type { IsoDate } from "@/domain/types";
+import type { IsoDate } from "@/domain/paris";
 
 const DAY_MS = 24 * 3600 * 1000;
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/u;
 
-/** One square of a calendar grid (05 § 2.1). */
+/** Period a calendar shows. */
+export type CalendarView = "semaine" | "mois";
+
+/** One square of a calendar grid. */
 export interface CalendarCell {
   iso: IsoDate;
   /** Day of the month, shown in the square. */
@@ -39,7 +42,7 @@ export function dayOfMonth(iso: IsoDate): number {
   return new Date(utcTime(iso)).getUTCDate();
 }
 
-/** Monday of the week of `iso`: weeks start on Monday, Sunday belongs to the week before (05 § 2.1). */
+/** Monday of the week of `iso`: weeks start on Monday, Sunday belongs to the week before. */
 export function mondayOf(iso: IsoDate): IsoDate {
   const weekday = (new Date(utcTime(iso)).getUTCDay() + 6) % 7; // Monday = 0
   return addDays(iso, -weekday);
@@ -49,7 +52,7 @@ export function firstOfMonth(iso: IsoDate): IsoDate {
   return `${iso.slice(0, 7)}-01`;
 }
 
-/** Same day `months` months later, clamped to the last day of that month (Page ↑ / ↓, a-23, E-07). */
+/** Same day `months` months later, clamped to the last day of that month (Page ↑ / ↓). */
 export function addMonthsClamped(iso: IsoDate, months: number): IsoDate {
   const date = new Date(utcTime(iso));
   const first = Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, 1);
@@ -74,18 +77,18 @@ function cells(start: IsoDate, count: number, month: string | null): CalendarCel
   });
 }
 
-/** The 7 days, Monday to Sunday, of the week of `anchor` (05 § 2.1). */
+/** The 7 days, Monday to Sunday, of the week of `anchor`. */
 export function weekCells(anchor: IsoDate): CalendarCell[] {
   return cells(mondayOf(anchor), 7, null);
 }
 
-/** 42 days (6 full weeks) from the Monday of the week of the 1st of the month of `anchor` (05 § 2.1). */
+/** 42 days (6 full weeks) from the Monday of the week of the 1st of the month of `anchor`. */
 export function monthCells(anchor: IsoDate): CalendarCell[] {
   return cells(mondayOf(firstOfMonth(anchor)), 42, anchor.slice(0, 7));
 }
 
 /**
- * Day reached by a key from `iso` (`keyTargetIso`, 05 § 3.2), shared by the calendar and the date picker:
+ * Day reached by a key from `iso`, shared by the calendar and the date picker:
  * ← → one day, ↑ ↓ one week, Home / End Monday / Sunday, Page ↑ / ↓ same day of the previous or next month,
  * clamped to its last day (a-23). Null for any other key.
  */

@@ -1,12 +1,7 @@
 import addonA11y from "@storybook/addon-a11y";
 import { definePreview } from "@storybook/react-vite";
 import { QueryClient } from "@tanstack/react-query";
-import { http, passthrough } from "msw";
-import addonMsw from "msw-storybook-addon";
-import { setupWorker } from "msw/browser";
 
-import { createFakeAppsScript } from "@/mocks/apps-script";
-import { createQueryClient } from "@/queries/client";
 import { TestProviders } from "@/test/providers";
 import type { Accent } from "@/test/providers";
 
@@ -20,19 +15,11 @@ function accentOf(value: unknown): Accent | undefined {
 
 function queryClientOf(value: unknown): QueryClient {
   if (value instanceof QueryClient) return value;
-  throw new TypeError("Le loader de .storybook/preview.tsx n'a pas créé de QueryClient.");
-}
-
-// Strict mode: requests to Storybook or Vite pass through, the fake script answers the Apps Script URL,
-// any other request gets an error response and never reaches the network.
-async function startStrictWorker() {
-  const worker = setupWorker(http.all(`${location.origin}/*`, () => passthrough()));
-  await worker.start({ quiet: true, onUnhandledFrame: "error" });
-  return worker;
+  throw new TypeError("The loader of .storybook/preview.tsx created no QueryClient.");
 }
 
 export default definePreview({
-  addons: [addonA11y(), addonMsw(startStrictWorker)],
+  addons: [addonA11y()],
   // Every story is a test of the `storybook` Vitest project: an axe violation fails it.
   parameters: { a11y: { test: "error" } },
   globalTypes: {
@@ -42,7 +29,7 @@ export default definePreview({
         title: "Accent",
         dynamicTitle: true,
         items: [
-          { value: "none", title: "Bleu (en-tête, panneaux du haut)" },
+          { value: "none", title: "Bleu" },
           { value: "r1", title: "R1 (vert)" },
           { value: "r2", title: "R2 (magenta)" },
         ],
@@ -51,13 +38,8 @@ export default definePreview({
   },
   // A story sets its accent with `globals: { accent: "r1" }`.
   initialGlobals: { accent: "none" },
-  // A fresh fake script per story; a story that needs `hold`, `failNext` or a seed adds its own instance in its
-  // `beforeEach`: msw tries the handlers added last first.
   // A new QueryClient per story; a play function reads it as `loaded.queryClient`.
-  loaders: [() => ({ queryClient: createQueryClient() })],
-  beforeEach: ({ msw }) => {
-    msw.use(...createFakeAppsScript().handlers);
-  },
+  loaders: [() => ({ queryClient: new QueryClient() })],
   decorators: [
     (Story, { globals, loaded }) => (
       <TestProviders

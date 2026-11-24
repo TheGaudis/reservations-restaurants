@@ -2,11 +2,13 @@ import { useRef, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
-import { CONFIRM_WINDOW_MS } from "@/domain/constants";
 import { Button } from "@/ui/button/Button";
 import type { ButtonSize } from "@/ui/button/Button";
 
 import styles from "@/ui/button/ConfirmButton.module.css";
+
+/** The second click is accepted during this window, in milliseconds. */
+const CONFIRM_WINDOW_MS = 4000;
 
 const labelMessage = defineMessage({
   id: "ui.confirm.label",

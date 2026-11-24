@@ -26,7 +26,7 @@ updates:
       types:
         patterns: ["@types/*"]
       storybook:
-        patterns: ["storybook", "@storybook/*", "msw-storybook-addon"]
+        patterns: ["storybook", "@storybook/*"]
       formatjs:
         patterns: ["@formatjs/*", "react-intl"]
       oxc:

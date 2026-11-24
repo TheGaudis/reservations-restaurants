@@ -17,7 +17,7 @@ import { TODAY } from "@/test/clock";
 
 // The days around 29 March and 25 October 2026 (daylight saving changes in Paris) must not shift.
 
-describe("day arithmetic (PLAN § 3.7)", () => {
+describe("day arithmetic", () => {
   it.each([
     [TODAY, 1, "2026-10-06"],
     [TODAY, -5, "2026-09-30"],
@@ -38,7 +38,7 @@ describe("day arithmetic (PLAN § 3.7)", () => {
     ["2026-03-29", "2026-03-23"],
     ["2026-10-25", "2026-10-19"],
     ["2027-01-03", "2026-12-28"],
-  ])("the week of %s starts on Monday %s (05 § 2.1)", (iso, monday) => {
+  ])("the week of %s starts on Monday %s", (iso, monday) => {
     expect(mondayOf(iso)).toBe(monday);
   });
 
@@ -76,7 +76,7 @@ describe("day arithmetic (PLAN § 3.7)", () => {
   });
 });
 
-describe("calendar cells (05 § 2.1)", () => {
+describe("calendar cells", () => {
   it.each([
     [TODAY, "2026-10-05", "2026-10-11"],
     ["2026-10-01", "2026-09-28", "2026-10-04"],
@@ -109,7 +109,7 @@ describe("calendar cells (05 § 2.1)", () => {
     for (const [i, cell] of month.entries()) expect(cell.iso).toBe(addDays(first, i));
   });
 
-  it("marks the days of the neighbouring months as outside the month (05 § 2.5)", () => {
+  it("marks the days of the neighbouring months as outside the month", () => {
     const month = monthCells("2026-10-01");
     expect(month.slice(0, 4).map((cell) => [cell.day, cell.inMonth])).toStrictEqual([
       [28, false],
@@ -120,7 +120,7 @@ describe("calendar cells (05 § 2.1)", () => {
   });
 });
 
-describe("keyboard target (05 § 3.2)", () => {
+describe("keyboard target", () => {
   it.each([
     ["ArrowLeft", TODAY, "2026-10-04"],
     ["ArrowRight", TODAY, "2026-10-06"],
@@ -138,7 +138,7 @@ describe("keyboard target (05 § 3.2)", () => {
     ["PageDown", "2026-12-15", "2027-01-15"],
     ["ArrowRight", "2026-10-25", "2026-10-26"],
     ["ArrowDown", "2026-03-25", "2026-04-01"],
-    // Sunday, year end, both clock changes of 2026, leap day (05 § 3.2); a month end the target month lacks: E-07.
+    // Sunday, year end, both clock changes of 2026, leap day; a month end the target month lacks.
     ["Home", "2026-10-04", "2026-09-28"],
     ["End", "2026-10-04", "2026-10-04"],
     ["ArrowLeft", "2027-01-01", "2026-12-31"],

@@ -10,6 +10,7 @@ Starting a session with no context:
 2. Find the first unchecked step. Check the log at the bottom for anything left half-done.
 3. Do the steps in order. One step is one commit on top of `v2`; tick its box in the same commit.
 4. At a **Checkpoint**, stop. Tell Quentin what to try and how, and wait for his go-ahead before the next phase.
+   Once he approves, move the `v2` bookmark to the last commit he reviewed.
 5. A step that turns out wrong or too big: fix the plan in the same commit and say so. A decision that changes the
    design goes into `design.md` too.
 6. Add a line to the log when something would surprise the next session: a deviation, a blocker, a version pinned
@@ -82,7 +83,7 @@ Goal: the schema and the rules of design § 2 and § 7 exist and are tested, wit
 
 Goal: the v1 app is gone, an empty v2 app talks to Convex.
 
-- [ ] Delete v1 (no `legacy/` copy): `src/api/`, `src/mocks/`, `src/queries/`, `src/mutations/`, `src/session/`,
+- [x] Delete v1 (no `legacy/` copy): `src/api/`, `src/mocks/`, `src/queries/`, `src/mutations/`, `src/session/`,
       `src/background/` (keep the clock if still useful), v1 routes and features, `src/domain/` except what v2 reuses
       (`paris.ts`, date helpers), early-fetch in `index.html` and `vite.config.ts`, `e2e/regression/`,
       `e2e/smoke-production.spec.ts`, msw, zustand if nothing uses it, their env files and scripts. Keep toolchain,
@@ -185,6 +186,11 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-24: v1 deleted; the tests went from 1546 to 422. An empty shell (root route, placeholder home, not-found)
+  keeps every check passing. Removed packages: `msw`, `@msw/playwright`, `msw-storybook-addon`, `zustand`.
+  `valibot` and `@axe-core/playwright` are unused until the routes and the E2E flows need them (knip ignores them).
+  `formatEuros` still takes euros: it moves to cents with the first screen that shows a price. Convex Auth will be
+  version 2 (Quentin's choice): design § 6 changes with phase 3.
 - 2026-11-24: phase 1 done. Seed and public queries share a commit: the seed tests read through the queries.
   `src/domain/paris.ts` is imported by `convex/` with a relative path and must stay free of imports. Restaurant slugs
   are `pedagogique` and `aristide`; the seeded descriptions and prices (4,95 €, 6,10 €, 9,90 €) come from v1 test

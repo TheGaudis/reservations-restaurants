@@ -45,7 +45,7 @@ describe("CalendarGrid: keyboard", () => {
     async ({ view, from, key, to, period }) => {
       const onSelect = vi.fn();
       const { screen } = await renderWithProviders(
-        <CalendarDemo today={TODAY} search={{ r1: from, r1vue: view }} onSelect={onSelect} />,
+        <CalendarDemo today={TODAY} selected={from} view={view} onSelect={onSelect} />,
       );
       selectedButton(screen).element().focus();
       await userEvent.keyboard(key);

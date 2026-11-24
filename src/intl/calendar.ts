@@ -3,7 +3,7 @@ import { defineMessage } from "react-intl";
 import type { MessageDescriptor } from "react-intl";
 
 import type { CapacityClass } from "@/domain/capacity";
-import type { IsoDate } from "@/domain/types";
+import type { IsoDate } from "@/domain/paris";
 import { formatLongDate } from "@/intl/dates";
 import { intl } from "@/intl/intl";
 

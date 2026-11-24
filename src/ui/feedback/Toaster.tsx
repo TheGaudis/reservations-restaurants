@@ -2,11 +2,13 @@ import { Toast } from "@base-ui/react/toast";
 import type { RefObject } from "react";
 import { defineMessage, useIntl } from "react-intl";
 
-import { TOAST_DURATION_MS } from "@/domain/constants";
 import { toastManager } from "@/ui/feedback/toast";
 import { CheckIcon, PriorityHighIcon } from "@/ui/icons";
 
 import styles from "@/ui/feedback/Toaster.module.css";
+
+/** Display time of a toast, in milliseconds. */
+const TOAST_DURATION_MS = 3500;
 
 const viewportMessage = defineMessage({
   id: "ui.toast.viewport",

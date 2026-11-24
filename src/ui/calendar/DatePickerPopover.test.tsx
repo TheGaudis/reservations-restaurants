@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
-import type { IsoDate } from "@/domain/types";
+import type { IsoDate } from "@/domain/paris";
 import { TODAY } from "@/test/clock";
 import { renderWithProviders } from "@/test/render";
 import { DatePickerPopover } from "@/ui/calendar/DatePickerPopover";

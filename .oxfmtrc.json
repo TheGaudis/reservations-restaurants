@@ -29,7 +29,6 @@
     "docs/**",
     ".claude/**",
     "translations/**",
-    "public/mockServiceWorker.js",
     "src/routeTree.gen.ts",
     "convex/_generated/**",
     "dist/**",

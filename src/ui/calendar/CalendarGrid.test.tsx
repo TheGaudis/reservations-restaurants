@@ -5,7 +5,7 @@ import { CalendarDemo } from "@/test/calendar-demo";
 import { TODAY } from "@/test/clock";
 import { renderWithProviders } from "@/test/render";
 
-// Service days of R1 around Monday 5 October 2026.
+// Service days around Monday 5 October 2026.
 const STATUSES = {
   "2026-10-01": "available",
   "2026-10-05": "available",
@@ -40,11 +40,11 @@ describe("CalendarGrid: structure", () => {
   it("names each day, with « 1er » and the 10:00 cut-off", async () => {
     const { screen } = await renderWithProviders(
       <CalendarDemo
-        restaurant="r2"
+        accent="r2"
         today={TODAY}
         statuses={STATUSES}
         closedDays={["2026-10-01", TODAY]}
-        search={{ r2vue: "mois" }}
+        view="mois"
       />,
     );
     const names = grid(screen)
@@ -62,7 +62,7 @@ describe("CalendarGrid: structure", () => {
 
   it("marks today with aria-current=date, on the button (never aria-current=page)", async () => {
     const { screen } = await renderWithProviders(
-      <CalendarDemo today={TODAY} search={{ r1: "2026-10-07" }} />,
+      <CalendarDemo today={TODAY} selected="2026-10-07" />,
     );
     const today = grid(screen).getByRole("button", { name: /^lundi 5 octobre 2026,/u });
     await expect.element(today).toHaveAttribute("aria-current", "date");
@@ -109,9 +109,7 @@ describe("CalendarGrid: mouse", () => {
   });
 
   it("selects a day of the next month without leaving the month shown", async () => {
-    const { screen } = await renderWithProviders(
-      <CalendarDemo today={TODAY} search={{ r1vue: "mois" }} />,
-    );
+    const { screen } = await renderWithProviders(<CalendarDemo today={TODAY} view="mois" />);
     await userEvent.click(grid(screen).getByRole("button", { name: /^dimanche 1er novembre/u }));
     await expect.element(grid(screen)).toHaveAccessibleName("Octobre 2026");
     await expect

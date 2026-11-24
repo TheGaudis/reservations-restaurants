@@ -58,11 +58,11 @@
     // Règles des catégories retenues qui contredisent le projet.
     "react/react-in-jsx-scope": "off", // runtime JSX automatique
     "no-await-in-loop": "off", // envois un par un voulus et gestes successifs des E2E
-    "no-underscore-dangle": "off", // champs du script (`_bookingResult`) et `__EARLY_FETCH__`
+    "no-underscore-dangle": "off", // `_generated`, `_id`, `_creationTime` de Convex
     "import/no-unassigned-import": "off", // feuilles de style et `setupFiles` importés pour leur effet
     "unicorn/consistent-function-scoping": "off", // aides locales des tests, près de leur cas
     "vitest/require-mock-type-parameters": "off", // `tsc` infère le type des `vi.fn()`
-    "vitest/require-to-throw-message": "off" // `toThrow(ServiceError)` nomme déjà l'erreur
+    "vitest/require-to-throw-message": "off" // `toThrow(RangeError)` nomme déjà l'erreur
   },
   "overrides": [
     {
@@ -157,12 +157,6 @@
       "rules": { "import/no-nodejs-modules": "off" }
     },
     {
-      // Cases « N° table » et « Chef de rang » de la liste R1, laissées vides pour être remplies à la main.
-      // Un <td> d'un <table> sans rôle a le rôle `cell` : ce n'est pas une commande à étiqueter.
-      "files": ["src/features/print/PrintListR1.tsx"],
-      "rules": { "jsx-a11y/control-has-associated-label": ["error", { "ignoreElements": ["td"] }] }
-    },
-    {
       // Grille du calendrier : <table role="grid"> du motif « Date Picker Dialog » de l'APG.
       "files": ["src/ui/calendar/*.tsx"],
       "rules": {
@@ -170,14 +164,6 @@
           "error",
           { "table": ["grid"], "td": ["gridcell"] }
         ]
-      }
-    },
-    {
-      // Easter egg du logo : cinq clics de souris sur une image, sans équivalent clavier, comme l'ancien site.
-      "files": ["src/features/page/Header.tsx"],
-      "rules": {
-        "jsx-a11y/click-events-have-key-events": "off",
-        "jsx-a11y/no-noninteractive-element-interactions": "off"
       }
     },
     {
@@ -191,7 +177,6 @@
     "docs/**",
     ".claude/**",
     "translations/**",
-    "public/mockServiceWorker.js",
     "src/routeTree.gen.ts",
     "convex/_generated/**",
     "dist/**",

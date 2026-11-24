@@ -3,7 +3,7 @@ import type { KeyboardEvent } from "react";
 
 import type { CapacityClass } from "@/domain/capacity";
 import { addDays, keyTargetIso, utcTime } from "@/domain/dates";
-import type { IsoDate } from "@/domain/types";
+import type { IsoDate } from "@/domain/paris";
 import { intl } from "@/intl/intl";
 
 import styles from "@/ui/calendar/CalendarGrid.module.css";

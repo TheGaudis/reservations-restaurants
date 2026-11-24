@@ -1,6 +1,5 @@
 /// <reference types="node" />
-// Network isolation of the Node tests (R-33), second barrier: `listenFakeScript` already answers `fetch` in memory;
-// this guard refuses any other outbound socket except localhost, so no test can reach the real Apps Script.
+// Network isolation of the Node tests: any outbound socket except localhost is refused.
 import net from "node:net";
 
 type Connect = (this: net.Socket, ...args: unknown[]) => net.Socket;
@@ -30,7 +29,7 @@ function guardedConnect(this: net.Socket, ...args: unknown[]): net.Socket {
   const host = targetHost(args);
   if (host === undefined || LOCAL_HOSTS.has(host)) return realConnect.apply(this, args);
   process.nextTick(() => {
-    this.destroy(new Error(`R-33: outbound connection to ${host} refused in tests`));
+    this.destroy(new Error(`outbound connection to ${host} refused in tests`));
   });
   return this;
 }

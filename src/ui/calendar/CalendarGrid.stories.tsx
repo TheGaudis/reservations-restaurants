@@ -1,5 +1,5 @@
 import type { CapacityClass } from "@/domain/capacity";
-import type { IsoDate } from "@/domain/types";
+import type { IsoDate } from "@/domain/paris";
 import { CalendarDemo } from "@/test/calendar-demo";
 import { TODAY } from "@/test/clock";
 
@@ -18,7 +18,7 @@ const STATUSES: Readonly<Record<IsoDate, CapacityClass>> = {
 const meta = preview.meta({
   component: CalendarDemo,
   args: {
-    restaurant: "r1" as const,
+    accent: "r1" as const,
     today: TODAY,
     statuses: STATUSES,
   },
@@ -30,28 +30,28 @@ export const Week = meta.story();
 
 /** Month view: 42 squares, the days of September and November dimmed. */
 export const Month = meta.story({
-  args: { search: { r1vue: "mois" } },
+  args: { view: "mois" as const },
 });
 
 /**
  * The selected day is outside the week shown (after ›): no selected cell, Tab stop on the Monday.
  */
 export const SelectedDayOutsidePeriod = meta.story({
-  args: { search: { r1: "2026-10-07", r1periode: "2026-10-19" } },
+  args: { selected: "2026-10-07", anchor: "2026-10-19" },
 });
 
 /** A day of the next month selected in the month view, which stays on October. */
 export const SelectedDayOfNextMonth = meta.story({
-  args: { search: { r1vue: "mois", r1: "2026-11-01", r1periode: "2026-10-01" } },
+  args: { view: "mois" as const, selected: "2026-11-01", anchor: "2026-10-01" },
 });
 
 /** The week before today: every day past, faded. */
 export const PastDays = meta.story({
-  args: { search: { r1periode: "2026-09-28" } },
+  args: { anchor: "2026-09-28" },
 });
 
 /** R2 after 10:00: today's orders are closed, magenta accent. */
 export const OrdersClosed = meta.story({
-  args: { restaurant: "r2" as const, closedDays: [TODAY] },
+  args: { accent: "r2" as const, closedDays: [TODAY] },
   globals: { accent: "r2" as const },
 });

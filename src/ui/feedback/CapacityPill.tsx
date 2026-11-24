@@ -6,7 +6,7 @@ import type { CapacityClass } from "@/domain/capacity";
 import styles from "@/ui/feedback/CapacityPill.module.css";
 
 export interface CapacityPillProps {
-  /** Share still free, 0 to 100 (`gaugePercent` of `domain/gauge.ts`). */
+  /** Share still free, 0 to 100. */
   percent: number;
   /** State from `capacityClass`: green, orange, red. */
   state: CapacityClass;

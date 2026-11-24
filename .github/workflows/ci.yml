@@ -90,7 +90,7 @@ jobs:
           cache: true
           require-lockfile: true
 
-      - run: pnpm build:e2e
+      - run: pnpm build
       - name: Route tree up to date (src/routeTree.gen.ts committed)
         run: git diff --exit-code src/routeTree.gen.ts
 
@@ -103,25 +103,14 @@ jobs:
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - run: pnpm exec playwright install --with-deps chromium
 
-      # react-only: PDF printing, accessibility; react: the whole regression suite.
       # retries: 1 comes from playwright.config.ts when CI is set.
-      - name: E2E (react-only, react)
-        run: pnpm test:e2e --project=react-only --project=react
+      - run: pnpm test:e2e
 
-      # Production build, as the deploy job will publish it. Without the repository variable the build
-      # still succeeds and the site shows the configuration banner.
-      - name: Repository variable VITE_APPS_SCRIPT_URL missing
-        if: vars.VITE_APPS_SCRIPT_URL == ''
-        run: echo "::warning::Repository variable VITE_APPS_SCRIPT_URL is not set, the build has no script URL"
+      # Production build, as the deploy job will publish it.
       - name: Production build
         run: pnpm build
         env:
           BASE_PATH: /reservations-restaurants/
-          VITE_APPS_SCRIPT_URL: ${{ vars.VITE_APPS_SCRIPT_URL }}
-      - name: No mock service worker in the build
-        run: |
-          test ! -e dist/mockServiceWorker.js
-          if grep -rl 'setupWorker\|mockServiceWorker' dist; then exit 1; fi
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

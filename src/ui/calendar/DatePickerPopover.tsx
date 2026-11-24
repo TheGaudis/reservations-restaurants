@@ -4,7 +4,7 @@ import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 import type { IntlShape } from "react-intl";
 
 import { addMonthsClamped, firstOfMonth, isSameMonth, monthCells } from "@/domain/dates";
-import type { IsoDate } from "@/domain/types";
+import type { IsoDate } from "@/domain/paris";
 import { formatLongDate, formatMonthLabel } from "@/intl/dates";
 import { CalendarGrid } from "@/ui/calendar/CalendarGrid";
 import type { CalendarDay } from "@/ui/calendar/CalendarGrid";

@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { expect, screen, userEvent, waitFor } from "storybook/test";
 
-import type { IsoDate } from "@/domain/types";
+import type { IsoDate } from "@/domain/paris";
 import { TODAY } from "@/test/clock";
 import { DatePickerPopover } from "@/ui/calendar/DatePickerPopover";
 

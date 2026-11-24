@@ -4,8 +4,6 @@ import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
-import { cssModules } from "./vite.config.ts";
-
 // No router plugin here: routes are tested with the committed routeTree.gen.ts.
 const executablePath = process.env["PLAYWRIGHT_CHROMIUM_EXECUTABLE"]; // cloud sessions: /opt/pw-browsers/chromium
 
@@ -28,11 +26,10 @@ const browserMode = (portOffset: number) => ({
 });
 
 // Directories whose tests need a DOM; a .tsx test runs in the browser wherever it lives.
-const BROWSER_DIRS = "src/{background,ui,features,routes,mutations}/**";
+const BROWSER_DIRS = "src/{ui,routes}/**";
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
-  css: { modules: cssModules }, // class names of the static skeleton of index.html
   plugins: [react(), formatjs({ ast: true, preserveWhitespace: true })],
   // Prebundled up front: a cold Vite cache otherwise reloads the browser page in the middle of a run.
   // Base UI: the components wrapped in ui/.
@@ -41,10 +38,7 @@ export default defineConfig({
       "react-intl",
       "@tanstack/react-query",
       "@tanstack/react-form",
-      // Stories of the calendars and day cards run in a memory router (src/test/story-router.tsx).
       "@tanstack/react-router",
-      "valibot",
-      "msw/browser",
       "@base-ui/react/button",
       "@base-ui/react/checkbox",
       "@base-ui/react/collapsible",
@@ -94,7 +88,7 @@ export default defineConfig({
         },
       },
       // storybookTest replaces test.include with the stories of .storybook/main.ts: a project of its own, without
-      // setupFiles (msw runs through msw-storybook-addon in .storybook/preview.tsx).
+      // setupFiles.
       {
         extends: true,
         plugins: [storybookTest({ configDir: ".storybook" })],

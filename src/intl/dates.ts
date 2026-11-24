@@ -3,8 +3,8 @@
 import { defineMessage } from "react-intl";
 
 import { addDays, dayOfMonth, mondayOf, utcTime } from "@/domain/dates";
-import type { CalendarView } from "@/domain/navigation";
-import type { IsoDate } from "@/domain/types";
+import type { CalendarView } from "@/domain/dates";
+import type { IsoDate } from "@/domain/paris";
 import { intl } from "@/intl/intl";
 
 const longDateMessage = defineMessage<{
@@ -15,8 +15,7 @@ const longDateMessage = defineMessage<{
 }>({
   id: "common.date.long",
   defaultMessage: "{weekday} {day, selectordinal, one {#er} other {#}} {month} {year}",
-  description:
-    "date longue avec « 1er » comme les e-mails du script (« jeudi 1er octobre 2026 ») ; majuscule initiale par CSS",
+  description: "date longue avec « 1er » (« jeudi 1er octobre 2026 ») ; majuscule initiale par CSS",
 });
 
 const weekSameMonthMessage = defineMessage<{

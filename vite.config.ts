@@ -1,61 +1,16 @@
-import { basename } from "node:path";
-
 import formatjs from "@formatjs/unplugin/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
-import { defineConfig, runnerImport } from "vite";
-import type { CSSModulesOptions, Plugin } from "vite";
+import { defineConfig } from "vite";
 
 // GitHub Pages project site. Custom domain: BASE_PATH=/
 const base = process.env["BASE_PATH"] ?? "/reservations-restaurants/";
-
-/**
- * Class names of the CSS Modules: `Header-title` for `.title` of Header.module.css. The static skeleton of index.html
- * writes them by hand; the basenames of the *.module.css files are unique. Shared with vitest.config.ts.
- */
-export const cssModules: CSSModulesOptions = {
-  generateScopedName: (local, filename) => `${basename(filename, ".module.css")}-${local}`,
-};
-
-/**
- * Replaces `<!-- early-fetch -->` of index.html with the inline script `earlyFetchScript` of src/api/early-fetch.ts,
- * before the stylesheets. The module is evaluated by Vite with the env of the mode.
- */
-function earlyFetch(): Plugin {
-  let script = "";
-  return {
-    name: "early-fetch",
-    async configResolved(config) {
-      const define = Object.fromEntries(
-        Object.entries(config.env).map(([key, value]) => [
-          `import.meta.env.${key}`,
-          JSON.stringify(value),
-        ]),
-      );
-      const { module } = await runnerImport<typeof import("@/api/early-fetch")>(
-        "/src/api/early-fetch.ts",
-        {
-          mode: config.mode,
-          resolve: { tsconfigPaths: true },
-          define,
-          logLevel: "silent",
-        },
-      );
-      script = module.earlyFetchScript;
-    },
-    transformIndexHtml: {
-      order: "pre",
-      handler: (html) =>
-        html.replace("<!-- early-fetch -->", script === "" ? "" : `<script>${script}</script>`),
-    },
-  };
-}
 
 export default defineConfig(({ command }) => ({
   base, // the router reads it as import.meta.env.BASE_URL (src/router.tsx): never hard-code /reservations-restaurants
   resolve: {
     tsconfigPaths: true, // @/* alias from tsconfig
-    // Messages are precompiled to AST by @formatjs/unplugin: every build (production and build:e2e) drops the ICU parser (-7.4 kB gzip)
+    // Messages are precompiled to AST by @formatjs/unplugin: the build drops the ICU parser.
     alias:
       command === "build"
         ? {
@@ -63,7 +18,6 @@ export default defineConfig(({ command }) => ({
           }
         : {},
   },
-  css: { modules: cssModules },
   // Without it the dependency scan reads every HTML file in the tree (playwright-report/, storybook-static/).
   optimizeDeps: { entries: ["index.html"] },
   build: { sourcemap: true },
@@ -71,6 +25,5 @@ export default defineConfig(({ command }) => ({
     tanstackRouter({ target: "react", autoCodeSplitting: true }), // before react()
     react({ compiler: true }), // requires oxc-transform-react (experimental)
     formatjs({ ast: true, preserveWhitespace: true }), // defaultMessage kept (single locale), compiled to AST
-    earlyFetch(),
   ],
 }));

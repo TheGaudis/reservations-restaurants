@@ -1,58 +1,77 @@
 import { useId, useState } from "react";
 
 import type { CapacityClass } from "@/domain/capacity";
-import { monthCells, weekCells } from "@/domain/dates";
 import {
-  calendarAnchor,
-  calendarView,
-  clickDay,
-  goToToday,
-  selectDay,
-  selectedDay,
-  shiftPeriod,
-} from "@/domain/navigation";
-import type { CalendarSearchParams, CalendarView } from "@/domain/navigation";
-import type { IsoDate, Restaurant } from "@/domain/types";
+  addDays,
+  addMonthsClamped,
+  firstOfMonth,
+  isSameMonth,
+  isSameWeek,
+  monthCells,
+  weekCells,
+} from "@/domain/dates";
+import type { CalendarView } from "@/domain/dates";
+import type { IsoDate } from "@/domain/paris";
 import { calendarDayLabel } from "@/intl/calendar";
 import { formatPeriodLabel } from "@/intl/dates";
+import type { Accent } from "@/test/providers";
 import { Button } from "@/ui/button/Button";
 import { CalendarGrid } from "@/ui/calendar/CalendarGrid";
 import { CalendarHeader } from "@/ui/calendar/CalendarHeader";
 import { ViewToggle } from "@/ui/toggle/ViewToggle";
 
 export interface CalendarDemoProps {
-  restaurant?: Restaurant | undefined;
-  /** Search params at the start: `r1`, `r1vue`, `r1periode`… */
-  search?: CalendarSearchParams | undefined;
+  accent?: Accent | undefined;
   today: IsoDate;
+  /** View at the start; the week by default. */
+  view?: CalendarView | undefined;
+  /** Day selected at the start; today by default. */
+  selected?: IsoDate | undefined;
+  /** Anchor of the week or month shown at the start; the period of the selected day by default. */
+  anchor?: IsoDate | undefined;
   /** Gauge state of the service days; any other day has no service. */
   statuses?: Readonly<Record<IsoDate, CapacityClass>> | undefined;
-  /** R2 days whose orders are closed (today after 10:00). */
+  /** Days whose orders are closed. */
   closedDays?: readonly IsoDate[] | undefined;
   onSelect?: ((iso: IsoDate, details: { viaKeyboard: boolean }) => void) | undefined;
 }
 
-const NO_SEARCH: CalendarSearchParams = {};
+interface DemoState {
+  view: CalendarView;
+  selected: IsoDate;
+  /** Undefined: the period of the selected day. */
+  anchor: IsoDate | undefined;
+}
+
 const NO_STATUSES: Readonly<Record<IsoDate, CapacityClass>> = {};
 const NO_DAYS: readonly IsoDate[] = [];
 
+function isSamePeriod(a: IsoDate, b: IsoDate, view: CalendarView): boolean {
+  return view === "semaine" ? isSameWeek(a, b) : isSameMonth(a, b);
+}
+
 /**
- * A column calendar wired the way P4 (b) wires it, with the URL replaced by a local state: click = `clickDay`, keys =
- * `selectDay` (the view follows), ‹ › = `shiftPeriod`, « Aujourd'hui » = `goToToday`. Tests and stories only.
+ * A calendar with its header, driven by a local state. A click selects a day without changing the period shown, a
+ * key moves the period with the selection, ‹ › move the period only. Tests and stories only.
  */
 export function CalendarDemo({
-  restaurant = "r1",
-  search: initialSearch = NO_SEARCH,
+  accent = "r1",
   today,
+  view: initialView = "semaine",
+  selected: initialSelected = today,
+  anchor: initialAnchor,
   statuses = NO_STATUSES,
   closedDays = NO_DAYS,
   onSelect,
 }: CalendarDemoProps) {
   const labelId = useId();
-  const [search, setSearch] = useState<CalendarSearchParams>(initialSearch);
-  const view = calendarView(search, restaurant);
-  const anchor = calendarAnchor(search, restaurant, today);
-  const selected = selectedDay(search, restaurant, today);
+  const [state, setState] = useState<DemoState>({
+    view: initialView,
+    selected: initialSelected,
+    anchor: initialAnchor,
+  });
+  const { view, selected } = state;
+  const anchor = state.anchor ?? selected;
   const cells = view === "semaine" ? weekCells(anchor) : monthCells(anchor);
   const days = cells.map((cell) => ({
     iso: cell.iso,
@@ -65,18 +84,24 @@ export function CalendarDemo({
       ordersClosed: closedDays.includes(cell.iso),
     }),
   }));
-  const viewKey = restaurant === "r1" ? "r1vue" : "r2vue";
+  const shiftPeriod = (direction: 1 | -1) => {
+    const next =
+      view === "semaine"
+        ? addDays(anchor, 7 * direction)
+        : addMonthsClamped(firstOfMonth(anchor), direction);
+    setState({ ...state, anchor: isSamePeriod(next, selected, view) ? undefined : next });
+  };
   return (
-    <div data-accent={restaurant}>
+    <div data-accent={accent}>
       <CalendarHeader
         view={view === "semaine" ? "week" : "month"}
         label={formatPeriodLabel(view, anchor)}
         labelId={labelId}
         onPrevious={() => {
-          setSearch(shiftPeriod(search, restaurant, -1, today));
+          shiftPeriod(-1);
         }}
         onNext={() => {
-          setSearch(shiftPeriod(search, restaurant, 1, today));
+          shiftPeriod(1);
         }}
       >
         <ViewToggle<CalendarView>
@@ -88,14 +113,14 @@ export function CalendarDemo({
           ]}
           value={view}
           onValueChange={(next) => {
-            setSearch({ ...search, [viewKey]: next });
+            setState({ ...state, view: next });
           }}
         />
         <Button
           variant="ghost"
           size="small"
           onClick={() => {
-            setSearch(goToToday(search, restaurant));
+            setState({ ...state, selected: today, anchor: undefined });
           }}
         >
           Aujourd&apos;hui
@@ -108,11 +133,8 @@ export function CalendarDemo({
         labelledBy={labelId}
         onSelect={(iso, details) => {
           onSelect?.(iso, details);
-          setSearch(
-            details.viaKeyboard
-              ? selectDay(search, restaurant, iso)
-              : clickDay(search, restaurant, iso, today),
-          );
+          const keepsPeriod = !details.viaKeyboard && !isSamePeriod(anchor, iso, view);
+          setState({ ...state, selected: iso, anchor: keepsPeriod ? anchor : undefined });
         }}
       />
     </div>

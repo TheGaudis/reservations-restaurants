@@ -5,7 +5,7 @@ import { RawIntlProvider } from "react-intl";
 
 import { intl } from "@/intl/intl";
 
-/** Restaurant accent of a container (docs/spec/08 § 2); without it, the blue of the header and top panels. */
+/** Restaurant accent of a container; without it, the blue. */
 export type Accent = "r1" | "r2";
 
 interface TestProvidersProps {
@@ -15,7 +15,7 @@ interface TestProvidersProps {
 }
 
 /**
- * Providers of the router's `Wrap` (PLAN § 3.11) and the app container of `__root.tsx`, around a component under
+ * Providers of the router's `Wrap` and the app container of `__root.tsx`, around a component under
  * test (`render.tsx`) or a story (`.storybook/preview.tsx`). Portals render outside it, without the accent.
  */
 export function TestProviders({ queryClient, accent, children }: TestProvidersProps) {
