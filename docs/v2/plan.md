@@ -185,6 +185,8 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-24: Node comes from `devEngines.runtime` in `package.json` (26.x, locked in `pnpm-lock.yaml`, downloaded by
+  `pnpm install`), as in element-admin. `.node-version` and `engines` are gone; Node moved from 22 to 26.
 - 2026-11-24: React rules extended in `CLAUDE.md`; lint now bans memo hooks everywhere, effects outside `use-*.ts`
   and `src/ui/`, and Base UI outside `src/ui/`. `tsconfig.json` extends `@tsconfig/strictest` 2.0.9 (same options as
   before, now following upstream).

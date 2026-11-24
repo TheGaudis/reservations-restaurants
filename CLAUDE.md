@@ -35,7 +35,8 @@ readable at the `v1-react` tag, and plan steps name the v1 files worth reading. 
 
 ## Commands
 
-- `pnpm install`: dependencies (pnpm 12, Node ≥ 22.18) and git hooks (`lefthook install`).
+- `pnpm install`: dependencies (pnpm 12) and git hooks (`lefthook install`). It also downloads the Node version that
+  `devEngines.runtime` in `package.json` declares and `pnpm-lock.yaml` locks; scripts run with it.
 - `pnpm dev`: dev server. `pnpm build` then `pnpm serve`: the site as GitHub Pages serves it from `dist/` (port 4311,
   `404.html` for deep links; `vite preview` does not reproduce that).
 - `pnpm check:fast` before each commit: i18n extraction, format, lint, `tsc`, `node` tests.

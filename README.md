@@ -18,7 +18,7 @@ both restaurants on one data model.
 
 ## Commands
 
-Needs Node ≥ 22.18 and pnpm 12.
+Needs pnpm 12. `pnpm install` also downloads the Node version that `devEngines.runtime` in `package.json` declares.
 
 | Command           | What it does                                                            |
 | ----------------- | ----------------------------------------------------------------------- |

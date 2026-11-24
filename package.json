@@ -72,8 +72,12 @@
     "vitest": "5.1.0",
     "vitest-browser-react": "2.3.0"
   },
-  "engines": {
-    "node": ">=22.18"
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.x",
+      "onFail": "download"
+    }
   },
   "packageManager": "pnpm@12.8.1",
   "msw": {
