@@ -127,3 +127,21 @@ export const purgeUnconfirmed = internalMutation({
     return unconfirmed.length;
   },
 });
+
+/**
+ * Gives a role to the account of `email`. Internal: run from the CLI (`convex run users:setRole`) to name the first
+ * admin of a deployment, and by the E2E tests. Admins change roles from the site afterwards.
+ */
+export const setRole = internalMutation({
+  args: { email: v.string(), role },
+  returns: v.null(),
+  handler: async (ctx, args): Promise<null> => {
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_email", (q) => q.eq("email", args.email.toLowerCase()))
+      .unique();
+    if (user === null) throw new Error(`No account for ${args.email}`);
+    await ctx.db.patch("users", user._id, { role: args.role });
+    return null;
+  },
+});

@@ -123,3 +123,24 @@ describe("users.purgeUnconfirmed", () => {
     expect(left.map((user) => user._id)).not.toContain(old);
   });
 });
+
+describe("users.setRole", () => {
+  it("gives the role to the account of the address, whatever its case", async () => {
+    const t = backend();
+    const { as } = await signedIn(t, "user", "Camille Martin");
+    await t.mutation(internal.users.setRole, {
+      email: "User.Camille.Martin@lycee.example",
+      role: "admin",
+    });
+    expect(await as.query(api.users.me)).toMatchObject({ role: "admin" });
+  });
+
+  it("fails for an address without an account", async () => {
+    const t = backend();
+    const call = t.mutation(internal.users.setRole, {
+      email: "nobody@lycee.example",
+      role: "staff",
+    });
+    await expect(call).rejects.toThrow("No account for nobody@lycee.example");
+  });
+});
