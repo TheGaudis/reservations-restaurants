@@ -39,9 +39,9 @@ const pastText = defineMessage({
 });
 
 const ordersClosedText = defineMessage({
-  id: "public.calendar.day.r2Closed",
-  defaultMessage: "commandes closes",
-  description: "suffixe de l'aria-label d'un jour R2 clos à 10 h",
+  id: "public.calendar.day.closed",
+  defaultMessage: "réservations closes",
+  description: "suffixe de l'aria-label d'un jour dont l'heure limite de réservation est passée",
 });
 
 const partText = defineMessage<{ text: string; part: string }>({
@@ -56,14 +56,14 @@ export interface CalendarDayState {
   status: CapacityClass | null;
   /** Before today in Paris. */
   past: boolean;
-  /** R2 day whose online orders are closed (10:00 cut-off). */
+  /** Day whose service is past its closing time. */
   ordersClosed?: boolean | undefined;
 }
 
 /**
  * « {date longue}, {état}[, passé] » with « 1er », e.g. « jeudi 1er octobre 2026, places
- * disponibles, passé ». A day that is not past and whose orders are closed ends with « , commandes
- * closes »: today after 10:00. A past day says « passé » only.
+ * disponibles, passé ». A day that is not past and whose service is past its closing
+ * time ends with « , réservations closes ». A past day says « passé » only.
  */
 export function calendarDayLabel(iso: IsoDate, day: CalendarDayState): string {
   const status: MessageDescriptor =

@@ -145,7 +145,7 @@
 
   /* Page layout */
   --page-max-width: 1040px;
-  --form-max-width: 420px; /* a form of a few fields, alone on its page */
+  --column-max-width: 520px; /* a page made of one column */
   --stripe-height: 6px; /* .ab-stripe, top edge of a column */
   --logo-height: 96px;
   --logo-height-small: 64px; /* under 640 px */
@@ -159,6 +159,7 @@
   --measure-desc: 52ch; /* .desc of a column */
   --tracking-brand: 0.12em;
   --tracking-signature: 0.04em;
+  --tracking-title: -0.01em; /* display font of the titles */
   --signature-bar-width: 34px; /* strokes around .brand-signature */
   --signature-bar-height: 3px;
   --slash-width: 7px; /* .slash-mark before a restaurant name */

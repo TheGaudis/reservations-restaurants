@@ -186,6 +186,11 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-25: v1 look restored on the v2 routes, read from `v1-react`: page frame, header with the logo, footer,
+  restaurant panels, day cards, the calendar with week and month views on `/$restaurant` and
+  `/$restaurant/$date`, account pages in the same panels. Not brought back: view transitions between calendar
+  periods, the static skeleton of `index.html`, the logo easter egg. The home page places each service card in its
+  restaurant's column on a row per date, which leaves gaps on a wide screen: one of the layouts to compare.
 - 2026-11-25: backend review by a separate agent, fixes applied. `email.deliver` is the hook that was missing: it
   refuses an address outside the school domains inside the sign-up mutation, so nothing is created and nobody is
   emailed. `users.purgeUnconfirmed` runs daily (`convex/crons.ts`). The cutoff of a new service must fall on its

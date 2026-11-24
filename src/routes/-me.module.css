@@ -1,9 +1,19 @@
+/* A part of the account page: a title in the display font over a thin rule, as the blocks of a service card. */
 .section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border);
 }
 
 .heading {
   margin: 0;
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--fs-md);
 }

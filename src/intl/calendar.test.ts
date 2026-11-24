@@ -26,7 +26,7 @@ describe("calendarDayLabel", () => {
     [
       "2026-10-05",
       { status: "available", past: false, ordersClosed: true },
-      "lundi 5 octobre 2026, places disponibles, commandes closes",
+      "lundi 5 octobre 2026, places disponibles, réservations closes",
     ],
     [
       "2026-10-01",

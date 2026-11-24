@@ -1,24 +1,21 @@
-.page {
-  display: grid;
-  gap: var(--space-5);
-  width: min(100% - 2 * var(--space-4), var(--page-max-width));
+/* One column, as wide as a column of the home page, in the middle of the frame. */
+.main {
+  width: 100%;
+  max-width: var(--column-max-width);
   margin-inline: auto;
-  padding-block: var(--space-6) var(--space-10);
 }
 
-.header {
+.kicker {
+  margin: 0 0 var(--space-1);
+}
+
+.content {
   display: grid;
-  gap: var(--space-1);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin-top: var(--space-4);
 }
 
-.title {
-  margin: 0;
-  font-size: var(--fs-3xl);
-  line-height: var(--lh-title);
-}
-
-@media (max-width: 760px) {
-  .title {
-    font-size: var(--fs-3xl-sm);
-  }
+.content:empty {
+  display: none;
 }

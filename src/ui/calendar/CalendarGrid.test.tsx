@@ -53,7 +53,7 @@ describe("CalendarGrid: structure", () => {
       .map((button) => button.element().getAttribute("aria-label"));
     expect(names).toContain("lundi 28 septembre 2026, aucun service, passé");
     expect(names).toContain("jeudi 1er octobre 2026, places disponibles, passé");
-    expect(names).toContain("lundi 5 octobre 2026, places disponibles, commandes closes");
+    expect(names).toContain("lundi 5 octobre 2026, places disponibles, réservations closes");
     expect(names).toContain("mardi 6 octobre 2026, bientôt complet");
     expect(names).toContain("vendredi 9 octobre 2026, complet");
     expect(names).toContain("dimanche 1er novembre 2026, aucun service");

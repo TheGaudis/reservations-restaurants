@@ -1,6 +1,7 @@
 import { createFileRoute, getRouteApi } from "@tanstack/react-router";
 import { FormattedMessage } from "react-intl";
 
+import { accentOf } from "@/features/restaurants/accent";
 import { RequireRole } from "@/features/session/RequireRole";
 import { formatLongDate } from "@/intl/dates";
 import { Page } from "@/ui/layout/Page";
@@ -17,6 +18,7 @@ function BookingPage() {
   return (
     <RequireRole atLeast="user">
       <Page
+        accent={accentOf(restaurant.slug)}
         kicker={
           <FormattedMessage
             id="booking.kicker"

@@ -6,7 +6,7 @@ import { useRef } from "react";
 
 import { meQuery } from "@/features/session/me";
 import { NotFound } from "@/features/shell/NotFound";
-import { SiteHeader } from "@/features/shell/SiteHeader";
+import { PageFrame } from "@/features/shell/PageFrame";
 import { Toaster } from "@/ui/feedback/Toaster";
 
 interface RouterContext {
@@ -19,6 +19,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   notFoundComponent: NotFound,
 });
 
+// The frame is mounted once: a navigation only changes what `<Outlet />` renders.
 // `.app-root` is the stacking context of the app: Base UI portals, appended to <body>, stay above it. Toasts render
 // in an element of their own after it, inside the container of a route test.
 function AppRoot() {
@@ -26,8 +27,9 @@ function AppRoot() {
   return (
     <>
       <div className="app-root">
-        <SiteHeader />
-        <Outlet />
+        <PageFrame>
+          <Outlet />
+        </PageFrame>
       </div>
       <div ref={toasts} />
       <Toaster container={toasts} />

@@ -43,6 +43,11 @@ export interface CalendarGridProps {
   tabStop?: IsoDate | undefined;
   /** Click, Enter, Space; in the calendar, also a key that moves the selection (`viaKeyboard`, `replace` in the URL). */
   onSelect: (iso: IsoDate, details: { viaKeyboard: boolean }) => void;
+  /**
+   * The Tab stop takes the focus when the grid mounts: the day was chosen in another grid, which the navigation
+   * replaced by this one.
+   */
+  focusOnMount?: boolean | undefined;
   /** Date picker: a key reached a day that is not shown; the parent shows its month and the day takes the focus. */
   onShowDay?: ((iso: IsoDate) => void) | undefined;
   id?: string | undefined;
@@ -158,6 +163,7 @@ export function CalendarGrid({
   labelledBy,
   variant = "calendar",
   tabStop,
+  focusOnMount = false,
   onSelect,
   onShowDay,
   id,
@@ -165,6 +171,8 @@ export function CalendarGrid({
 }: CalendarGridProps) {
   // Day reached by a key that was not in the DOM yet: its square takes the focus when it mounts.
   const pendingFocus = useRef<IsoDate | null>(null);
+  // A ref callback runs again on every render: the focus is taken once.
+  const focusTaken = useRef(false);
   const picker = variant === "picker";
   const shown = picker ? days.filter((day) => day.outside !== true) : days;
   const stop = tabStop ?? (shown.some((day) => day.iso === selected) ? selected : shown[0]?.iso);
@@ -183,6 +191,11 @@ export function CalendarGrid({
   }
 
   function takePendingFocus(button: HTMLButtonElement, iso: IsoDate) {
+    if (focusOnMount && !focusTaken.current && iso === stop) {
+      focusTaken.current = true;
+      button.focus({ preventScroll: true });
+      return;
+    }
     if (pendingFocus.current !== iso) return;
     pendingFocus.current = null;
     if (focusIsInGrid(button)) button.focus({ preventScroll: true });

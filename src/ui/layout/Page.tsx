@@ -1,25 +1,31 @@
 import type { ReactNode } from "react";
 
+import { Panel, PanelDescription, PanelTitle, type PanelAccent } from "@/ui/layout/Panel";
+
 import styles from "@/ui/layout/Page.module.css";
 
 export interface PageProps {
-  /** Small line above the title (the restaurant of a service page). */
+  /** Small line above the title (the restaurant of a staff page). */
   kicker?: ReactNode;
   title: ReactNode;
+  /** Muted line under the title (what the restaurant serves). */
+  description?: ReactNode;
+  accent?: PanelAccent | undefined;
   /** `aria-busy` while the content is a skeleton. */
   busy?: boolean | undefined;
   children?: ReactNode;
 }
 
-/** The `<main>` of a screen: one `<h1>`, then the content, in the column of the site. */
-export function Page({ kicker, title, busy = false, children }: PageProps) {
+/** The `<main>` of a screen made of one column: its panel, one `<h1>`, then the content. */
+export function Page({ kicker, title, description, accent, busy = false, children }: PageProps) {
   return (
-    <main className={styles["page"]} aria-busy={busy || undefined}>
-      <header className={styles["header"]}>
-        {kicker === undefined ? null : <p className="kicker">{kicker}</p>}
-        <h1 className={styles["title"]}>{title}</h1>
-      </header>
-      {children}
+    <main className={styles["main"]} aria-busy={busy || undefined}>
+      <Panel accent={accent}>
+        {kicker === undefined ? null : <p className={`kicker ${styles["kicker"]}`}>{kicker}</p>}
+        <PanelTitle level={1}>{title}</PanelTitle>
+        {description === undefined ? null : <PanelDescription>{description}</PanelDescription>}
+        <div className={styles["content"]}>{children}</div>
+      </Panel>
     </main>
   );
 }

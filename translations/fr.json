@@ -7,6 +7,22 @@
     "defaultMessage": "Réserver",
     "description": "titre de la page de réservation"
   },
+  "calendar.today": {
+    "defaultMessage": "Aujourd'hui",
+    "description": "lien d'un calendrier qui revient à aujourd'hui"
+  },
+  "calendar.view.label": {
+    "defaultMessage": "Affichage du calendrier",
+    "description": "nom du groupe « Semaine | Mois » d'un calendrier"
+  },
+  "calendar.view.month": {
+    "defaultMessage": "Mois",
+    "description": "segment de la vue mois d'un calendrier"
+  },
+  "calendar.view.week": {
+    "defaultMessage": "Semaine",
+    "description": "segment de la vue semaine d'un calendrier"
+  },
   "common.action.cancel": {
     "defaultMessage": "Annuler",
     "description": "bouton de fermeture d'un formulaire"
@@ -31,9 +47,13 @@
     "defaultMessage": "Aucun service n'est ouvert pour le moment.",
     "description": "accueil sans aucun service à venir"
   },
+  "home.restaurant.calendar": {
+    "defaultMessage": "Voir le calendrier",
+    "description": "lien d'un restaurant de l'accueil vers son calendrier"
+  },
   "home.title": {
     "defaultMessage": "Réservations",
-    "description": "titre de la page d'accueil"
+    "description": "titre de la page d'accueil, lu par les lecteurs d'écran : l'en-tête montre déjà le nom du site"
   },
   "me.profile.class.help": {
     "defaultMessage": "Facultatif. Repris sur vos réservations.",
@@ -95,6 +115,10 @@
     "defaultMessage": "Revenir à l'accueil",
     "description": "lien de la page introuvable vers l'accueil"
   },
+  "notFound.text": {
+    "defaultMessage": "Cette adresse ne correspond à aucune page du site.",
+    "description": "message de la page affichée pour une adresse inconnue"
+  },
   "notFound.title": {
     "defaultMessage": "Page introuvable",
     "description": "titre de la page affichée pour une adresse inconnue"
@@ -106,6 +130,10 @@
   "public.calendar.day.available": {
     "defaultMessage": "places disponibles",
     "description": "état d'un jour dans l'aria-label d'une case du calendrier (CAL_STATUS_WORD)"
+  },
+  "public.calendar.day.closed": {
+    "defaultMessage": "réservations closes",
+    "description": "suffixe de l'aria-label d'un jour dont l'heure limite de réservation est passée"
   },
   "public.calendar.day.full": {
     "defaultMessage": "complet",
@@ -123,10 +151,6 @@
     "defaultMessage": "passé",
     "description": "suffixe de l'aria-label d'un jour passé"
   },
-  "public.calendar.day.r2Closed": {
-    "defaultMessage": "commandes closes",
-    "description": "suffixe de l'aria-label d'un jour R2 clos à 10 h"
-  },
   "public.dayCard.status.almostFull": {
     "defaultMessage": "Bientôt complet",
     "description": "mot d'état à côté de la jauge, état orange"
@@ -134,6 +158,26 @@
   "public.dayCard.status.full": {
     "defaultMessage": "Complet",
     "description": "mot d'état à côté de la jauge, état rouge"
+  },
+  "service.book": {
+    "defaultMessage": "Réserver",
+    "description": "lien de la fiche d'un service vers le formulaire de réservation"
+  },
+  "service.cancelled": {
+    "defaultMessage": "Ce service est annulé.",
+    "description": "note de la fiche d'un service annulé par l'équipe"
+  },
+  "service.closed": {
+    "defaultMessage": "Les réservations en ligne sont closes pour ce jour.",
+    "description": "note de la fiche d'un service dont l'heure limite de réservation est passée"
+  },
+  "service.full.items": {
+    "defaultMessage": "Tous les plats sont épuisés.",
+    "description": "phrase de la fiche d'un service dont tous les plats sont épuisés, à la place de « Réserver »"
+  },
+  "service.full.menu": {
+    "defaultMessage": "Complet.",
+    "description": "phrase de la fiche d'un service à menu complet, à la place de « Réserver »"
   },
   "service.item.left": {
     "defaultMessage": "{left, number} / {stock, number}",
@@ -143,9 +187,33 @@
     "defaultMessage": "Épuisé",
     "description": "mot d'état d'un plat dont toutes les portions sont réservées"
   },
+  "service.item.withPrice": {
+    "defaultMessage": "{name} — {price}",
+    "description": "nom d'un plat et son prix (« Lasagnes — 4,50 € »)"
+  },
+  "service.item.withVoucher": {
+    "defaultMessage": "{name} — prix d'un ticket restaurant",
+    "description": "nom d'un plat payé avec un ticket restaurant"
+  },
+  "service.menu.label": {
+    "defaultMessage": "Menu du jour",
+    "description": "surtitre du bloc menu de la fiche d'un service à menu"
+  },
+  "service.none": {
+    "defaultMessage": "Aucune réservation possible ce jour-là.",
+    "description": "fiche d'un jour sans service"
+  },
+  "service.note.label": {
+    "defaultMessage": "Note",
+    "description": "surtitre du bloc note de la fiche d'un service"
+  },
   "service.seats.left": {
     "defaultMessage": "{left, number} / {capacity, plural, one {# couvert} other {# couverts}}",
     "description": "jauge d'un service à menu : couverts encore libres sur la capacité (« 8 / 30 couverts »)"
+  },
+  "service.theme.label": {
+    "defaultMessage": "Thème du jour",
+    "description": "surtitre du bloc thème de la fiche d'un service"
   },
   "session.checkInbox": {
     "defaultMessage": "Vérifiez votre boîte de réception.",
@@ -336,20 +404,40 @@
     "description": "lien de la création de compte vers la connexion"
   },
   "shell.brand": {
-    "defaultMessage": "Réservations",
+    "defaultMessage": "Réservations des restaurants pédagogiques",
     "description": "nom du site dans l'en-tête, lien vers l'accueil"
+  },
+  "shell.error.lead": {
+    "defaultMessage": "Le service de réservation ne répond pas.",
+    "description": "début en gras du message affiché quand le chargement d'une page a échoué"
   },
   "shell.error.retry": {
     "defaultMessage": "Réessayer",
     "description": "bouton qui relance le chargement d'une page en échec"
   },
   "shell.error.text": {
-    "defaultMessage": "Le chargement a échoué. Vérifiez votre connexion, puis réessayez.",
-    "description": "message de la page affichée quand le chargement a échoué"
+    "defaultMessage": "Vérifiez votre connexion, puis réessayez. Si le problème continue, prévenez l'établissement.",
+    "description": "suite du message affiché quand le chargement d'une page a échoué"
   },
   "shell.error.title": {
     "defaultMessage": "Page indisponible",
     "description": "titre de la page affichée quand le chargement a échoué"
+  },
+  "shell.footer.note": {
+    "defaultMessage": "Les places restantes se mettent à jour en direct, sans recharger la page.",
+    "description": "pied de page : les jauges suivent les réservations en temps réel"
+  },
+  "shell.footer.signature": {
+    "defaultMessage": "Lycée professionnel Aristide Briand · Restaurants pédagogiques",
+    "description": "signature du pied de page, entre deux traits aux trois couleurs du lycée"
+  },
+  "shell.kicker": {
+    "defaultMessage": "Lycée professionnel Aristide Briand",
+    "description": "surtitre de l'en-tête"
+  },
+  "shell.logoAlt": {
+    "defaultMessage": "Lycée Aristide Briand",
+    "description": "texte de remplacement du logo de l'en-tête"
   },
   "shell.nav.label": {
     "defaultMessage": "Navigation principale",
@@ -366,6 +454,14 @@
   "shell.nav.staff": {
     "defaultMessage": "Équipe",
     "description": "lien de l'en-tête vers l'espace de l'équipe, affiché aux comptes de l'équipe"
+  },
+  "shell.subtitle": {
+    "defaultMessage": "{names} · Menu servi sur place ou plats à emporter, selon le jour",
+    "description": "sous-titre de l'en-tête : les noms des restaurants (« Aristide et Restaurant Pédagogique »), puis ce qu'ils servent"
+  },
+  "shell.subtitle.generic": {
+    "defaultMessage": "Menu servi sur place ou plats à emporter, selon le jour",
+    "description": "sous-titre de l'en-tête tant que les noms des restaurants ne sont pas connus"
   },
   "staff.dashboard.title": {
     "defaultMessage": "Équipe",

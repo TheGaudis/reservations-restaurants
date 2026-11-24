@@ -1,56 +1,69 @@
 .card {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  background: var(--surface);
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--tint);
   border: var(--border-width) solid var(--border);
-  border-top: var(--stripe-height) solid var(--accent);
   border-radius: var(--radius);
+  scroll-margin-top: var(--space-4);
+}
+
+/* On its own in a list: a white card under the colour of its restaurant. */
+.card[data-variant="list"] {
+  background: var(--surface);
+  border-top: var(--space-1) solid var(--accent);
   box-shadow: var(--shadow);
 }
 
 .top {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-2);
 }
 
 .date {
   margin: 0;
-  font-size: var(--fs-2xl);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
   line-height: var(--lh-title);
+  color: var(--accent-ink);
+}
+
+/* « mardi 6 octobre 2026 » comes lowercase from Intl. `::first-letter` needs a block: the link becomes one. */
+.date::first-letter {
+  text-transform: uppercase;
 }
 
 .date a {
-  color: var(--accent-ink);
+  display: block;
+  color: inherit;
   text-decoration: none;
+}
+
+.date a::first-letter {
+  text-transform: uppercase;
 }
 
 .date a:hover {
   text-decoration: underline;
 }
 
-/* « mardi 6 octobre 2026 » comes lowercase from Intl. */
-.date a::first-letter {
-  text-transform: uppercase;
+.block {
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: var(--border-width) solid var(--border);
 }
 
-.theme {
-  margin: 0;
-  font-weight: var(--fw-semibold);
-  color: var(--accent-ink);
-}
-
-.menu {
-  margin: 0;
+.text {
+  margin: var(--space-1) 0 0;
+  font-size: var(--fs-lg);
+  white-space: pre-line;
 }
 
 .items {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
+  margin: var(--space-3) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -59,10 +72,59 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1) var(--space-3);
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.card[data-variant="list"] .item {
+  background: var(--tint);
 }
 
 .itemName {
-  flex: 1;
-  font-weight: var(--fw-medium);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.empty,
+.remark {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+.empty {
+  padding: var(--space-2) 0;
+}
+
+.remark {
+  margin-top: var(--space-3);
+}
+
+/* Past day: a neutral background, muted texts and gauges without their colour. No opacity: it breaks the contrast. */
+.card[data-past] {
+  background: var(--surface-alt);
+}
+
+.card[data-past] :is(.date, .text, .itemName) {
+  color: var(--text-muted);
+}
+
+.card[data-past] :is(.top, .itemGauge) {
+  filter: grayscale(1);
+}
+
+.restaurant {
+  margin: 0 0 var(--space-1);
 }

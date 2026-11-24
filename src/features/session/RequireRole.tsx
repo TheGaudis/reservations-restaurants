@@ -1,11 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { FormattedMessage } from "react-intl";
 
 import { hasRole, meQuery, type Me, type Role } from "@/features/session/me";
 import { useSession } from "@/features/session/session-context";
 import { PagePending } from "@/features/shell/PagePending";
+import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Alert } from "@/ui/feedback/Alert";
 import { Page } from "@/ui/layout/Page";
 
@@ -38,13 +38,13 @@ export function RequireRole({ atLeast, children }: RequireRoleProps) {
         <Alert
           tone="warning"
           action={
-            <Link to="/sign-in">
+            <ButtonLink to="/sign-in" variant="primary">
               <FormattedMessage
                 id="session.signInRequired.action"
                 defaultMessage="Se connecter"
                 description="lien vers la connexion, sur une page réservée aux comptes"
               />
-            </Link>
+            </ButtonLink>
           }
         >
           <FormattedMessage

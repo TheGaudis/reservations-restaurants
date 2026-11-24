@@ -7,15 +7,18 @@ const itemId = (text: string) => text as Item["id"];
 
 const PRICES = { student: 495, staff: 610, external: 990 };
 
-/** A menu service of the Restaurant Pédagogique on Tuesday 6 October 2026: 30 seats, `seatsBooked` taken. */
-export function menuService(seatsBooked = 22): Service {
+/**
+ * A menu service of the Restaurant Pédagogique, on Tuesday 6 October 2026 unless `date` says otherwise: 30 seats,
+ * `seatsBooked` taken, bookings closing at 10:00 in Paris (summer time) on its day.
+ */
+export function menuService(seatsBooked = 22, date = "2026-10-06"): Service {
   return {
-    id: serviceId("service-menu"),
+    id: serviceId(`service-menu-${date}`),
     restaurant: "pedagogique",
-    date: "2026-10-06",
+    date,
     theme: "Automne",
     note: "",
-    closesAt: Date.parse("2026-10-06T08:00:00.000Z"),
+    closesAt: Date.parse(`${date}T08:00:00.000Z`),
     status: "open",
     detail: {
       mode: "menu",

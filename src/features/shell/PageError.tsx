@@ -24,7 +24,7 @@ export function PageError({ reset }: ErrorComponentProps) {
         live="alert"
         action={
           <Button
-            variant="neutral"
+            variant="primary"
             onClick={() => {
               queries.reset();
               reset();
@@ -39,10 +39,18 @@ export function PageError({ reset }: ErrorComponentProps) {
           </Button>
         }
       >
+        <b>
+          <FormattedMessage
+            id="shell.error.lead"
+            defaultMessage="Le service de réservation ne répond pas."
+            description="début en gras du message affiché quand le chargement d'une page a échoué"
+          />
+        </b>
+        <br />
         <FormattedMessage
           id="shell.error.text"
-          defaultMessage="Le chargement a échoué. Vérifiez votre connexion, puis réessayez."
-          description="message de la page affichée quand le chargement a échoué"
+          defaultMessage="Vérifiez votre connexion, puis réessayez. Si le problème continue, prévenez l'établissement."
+          description="suite du message affiché quand le chargement d'une page a échoué"
         />
       </Alert>
     </Page>

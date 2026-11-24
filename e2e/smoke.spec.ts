@@ -14,7 +14,12 @@ test("the home page lists the seeded services, and one leads to its page", async
 
   await takeaway.getByRole("heading", { level: 2 }).getByRole("link").click();
   await expect(page).toHaveURL(/\/aristide\/\d{4}-\d{2}-\d{2}$/u);
-  await expect(page.getByText("Aristide")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Aristide" })).toBeVisible();
+  // The calendar shows the week of the service, and its card offers to book.
+  await expect(page.getByRole("gridcell", { selected: true })).toBeVisible();
+  const card = page.getByRole("article");
+  await expect(card.getByText("Lasagnes")).toBeVisible();
+  await expect(card.getByRole("link", { name: "Réserver" })).toBeVisible();
 });
 
 test("a deep link to a page reserved to staff asks a visitor to sign in", async ({ page }) => {

@@ -63,7 +63,7 @@ function Account({ me }: { me: Me }) {
             description="titre de la partie connexion de la page du compte"
           />
         </h2>
-        <p>
+        <p className={styles["text"]}>
           <FormattedMessage
             id="me.session.email"
             defaultMessage="Connecté avec {email}."
