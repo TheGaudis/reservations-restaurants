@@ -90,6 +90,9 @@ async function publicView(
   };
 }
 
+/** A restaurant opens at most once a day: a year of days answers any calendar and bounds what a caller can ask. */
+const LIST_MAX_PER_RESTAURANT = 366;
+
 /**
  * Services from the day `from` on, up to the day `to` when given, of one restaurant or of both, in date order.
  * The client passes the Paris date: a query that read the clock would not be refreshed when the day changes.
@@ -110,7 +113,7 @@ export const list = publicQuery({
             const from = q.eq("restaurantId", restaurant._id).gte("date", args.from);
             return args.to === undefined ? from : from.lte("date", args.to);
           })
-          .collect();
+          .take(LIST_MAX_PER_RESTAURANT);
         return await Promise.all(services.map((service) => publicView(ctx, restaurant, service)));
       }),
     );
@@ -135,7 +138,7 @@ export const get = publicQuery({
       .withIndex("by_restaurant_date", (q) =>
         q.eq("restaurantId", restaurant._id).eq("date", args.date),
       )
-      .unique();
+      .first();
     return service === null ? null : await publicView(ctx, restaurant, service);
   },
 });
@@ -145,6 +148,7 @@ const SHORT_TEXT_MAX_LENGTH = 200;
 const CAPACITY_MAX = 500;
 /** Paris hour at which a service stops taking bookings from users, unless staff chose another instant. */
 const DEFAULT_CUTOFF_HOUR = 10;
+const CUTOFF_MAX_ADVANCE_MS = 60 * 24 * 3600 * 1000;
 
 /** Data of the `ConvexError` a refused opening throws; the form shows a sentence per `code`. */
 export type OpenServiceError = {
@@ -215,9 +219,15 @@ export const openMenu = staffMutation({
     }
 
     const closesAt = args.closesAt ?? parisInstant(args.date, DEFAULT_CUTOFF_HOUR);
-    // A cutoff belongs to the day of the service or to the days before it.
-    if (!Number.isFinite(closesAt) || parisDate(closesAt) > args.date)
+    // A cutoff falls on the day of the service or before it, and not absurdly long before.
+    const endOfDay = midday + 12 * 3600 * 1000;
+    if (
+      !Number.isInteger(closesAt) ||
+      closesAt >= endOfDay ||
+      closesAt < endOfDay - CUTOFF_MAX_ADVANCE_MS
+    ) {
       refuseOpening("invalidCutoff");
+    }
 
     const existing = await ctx.db
       .query("services")

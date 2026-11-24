@@ -186,6 +186,13 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-25: backend review by a separate agent, fixes applied. `email.deliver` is the hook that was missing: it
+  refuses an address outside the school domains inside the sign-up mutation, so nothing is created and nobody is
+  emailed. `users.purgeUnconfirmed` runs daily (`convex/crons.ts`). The cutoff of a new service must fall on its
+  day or within the 60 days before. Addresses are stored in lowercase. Left as they are, to decide: a domain removed
+  from `ALLOWED_EMAIL_DOMAINS` keeps its open sessions until they expire; `services.openMenu` accepts a cutoff
+  already past (a day opened late, booked by staff only), which the form should say; a password reset for an account
+  whose domain is no longer allowed fails with the domain error, which tells the caller the account exists.
 - 2026-11-25: Quentin on seeing the running app: the v1 look must come back. Decision « old look, new routes »:
   the v1 visual identity (header with logo, footer, day cards, calendars, form layout, read from `v1-react`) on the
   routes of design § 9, done before the phase 4 screens. Phase 2 had deleted the v1 screens as its step said and

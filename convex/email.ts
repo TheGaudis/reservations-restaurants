@@ -1,13 +1,17 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 
 import { components } from "./_generated/api.js";
 import { internalMutation, internalQuery } from "./_generated/server.js";
+import { allowedDomains, isAllowedEmail, type DomainError } from "./domains.ts";
 import { frenchEmail } from "./emailCopy.ts";
 
 /**
  * Every email of the site leaves through here, with the arguments of the Resend component's `sendEmail`. It
  * rewrites the emails of Convex Auth in French, then hands them to Resend. Without a Resend key (a development
  * backend), the email is kept in `devOutbox` instead: read the link there with `convex data devOutbox`.
+ *
+ * It refuses an address outside the school domains. Convex Auth calls it inside the mutation that asked for the
+ * email, so the refusal undoes that mutation: a sign-up with another address creates nothing and emails nobody.
  */
 export const deliver = internalMutation({
   // Same shape as the component's `sendEmail`, so that Convex Auth accepts this function in its place. The site
@@ -34,17 +38,20 @@ export const deliver = internalMutation({
   },
   returns: v.string(),
   handler: async (ctx, args): Promise<string> => {
-    const email = frenchEmail({ subject: args.subject ?? "", text: args.text ?? "" });
+    const domains = allowedDomains();
+    if (!args.to.every((address) => isAllowedEmail(address, domains))) {
+      throw new ConvexError<DomainError>({ code: "domainNotAllowed" });
+    }
+    const original = { subject: args.subject ?? "", text: args.text ?? "" };
+    const email = frenchEmail(original);
     if (args.options.apiKey === "") {
+      console.warn("No RESEND_API_KEY: the email is kept in devOutbox, not sent.");
       return await ctx.db.insert("devOutbox", { to: args.to, ...email });
     }
+    // An email this code does not know leaves exactly as the library wrote it, with every field.
+    if (email === original) return await ctx.runMutation(components.resend.lib.sendEmail, args);
     return await ctx.runMutation(components.resend.lib.sendEmail, {
-      options: {
-        apiKey: args.options.apiKey,
-        testMode: args.options.testMode,
-        initialBackoffMs: args.options.initialBackoffMs,
-        retryAttempts: args.options.retryAttempts,
-      },
+      options: args.options,
       from: args.from,
       to: args.to,
       subject: email.subject,

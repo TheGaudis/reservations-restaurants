@@ -1,9 +1,9 @@
 import { ConvexError } from "convex/values";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { api } from "./_generated/api.js";
+import { api, internal } from "./_generated/api.js";
+import { isAllowedEmail } from "./domains.ts";
 import { backend, signedIn } from "./test.setup.ts";
-import { isAllowedEmail } from "./users.ts";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -46,11 +46,11 @@ describe("users.updateProfile", () => {
     expect(await other.as.query(api.users.me)).toMatchObject({ name: "Sacha Petit" });
   });
 
-  it("keeps the class when it is sent empty", async () => {
+  it("removes the class when it is sent empty", async () => {
     const t = backend();
     const { as } = await signedIn(t, "staff");
     await as.mutation(api.users.updateProfile, { name: "Camille Martin", className: "" });
-    expect(await as.query(api.users.me)).toMatchObject({ className: "2 MHR" });
+    expect(await as.query(api.users.me)).toMatchObject({ className: null });
   });
 
   it.each([
@@ -87,5 +87,39 @@ describe("isAllowedEmail", () => {
     ["", false],
   ])("%j: %s", (email, expected) => {
     expect(isAllowedEmail(email, ["lycee.example", "ac-strasbourg.example"])).toBe(expected);
+  });
+});
+
+describe("users.signUpDomains", () => {
+  it("answers the configured domains, lowercased, to anyone", async () => {
+    const t = backend();
+    vi.stubEnv("ALLOWED_EMAIL_DOMAINS", " Lycee.example, ac.example ,,");
+    expect(await t.query(api.users.signUpDomains)).toEqual(["lycee.example", "ac.example"]);
+  });
+});
+
+describe("users.purgeUnconfirmed", () => {
+  const DAY = 24 * 3600 * 1000;
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("deletes the accounts left without an address for more than a day, and no other", async () => {
+    vi.useFakeTimers({ now: Date.parse("2026-10-05T07:30:00.000Z") });
+    const t = backend();
+    const account = { name: "", role: "user" as const, notifyNewDays: false };
+    const [old, recent, confirmed] = await t.run(async (ctx) => {
+      const first = await ctx.db.insert("users", { ...account, email: "" });
+      const third = await ctx.db.insert("users", { ...account, email: "camille@lycee.example" });
+      return [first, null, third];
+    });
+    vi.setSystemTime(Date.now() + DAY + 1);
+    const late = await t.run((ctx) => ctx.db.insert("users", { ...account, email: "" }));
+    expect(recent).toBeNull();
+    expect(await t.mutation(internal.users.purgeUnconfirmed)).toBe(1);
+    const left = await t.run((ctx) => ctx.db.query("users").collect());
+    expect(left.map((user) => user._id)).toEqual([confirmed, late]);
+    expect(left.map((user) => user._id)).not.toContain(old);
   });
 });

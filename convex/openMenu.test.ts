@@ -131,6 +131,31 @@ describe("services.openMenu", () => {
     });
   });
 
+  it("takes a cutoff on the last minute of the day", async () => {
+    const t = await seeded();
+    const { as } = await signedIn(t, "staff");
+    const closesAt = Date.parse("2026-10-08T21:59:00.000Z");
+    await as.mutation(api.services.openMenu, { ...DAY, closesAt });
+    const service = await t.query(api.services.get, { restaurant: "pedagogique", date: DAY.date });
+    expect(service?.closesAt).toBe(closesAt);
+  });
+
+  it("refuses a restaurant that does not serve menus", async () => {
+    const t = await seeded();
+    await t.run(async (ctx) => {
+      const restaurant = await ctx.db
+        .query("restaurants")
+        .withIndex("by_slug", (q) => q.eq("slug", "aristide"))
+        .unique();
+      if (restaurant === null) throw new Error("missing restaurant");
+      await ctx.db.patch("restaurants", restaurant._id, { allowedModes: ["items"] });
+    });
+    const { as } = await signedIn(t, "staff");
+    await expect(
+      as.mutation(api.services.openMenu, { ...DAY, restaurant: "aristide" }),
+    ).rejects.toMatchObject({ data: { code: "modeNotAllowed" } });
+  });
+
   it("lets the other restaurant open the same day", async () => {
     const t = await seeded();
     const { as } = await signedIn(t, "staff");

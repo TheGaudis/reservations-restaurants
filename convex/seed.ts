@@ -86,6 +86,7 @@ export const demo = internalMutation({
         date,
         theme,
         closesAt: parisInstant(date, 10),
+        // Seats taken with no booking behind them: enough to show a day that is filling up.
         detail: { mode: "menu", menu, capacity: 30, seatsBooked: day === 1 ? 22 : 0, prices },
       });
     }

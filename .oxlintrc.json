@@ -74,6 +74,16 @@
           {
             "patterns": [
               {
+                "group": ["convex/server"],
+                "importNames": [
+                  "queryGeneric",
+                  "mutationGeneric",
+                  "actionGeneric",
+                  "httpActionGeneric"
+                ],
+                "message": "Declare the function with a builder of `convex/functions.ts` (publicQuery, userQuery, staffMutation…)."
+              },
+              {
                 "group": ["**/_generated/server", "**/_generated/server.js"],
                 "importNames": ["query", "mutation", "action", "httpAction"],
                 "message": "Declare the function with a builder of `convex/functions.ts` (publicQuery, userQuery, staffMutation…)."
@@ -94,7 +104,7 @@
     },
     {
       // Convex reads the default export of these files.
-      "files": ["convex/schema.ts", "convex/*.config.ts"],
+      "files": ["convex/schema.ts", "convex/crons.ts", "convex/*.config.ts"],
       "rules": { "import/no-default-export": "off" }
     },
     {

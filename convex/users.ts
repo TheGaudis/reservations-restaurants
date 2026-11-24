@@ -2,32 +2,14 @@ import { ConvexError, v } from "convex/values";
 
 import { components } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
-import { env, internalMutation } from "./_generated/server.js";
+import { internalMutation } from "./_generated/server.js";
 import { currentUser } from "./access.ts";
+import { allowedDomains, isAllowedEmail, type DomainError } from "./domains.ts";
 import { publicQuery, userMutation } from "./functions.ts";
 import { role } from "./schema.ts";
 
 const NAME_MAX_LENGTH = 80;
 const CLASS_MAX_LENGTH = 40;
-
-/** Data of the `ConvexError` thrown when an account signs in with an address outside the school domains. */
-export type DomainError = { code: "domainNotAllowed" };
-
-/**
- * Domains whose addresses may hold an account, from the `ALLOWED_EMAIL_DOMAINS` variable of the deployment
- * (comma-separated). Unset, nobody signs in: an open sign-up must be a decision, not an oversight.
- */
-function allowedDomains(): string[] {
-  return (env.ALLOWED_EMAIL_DOMAINS ?? "")
-    .split(",")
-    .map((domain) => domain.trim().toLowerCase())
-    .filter((domain) => domain !== "");
-}
-
-export function isAllowedEmail(email: string, domains: readonly string[]): boolean {
-  const at = email.lastIndexOf("@");
-  return at > 0 && domains.includes(email.slice(at + 1).toLowerCase());
-}
 
 const signInMethod = v.object({ name: v.literal("emailPassword"), profile: v.object({}) });
 
@@ -56,8 +38,12 @@ export const onSignIn = internalMutation({
     if (email === null || !isAllowedEmail(email, allowedDomains())) {
       throw new ConvexError<DomainError>({ code: "domainNotAllowed" });
     }
+    // Lowercase: the address is compared with the contacts of imported bookings.
+    const address = email.toLowerCase();
     const user = await ctx.db.get("users", userId);
-    if (user !== null && user.email !== email) await ctx.db.patch("users", userId, { email });
+    if (user !== null && user.email !== address) {
+      await ctx.db.patch("users", userId, { email: address });
+    }
     return null;
   },
 });
@@ -105,9 +91,10 @@ export const updateProfile = userMutation({
     if (className.length > CLASS_MAX_LENGTH) {
       throw new ConvexError<ProfileError>({ code: "invalidProfile", field: "className" });
     }
+    // An empty class removes the field.
     await ctx.db.patch("users", ctx.user._id, {
       name,
-      ...(className === "" ? {} : { className }),
+      className: className === "" ? undefined : className,
     });
     return null;
   },
@@ -118,4 +105,25 @@ export const signUpDomains = publicQuery({
   args: {},
   returns: v.array(v.string()),
   handler: () => allowedDomains(),
+});
+
+const UNCONFIRMED_LIFETIME_MS = 24 * 3600 * 1000;
+
+/**
+ * Deletes the accounts whose address was never confirmed: Convex Auth creates the account at sign-up and nothing
+ * removes it when the emailed link is never opened. Such an account has no address, so no session and no booking.
+ * Run daily by `crons.ts`.
+ */
+export const purgeUnconfirmed = internalMutation({
+  args: {},
+  returns: v.number(),
+  handler: async (ctx): Promise<number> => {
+    const before = Date.now() - UNCONFIRMED_LIFETIME_MS;
+    const unconfirmed = await ctx.db
+      .query("users")
+      .withIndex("by_email", (q) => q.eq("email", "").lt("_creationTime", before))
+      .take(500);
+    for (const user of unconfirmed) await ctx.db.delete("users", user._id);
+    return unconfirmed.length;
+  },
 });

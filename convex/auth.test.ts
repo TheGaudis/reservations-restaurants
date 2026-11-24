@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { api } from "./_generated/api.js";
+import { api, internal } from "./_generated/api.js";
 import { sentEmails, sessionIdentity } from "./auth.helpers.js";
 import { backend } from "./test.setup.ts";
 
@@ -87,32 +87,41 @@ describe("sign-up", () => {
     expect(completed.status).not.toBe("complete");
   });
 
-  it("refuses to open a session for an address outside the school domains", async () => {
+  it("creates nothing and emails nobody for an address outside the school domains", async () => {
     const t = browser();
-    const browserSecret = await signUp(t, "visitor@elsewhere.example");
-    const emailCode = await emailedCode(t, "visitor@elsewhere.example");
-    const completion = t.mutation(api.auth.completeSignUpWithEmailPassword, {
-      emailCode,
-      browserSecret,
-    });
-    await expect(completion).rejects.toMatchObject({ data: { code: "domainNotAllowed" } });
-    const signIn = t.mutation(api.auth.signInWithEmailPassword, {
+    const attempt = t.mutation(api.auth.signUpWithEmailPassword, {
       email: "visitor@elsewhere.example",
       password: PASSWORD,
     });
-    await expect(signIn).resolves.not.toMatchObject({ status: "complete" });
+    await expect(attempt).rejects.toMatchObject({ data: { code: "domainNotAllowed" } });
+    expect(await sentEmails(t)).toEqual([]);
+    expect(await t.run((ctx) => ctx.db.query("users").collect())).toEqual([]);
   });
 
   it("refuses everyone when no domain is configured", async () => {
     const t = browser();
     vi.stubEnv("ALLOWED_EMAIL_DOMAINS", "");
-    const browserSecret = await signUp(t, "camille@lycee.example");
-    const emailCode = await emailedCode(t, "camille@lycee.example");
-    const completion = t.mutation(api.auth.completeSignUpWithEmailPassword, {
+    const attempt = t.mutation(api.auth.signUpWithEmailPassword, {
+      email: "camille@lycee.example",
+      password: PASSWORD,
+    });
+    await expect(attempt).rejects.toMatchObject({ data: { code: "domainNotAllowed" } });
+    expect(await t.run((ctx) => ctx.db.query("users").collect())).toEqual([]);
+  });
+
+  it("stores the confirmed address in lowercase", async () => {
+    const t = browser();
+    const browserSecret = await signUp(t, "Camille.Martin@Lycee.example");
+    const emailCode = await emailedCode(t, "Camille.Martin@Lycee.example");
+    const completed = await t.mutation(api.auth.completeSignUpWithEmailPassword, {
       emailCode,
       browserSecret,
     });
-    await expect(completion).rejects.toMatchObject({ data: { code: "domainNotAllowed" } });
+    if (completed.status !== "complete") throw new Error("sign-up was not completed");
+    const camille = t.withIdentity(sessionIdentity(completed.tokens));
+    expect(await camille.query(api.users.me)).toMatchObject({
+      email: "camille.martin@lycee.example",
+    });
   });
 });
 
@@ -146,6 +155,19 @@ describe("sign-in", () => {
     expect(result.status).not.toBe("complete");
   });
 
+  it("refuses an account whose domain is no longer allowed, on sign-in and on password reset", async () => {
+    const t = browser();
+    await confirmedAccount(t, "camille@lycee.example");
+    vi.stubEnv("ALLOWED_EMAIL_DOMAINS", "other.example");
+    const signIn = t.mutation(api.auth.signInWithEmailPassword, {
+      email: "camille@lycee.example",
+      password: PASSWORD,
+    });
+    await expect(signIn).rejects.toMatchObject({ data: { code: "domainNotAllowed" } });
+    const reset = t.mutation(api.auth.startPasswordRecovery, { email: "camille@lycee.example" });
+    await expect(reset).rejects.toMatchObject({ data: { code: "domainNotAllowed" } });
+  });
+
   it("emails a French reset link, and the new password then signs in", async () => {
     const t = browser();
     await confirmedAccount(t, "camille@lycee.example");
@@ -170,5 +192,58 @@ describe("sign-in", () => {
       password: newPassword,
     });
     expect(result.status).toBe("complete");
+  });
+});
+
+describe("email.deliver without a Resend key", () => {
+  const EMAIL = {
+    options: { apiKey: "", testMode: false, initialBackoffMs: 0, retryAttempts: 0 },
+    from: "Réservations <reservations@lycee.example>",
+    to: ["camille@lycee.example"],
+    subject: "Validate your email address",
+    text:
+      "Open this link to validate your email address:\n\nhttps://site.example/sign-up/confirm?code=abc\n\n" +
+      "The link stops working after 1 hour, and works only in the browser you started from.",
+  };
+
+  it("keeps the email, in French, instead of sending it", async () => {
+    const t = browser();
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await t.mutation(internal.email.deliver, EMAIL);
+    expect(await sentEmails(t)).toEqual([]);
+    const kept = await t.query(internal.email.lastKept, { to: "camille@lycee.example" });
+    expect(kept?.subject).toBe("Confirmez votre adresse e-mail");
+    expect(kept?.text).toContain("https://site.example/sign-up/confirm?code=abc");
+    expect(await t.query(internal.email.lastKept, { to: "nobody@lycee.example" })).toBeNull();
+  });
+
+  it("refuses an address outside the school domains, with or without a key", async () => {
+    const t = browser();
+    const foreign = { ...EMAIL, to: ["camille@lycee.example", "visitor@elsewhere.example"] };
+    await expect(t.mutation(internal.email.deliver, foreign)).rejects.toMatchObject({
+      data: { code: "domainNotAllowed" },
+    });
+    await expect(
+      t.mutation(internal.email.deliver, {
+        ...foreign,
+        options: { ...EMAIL.options, apiKey: "re_key" },
+      }),
+    ).rejects.toMatchObject({ data: { code: "domainNotAllowed" } });
+    expect(await sentEmails(t)).toEqual([]);
+  });
+
+  it("sends an email it does not know exactly as it came", async () => {
+    const t = browser();
+    const unknown = {
+      ...EMAIL,
+      options: { ...EMAIL.options, apiKey: "re_key" },
+      subject: "Something new",
+      text: "Hello",
+      html: "<p>Hello</p>",
+    };
+    await t.mutation(internal.email.deliver, unknown);
+    expect(await sentEmails(t)).toMatchObject([
+      { subject: "Something new", text: "Hello", html: "<p>Hello</p>" },
+    ]);
   });
 });
