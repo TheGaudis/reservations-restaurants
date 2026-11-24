@@ -54,7 +54,7 @@ Goal: a small tree before any backend work. All of it remains on `main`.
 - [x] Remove `docs/migration/`; drop `--disable-nested-config` from the lint and format scripts and from `CLAUDE.md`
       if nothing else needs it; fix knip, lint and CI references to the folder
 - [x] Remove `docs/spec/`
-- [ ] Remove `Code.gs`; replace the README with a short v2 stub (what the project is, `v2` in progress, link to
+- [x] Remove `Code.gs`; replace the README with a short v2 stub (what the project is, `v2` in progress, link to
       `docs/v2/`, the commands)
 - [ ] Update `CLAUDE.md`: references, « State of the tree », and any rule that cites a removed file; strip
       section-reference comments (`04 § 5.3`, `PLAN § 6`) from the files that survive phase 2 (`src/ui/`,

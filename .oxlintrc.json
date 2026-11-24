@@ -97,7 +97,6 @@
     "docs/**",
     ".claude/**",
     "translations/**",
-    "Code.gs",
     "public/mockServiceWorker.js",
     "src/routeTree.gen.ts",
     "dist/**",
