@@ -225,8 +225,8 @@ Newest first. Date, what, why.
   are `pedagogique` and `aristide`; the seeded descriptions and prices (4,95 €, 6,10 €, 9,90 €) come from v1 test
   data, to confirm with Florian. `seed:demo` adds sample services for development.
 - 2026-11-24: `convex-test` 0.0.72 and `@edge-runtime/vm` 5.0.0. The Vitest project moved before the access helper,
-  which needs it. `convex/functions.ts` wraps `query` and `mutation` by hand with two casts; `customQuery` of
-  `convex-helpers` would replace them if Quentin approves that package. Until Convex Auth (phase 3), the helper reads
+  which needs it. `convex/functions.ts` first wrapped `query` and `mutation` by hand with two casts; it now uses
+  `customQuery` and `customMutation` of `convex-helpers`. Until Convex Auth (phase 3), the helper reads
   the user id from the identity subject the way Convex Auth writes it (`userId|sessionId`).
 - 2026-11-24: `convex` 1.50.0 added with the schema in one commit: an empty `convex/` folder fails `tsc` and knip.
   Sessions use the account-free local backend (`CONVEX_AGENT_MODE=anonymous`, beta in the CLI). Quentin allowed
