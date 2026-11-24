@@ -10,7 +10,7 @@ const meta = preview.meta({
 
 export const Standard = meta.story();
 
-/** ‹ › of the calendars, tinted with the column accent (08 § 4.4). */
+/** ‹ › of the calendars, tinted with the column accent. */
 export const Tonal = meta.story({
   args: { "aria-label": "Semaine suivante", tone: "tonal", children: <ChevronNextIcon /> },
   globals: { accent: "r2" },

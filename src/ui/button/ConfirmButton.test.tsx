@@ -26,7 +26,7 @@ async function renderDeleteDay(onConfirm = vi.fn()) {
 }
 
 describe("ConfirmButton", () => {
-  it("arms on the first click: « Confirmer ? », detail in aria-label and title, nothing sent (06 § 5.2)", async () => {
+  it("arms on the first click: « Confirmer ? », detail in aria-label and title, nothing sent", async () => {
     const { screen, onConfirm, button } = await renderDeleteDay();
     await expect.element(button).toHaveAccessibleName("Supprimer ce jour");
     await expect.element(button).not.toHaveAttribute("title");
@@ -41,7 +41,7 @@ describe("ConfirmButton", () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
-  it("freezes its width while armed (06 § 5.2)", async () => {
+  it("freezes its width while armed", async () => {
     const { button } = await renderDeleteDay();
     const restWidth = button.element().getBoundingClientRect().width;
     await userEvent.click(button);
@@ -50,7 +50,7 @@ describe("ConfirmButton", () => {
     expect(Number(button.element().style.minWidth.replace(/px$/u, ""))).toBeCloseTo(restWidth, 2);
   });
 
-  it("confirms on a second click within 4 s, with the keyboard too (06 § 5.2)", async () => {
+  it("confirms on a second click within 4 s, with the keyboard too", async () => {
     const { onConfirm, button } = await renderDeleteDay();
     await userEvent.tab();
     await userEvent.keyboard("{Enter}");
@@ -60,7 +60,7 @@ describe("ConfirmButton", () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
-  it("goes back to rest after 4 s without a second click (06 § 5.2)", async () => {
+  it("goes back to rest after 4 s without a second click", async () => {
     const { screen, onConfirm, button } = await renderDeleteDay();
     await userEvent.click(button);
     vi.advanceTimersByTime(3999);
@@ -75,7 +75,7 @@ describe("ConfirmButton", () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
-  it("gives a fast new arming its full 4 s: each click cancels the previous timer (a-19)", async () => {
+  it("gives a fast new arming its full 4 s: each click cancels the previous timer", async () => {
     const { onConfirm, button } = await renderDeleteDay();
     await userEvent.click(button);
     vi.advanceTimersByTime(1000);
@@ -114,7 +114,7 @@ describe("ConfirmButton", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("stays « Confirmer ? » and busy while the deletion is sent, then comes back to rest (E-04)", async () => {
+  it("stays « Confirmer ? » and busy while the deletion is sent, then comes back to rest", async () => {
     function DeleteDay() {
       const [busy, setBusy] = useState(false);
       return (
@@ -153,7 +153,7 @@ describe("ConfirmButton", () => {
     await expect.element(button).not.toHaveAttribute("aria-busy");
   });
 
-  it("shows the detail next to the armed button when asked (D-21)", async () => {
+  it("shows the detail next to the armed button when asked", async () => {
     const detail =
       "Confirmer la suppression du jour et de ses 3 réservations (les personnes ne seront pas prévenues)";
     const { screen } = await renderWithProviders(

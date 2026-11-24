@@ -4,22 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#FFFFFF" />
-    <!-- Title and description: 03 § 2.1. -->
     <title>Réservations — Restaurants pédagogiques</title>
     <meta
       name="description"
       content="Réservation des repas aux restaurants pédagogiques du Lycée professionnel Aristide Briand."
     />
-    <!-- Favicon (03 § 2.1). -->
     <link
       rel="icon"
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fff'/%3E%3Cpath d='M38 6h9L31 34h-9z' fill='%23A9C23F'/%3E%3Cpath d='M42 14h7L27 50H16z' fill='%231F4E9E'/%3E%3Cpath d='M12 44l40-15 4 7-40 15z' fill='%23A3237F'/%3E%3Cpath d='M41 36h7l8 16h-7z' fill='%23A9C23F'/%3E%3C/svg%3E"
     />
-    <!-- The script redirects to script.googleusercontent.com; CORS fetches need crossorigin (R-12). -->
+    <!-- The script redirects to script.googleusercontent.com; CORS fetches need crossorigin. -->
     <link rel="preconnect" href="https://script.google.com" crossorigin="anonymous" />
     <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin="anonymous" />
-    <!-- First read, before the stylesheets (03 § 2.1, PLAN § 3.3.1): the early-fetch plugin of vite.config.ts puts
+    <!-- First read, before the stylesheets: the early-fetch plugin of vite.config.ts puts
          `earlyFetchScript` of src/api/early-fetch.ts in place of the next comment. -->
     <!-- early-fetch -->
     <style>
@@ -30,7 +28,7 @@
     <script type="module" src="/src/main.tsx"></script>
   </head>
   <body>
-    <!-- Static skeleton (G-01, 03 § 3): the frame of src/routes/__root.tsx without « Client / Collègue », around
+    <!-- Static skeleton: the frame of src/routes/__root.tsx without « Client / Collègue », around
          PageSkeleton with the default names. React replaces it on its first render. Class names: `cssModules` of
          vite.config.ts; src/features/page/static-skeleton.test.tsx compares this markup with the components. -->
     <div id="root">

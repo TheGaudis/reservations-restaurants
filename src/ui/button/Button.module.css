@@ -1,5 +1,5 @@
-/* .btn and its variants of v1-final:design-system.css (08 § 4.2, § 7.6, § 8): data-variant, data-size, Base UI's
-   data-disabled; data-armed for the second click of a deletion (ConfirmButton). */
+/* Variants: data-variant, data-size, Base UI's data-disabled; data-armed for the second click of a
+   deletion (ConfirmButton). */
 .button {
   position: relative;
   display: inline-flex;
@@ -38,7 +38,7 @@
   color: var(--text-on-accent);
   background: var(--accent);
   border-color: var(--accent);
-  /* 0, 6, 14 and -8 px in v1-final:design-system.css */
+  /* 0, 6, 14 and -8 px */
   box-shadow: 0 calc(var(--space-2) - var(--space-1) / 2) calc(var(--space-3) + var(--space-1) / 2)
     calc(-1 * var(--space-2)) var(--accent);
 }
@@ -55,7 +55,7 @@
   border-color: var(--danger-border);
 }
 
-/* Armed: a single wave, no loop (08 § 4.2, keyframes pulse-armed of base.css). */
+/* Armed: a single wave, no loop (keyframes pulse-armed of base.css). */
 .button[data-variant="danger"][data-armed] {
   color: var(--text-on-accent);
   background: var(--danger);
@@ -96,8 +96,8 @@
   }
 }
 
-/* Pressed: sinks by 1 px; neutral and ghost take a tint, primary its ink colour: the only feedback on a touch
-   screen (08 § 4.2, § 8). */
+/* Pressed: sinks by 1 px; neutral and ghost take a tint, primary its ink colour: the only feedback
+   on a touch screen. */
 .button:active:not([data-disabled]) {
   transform: translateY(var(--border-width)) scale(0.985);
 }
@@ -112,7 +112,7 @@
   border-color: var(--accent-ink);
 }
 
-/* Disabled and busy (08 § 4.2): 38 % opacity, no shadow, no movement. */
+/* Disabled and busy: 38 % opacity, no shadow, no movement. */
 .button[data-disabled] {
   opacity: 0.38;
   cursor: not-allowed;
@@ -120,7 +120,7 @@
   box-shadow: none;
 }
 
-/* Touch screen (08 § 4.2, § 7.4): 44 px buttons; a small one keeps 36 px and an invisible 48 px target. */
+/* Touch screen: 44 px buttons; a small one keeps 36 px and an invisible 48 px target. */
 @media (pointer: coarse) {
   .button {
     min-height: var(--control-height-coarse);

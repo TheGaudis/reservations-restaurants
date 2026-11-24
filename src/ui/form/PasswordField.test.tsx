@@ -5,7 +5,7 @@ import { renderWithProviders } from "@/test/render";
 import { useAppForm } from "@/ui/form/app-form";
 import { Form } from "@/ui/form/Form";
 
-// The staff login field (06 § 1.1): no visible label, a placeholder, a name for assistive technologies.
+// The staff login field: no visible label, a placeholder, a name for assistive technologies.
 function LoginForm() {
   const form = useAppForm({ defaultValues: { password: "" } });
   return (
@@ -20,7 +20,7 @@ function LoginForm() {
 }
 
 describe("PasswordField", () => {
-  it("hides the password, named for assistive technologies only (06 § 1.1)", async () => {
+  it("hides the password, named for assistive technologies only", async () => {
     const { screen } = await renderWithProviders(<LoginForm />);
     const input = screen.getByLabelText("Mot de passe collègue");
     await expect.element(input).toHaveAttribute("type", "password");
@@ -29,7 +29,7 @@ describe("PasswordField", () => {
     await expect.element(screen.getByText("Mot de passe collègue")).toHaveClass("visually-hidden");
   });
 
-  it("shows and hides the text with the eye button, whose name follows (06 § 1.2)", async () => {
+  it("shows and hides the text with the eye button, whose name follows", async () => {
     const { screen } = await renderWithProviders(<LoginForm />);
     const input = screen.getByLabelText("Mot de passe collègue");
     await userEvent.type(input, "secret");

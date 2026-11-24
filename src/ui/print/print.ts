@@ -6,15 +6,16 @@ import type { Root } from "react-dom/client";
 
 import { PrintRoot } from "@/ui/print/PrintRoot";
 
-// Printing in the same document (PLAN § 3.8, E-15, R-27). Loaded by import() at the click on a print button. The
-// document goes into `.print-root`, a child of <body> that styles/print.css hides on screen and shows alone in
-// print. `afterprint` ends the printing: previous title, empty `.print-root`, focus back on the button.
+// Printing in the same document. Loaded by import() at the click on a print button. The document
+// goes into `.print-root`, a child of <body> that styles/print.css hides on screen and shows alone
+// in print. `afterprint` ends the printing: previous title, empty `.print-root`, focus back on the
+// button.
 
-/** Longest wait for the fonts before `print()` (07 § 8: 2 000 ms). */
+/** Longest wait for the fonts before `print()`. */
 const FONTS_TIMEOUT_MS = 2000;
 
 interface PrintOptions {
-  /** `document.title` while printing: the name offered for the PDF (07 § 3, § 4, § 6, § 7). */
+  /** `document.title` while printing: the name offered for the PDF. */
   title: string;
   /** The button that printed: it gets the focus back after `afterprint`. */
   opener: HTMLElement | null;
@@ -61,8 +62,8 @@ function endPrinting(): void {
 }
 
 /**
- * Removes the printed document from the page without waiting for `afterprint`, which some browsers never send:
- * called when the staff session closes, its names must leave the page (invariant 1, PLAN § 3.3.4). A print still
+ * Removes the printed document from the page without waiting for `afterprint`, which some browsers
+ * never send: called when the staff session closes, its names must leave the page. A print still
  * waiting for the fonts is cancelled.
  */
 export function clearPrintedDocument(): void {
@@ -70,7 +71,7 @@ export function clearPrintedDocument(): void {
   document.body.querySelector(":scope > .print-root")?.replaceChildren();
 }
 
-/** Resolves once the fonts are loaded, or after 2 s (07 § 8). */
+/** Resolves once the fonts are loaded, or after 2 s. */
 async function fontsReady(): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<void>((resolve) => {

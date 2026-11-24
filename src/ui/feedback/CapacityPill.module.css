@@ -1,6 +1,5 @@
-/* .capacity-pill and .cap-ok|low|full of v1-final:design-system.css (08 § 4.8, 05 § 4.5): the filled part is the share
-   still free (width of .fill, `gaugeStyle` of 00 § 3); --cap is the state colour, the text a darker mix of it
-   (≥ 4.5:1 on the filled part). */
+/* The filled part is the share still free (width of .fill, `gaugeStyle`); --cap is the state
+   colour, the text a darker mix of it (≥ 4.5:1 on the filled part). */
 .gauge {
   display: inline-flex;
   flex-wrap: wrap;
@@ -54,7 +53,7 @@
   background: var(--fill);
 }
 
-/* State word next to the gauge (D-02), in the colour of the pill text. */
+/* State word next to the gauge, in the colour of the pill text. */
 .word {
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);

@@ -9,51 +9,51 @@ import styles from "@/ui/calendar/CalendarHeader.module.css";
 const previousWeekMessage = defineMessage({
   id: "ui.calendar.previousWeek",
   defaultMessage: "Semaine précédente",
-  description: "05 § 2.3 — aria-label du bouton ‹ en vue semaine",
+  description: "aria-label du bouton ‹ en vue semaine",
 });
 
 const nextWeekMessage = defineMessage({
   id: "ui.calendar.nextWeek",
   defaultMessage: "Semaine suivante",
-  description: "05 § 2.3 — aria-label du bouton › en vue semaine",
+  description: "aria-label du bouton › en vue semaine",
 });
 
 const previousMonthMessage = defineMessage({
   id: "ui.calendar.previousMonth",
   defaultMessage: "Mois précédent",
-  description: "05 § 2.3, 06 § 3.2 — aria-label du bouton ‹ en vue mois et du sélecteur de date",
+  description: "aria-label du bouton ‹ en vue mois et du sélecteur de date",
 });
 
 const nextMonthMessage = defineMessage({
   id: "ui.calendar.nextMonth",
   defaultMessage: "Mois suivant",
-  description: "05 § 2.3, 06 § 3.2 — aria-label du bouton › en vue mois et du sélecteur de date",
+  description: "aria-label du bouton › en vue mois et du sélecteur de date",
 });
 
 export interface CalendarHeaderProps {
-  /** Unit of ‹ ›, which names them (05 § 2.3). */
+  /** Unit of ‹ ›, which names them. */
   view: "week" | "month";
   /** « 5 – 11 oct. 2026 », « Octobre 2026 »: `formatPeriodLabel` or `formatMonthLabel` of `intl/dates.ts`. */
   label: string;
   /** Id of the label: `CalendarGrid` is named by it. */
   labelId: string;
-  /** ‹ › (05 § 3.1, 06 § 3.3): the period changes, the focus stays on the button. */
+  /** ‹ ›: the period changes, the focus stays on the button. */
   onPrevious: () => void;
   onNext: () => void;
-  /** `calendar`: tonal ‹ › of a column; `picker`: plain ‹ › and a smaller label (06 § 3.2). */
+  /** `calendar`: tonal ‹ › of a column; `picker`: plain ‹ › and a smaller label. */
   variant?: "calendar" | "picker" | undefined;
-  /** Second row of a column calendar (`.cal-toggle`, 05 § 2.2): « Semaine | Mois » and « Aujourd'hui ». */
+  /** Second row of a column calendar: « Semaine | Mois » and « Aujourd'hui ». */
   children?: ReactNode;
   /**
-   * Name of the label in a view transition, unique in the page: the page's stylesheet turns it into a
-   * `view-transition-name` only while its restaurant moves (05 § 3.4).
+   * Name of the label in a view transition, unique in the page: the page's stylesheet turns it
+   * into a `view-transition-name` only while its restaurant moves.
    */
   transitionName?: string | undefined;
 }
 
 /**
- * ‹ {period} › above a grid (`.cal-header`, 05 § 2.2; `.dp-head`, 06 § 3.2). The label is a polite live region:
- * a screen reader hears the new week or month after ‹ ›.
+ * ‹ {period} › above a grid. The label is a polite live region: a screen reader hears the new week
+ * or month after ‹ ›.
  */
 export function CalendarHeader({
   view,

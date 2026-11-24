@@ -31,7 +31,7 @@ export const Busy = meta.story({
   },
 });
 
-/** Waiting label of a staff form (08 § 4.2). */
+/** Waiting label of a staff form. */
 export const BusyStaff = meta.story({
   args: { pendingLabel: "Ouverture en cours…" },
   play: async ({ canvas }) => {

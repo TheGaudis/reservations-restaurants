@@ -9,7 +9,7 @@ const BOTH = [
 ] as const;
 const DINE_IN_ONLY = [{ value: "dineIn", label: "Sur place" }] as const;
 
-// « Mode de service » of the public R2 form (04 § 5.3).
+// « Mode de service » of the public R2 form.
 function ModeDemo({ voucherDay }: { voucherDay: boolean }) {
   const initialMode: "takeaway" | "dineIn" = voucherDay ? "dineIn" : "takeaway";
   const form = useAppForm({ defaultValues: { mode: initialMode } });
@@ -41,5 +41,5 @@ const meta = preview.meta({
 
 export const TwoOptions = meta.story();
 
-/** A day with a meal voucher dish: « Sur place » only, with its help (04 § 5.3). */
+/** A day with a meal voucher dish: « Sur place » only, with its help. */
 export const VoucherDay = meta.story({ args: { voucherDay: true } });

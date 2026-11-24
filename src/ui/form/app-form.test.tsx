@@ -12,7 +12,7 @@ interface Person {
   className: string;
 }
 
-// A group of fields shared by two forms, like `IdentityFields` (P4).
+// A group of fields shared by two forms, like `IdentityFields`.
 const PersonFields = withFieldGroup({
   defaultValues: { name: "", className: "" } satisfies Person,
   render: ({ group }) => (
@@ -33,14 +33,14 @@ interface BookingValues {
   staffMembers: number | null;
 }
 
-// 04 § 5.2: field rules and the cross-field rule « at least one person » in one validator.
+// Field rules and the cross-field rule « at least one person » in one validator.
 function bookingRules({ value }: { value: BookingValues }) {
   const fields: Record<string, string> = {};
   if (value.person.name.trim() === "") fields["person.name"] = "Indiquez vos nom et prénom.";
   if (value.person.className.trim() === "") {
     fields["person.className"] = "Indiquez votre classe ou votre service.";
   }
-  // An empty counter counts as 0 (06 § 7.3).
+  // An empty counter counts as 0.
   if ((value.students ?? 0) + (value.staffMembers ?? 0) <= 0) {
     fields["students"] = "Indiquez au moins une personne.";
   }
@@ -66,7 +66,7 @@ function BookingForm({ send, initialName = "" }: BookingFormProps) {
       try {
         await send(value);
       } catch (error) {
-        // a-5: the refusal of the script goes under the row of counters.
+        // The refusal of the script goes under the row of counters.
         setServerErrors(formApi, { students: error instanceof Error ? error.message : "Erreur" });
       }
     },
@@ -121,7 +121,7 @@ function Reopen() {
 }
 
 describe("useAppForm", () => {
-  it("shows the field errors and the cross-field error on the first submit (R-17, 04 § 5.2)", async () => {
+  it("shows the field errors and the cross-field error on the first submit", async () => {
     const { screen } = await renderWithProviders(<BookingForm send={resolved} />);
     await userEvent.click(screen.getByRole("button", { name: "Confirmer la réservation" }));
     await expect
@@ -136,7 +136,7 @@ describe("useAppForm", () => {
     await expect.element(screen.getByRole("textbox", { name: "Nom et prénom" })).toHaveFocus();
   });
 
-  it("revalidates a cross-field rule when another field changes (E-46)", async () => {
+  it("revalidates a cross-field rule when another field changes", async () => {
     const { screen } = await renderWithProviders(<BookingForm send={resolved} />);
     await userEvent.click(screen.getByRole("button", { name: "Confirmer la réservation" }));
     const students = screen.getByRole("textbox", { name: "Élèves" });
@@ -145,7 +145,7 @@ describe("useAppForm", () => {
     await expect.element(students).not.toHaveAttribute("aria-invalid");
   });
 
-  it("shows a refusal of the script under its field, focused, until the next change (a-5)", async () => {
+  it("shows a refusal of the script under its field, focused, until the next change", async () => {
     const refuse = vi
       .fn<(value: BookingValues) => Promise<void>>()
       .mockRejectedValue(new Error("Il ne reste que 2 couvert(s) pour ce jour."));
@@ -160,7 +160,7 @@ describe("useAppForm", () => {
       .element(students)
       .toHaveAccessibleDescription("Il ne reste que 2 couvert(s) pour ce jour.");
     await expect.element(students).toHaveFocus();
-    // The form keeps what was typed for another try (04 § 6.1).
+    // The form keeps what was typed for another try.
     await expect
       .element(screen.getByRole("textbox", { name: "Classe ou service" }))
       .toHaveValue("TS2");
@@ -168,7 +168,7 @@ describe("useAppForm", () => {
     await expect.element(students).not.toHaveAttribute("aria-invalid");
   });
 
-  it("follows new defaultValues while untouched, keeps what was typed, starts again with a new key (R-17)", async () => {
+  it("follows new defaultValues while untouched, keeps what was typed, starts again with a new key", async () => {
     const { screen } = await renderWithProviders(<Reopen />);
     const name = screen.getByRole("textbox", { name: "Nom et prénom" });
     await expect.element(name).toHaveValue("Cyrille");

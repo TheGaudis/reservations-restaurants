@@ -8,7 +8,7 @@ import { intl } from "@/intl/intl";
 
 import styles from "@/ui/calendar/CalendarGrid.module.css";
 
-/** Dot under the number: gauge state of the day (05 § 2.4) or « déjà ouvert » in the date picker (06 § 3.2). */
+/** Dot under the number: gauge state of the day or « déjà ouvert » in the date picker. */
 type CalendarDot = CapacityClass | "marked";
 
 /** One square of the grid, computed by the caller (`weekCells`, `monthCells` and the state of the day). */
@@ -16,11 +16,11 @@ export interface CalendarDay {
   iso: IsoDate;
   /** Day of the month, the only text shown in the square. */
   day: number;
-  /** Accessible name, already formatted: `calendarDayLabel` (05 § 2.5) or the date picker's (06 § 3.2). */
+  /** Accessible name, already formatted: `calendarDayLabel` or the date picker's. */
   label: string;
   /**
-   * Day of a neighbouring month in the month view: dimmed in the calendar (`.cal-dim`, 05 § 2.5), an empty square
-   * in the date picker (06 § 3.2).
+   * Day of a neighbouring month in the month view: dimmed in the calendar, an empty square in the
+   * date picker.
    */
   outside?: boolean | undefined;
   dot?: CalendarDot | null | undefined;
@@ -35,11 +35,11 @@ export interface CalendarGridProps {
   /** Id of the period label (`CalendarHeader`), which names the grid. */
   labelledBy: string;
   /**
-   * `calendar` (05 § 2-3): the arrow keys select a day. `picker` (06 § 3.2-3.3): they only move the focus, past days
-   * are `aria-disabled` and cannot be chosen.
+   * `calendar`: the arrow keys select a day. `picker`: they only move the focus, past days are
+   * `aria-disabled` and cannot be chosen.
    */
   variant?: "calendar" | "picker" | undefined;
-  /** The only square reached with Tab; default: the selected day if shown, else the first square (05 § 2.6). */
+  /** The only square reached with Tab; default: the selected day if shown, else the first square. */
   tabStop?: IsoDate | undefined;
   /** Click, Enter, Space; in the calendar, also a key that moves the selection (`viaKeyboard`, `replace` in the URL). */
   onSelect: (iso: IsoDate, details: { viaKeyboard: boolean }) => void;
@@ -47,13 +47,13 @@ export interface CalendarGridProps {
   onShowDay?: ((iso: IsoDate) => void) | undefined;
   id?: string | undefined;
   /**
-   * Name of the grid in a view transition, unique in the page: the page's stylesheet turns it into a
-   * `view-transition-name` only while its restaurant moves (05 § 3.4).
+   * Name of the grid in a view transition, unique in the page: the page's stylesheet turns it
+   * into a `view-transition-name` only while its restaurant moves.
    */
   transitionName?: string | undefined;
 }
 
-// « L M M J V S D » (05 § 2.3): narrow names of the days of a week that starts on a Monday.
+// « L M M J V S D »: narrow names of the days of a week that starts on a Monday.
 const WEEKDAYS = Array.from({ length: 7 }, (_, index) => {
   const iso = addDays("2026-10-05", index);
   return { iso, initial: intl.formatDate(utcTime(iso), { weekday: "narrow", timeZone: "UTC" }) };
@@ -75,7 +75,7 @@ function focusIsInGrid(button: HTMLButtonElement): boolean {
   return button.closest("table")?.contains(active) === true;
 }
 
-/** « L M M J V S D », hidden from assistive technologies like the legacy `.wd-label` (05 § 2.2). */
+/** « L M M J V S D », hidden from assistive technologies. */
 function WeekdayHeader() {
   return (
     <thead aria-hidden="true">
@@ -95,7 +95,7 @@ interface DaySquareProps {
   selected: boolean;
   today: boolean;
   past: boolean;
-  /** Past day of the date picker: announced and focusable, but cannot be chosen (06 § 3.2). */
+  /** Past day of the date picker: announced and focusable, but cannot be chosen. */
   disabled: boolean;
   tabbable: boolean;
   onMount: (button: HTMLButtonElement) => void;
@@ -146,10 +146,10 @@ function DaySquare({
 }
 
 /**
- * Days of a calendar or of the date picker (PLAN § 3.5, E-05): a `grid` named by the period label, one `<button>`
- * per day in an `aria-selected` cell, a single Tab stop (05 § 2.6), the keys of 05 § 3.2 (`keyTargetIso`).
- * The focus follows the keys without an effect: the handler focuses the target square when it is in the DOM; when
- * the period changes, the new square takes the focus from its ref callback (PLAN § 3.5, `refocusIfOrphaned`).
+ * Days of a calendar or of the date picker: a `grid` named by the period label, one `<button>` per
+ * day in an `aria-selected` cell, a single Tab stop, the keys of `keyTargetIso`. The focus follows
+ * the keys without an effect: the handler focuses the target square when it is in the DOM; when the
+ * period changes, the new square takes the focus from its ref callback.
  */
 export function CalendarGrid({
   days,

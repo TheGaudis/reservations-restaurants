@@ -5,7 +5,7 @@ import { Form } from "@/ui/form/Form";
 
 import preview from "../../../.storybook/preview";
 
-// The staff login field (06 § 1.1).
+// The staff login field.
 function LoginDemo() {
   const form = useAppForm({ defaultValues: { password: "" } });
   return (

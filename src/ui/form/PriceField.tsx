@@ -11,20 +11,21 @@ const NO_SUGGESTIONS: readonly string[] = [];
 
 export interface PriceFieldProps {
   label: ReactNode;
-  /** The price of a line of « Ouvrir un jour » R2 has no visible label (06 § 4.2). */
+  /** The price of a line of « Ouvrir un jour » R2 has no visible label. */
   hideLabel?: boolean | undefined;
   description?: ReactNode;
-  /** « Ex. 3,50 », or « Ticket » for a dish paid by a meal voucher (06 § 4.3). */
+  /** « Ex. 3,50 », or « Ticket » for a dish paid by a meal voucher. */
   placeholder?: string | undefined;
-  /** Prices already used by the dishes, as typed (« 3,50 »), offered by a `<datalist>` (06 § 6.1). */
+  /** Prices already used by the dishes, as typed (« 3,50 »), offered by a `<datalist>`. */
   suggestions?: readonly string[] | undefined;
-  /** The price of a dish paid by a meal voucher is cleared and disabled (06 § 4.3). */
+  /** The price of a dish paid by a meal voucher is cleared and disabled. */
   disabled?: boolean | undefined;
 }
 
 /**
- * Price in euros bound to a string field: the text as typed, decimal comma accepted, read by `parseAmount` when the
- * form checks or sends it. A text input, because Base UI's NumberField takes no `<datalist>` (R-16).
+ * Price in euros bound to a string field: the text as typed, decimal comma accepted, read by
+ * `parseAmount` when the form checks or sends it. A text input, because Base UI's NumberField takes
+ * no `<datalist>`.
  */
 export function PriceField({
   label,

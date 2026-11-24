@@ -11,14 +11,15 @@ import styles from "@/ui/feedback/Toaster.module.css";
 const viewportMessage = defineMessage({
   id: "ui.toast.viewport",
   defaultMessage: "Notifications",
-  description: "PLAN annexe F, a-8 — nom de la zone des notifications",
+  description: "nom de la zone des notifications",
 });
 
 function ToastList() {
   const { toasts } = Toast.useToastManager();
   return toasts.map((toast) => (
-    // Nothing to act on in a toast: out of the tab order, like the legacy one. Base UI hides an error toast from
-    // assistive technologies (an alert announces it), and a focusable hidden element breaks axe's aria-hidden-focus.
+    // Nothing to act on in a toast: out of the tab order. Base UI hides an error toast from
+    // assistive technologies (an alert announces it), and a focusable hidden element breaks axe's
+    // aria-hidden-focus.
     <Toast.Root key={toast.id} toast={toast} tabIndex={-1} className={styles["toast"]}>
       <span className={styles["mark"]} aria-hidden="true">
         {toast.type === "error" ? <PriorityHighIcon /> : <CheckIcon />}
@@ -34,8 +35,8 @@ interface ToasterProps {
 }
 
 /**
- * Notification area of the page (08 § 4.14), mounted once at the root: shows what `showToast` adds, one toast at a
- * time (a-8), for 3.5 s. The F6 key of Base UI reaches it from the keyboard.
+ * Notification area of the page, mounted once at the root: shows what `showToast` adds, one toast
+ * at a time, for 3.5 s. The F6 key of Base UI reaches it from the keyboard.
  */
 export function Toaster({ container }: ToasterProps) {
   const intl = useIntl();

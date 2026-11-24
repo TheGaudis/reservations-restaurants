@@ -15,7 +15,7 @@ function selectedButton(screen: Screen) {
   return grid(screen).getByRole("gridcell", { selected: true }).getByRole("button");
 }
 
-describe("CalendarGrid: keyboard (05 § 3.2, E-07)", () => {
+describe("CalendarGrid: keyboard", () => {
   // The focus and the Tab stop follow the selection, also when the period changes (no effect: ref callback of the
   // new square). The target of each key: `keyTargetIso` in src/domain/dates.test.ts.
   it.each([
@@ -59,7 +59,7 @@ describe("CalendarGrid: keyboard (05 § 3.2, E-07)", () => {
     },
   );
 
-  it("follows a run of keys across periods (REG-11)", async () => {
+  it("follows a run of keys across periods", async () => {
     const { screen } = await renderWithProviders(<CalendarDemo today={TODAY} />);
     selectedButton(screen).element().focus();
     await userEvent.keyboard(

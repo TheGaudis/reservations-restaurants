@@ -28,11 +28,11 @@ export type InputProps = Omit<
 >;
 
 export interface TextFieldProps extends InputProps {
-  /** Visible label, tied to the input (04 § 10). */
+  /** Visible label, tied to the input. */
   label: ReactNode;
-  /** Keeps the label for assistive technologies only (the field of a dish line, 06 § 4.2). */
+  /** Keeps the label for assistive technologies only (the field of a dish line). */
   hideLabel?: boolean | undefined;
-  /** Help under the field (04 § 5.2: « Pour vous envoyer la confirmation. »). */
+  /** Help under the field (« Pour vous envoyer la confirmation. »). */
   description?: ReactNode;
 }
 

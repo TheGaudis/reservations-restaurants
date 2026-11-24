@@ -14,7 +14,7 @@ interface BookingValues {
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 
-// Rules of 04 § 5.2 in one validator, cross-field rule included.
+// Field rules and the cross-field rule in one validator.
 function bookingRules({ value }: { value: BookingValues }) {
   const fields: Partial<Record<keyof BookingValues, string>> = {};
   if (value.name.trim() === "") fields.name = "Indiquez vos nom et prénom.";
@@ -27,7 +27,7 @@ function bookingRules({ value }: { value: BookingValues }) {
   return Object.keys(fields).length === 0 ? undefined : { fields };
 }
 
-// A reduced R1 booking form: the fields of ui/form put together as P4 will.
+// A reduced R1 booking form: the fields of ui/form put together.
 function BookingDemo() {
   const defaultValues: BookingValues = { name: "", contact: "", students: null, observation: "" };
   const form = useAppForm({ defaultValues, validators: { onDynamic: bookingRules } });
@@ -81,7 +81,7 @@ const meta = preview.meta({ component: BookingDemo, globals: { accent: "r1" } })
 
 export const Empty = meta.story();
 
-/** Every error at once, focus on the first field in DOM order (04 § 5.4). */
+/** Every error at once, focus on the first field in DOM order. */
 export const Errors = meta.story({
   play: async ({ canvas }) => {
     await userEvent.type(canvas.getByRole("textbox", { name: "Adresse email" }), "ariele");

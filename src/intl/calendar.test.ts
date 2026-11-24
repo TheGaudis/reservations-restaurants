@@ -3,9 +3,7 @@ import { describe, expect, it } from "vitest";
 import { calendarDayLabel } from "@/intl/calendar";
 import type { CalendarDayState } from "@/intl/calendar";
 
-// Labels of REG-12 (parite.md).
-
-describe("calendarDayLabel (05 § 2.4, § 2.5, E-21, E-43)", () => {
+describe("calendarDayLabel", () => {
   it.each<[string, CalendarDayState, string]>([
     [
       "2026-10-05",

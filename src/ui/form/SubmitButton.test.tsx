@@ -38,7 +38,7 @@ function SendForm({ send, pendingLabel }: { send: () => Promise<void>; pendingLa
 }
 
 describe("SubmitButton", () => {
-  it("is busy while the form sends, keeps the focus, then comes back (04 § 6.1)", async () => {
+  it("is busy while the form sends, keeps the focus, then comes back", async () => {
     const pending = pendingSend();
     const { screen } = await renderWithProviders(<SendForm send={pending.send} />);
     await userEvent.click(screen.getByRole("button", { name: "Confirmer la réservation" }));
@@ -53,7 +53,7 @@ describe("SubmitButton", () => {
     await expect.element(idle).not.toHaveAttribute("aria-disabled", "true");
   });
 
-  it("sends once: a click, Enter or another submit during the send is ignored (04 § 6.1)", async () => {
+  it("sends once: a click, Enter or another submit during the send is ignored", async () => {
     const pending = pendingSend();
     const { screen } = await renderWithProviders(<SendForm send={pending.send} />);
     await userEvent.click(screen.getByRole("button", { name: "Confirmer la réservation" }));
@@ -69,7 +69,7 @@ describe("SubmitButton", () => {
     pending.finish();
   });
 
-  it("takes the waiting label of a staff form (08 § 4.2)", async () => {
+  it("takes the waiting label of a staff form", async () => {
     const pending = pendingSend();
     const { screen } = await renderWithProviders(
       <SendForm send={pending.send} pendingLabel="Ouverture en cours…" />,

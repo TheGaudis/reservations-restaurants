@@ -40,7 +40,7 @@ function ModeForm({ voucherDay }: { voucherDay: boolean }) {
 }
 
 describe("SegmentedRadio", () => {
-  it("is a radio group named by its legend, the default checked (04 § 5.3)", async () => {
+  it("is a radio group named by its legend, the default checked", async () => {
     const { screen } = await renderWithProviders(<ModeForm voucherDay={false} />);
     await expect
       .element(screen.getByRole("radiogroup", { name: "Mode de service" }))
@@ -68,7 +68,7 @@ describe("SegmentedRadio", () => {
     expect(screen.container.contains(document.activeElement)).toBe(false);
   });
 
-  it("offers a single full-width option with its help on a voucher day (04 § 5.3)", async () => {
+  it("offers a single full-width option with its help on a voucher day", async () => {
     const { screen } = await renderWithProviders(<ModeForm voucherDay />);
     expect(screen.getByRole("radio").all()).toHaveLength(1);
     const only = screen.getByRole("radio", { name: "Sur place" });

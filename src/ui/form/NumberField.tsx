@@ -12,16 +12,15 @@ import numberStyles from "@/ui/form/NumberField.module.css";
 const roleDescriptionMessage = defineMessage({
   id: "ui.numberField.roleDescription",
   defaultMessage: "champ numérique",
-  description:
-    "D-17, R-16 — aria-roledescription du champ numérique (remplace « Number field » de Base UI)",
+  description: "aria-roledescription du champ numérique (remplace « Number field » de Base UI)",
 });
 
-// Glyphs of the −/+ buttons (D-17); the buttons are named by `decrementLabel` and `incrementLabel`.
+// Glyphs of the −/+ buttons; the buttons are named by `decrementLabel` and `incrementLabel`.
 const MINUS = "−";
 const PLUS = "+";
-// 04 § 5.2-5.3: an empty counter shows « 0 » in grey.
+// An empty counter shows « 0 » in grey.
 const PLACEHOLDER = "0";
-// Whole numbers only (E-19); a typed fraction loses its decimals, as `parseInt` did (04 § 5.2: 2,7 → 2).
+// Whole numbers only; a typed fraction loses its decimals (2,7 → 2).
 const WHOLE_NUMBER: Intl.NumberFormatOptions = {
   maximumFractionDigits: 0,
   roundingMode: "trunc",
@@ -41,29 +40,31 @@ function isStepUp(details: BaseNumberField.Root.ChangeEventDetails) {
 
 export interface NumberFieldProps {
   label: ReactNode;
-  /** The quantity of a dish has no visible label (04 § 5.3: `aria-label="Quantité : {Nom}"`). */
+  /** The quantity of a dish has no visible label (`aria-label="Quantité : {Nom}"`). */
   hideLabel?: boolean | undefined;
   description?: ReactNode;
-  /** Name of the − button, in French (D-17: « Diminuer : Élèves », « Retirer une portion : Bowl »). */
+  /** Name of the − button, in French (« Diminuer : Élèves », « Retirer une portion : Bowl »). */
   decrementLabel: string;
-  /** Name of the + button (D-17: « Augmenter : Élèves », « Ajouter une portion : Bowl »). */
+  /** Name of the + button (« Augmenter : Élèves », « Ajouter une portion : Bowl »). */
   incrementLabel: string;
   /** Lowest value of the buttons, the arrow keys and a typed value; defaults to 0. */
   min?: number | undefined;
-  /** Highest value (remaining stock of a dish, D-18); none for the R1 counters, checked as a total. */
+  /** Highest value (remaining stock of a dish); none for the R1 counters, checked as a total. */
   max?: number | undefined;
   disabled?: boolean | undefined;
   /**
-   * Id of the element that shows the error of this field outside it (message under the row of the R1 counters,
-   * 04 § 5.2, § 5.4): the field turns red and is described by that element, without a message of its own.
+   * Id of the element that shows the error of this field outside it (message under the row of the
+   * R1 counters): the field turns red and is described by that element, without a message of its
+   * own.
    */
   errorShownBy?: string | undefined;
 }
 
 /**
- * Whole number between − and + buttons (D-17), bound to a `number | null` field. An emptied field holds `null`,
- * shows nothing and counts as 0 for the form (06 § 7.3: counters of the bookings made before the prices).
- * The buttons stay out of the tab order (Base UI): the arrow keys step the value from the keyboard.
+ * Whole number between − and + buttons, bound to a `number | null` field. An emptied field holds
+ * `null`, shows nothing and counts as 0 for the form (counters of the bookings made before the
+ * prices). The buttons stay out of the tab order (Base UI): the arrow keys step the value from the
+ * keyboard.
  */
 export function NumberField({
   label,

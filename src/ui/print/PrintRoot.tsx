@@ -4,7 +4,7 @@ import { RawIntlProvider } from "react-intl";
 import { intl } from "@/intl/intl";
 
 interface PrintRootProps {
-  /** The printed document, built from a snapshot of the data at the click (PLAN § 3.8). */
+  /** The printed document, built from a snapshot of the data at the click. */
   children: ReactNode;
 }
 

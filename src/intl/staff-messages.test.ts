@@ -4,8 +4,6 @@ import { deleteDayWithBookingsLabel } from "@/features/staff/DeleteDayButton";
 import { intl } from "@/intl/intl";
 import { pastDateMessage } from "@/intl/staff-messages";
 
-// Texts of the staff mode shared by several files (06, PLAN annexe F), checked before P5 uses them.
-
 describe("staffCommonMessages", () => {
   it.each([
     [
@@ -20,7 +18,7 @@ describe("staffCommonMessages", () => {
       3,
       "Confirmer la suppression du jour et de ses 3 réservations (les personnes ne seront pas prévenues)",
     ],
-  ])("writes the D-21 note for %i booking(s)", (n, text) => {
+  ])("writes the day deletion note for %i booking(s)", (n, text) => {
     expect(intl.formatMessage(deleteDayWithBookingsLabel, { n })).toBe(text);
   });
 

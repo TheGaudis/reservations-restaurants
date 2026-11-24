@@ -1,5 +1,4 @@
-/* .alert, .alert.warning, .note-warning and .setup-banner of v1-final:design-system.css and v1-final:app.css
-   (08 § 4.12, § 4.13, § 4.20). --alert-color: the state colour; the word always comes with it (08 § 8). */
+/* --alert-color: the state colour; the word always comes with it. */
 .box,
 .note,
 .banner {
@@ -73,7 +72,7 @@
   background: var(--alert-color);
 }
 
-/* « ⚠ » drawn as an icon (PLAN annexe F), in the line of the text like the legacy character. */
+/* « ⚠ » drawn as an icon, in the line of the text. */
 .banner svg {
   display: inline-block;
   width: var(--space-4);

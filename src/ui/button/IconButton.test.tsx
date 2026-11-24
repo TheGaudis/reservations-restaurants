@@ -6,7 +6,7 @@ import { IconButton } from "@/ui/button/IconButton";
 import { ChevronNextIcon, PrintIcon } from "@/ui/icons";
 
 describe("IconButton", () => {
-  it("is named by its aria-label only, the icon is hidden (08 § 4.4)", async () => {
+  it("is named by its aria-label only, the icon is hidden", async () => {
     const { screen } = await renderWithProviders(
       <IconButton aria-label="Semaine suivante">
         <ChevronNextIcon />
@@ -17,7 +17,7 @@ describe("IconButton", () => {
     expect(button.element().querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("draws a 40 px round button with a 24 px icon and a 48 px touch target (08 § 4.4)", async () => {
+  it("draws a 40 px round button with a 24 px icon and a 48 px touch target", async () => {
     const { screen } = await renderWithProviders(
       <IconButton aria-label="Semaine suivante">
         <ChevronNextIcon />
@@ -32,7 +32,7 @@ describe("IconButton", () => {
     expect(target.inset).toBe("-4px");
   });
 
-  it("draws a stroke icon at 20 px (08 § 4.4)", async () => {
+  it("draws a stroke icon at 20 px", async () => {
     const { screen } = await renderWithProviders(
       <IconButton aria-label="Imprimer">
         <PrintIcon />
@@ -46,7 +46,7 @@ describe("IconButton", () => {
     expect([icon?.width, icon?.height]).toStrictEqual([20, 20]);
   });
 
-  it("tints the tonal variant with the accent (08 § 4.4)", async () => {
+  it("tints the tonal variant with the accent", async () => {
     const { screen } = await renderWithProviders(
       <IconButton aria-label="Semaine suivante" tone="tonal">
         <ChevronNextIcon />
@@ -74,7 +74,7 @@ describe("IconButton", () => {
     expect(onClick).toHaveBeenCalledTimes(2);
   });
 
-  it("dims a disabled button to 38 % (08 § 4.4)", async () => {
+  it("dims a disabled button to 38 %", async () => {
     const { screen } = await renderWithProviders(
       <IconButton aria-label="Semaine précédente" disabled>
         <ChevronNextIcon />

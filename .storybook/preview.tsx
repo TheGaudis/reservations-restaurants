@@ -23,7 +23,7 @@ function queryClientOf(value: unknown): QueryClient {
   throw new TypeError("Le loader de .storybook/preview.tsx n'a pas créé de QueryClient.");
 }
 
-// Strict mode (R-33): requests to Storybook or Vite pass through, the fake script answers the Apps Script URL,
+// Strict mode: requests to Storybook or Vite pass through, the fake script answers the Apps Script URL,
 // any other request gets an error response and never reaches the network.
 async function startStrictWorker() {
   const worker = setupWorker(http.all(`${location.origin}/*`, () => passthrough()));
@@ -33,11 +33,11 @@ async function startStrictWorker() {
 
 export default definePreview({
   addons: [addonA11y(), addonMsw(startStrictWorker)],
-  // Every story is a test of the `storybook` Vitest project: an axe violation fails it (PLAN § 1.5, S5).
+  // Every story is a test of the `storybook` Vitest project: an axe violation fails it.
   parameters: { a11y: { test: "error" } },
   globalTypes: {
     accent: {
-      description: "Accent du restaurant (08 § 2)",
+      description: "Accent du restaurant",
       toolbar: {
         title: "Accent",
         dynamicTitle: true,
@@ -53,7 +53,7 @@ export default definePreview({
   initialGlobals: { accent: "none" },
   // A fresh fake script per story; a story that needs `hold`, `failNext` or a seed adds its own instance in its
   // `beforeEach`: msw tries the handlers added last first.
-  // A new QueryClient per story (PLAN § 3.1); a play function reads it as `loaded.queryClient`.
+  // A new QueryClient per story; a play function reads it as `loaded.queryClient`.
   loaders: [() => ({ queryClient: createQueryClient() })],
   beforeEach: ({ msw }) => {
     msw.use(...createFakeAppsScript().handlers);

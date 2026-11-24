@@ -25,7 +25,7 @@ function shownToasts() {
 }
 
 describe("Toaster", () => {
-  it("shows a toast added outside React in the « Notifications » region (08 § 4.14)", async () => {
+  it("shows a toast added outside React in the « Notifications » region", async () => {
     const { screen, region } = await renderToaster();
     showToast("Réservation confirmée.");
     const toast = screen.getByRole("dialog", { name: "Réservation confirmée." });
@@ -38,21 +38,18 @@ describe("Toaster", () => {
     ["success", "Réservation confirmée.", "rgb(78, 122, 18)"],
     ["neutral", "Commandes en ligne clôturées à 10h.", "rgb(78, 122, 18)"],
     ["error", "Il ne reste que 5 couvert(s) pour ce jour.", "rgb(183, 55, 47)"],
-  ] as const)(
-    "draws a %s toast with its state colour (04 § 9, 08 § 4.14)",
-    async (kind, message, colour) => {
-      await renderToaster();
-      showToast(message, kind);
-      await vi.waitFor(() => {
-        expect(shownToasts()).toHaveLength(1);
-      });
-      const [toast] = shownToasts();
-      expect(toast instanceof HTMLElement ? toast.dataset["type"] : null).toBe(kind);
-      expect(getComputedStyle(toast ?? document.body).borderLeftColor).toBe(colour);
-    },
-  );
+  ] as const)("draws a %s toast with its state colour", async (kind, message, colour) => {
+    await renderToaster();
+    showToast(message, kind);
+    await vi.waitFor(() => {
+      expect(shownToasts()).toHaveLength(1);
+    });
+    const [toast] = shownToasts();
+    expect(toast instanceof HTMLElement ? toast.dataset["type"] : null).toBe(kind);
+    expect(getComputedStyle(toast ?? document.body).borderLeftColor).toBe(colour);
+  });
 
-  it("announces an error at once, in an alert (a-8, R-16)", async () => {
+  it("announces an error at once, in an alert", async () => {
     const { screen } = await renderToaster();
     const message = "Le serveur est très sollicité : réessayez dans quelques secondes.";
     showToast(message, "error");
@@ -61,7 +58,7 @@ describe("Toaster", () => {
     expect(alert.element().textContent).toBe(message);
   });
 
-  it("keeps one toast: a new one replaces the shown one (a-8, E-02)", async () => {
+  it("keeps one toast: a new one replaces the shown one", async () => {
     const { region } = await renderToaster();
     showToast("Réservation confirmée.");
     showToast("Réservation enregistrée.");
@@ -72,7 +69,7 @@ describe("Toaster", () => {
     await expect.poll(() => region.textContent).toBe("Réservation enregistrée.");
   });
 
-  it("leaves after 3.5 s (00 § 2.1)", async () => {
+  it("leaves after 3.5 s", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const { region } = await renderToaster();
     showToast("Réservation confirmée.");
@@ -89,7 +86,7 @@ describe("Toaster", () => {
     await expect.poll(() => region.textContent).toBe("");
   });
 
-  it("never takes a click meant for the page below (08 § 4.14)", async () => {
+  it("never takes a click meant for the page below", async () => {
     const { region } = await renderToaster();
     showToast("Réservation confirmée.");
     await vi.waitFor(() => {

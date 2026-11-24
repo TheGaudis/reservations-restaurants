@@ -1,6 +1,6 @@
-/* .seg-group / .seg-btn / .seg-check of v1-final:design-system.css (08 § 4.5), composed by ViewToggle (state from
-   Base UI's data-pressed) and SegmentedRadio (data-checked). The segments of a group are elements of one type, so the
-   segment rules count types (:first-of-type…): each Radio.Root is a <span> followed by a hidden <input>. */
+/* Segmented buttons, composed by ViewToggle (state from Base UI's data-pressed) and SegmentedRadio
+   (data-checked). The segments of a group are elements of one type, so the segment rules count
+   types (:first-of-type…): each Radio.Root is a <span> followed by a hidden <input>. */
 .group {
   background: var(--surface);
   border: var(--border-width) solid var(--outline);
@@ -48,7 +48,7 @@
   border-radius: var(--radius-full);
 }
 
-/* Material 3 state layer (08 § 4.3). */
+/* Material 3 state layer. */
 .segment::before {
   content: "";
   position: absolute;

@@ -25,12 +25,12 @@ function CalendarViewDemo({ initial }: { initial: View }) {
 
 const meta = preview.meta({ component: CalendarViewDemo, args: { initial: "week" as const } });
 
-/** Calendar view of a column (05 § 2.2), compact. */
+/** Calendar view of a column, compact. */
 export const Week = meta.story({ globals: { accent: "r1" } });
 
 export const Month = meta.story({ args: { initial: "month" as const }, globals: { accent: "r2" } });
 
-/** The segment just chosen bounces and its check opens (08 § 4.5). */
+/** The segment just chosen bounces and its check opens. */
 export const Chosen = meta.story({
   globals: { accent: "r1" },
   play: async ({ canvas }) => {
@@ -38,7 +38,7 @@ export const Chosen = meta.story({
   },
 });
 
-/** « Mode d'accès » of the header (06 § 1.1): blue, « Collègue » controls the login panel. */
+/** « Mode d'accès » of the header: blue, « Collègue » controls the login panel. */
 export const AccessMode = meta.story({
   render: () => (
     <ViewToggle
@@ -60,7 +60,6 @@ export const AccessMode = meta.story({
   ),
 });
 
-/** Full width (`.seg-group.block`). */
 export const FullWidth = meta.story({
   render: () => (
     <ViewToggle

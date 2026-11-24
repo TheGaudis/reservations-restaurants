@@ -15,25 +15,25 @@ import passwordStyles from "@/ui/form/PasswordField.module.css";
 const showMessage = defineMessage({
   id: "ui.passwordField.show",
   defaultMessage: "Afficher le mot de passe",
-  description: "06 § 1.2 — bouton œil quand le mot de passe est masqué",
+  description: "bouton œil quand le mot de passe est masqué",
 });
 
 const hideMessage = defineMessage({
   id: "ui.passwordField.hide",
   defaultMessage: "Masquer le mot de passe",
-  description: "06 § 1.2 — bouton œil quand le mot de passe est affiché",
+  description: "bouton œil quand le mot de passe est affiché",
 });
 
 export interface PasswordFieldProps extends Omit<InputProps, "type"> {
   label: ReactNode;
-  /** The staff login shows a placeholder and names the field for assistive technologies only (06 § 1.1). */
+  /** The staff login shows a placeholder and names the field for assistive technologies only. */
   hideLabel?: boolean | undefined;
   description?: ReactNode;
 }
 
 /**
- * Password input with the eye button of 06 § 1.2: the button switches between hidden and shown text, its icon and its
- * name follow. Shown text lasts as long as the field: a field mounted again starts hidden (06 § 1.1).
+ * Password input with an eye button: the button switches between hidden and shown text, its icon
+ * and its name follow. Shown text lasts as long as the field: a field mounted again starts hidden.
  */
 export function PasswordField({
   label,

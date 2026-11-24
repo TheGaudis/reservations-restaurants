@@ -10,12 +10,12 @@ const meta = preview.meta({
   },
 });
 
-/** Load failure box (G-03, 03 § 3.1): text announced as an alert, « Réessayer » next to it. */
+/** Load failure box: text announced as an alert, « Réessayer » next to it. */
 export const LoadFailure = meta.story({
   args: { live: "alert", action: <Button variant="primary">Réessayer</Button> },
 });
 
-/** Same box while retrying (03 § 3.2). */
+/** Same box while retrying. */
 export const LoadFailureRetrying = meta.story({
   args: {
     live: "alert",
@@ -38,7 +38,7 @@ export const WarningBox = meta.story({
   },
 });
 
-/** Cut-off of the R2 orders in a card (08 § 4.13). */
+/** Cut-off of the R2 orders in a card. */
 export const WarningNote = meta.story({
   render: () => (
     <Note tone="warning">
@@ -49,7 +49,7 @@ export const WarningNote = meta.story({
   globals: { accent: "r2" },
 });
 
-/** Configuration banner (G-05, D-05): « ⚠ » drawn as an icon. */
+/** Configuration banner: « ⚠ » drawn as an icon. */
 export const Banner = meta.story({
   render: () => (
     <ConfigBanner>

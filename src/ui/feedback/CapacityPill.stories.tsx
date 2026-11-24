@@ -10,7 +10,7 @@ const meta = preview.meta({
 
 export const Available = meta.story();
 
-/** Orange: fewer than half the seats left (01 § 3.3), « Bientôt complet » (D-02). */
+/** Orange: fewer than half the seats left, « Bientôt complet ». */
 export const AlmostFull = meta.story({
   args: { percent: 25, state: "almostFull", children: "5 / 20 couverts" },
 });
@@ -19,13 +19,13 @@ export const Full = meta.story({
   args: { percent: 0, state: "full", children: "0 / 20 couverts" },
 });
 
-/** Dish of a R2 card (05 § 6.3): « Épuisé » (D-02). */
+/** Dish of a R2 card: « Épuisé ». */
 export const SoldOutDish = meta.story({
   args: { percent: 0, state: "full", children: "0 / 10", fullLabel: "Épuisé" },
   globals: { accent: "r2" },
 });
 
-/** Capacity lowered under the booked seats (05 PA 9). */
+/** Capacity lowered under the booked seats. */
 export const Negative = meta.story({
   args: { percent: 0, state: "full", children: "-2 / 10 couverts" },
 });

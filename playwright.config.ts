@@ -2,7 +2,7 @@
 import { defineConfig, devices } from "@playwright/test";
 import type { PlaywrightTestConfig } from "@playwright/test";
 
-// Cloud sessions: the preinstalled Chromium does not match Playwright's revision, hence the explicit path (PLAN § 2.1).
+// Cloud sessions: the preinstalled Chromium does not match Playwright's revision, hence the explicit path.
 const executablePath = process.env["PLAYWRIGHT_CHROMIUM_EXECUTABLE"];
 // Default port of `pnpm serve`; sessions running in parallel set their own.
 const reactPort = Number(process.env["E2E_REACT_PORT"] ?? 4311);
@@ -12,7 +12,7 @@ const reactUrl = `http://127.0.0.1:${reactPort}/reservations-restaurants/`;
 const production = process.env["E2E_PRODUCTION"] !== undefined;
 
 const localProjects: PlaywrightTestConfig["projects"] = [
-  // Regression suite (PLAN § 1.5, S1).
+  // Regression suite.
   { name: "react", testDir: "e2e/regression", use: { baseURL: reactUrl } },
   // Tests of the new code only (PDF printing, accessibility), on the build:e2e output.
   {
@@ -23,12 +23,12 @@ const localProjects: PlaywrightTestConfig["projects"] = [
 ];
 
 const productionProjects: PlaywrightTestConfig["projects"] = [
-  // Read-only checks of the published site (PLAN P8, § 7), run by hand after the switch.
+  // Read-only checks of the published site, run by hand after the switch.
   {
     name: "production",
     testMatch: "smoke-production.spec.ts",
     retries: 0,
-    // A cold start of Apps Script can exceed 10 s (R-10).
+    // A cold start of Apps Script can exceed 10 s.
     timeout: 90_000,
     expect: { timeout: 30_000 },
     use: { baseURL: "https://thegaudis.github.io/reservations-restaurants/" },

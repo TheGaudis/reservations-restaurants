@@ -44,7 +44,7 @@ export const Success = meta.story({
   },
 });
 
-/** Cut-off of the R2 orders, green like a success (04 § 9). */
+/** Cut-off of the R2 orders, green like a success. */
 export const Neutral = meta.story({
   args: {
     message:
@@ -56,7 +56,7 @@ export const Neutral = meta.story({
   },
 });
 
-/** Red, announced at once (a-8). */
+/** Red, announced at once. */
 export const Error = meta.story({
   args: {
     message: "Le serveur est très sollicité : réessayez dans quelques secondes.",

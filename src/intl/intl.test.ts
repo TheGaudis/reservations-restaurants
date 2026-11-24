@@ -8,7 +8,7 @@ it.each([
   [12.5, "12,50 €"],
   [4.95, "4,95 €"],
   [0, "0,00 €"],
-])("formats %d as %s with the euro format (00 § 3)", (amount, expected) => {
+])("formats %d as %s with the euro format", (amount, expected) => {
   expect(intl.formatNumber(amount, { format: "euro" })).toBe(expected);
 });
 

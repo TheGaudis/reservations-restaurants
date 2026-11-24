@@ -1,5 +1,4 @@
-/* .icon-btn and .icon-btn.tonal of v1-final:design-system.css (08 § 4.3, § 4.4): 40 px round button, 48 px touch
-   target, Material 3 state layer. */
+/* 40 px round button, 48 px touch target, Material 3 state layer. */
 .button {
   position: relative;
   isolation: isolate;
@@ -53,7 +52,7 @@
   transition: transform var(--dur) var(--ease-standard);
 }
 
-/* Stroke icons of the legacy ICONS object (print, settings) are drawn smaller (08 § 4.4). */
+/* Stroke icons (print, settings) are drawn smaller. */
 .button svg[fill="none"] {
   width: var(--icon-size-stroke);
   height: var(--icon-size-stroke);

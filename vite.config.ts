@@ -19,7 +19,7 @@ export const cssModules: CSSModulesOptions = {
 
 /**
  * Replaces `<!-- early-fetch -->` of index.html with the inline script `earlyFetchScript` of src/api/early-fetch.ts,
- * before the stylesheets (03 § 2.1, PLAN § 3.3.1 step 2). The module is evaluated by Vite with the env of the mode.
+ * before the stylesheets. The module is evaluated by Vite with the env of the mode.
  */
 function earlyFetch(): Plugin {
   let script = "";

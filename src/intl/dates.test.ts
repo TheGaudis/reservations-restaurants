@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { formatLongDate, formatMonthLabel, formatPeriodLabel, formatWeekLabel } from "@/intl/dates";
 
-describe("formatLongDate (04 § 8, D-03, E-21)", () => {
+describe("formatLongDate", () => {
   it.each([
     ["2026-10-01", "jeudi 1er octobre 2026"],
     ["2026-10-03", "samedi 3 octobre 2026"],
@@ -42,7 +42,7 @@ describe("formatLongDate (04 § 8, D-03, E-21)", () => {
   );
 });
 
-describe("formatWeekLabel (05 § 2.3, a-23, E-06)", () => {
+describe("formatWeekLabel", () => {
   it.each([
     // Any day of the week gives the label of its Monday-to-Sunday week.
     ["2026-10-05", "5 – 11 oct. 2026"],
@@ -61,7 +61,7 @@ describe("formatWeekLabel (05 § 2.3, a-23, E-06)", () => {
   });
 });
 
-describe("formatMonthLabel (05 § 2.3, 06 § 3.2)", () => {
+describe("formatMonthLabel", () => {
   it.each([
     ["2026-10-01", "Octobre 2026"],
     ["2026-10-31", "Octobre 2026"],
@@ -73,7 +73,7 @@ describe("formatMonthLabel (05 § 2.3, 06 § 3.2)", () => {
   });
 });
 
-describe("formatPeriodLabel (05 § 2.3)", () => {
+describe("formatPeriodLabel", () => {
   it.each([
     ["semaine", "2026-09-30", "28 sept. – 4 oct. 2026"],
     ["mois", "2026-09-30", "Septembre 2026"],

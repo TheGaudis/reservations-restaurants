@@ -11,9 +11,9 @@ import styles from "@/ui/form/Field.module.css";
  * Error state of a pre-bound field and the ids of its messages. TanStack Form owns validity: Base UI only receives
  * `invalid`, never a `validate` or a native constraint (`required`, `pattern`).
  *
- * `describedBy` goes on the control: Base UI appends the ids of `Field.Description` and `Field.Error` in mount order
- * (help first), and puts the ids it receives in front, without duplicates. The control is thus described by the
- * error, then the help (04 § 5.4).
+ * `describedBy` goes on the control: Base UI appends the ids of `Field.Description` and
+ * `Field.Error` in mount order (help first), and puts the ids it receives in front, without
+ * duplicates. The control is thus described by the error, then the help.
  */
 export function useFieldMessages(field: AnyFieldApi) {
   const id = useId();
@@ -31,8 +31,8 @@ export function useFieldMessages(field: AnyFieldApi) {
 type FieldMessages = ReturnType<typeof useFieldMessages>;
 
 /**
- * Red round « ! » before an error message (08 § 4.6). It stays outside the element that `aria-describedby` reads: the
- * error text is the message of the spec alone.
+ * Red round « ! » before an error message. It stays outside the element that `aria-describedby`
+ * reads: the error text is the message alone.
  */
 export function ErrorMark() {
   return (
@@ -45,7 +45,7 @@ export function ErrorMark() {
 interface FieldShellProps {
   field: AnyFieldApi;
   messages: FieldMessages;
-  /** Help under the field (`.field-help`), hidden while the field shows an error (04 § 5.4). */
+  /** Help under the field, hidden while the field shows an error. */
   description?: ReactNode;
   disabled?: boolean | undefined;
   /** False when another element shows the error of the field (`errorShownBy` of `NumberField`). */

@@ -2,7 +2,7 @@ import { Skeleton } from "@/ui/feedback/Skeleton";
 
 import preview from "../../../.storybook/preview";
 
-// Calendar skeleton of a column (v1-final:index.html #cal-r1): header row, period label, week, card.
+// Calendar skeleton of a column: header row, period label, week, card.
 function CalendarSkeleton({ still }: { still: boolean }) {
   return (
     <div aria-busy="true" style={{ display: "grid", gap: "var(--space-4)", maxWidth: "28rem" }}>
@@ -30,5 +30,5 @@ const meta = preview.meta({ component: CalendarSkeleton, args: { still: false } 
 
 export const Loading = meta.story();
 
-/** Load failure: the shimmer stops (08 § 4.16). */
+/** Load failure: the shimmer stops. */
 export const Still = meta.story({ args: { still: true } });

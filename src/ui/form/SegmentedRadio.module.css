@@ -1,5 +1,5 @@
-/* Segmented buttons of segmented.module.css taking the width of the field (.seg-group.block, 08 § 4.5), state from
-   Base UI's data-checked. */
+/* Segmented buttons of segmented.module.css taking the width of the field, state from Base UI's
+   data-checked. */
 .fieldset {
   min-width: 0;
   margin: 0;

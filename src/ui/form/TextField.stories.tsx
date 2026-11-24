@@ -10,7 +10,7 @@ interface DemoProps {
   hideLabel: boolean;
 }
 
-// « Adresse email » of the public forms (04 § 5.2), required.
+// « Adresse email » of the public forms, required.
 function ContactDemo({ initial, hideLabel }: DemoProps) {
   const form = useAppForm({
     defaultValues: { contact: initial },

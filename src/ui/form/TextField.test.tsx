@@ -12,7 +12,6 @@ interface Identity {
   contact: string;
 }
 
-// 04 § 5.2: rules in the order of the table, messages copied from the spec.
 function identityRules({ value }: { value: Identity }) {
   const fields: Partial<Record<keyof Identity, string>> = {};
   if (value.contact.trim() === "") {
@@ -55,7 +54,7 @@ function IdentityForm({ onSubmit }: { onSubmit: (value: Identity) => void }) {
 }
 
 describe("TextField", () => {
-  it("ties the label and the help to the input, without native constraints (04 § 5.4, § 10)", async () => {
+  it("ties the label and the help to the input, without native constraints", async () => {
     const { screen } = await renderWithProviders(<IdentityForm onSubmit={vi.fn()} />);
     const contact = screen.getByRole("textbox", { name: "Adresse email" });
     await expect.element(contact).toHaveAccessibleDescription("Pour vous envoyer la confirmation.");
@@ -65,14 +64,14 @@ describe("TextField", () => {
     await expect.element(contact).toHaveAttribute("type", "email");
   });
 
-  it("shows nothing before the first submit, even for an invalid value (04 § 5.4)", async () => {
+  it("shows nothing before the first submit, even for an invalid value", async () => {
     const { screen } = await renderWithProviders(<IdentityForm onSubmit={vi.fn()} />);
     await userEvent.type(screen.getByRole("textbox", { name: "Adresse email" }), "faux");
     await userEvent.tab();
     expect(screen.container.querySelector('[aria-invalid="true"]')).toBeNull();
   });
 
-  it("marks every field in error on submit, error then help, help hidden (04 § 5.4)", async () => {
+  it("marks every field in error on submit, error then help, help hidden", async () => {
     const { screen } = await renderWithProviders(<IdentityForm onSubmit={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: "Confirmer la réservation" }));
     const name = screen.getByRole("textbox", { name: "Nom et prénom" });
@@ -89,13 +88,13 @@ describe("TextField", () => {
     await expect.element(screen.getByText("Pour vous envoyer la confirmation.")).not.toBeVisible();
   });
 
-  it("focuses the first field in error in DOM order, not in rule order (04 § 5.4)", async () => {
+  it("focuses the first field in error in DOM order, not in rule order", async () => {
     const { screen } = await renderWithProviders(<IdentityForm onSubmit={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: "Confirmer la réservation" }));
     await expect.element(screen.getByRole("textbox", { name: "Nom et prénom" })).toHaveFocus();
   });
 
-  it("keeps the message while the value stays invalid, changes it, drops it once valid (E-46)", async () => {
+  it("keeps the message while the value stays invalid, changes it, drops it once valid", async () => {
     const { screen } = await renderWithProviders(<IdentityForm onSubmit={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: "Confirmer la réservation" }));
     const contact = screen.getByRole("textbox", { name: "Adresse email" });
@@ -111,7 +110,7 @@ describe("TextField", () => {
     await expect.element(screen.getByText("Pour vous envoyer la confirmation.")).toBeVisible();
   });
 
-  it("submits with Enter in a field (E-03) and sends the typed values", async () => {
+  it("submits with Enter in a field and sends the typed values", async () => {
     const sent: Identity[] = [];
     const { screen } = await renderWithProviders(
       <IdentityForm

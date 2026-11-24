@@ -1,7 +1,7 @@
 /**
- * Icons of docs/spec/08 § 6.2, SVG paths copied from v1-final:js and v1-final:index.html. Decorative: `aria-hidden`,
- * colour from `currentColor`; the button or the text next to an icon carries the accessible name. The CSS of the
- * component sets the size (attributes below: legacy defaults).
+ * Decorative icons: `aria-hidden`, colour from `currentColor`; the button or the text next to an
+ * icon carries the accessible name. The CSS of the component sets the size (the attributes below
+ * are defaults).
  */
 
 import type { ReactNode } from "react";
@@ -26,7 +26,7 @@ function MaterialIcon({ path, className }: IconProps & { path: string }) {
   );
 }
 
-// Stroke icons of the legacy `ICONS` object (ICON_ATTRS, v1-final:js/interface.js): viewBox 24, stroke 2.
+// Stroke icons: viewBox 24, stroke 2.
 function StrokeIcon({ className, children }: IconProps & { children: ReactNode }) {
   return (
     <svg
@@ -46,7 +46,7 @@ function StrokeIcon({ className, children }: IconProps & { children: ReactNode }
   );
 }
 
-/** `ICONS.print`: « Imprimer la liste », « Imprimer » of the tomorrow panel (07 § 1). */
+/** « Imprimer la liste », « Imprimer » of the tomorrow panel. */
 export function PrintIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>
@@ -57,7 +57,7 @@ export function PrintIcon({ className }: IconProps) {
   );
 }
 
-/** `ICONS.settings`: summary of the « Paramètres » panel (06 § 2.2). */
+/** Summary of the « Paramètres » panel. */
 export function SettingsIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>
@@ -68,7 +68,7 @@ export function SettingsIcon({ className }: IconProps) {
   );
 }
 
-/** `ICONS.check`: round check of the booking summary (08 § 6.1). */
+/** Round check of the booking summary. */
 export function SummaryCheckIcon({ className }: IconProps) {
   return (
     <StrokeIcon className={className}>
@@ -77,7 +77,7 @@ export function SummaryCheckIcon({ className }: IconProps) {
   );
 }
 
-/** `SEG_CHECK`: check of a selected segment (08 § 4.5); also the success glyph of a toast (08 § 4.14). */
+/** Check of a selected segment; also the success glyph of a toast. */
 export function CheckIcon({ className }: IconProps) {
   return (
     <MaterialIcon
@@ -87,14 +87,14 @@ export function CheckIcon({ className }: IconProps) {
   );
 }
 
-/** `--toast-icon` of `.toast.error`: glyph of an error toast (08 § 4.14). */
+/** Glyph of an error toast. */
 export function PriorityHighIcon({ className }: IconProps) {
   return (
     <MaterialIcon className={className} path="M440-400v-360h80v360h-80Zm0 200v-80h80v80h-80Z" />
   );
 }
 
-/** `EYE_ON`: « Afficher le mot de passe » (06 § 1.1). */
+/** « Afficher le mot de passe ». */
 export function VisibilityIcon({ className }: IconProps) {
   return (
     <MaterialIcon
@@ -104,7 +104,7 @@ export function VisibilityIcon({ className }: IconProps) {
   );
 }
 
-/** `EYE_OFF`: « Masquer le mot de passe » (06 § 1.1). */
+/** « Masquer le mot de passe ». */
 export function VisibilityOffIcon({ className }: IconProps) {
   return (
     <MaterialIcon
@@ -114,7 +114,7 @@ export function VisibilityOffIcon({ className }: IconProps) {
   );
 }
 
-/** `CAL_ICON`: date field of « Ouvrir un jour » (06 § 3.1). */
+/** Date field of « Ouvrir un jour ». */
 export function CalendarIcon({ className }: IconProps) {
   return (
     <MaterialIcon
@@ -124,7 +124,7 @@ export function CalendarIcon({ className }: IconProps) {
   );
 }
 
-/** `CHEVRON_PREV`: previous period of a calendar or of the date picker (05 § 2.2, 06 § 3). */
+/** Previous period of a calendar or of the date picker. */
 export function ChevronPrevIcon({ className }: IconProps) {
   return (
     <MaterialIcon
@@ -134,7 +134,7 @@ export function ChevronPrevIcon({ className }: IconProps) {
   );
 }
 
-/** `CHEVRON_NEXT`: next period of a calendar or of the date picker (05 § 2.2, 06 § 3). */
+/** Next period of a calendar or of the date picker. */
 export function ChevronNextIcon({ className }: IconProps) {
   return (
     <MaterialIcon
@@ -144,7 +144,7 @@ export function ChevronNextIcon({ className }: IconProps) {
   );
 }
 
-/** Chevron of the « Paramètres » summary (`expand_more`, 08 § 4.11). */
+/** Chevron of the « Paramètres » summary (`expand_more`). */
 export function ExpandMoreIcon({ className }: IconProps) {
   return (
     <MaterialIcon
@@ -154,7 +154,7 @@ export function ExpandMoreIcon({ className }: IconProps) {
   );
 }
 
-/** Cross of « Retirer le plat » in « Ouvrir un jour » R2 (`close`, 06 § 4.2). */
+/** Cross of « Retirer le plat » in « Ouvrir un jour » R2 (`close`). */
 export function CloseIcon({ className }: IconProps) {
   return (
     <MaterialIcon
@@ -164,7 +164,7 @@ export function CloseIcon({ className }: IconProps) {
   );
 }
 
-/** Icon of the loading failure box (`error`, 08 § 4.12, 03 § 3.1). */
+/** Icon of the loading failure box (`error`). */
 export function ErrorIcon({ className }: IconProps) {
   return (
     <MaterialIcon
@@ -175,8 +175,8 @@ export function ErrorIcon({ className }: IconProps) {
 }
 
 /**
- * « ⚠ » of the configuration banner (PLAN annexe F, `loading.configBanner`): Material Symbols `warning`, outlined,
- * weight 400, as the legacy page has no SVG for it.
+ * « ⚠ » of the configuration banner (`loading.configBanner`): Material Symbols `warning`, outlined,
+ * weight 400.
  */
 export function WarningIcon({ className }: IconProps) {
   return (

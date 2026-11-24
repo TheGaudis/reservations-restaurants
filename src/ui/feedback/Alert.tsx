@@ -4,16 +4,17 @@ import { ErrorIcon, WarningIcon } from "@/ui/icons";
 
 import styles from "@/ui/feedback/Alert.module.css";
 
-// Messages about a state of the page (08 § 4.12, 4.13, 4.20): the colour always comes with words (08 § 8).
+// Messages about a state of the page: the colour always comes with words.
 
 export interface AlertProps {
   tone?: "danger" | "warning" | undefined;
   /**
-   * Role of the message: `alert` interrupts the screen reader (load failure, 08 § 7.6), `status` waits for a pause;
-   * none for a text that is there from the start. Set on the text only, so the action stays out of the announcement.
+   * Role of the message: `alert` interrupts the screen reader (load failure), `status` waits for a
+   * pause; none for a text that is there from the start. Set on the text only, so the action stays
+   * out of the announcement.
    */
   live?: "alert" | "status" | undefined;
-  /** Button next to the text of a box (« Réessayer », 03 § 3.2). */
+  /** Button next to the text of a box (« Réessayer »). */
   action?: ReactNode;
   /** The message, already formatted; a title in `<b>` takes the state colour. */
   children: ReactNode;
@@ -21,7 +22,7 @@ export interface AlertProps {
   variant?: "box" | "note" | undefined;
 }
 
-/** Framed message with its icon and an action (`.alert`, 08 § 4.12, load failure of 03 § 3.1). */
+/** Framed message with its icon and an action (load failure). */
 export function Alert({ variant = "box", tone = "danger", live, action, children }: AlertProps) {
   if (variant === "note")
     return (
@@ -42,7 +43,7 @@ export function Alert({ variant = "box", tone = "danger", live, action, children
   );
 }
 
-/** Short warning inside a card (`.note-warning`, 08 § 4.13). */
+/** Short warning inside a card. */
 export function Note({ tone = "danger", live, children }: Omit<AlertProps, "action" | "variant">) {
   return (
     <p className={styles["note"]} data-tone={tone} role={live}>
@@ -51,7 +52,7 @@ export function Note({ tone = "danger", live, children }: Omit<AlertProps, "acti
   );
 }
 
-/** Red strip at the top of the page (`.setup-banner`, 08 § 4.20), « ⚠ » drawn as an icon. */
+/** Red strip at the top of the page, « ⚠ » drawn as an icon. */
 export function Banner({ children }: { children: ReactNode }) {
   return (
     <p className={styles["banner"]}>

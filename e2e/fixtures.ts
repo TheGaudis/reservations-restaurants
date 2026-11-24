@@ -9,7 +9,7 @@ import type { FakeAppsScript, FakeAppsScriptOptions } from "@/mocks/apps-script"
 import { TEST_NOW } from "@/test/clock";
 
 /**
- * Fixtures of every E2E test (PLAN P1, R-33), set up in this order:
+ * Fixtures of every E2E test, set up in this order:
  * 1. `isolation`: aborts every request that leaves 127.0.0.1 or localhost, Google Fonts included;
  * 2. `network`: msw handlers of a fresh fake script, routed before the isolation (Playwright runs the routes in
  *    reverse order of registration); a request that no handler answers falls back to the isolation;

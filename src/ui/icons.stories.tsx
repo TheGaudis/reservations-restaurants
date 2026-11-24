@@ -37,7 +37,7 @@ const ICONS: Array<[string, ComponentType]> = [
   ["WarningIcon", WarningIcon],
 ];
 
-/** Every icon of 08 § 6.2, in the accent ink of the container (currentColor). */
+/** Every icon, in the accent ink of the container (currentColor). */
 function IconGallery() {
   return (
     <ul style={{ display: "grid", gap: "var(--space-3)", listStyle: "none", padding: 0 }}>
@@ -74,7 +74,7 @@ export const Restaurant1 = meta.story({
   globals: { accent: "r1" },
   play: async ({ canvasElement }) => {
     const icon = canvasElement.querySelector("svg");
-    // --ab-green-deep (#3B4F0D), accent ink of the green theme (08 § 2).
+    // --ab-green-deep (#3B4F0D), accent ink of the green theme.
     await expect(icon).toHaveStyle({ color: "rgb(59, 79, 13)" });
   },
 });
@@ -83,7 +83,7 @@ export const Restaurant2 = meta.story({
   globals: { accent: "r2" },
   play: async ({ canvasElement }) => {
     const icon = canvasElement.querySelector("svg");
-    // --ab-magenta-ink (#86196A), accent ink of the magenta theme (08 § 2).
+    // --ab-magenta-ink (#86196A), accent ink of the magenta theme.
     await expect(icon).toHaveStyle({ color: "rgb(134, 25, 106)" });
   },
 });

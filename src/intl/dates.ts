@@ -1,5 +1,5 @@
-// Dates shown by the site (04 § 8, 05 § 2.3). Business days are ISO strings: they are formatted at midnight UTC
-// with `timeZone: 'UTC'` formats, so the device's time zone never shifts a day (PLAN § 3.7).
+// Dates shown by the site. Business days are ISO strings: they are formatted at midnight UTC with
+// `timeZone: 'UTC'` formats, so the device's time zone never shifts a day.
 import { defineMessage } from "react-intl";
 
 import { addDays, dayOfMonth, mondayOf, utcTime } from "@/domain/dates";
@@ -16,7 +16,7 @@ const longDateMessage = defineMessage<{
   id: "common.date.long",
   defaultMessage: "{weekday} {day, selectordinal, one {#er} other {#}} {month} {year}",
   description:
-    "04 § 8, D-03 — date longue avec « 1er » comme les e-mails du script (« jeudi 1er octobre 2026 ») ; majuscule initiale par CSS",
+    "date longue avec « 1er » comme les e-mails du script (« jeudi 1er octobre 2026 ») ; majuscule initiale par CSS",
 });
 
 const weekSameMonthMessage = defineMessage<{
@@ -26,7 +26,7 @@ const weekSameMonthMessage = defineMessage<{
 }>({
   id: "common.calendar.week.sameMonth",
   defaultMessage: "{startDay} – {endDayMonth} {endYear}",
-  description: "05 § 2.3 — libellé d'une semaine dans un seul mois (« 5 – 11 oct. 2026 »)",
+  description: "libellé d'une semaine dans un seul mois (« 5 – 11 oct. 2026 »)",
 });
 
 const weekTwoMonthsMessage = defineMessage<{
@@ -36,8 +36,7 @@ const weekTwoMonthsMessage = defineMessage<{
 }>({
   id: "common.calendar.week.twoMonths",
   defaultMessage: "{startDayMonth} – {endDayMonth} {endYear}",
-  description:
-    "05 § 2.3, a-23, E-06 — libellé d'une semaine à cheval sur deux mois (« 28 sept. – 4 oct. 2026 »)",
+  description: "libellé d'une semaine à cheval sur deux mois (« 28 sept. – 4 oct. 2026 »)",
 });
 
 const weekTwoYearsMessage = defineMessage<{
@@ -48,8 +47,7 @@ const weekTwoYearsMessage = defineMessage<{
 }>({
   id: "common.calendar.week.twoYears",
   defaultMessage: "{startDayMonth} {startYear} – {endDayMonth} {endYear}",
-  description:
-    "05 § 2.3, a-23, PLAN § 3.7 — libellé d'une semaine à cheval sur deux années (« 29 déc. 2025 – 4 janv. 2026 »)",
+  description: "libellé d'une semaine à cheval sur deux années (« 29 déc. 2025 – 4 janv. 2026 »)",
 });
 
 /** « 4 oct. » */
@@ -57,7 +55,7 @@ function dayMonth(iso: IsoDate): string {
   return intl.formatDate(utcTime(iso), { format: "dayMonth" });
 }
 
-/** « jeudi 1er octobre 2026 » (D-03, E-21), in lower case: the capital comes from CSS (`::first-letter`). */
+/** « jeudi 1er octobre 2026 », in lower case: the capital comes from CSS (`::first-letter`). */
 export function formatLongDate(iso: IsoDate): string {
   const time = utcTime(iso);
   return intl.formatMessage(longDateMessage, {
@@ -69,8 +67,8 @@ export function formatLongDate(iso: IsoDate): string {
 }
 
 /**
- * Label of the week of `anchor`, Monday to Sunday (05 § 2.3): « 5 – 11 oct. 2026 » ; the Monday's month when it
- * differs, and its year when that differs too (a-23, E-06).
+ * Label of the week of `anchor`, Monday to Sunday: « 5 – 11 oct. 2026 » ; the Monday's month when it
+ * differs, and its year when that differs too.
  * Pages use `formatPeriodLabel`.
  */
 export function formatWeekLabel(anchor: IsoDate): string {
@@ -96,14 +94,14 @@ export function formatWeekLabel(anchor: IsoDate): string {
 }
 
 /**
- * « Octobre 2026 »: month of `anchor`, capitalised here as in the legacy code (05 § 2.3, 06 § 3.2).
+ * « Octobre 2026 »: month of `anchor`, capitalised here.
  */
 export function formatMonthLabel(anchor: IsoDate): string {
   const label = intl.formatDate(utcTime(anchor), { format: "monthYear" });
   return label.charAt(0).toLocaleUpperCase("fr-FR") + label.slice(1);
 }
 
-/** Label above a calendar (`.cal-label`, 05 § 2.3): the week or the month of `anchor`. */
+/** Label above a calendar: the week or the month of `anchor`. */
 export function formatPeriodLabel(view: CalendarView, anchor: IsoDate): string {
   return view === "mois" ? formatMonthLabel(anchor) : formatWeekLabel(anchor);
 }

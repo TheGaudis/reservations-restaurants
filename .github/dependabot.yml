@@ -1,6 +1,6 @@
-# GitHub reads this file from the default branch only: it takes effect once the integration branch is merged into main (P8).
-# cooldown: a version is proposed 7 days after its release at the earliest (supply chain, PLAN § 2).
-# Groups keep together the packages that must move in step (exact versions, PLAN § 2 and R-14).
+# GitHub reads this file from the default branch only.
+# cooldown: a version is proposed 7 days after its release at the earliest (supply chain).
+# Groups keep together the packages that must move in step (exact versions).
 version: 2
 updates:
   - package-ecosystem: npm # also covers pnpm-lock.yaml

@@ -29,7 +29,7 @@ function CalendarView({ onChange = vi.fn() }: { onChange?: (view: View) => void 
 }
 
 describe("ViewToggle", () => {
-  it("is a named group of toggle buttons, the current view pressed (08 § 6.3)", async () => {
+  it("is a named group of toggle buttons, the current view pressed", async () => {
     const { screen } = await renderWithProviders(<CalendarView />);
     await expect
       .element(screen.getByRole("group", { name: "Affichage du calendrier" }))
@@ -42,7 +42,7 @@ describe("ViewToggle", () => {
       .toHaveAttribute("aria-pressed", "false");
   });
 
-  it("chooses another view with a click, and the chosen segment bounces once (08 § 4.5)", async () => {
+  it("chooses another view with a click, and the chosen segment bounces once", async () => {
     const onChange = vi.fn();
     const { screen } = await renderWithProviders(<CalendarView onChange={onChange} />);
     const month = screen.getByRole("button", { name: "Mois" });
@@ -56,7 +56,7 @@ describe("ViewToggle", () => {
       .toHaveAttribute("aria-pressed", "false");
   });
 
-  it("ignores a click on the pressed view: Base UI would empty the group (R-16)", async () => {
+  it("ignores a click on the pressed view: Base UI would empty the group", async () => {
     const onChange = vi.fn();
     const { screen } = await renderWithProviders(<CalendarView onChange={onChange} />);
     const week = screen.getByRole("button", { name: "Semaine" });
@@ -66,7 +66,7 @@ describe("ViewToggle", () => {
     await expect.element(week).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("puts each view in the Tab order, as the legacy segGroup; Enter and Space choose (08 § 6.3)", async () => {
+  it("puts each view in the Tab order; Enter and Space choose", async () => {
     const onChange = vi.fn();
     const { screen } = await renderWithProviders(<CalendarView onChange={onChange} />);
     const week = screen.getByRole("button", { name: "Semaine" });
@@ -96,7 +96,7 @@ describe("ViewToggle", () => {
     ).not.toBe("-1");
   });
 
-  it("passes aria-controls and aria-expanded of « Collègue » (06 § 1.1)", async () => {
+  it("passes aria-controls and aria-expanded of « Collègue »", async () => {
     const { screen } = await renderWithProviders(
       <ViewToggle
         aria-label="Mode d'accès"
@@ -118,7 +118,7 @@ describe("ViewToggle", () => {
     await expect.element(staff).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("draws 40 px segments, 32 px in the small size, the check on the pressed one (08 § 4.5)", async () => {
+  it("draws 40 px segments, 32 px in the small size, the check on the pressed one", async () => {
     const { screen } = await renderWithProviders(
       <>
         <CalendarView />

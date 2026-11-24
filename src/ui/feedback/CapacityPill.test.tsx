@@ -8,21 +8,18 @@ describe("CapacityPill", () => {
     { state: "available", percent: 60, counts: "12 / 20 couverts", word: "" },
     { state: "almostFull", percent: 25, counts: "5 / 20 couverts", word: "Bientôt complet" },
     { state: "full", percent: 0, counts: "0 / 20 couverts", word: "Complet" },
-  ] as const)(
-    "shows the $state state with its word (05 § 4.5, D-02)",
-    async ({ state, percent, counts, word }) => {
-      const { screen } = await renderWithProviders(
-        <CapacityPill percent={percent} state={state}>
-          {counts}
-        </CapacityPill>,
-      );
-      const pill = screen.getByText(counts).element();
-      expect(pill.parentElement?.textContent).toBe(`${counts}${word}`);
-      expect(pill instanceof HTMLElement ? pill.dataset["state"] : null).toBe(state);
-    },
-  );
+  ] as const)("shows the $state state with its word", async ({ state, percent, counts, word }) => {
+    const { screen } = await renderWithProviders(
+      <CapacityPill percent={percent} state={state}>
+        {counts}
+      </CapacityPill>,
+    );
+    const pill = screen.getByText(counts).element();
+    expect(pill.parentElement?.textContent).toBe(`${counts}${word}`);
+    expect(pill instanceof HTMLElement ? pill.dataset["state"] : null).toBe(state);
+  });
 
-  it("colours the gauge with the state: green, orange, red (08 § 4.8)", async () => {
+  it("colours the gauge with the state: green, orange, red", async () => {
     const { screen } = await renderWithProviders(
       <>
         <CapacityPill percent={60} state="available">
@@ -42,7 +39,7 @@ describe("CapacityPill", () => {
     expect(new Set(colours).size).toBe(3);
   });
 
-  it("fills the share still free (gaugeStyle, 00 § 3)", async () => {
+  it("fills the share still free (gaugeStyle)", async () => {
     const { screen } = await renderWithProviders(
       <CapacityPill percent={40} state="almostFull">
         8 / 20 couverts
@@ -55,7 +52,7 @@ describe("CapacityPill", () => {
     expect(fill?.width).toBeCloseTo((box.width - 2) * 0.4, 1);
   });
 
-  it("says « Épuisé » for a sold-out dish (D-02)", async () => {
+  it("says « Épuisé » for a sold-out dish", async () => {
     const { screen } = await renderWithProviders(
       <CapacityPill percent={0} state="full" fullLabel="Épuisé">
         0 / 10
@@ -65,7 +62,7 @@ describe("CapacityPill", () => {
     await expect.element(screen.getByText("Complet")).not.toBeInTheDocument();
   });
 
-  it("keeps a 76 px minimum width and tabular figures (08 § 4.8)", async () => {
+  it("keeps a 76 px minimum width and tabular figures", async () => {
     const { screen } = await renderWithProviders(
       <CapacityPill percent={100} state="available">
         3 / 3

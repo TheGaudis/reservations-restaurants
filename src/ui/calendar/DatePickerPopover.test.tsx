@@ -7,7 +7,7 @@ import { TODAY } from "@/test/clock";
 import { renderWithProviders } from "@/test/render";
 import { DatePickerPopover } from "@/ui/calendar/DatePickerPopover";
 
-// Days already open in R1 (parite.md § 2).
+// Days already open in R1.
 const OPEN_DAYS = new Set(["2026-10-01", "2026-10-05", "2026-10-06", "2026-10-09"]);
 
 function DateField({
@@ -52,7 +52,7 @@ async function open() {
   await expect.element(dialog()).toBeVisible();
 }
 
-describe("DatePickerPopover: field (06 § 3.1)", () => {
+describe("DatePickerPopover: field", () => {
   it("is a button named by the label, described by the long date, which opens a dialog", async () => {
     await renderWithProviders(<DateField />);
     await expect.element(trigger()).toHaveAccessibleName("Date");
@@ -70,7 +70,7 @@ describe("DatePickerPopover: field (06 § 3.1)", () => {
   });
 });
 
-describe("DatePickerPopover: month shown (06 § 3.2)", () => {
+describe("DatePickerPopover: month shown", () => {
   it("shows the month of the field, focus on the chosen day, past days disabled, open days marked", async () => {
     await renderWithProviders(<DateField initial="2026-10-20" />);
     await open();
@@ -128,14 +128,14 @@ describe("DatePickerPopover: month shown (06 § 3.2)", () => {
     await expect.element(dialog().getByRole("grid")).toHaveAccessibleName("Septembre 2026");
   });
 
-  it("puts the accent on the popup, outside the column (PLAN § 3.6)", async () => {
+  it("puts the accent on the popup, outside the column", async () => {
     await renderWithProviders(<DateField />);
     await open();
     expect(dialog().element().closest('[data-accent="r1"]')).not.toBeNull();
   });
 });
 
-describe("DatePickerPopover: keyboard (06 § 3.3, 05 § 3.2)", () => {
+describe("DatePickerPopover: keyboard", () => {
   it.each([
     ["{ArrowRight}", "2026-10-21", "Octobre 2026"],
     ["{ArrowDown}{ArrowDown}", "2026-11-03", "Novembre 2026"],
@@ -189,7 +189,7 @@ describe("DatePickerPopover: keyboard (06 § 3.3, 05 § 3.2)", () => {
   });
 });
 
-describe("DatePickerPopover: mouse (06 § 3.3)", () => {
+describe("DatePickerPopover: mouse", () => {
   it("chooses a clicked day that is not past", async () => {
     const onChange = vi.fn();
     await renderWithProviders(<DateField onChange={onChange} />);

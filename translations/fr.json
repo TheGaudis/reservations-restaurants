@@ -5,7 +5,7 @@
   },
   "common.action.cancel": {
     "defaultMessage": "Annuler",
-    "description": "00 § 2.3 — bouton de fermeture d'un formulaire"
+    "description": "bouton de fermeture d'un formulaire"
   },
   "common.action.close": {
     "defaultMessage": "Fermer",
@@ -13,31 +13,31 @@
   },
   "common.action.save": {
     "defaultMessage": "Enregistrer",
-    "description": "06 § 5.1, § 6.3, § 7.3, § 7.4 — bouton d'envoi d'une modification"
+    "description": "bouton d'envoi d'une modification"
   },
   "common.action.saving": {
     "defaultMessage": "Enregistrement…",
-    "description": "08 § 4.2, 06 § 5.1, § 6.3, § 7.3 — libellé du bouton occupé d'une modification"
+    "description": "libellé du bouton occupé d'une modification"
   },
   "common.amount.euroAndVouchers": {
     "defaultMessage": "{euros} + {vouchers}",
-    "description": "01 § 3.5, 04 § 8 (amountsText) — montant en euros et tickets restaurant (« 9,00 € + 1 ticket restaurant »)"
+    "description": "montant en euros et tickets restaurant (« 9,00 € + 1 ticket restaurant »)"
   },
   "common.amount.seats": {
     "defaultMessage": "{count, plural, one {# couvert} other {# couverts}}",
-    "description": "00 § 3 (plural), 04 § 8 — nombre de couverts : 0 et 1 au singulier"
+    "description": "nombre de couverts : 0 et 1 au singulier"
   },
   "common.amount.voucherPrice": {
     "defaultMessage": "prix d'un ticket restaurant",
-    "description": "00 § 2.3, 01 § 3.5 (itemPriceText) — prix affiché d'un plat au ticket restaurant"
+    "description": "prix affiché d'un plat au ticket restaurant"
   },
   "common.amount.vouchers": {
     "defaultMessage": "{count, plural, one {# ticket restaurant} other {# tickets restaurant}}",
-    "description": "04 § 8 (ticketsText) — nombre de tickets restaurant"
+    "description": "nombre de tickets restaurant"
   },
   "common.amount.withPrice": {
     "defaultMessage": "{label} — {price}",
-    "description": "00 § 3 (dash), 04 § 8 — séparateur insécable entre un libellé et son prix (« Lasagnes — 4,50 € »)"
+    "description": "séparateur insécable entre un libellé et son prix (« Lasagnes — 4,50 € »)"
   },
   "common.calendar.today": {
     "defaultMessage": "Aujourd'hui",
@@ -57,19 +57,19 @@
   },
   "common.calendar.week.sameMonth": {
     "defaultMessage": "{startDay} – {endDayMonth} {endYear}",
-    "description": "05 § 2.3 — libellé d'une semaine dans un seul mois (« 5 – 11 oct. 2026 »)"
+    "description": "libellé d'une semaine dans un seul mois (« 5 – 11 oct. 2026 »)"
   },
   "common.calendar.week.twoMonths": {
     "defaultMessage": "{startDayMonth} – {endDayMonth} {endYear}",
-    "description": "05 § 2.3, a-23, E-06 — libellé d'une semaine à cheval sur deux mois (« 28 sept. – 4 oct. 2026 »)"
+    "description": "libellé d'une semaine à cheval sur deux mois (« 28 sept. – 4 oct. 2026 »)"
   },
   "common.calendar.week.twoYears": {
     "defaultMessage": "{startDayMonth} {startYear} – {endDayMonth} {endYear}",
-    "description": "05 § 2.3, a-23, PLAN § 3.7 — libellé d'une semaine à cheval sur deux années (« 29 déc. 2025 – 4 janv. 2026 »)"
+    "description": "libellé d'une semaine à cheval sur deux années (« 29 déc. 2025 – 4 janv. 2026 »)"
   },
   "common.date.long": {
     "defaultMessage": "{weekday} {day, selectordinal, one {#er} other {#}} {month} {year}",
-    "description": "04 § 8, D-03 — date longue avec « 1er » comme les e-mails du script (« jeudi 1er octobre 2026 ») ; majuscule initiale par CSS"
+    "description": "date longue avec « 1er » comme les e-mails du script (« jeudi 1er octobre 2026 ») ; majuscule initiale par CSS"
   },
   "common.error.offline": {
     "defaultMessage": "Vous semblez hors ligne. Vérifiez votre connexion internet, puis réessayez.",
@@ -77,7 +77,7 @@
   },
   "common.form.className.label": {
     "defaultMessage": "Classe ou service",
-    "description": "04 § 5.2, 06 § 7.2, § 8.1 — libellé de la classe"
+    "description": "libellé de la classe"
   },
   "common.form.className.placeholder": {
     "defaultMessage": "Ex. TS2 ou vie scolaire",
@@ -101,7 +101,7 @@
   },
   "common.form.observation.label": {
     "defaultMessage": "Observation (optionnel)",
-    "description": "04 § 5.2, 06 § 7.2, § 8.1 — libellé de l'observation"
+    "description": "libellé de l'observation"
   },
   "common.form.observation.placeholder": {
     "defaultMessage": "Ex. table partagée, allergie…",
@@ -109,7 +109,7 @@
   },
   "common.form.portions.max": {
     "defaultMessage": "{count, plural, one {# portion} other {# portions}} au maximum (stock restant).",
-    "description": "06 § 8.3, D-18 — quantité au-delà du stock restant (public et ajout d'une personne)"
+    "description": "quantité au-delà du stock restant (public et ajout d'une personne)"
   },
   "common.form.seats.counterLabel": {
     "defaultMessage": "{label} · {price}",
@@ -117,7 +117,7 @@
   },
   "common.form.seats.externals": {
     "defaultMessage": "Extérieurs",
-    "description": "04 § 5.2, 06 § 7.3, § 8.2, D-17 — compteur R1 (libellé et boutons −/+)"
+    "description": "compteur R1 (libellé et boutons −/+)"
   },
   "common.form.seats.legend": {
     "defaultMessage": "Nombre de personnes ({max} au maximum)",
@@ -129,15 +129,15 @@
   },
   "common.form.seats.required": {
     "defaultMessage": "Indiquez au moins une personne.",
-    "description": "04 § 5.2, § 9, 06 § 7.3, § 8.2 — aucun couvert saisi"
+    "description": "aucun couvert saisi"
   },
   "common.form.seats.staff": {
     "defaultMessage": "Personnels",
-    "description": "04 § 5.2, 06 § 7.3, § 8.2, D-17 — compteur R1 (libellé et boutons −/+)"
+    "description": "compteur R1 (libellé et boutons −/+)"
   },
   "common.form.seats.students": {
     "defaultMessage": "Élèves",
-    "description": "04 § 5.2, 06 § 7.3, § 8.2, D-17 — compteur R1 (libellé et boutons −/+)"
+    "description": "compteur R1 (libellé et boutons −/+)"
   },
   "common.notFound.home": {
     "defaultMessage": "Revenir à l'accueil",
@@ -185,15 +185,15 @@
   },
   "common.serviceMode.dineIn": {
     "defaultMessage": "Sur place",
-    "description": "04 § 5.3, § 9, 06 § 7.4, § 8.3 — mode de service R2"
+    "description": "mode de service R2"
   },
   "common.serviceMode.label": {
     "defaultMessage": "Mode de service",
-    "description": "04 § 5.3, 06 § 7.4, § 8.3 — groupe « À emporter » / « Sur place »"
+    "description": "groupe « À emporter » / « Sur place »"
   },
   "common.serviceMode.takeaway": {
     "defaultMessage": "À emporter",
-    "description": "04 § 5.3, § 9, 06 § 7.4, § 8.3 — mode de service R2"
+    "description": "mode de service R2"
   },
   "common.write.slow": {
     "defaultMessage": "Le service met du temps à répondre. Gardez cette page ouverte : la confirmation s'affichera ici.",
@@ -489,31 +489,31 @@
   },
   "public.calendar.day.almostFull": {
     "defaultMessage": "bientôt complet",
-    "description": "05 § 2.4 — état d'un jour dans l'aria-label d'une case du calendrier (CAL_STATUS_WORD)"
+    "description": "état d'un jour dans l'aria-label d'une case du calendrier (CAL_STATUS_WORD)"
   },
   "public.calendar.day.available": {
     "defaultMessage": "places disponibles",
-    "description": "05 § 2.4 — état d'un jour dans l'aria-label d'une case du calendrier (CAL_STATUS_WORD)"
+    "description": "état d'un jour dans l'aria-label d'une case du calendrier (CAL_STATUS_WORD)"
   },
   "public.calendar.day.full": {
     "defaultMessage": "complet",
-    "description": "05 § 2.4 — état d'un jour dans l'aria-label d'une case du calendrier (CAL_STATUS_WORD)"
+    "description": "état d'un jour dans l'aria-label d'une case du calendrier (CAL_STATUS_WORD)"
   },
   "public.calendar.day.noService": {
     "defaultMessage": "aucun service",
-    "description": "05 § 2.4, § 2.5 — jour sans service dans l'aria-label d'une case du calendrier"
+    "description": "jour sans service dans l'aria-label d'une case du calendrier"
   },
   "public.calendar.day.part": {
     "defaultMessage": "{text}, {part}",
-    "description": "05 § 2.5 — une partie de l'aria-label d'une case ajoutée après une virgule (« {date}, {état}[, passé] »)"
+    "description": "une partie de l'aria-label d'une case ajoutée après une virgule (« {date}, {état}[, passé] »)"
   },
   "public.calendar.day.past": {
     "defaultMessage": "passé",
-    "description": "05 § 2.5 — suffixe de l'aria-label d'un jour passé"
+    "description": "suffixe de l'aria-label d'un jour passé"
   },
   "public.calendar.day.r2Closed": {
     "defaultMessage": "commandes closes",
-    "description": "annexe F, a-23, E-43 — suffixe de l'aria-label d'un jour R2 clos à 10 h"
+    "description": "suffixe de l'aria-label d'un jour R2 clos à 10 h"
   },
   "public.dayCard.noService": {
     "defaultMessage": "Aucune réservation possible ce jour-là.",
@@ -521,11 +521,11 @@
   },
   "public.dayCard.status.almostFull": {
     "defaultMessage": "Bientôt complet",
-    "description": "D-02 — mot d'état à côté de la jauge, état orange"
+    "description": "mot d'état à côté de la jauge, état orange"
   },
   "public.dayCard.status.full": {
     "defaultMessage": "Complet",
-    "description": "D-02 — mot d'état à côté de la jauge, état rouge"
+    "description": "mot d'état à côté de la jauge, état rouge"
   },
   "public.dayCard.theme": {
     "defaultMessage": "Thème du jour",
@@ -533,7 +533,7 @@
   },
   "public.dish.soldOut": {
     "defaultMessage": "Épuisé",
-    "description": "00 § 2.3, 04 § 5.3, D-02 — plat sans portion restante (formulaire R2 et fiche)"
+    "description": "plat sans portion restante (formulaire R2 et fiche)"
   },
   "public.error.serviceUnavailable": {
     "defaultMessage": "Le service de réservation ne répond pas. Réessayez dans un instant : une même réservation n'est jamais enregistrée deux fois.",
@@ -589,11 +589,11 @@
   },
   "public.r1.form.total": {
     "defaultMessage": "{seats, plural, one {# couvert} other {# couverts}} · Total : {total}",
-    "description": "04 § 5.2 — total en direct du formulaire R1 (« 3 couverts · Total : 16,00 € »)"
+    "description": "total en direct du formulaire R1 (« 3 couverts · Total : 16,00 € »)"
   },
   "public.r2.cutoff": {
     "defaultMessage": "Commandes en ligne clôturées à 10h. Venez au restaurant {name2} à partir de 12h pour commander sur place.",
-    "description": "04 § 5.3, § 9, 01 § 3.7 — clôture des commandes R2 à 10 h (toast neutre, note de la fiche)"
+    "description": "clôture des commandes R2 à 10 h (toast neutre, note de la fiche)"
   },
   "public.r2.dayCard.allSoldOutNote": {
     "defaultMessage": "Tous les plats sont épuisés.",
@@ -625,11 +625,11 @@
   },
   "public.r2.form.quantity.decrement": {
     "defaultMessage": "Retirer une portion : {name}",
-    "description": "PLAN annexe F, D-17 — bouton − d'une quantité R2"
+    "description": "bouton − d'une quantité R2"
   },
   "public.r2.form.quantity.increment": {
     "defaultMessage": "Ajouter une portion : {name}",
-    "description": "PLAN annexe F, D-17 — bouton + d'une quantité R2"
+    "description": "bouton + d'une quantité R2"
   },
   "public.r2.form.quantity.label": {
     "defaultMessage": "Quantité : {name}",
@@ -637,11 +637,11 @@
   },
   "public.r2.form.total": {
     "defaultMessage": "Total : {amounts}",
-    "description": "04 § 5.3 — total en direct du formulaire R2 (« Total : 9,00 € + 1 ticket restaurant »)"
+    "description": "total en direct du formulaire R2 (« Total : 9,00 € + 1 ticket restaurant »)"
   },
   "public.r2.form.totalWithGap": {
     "defaultMessage": "Total (hors plats sans prix indiqué) : {amounts}",
-    "description": "04 § 5.3, D-03 — total en direct du formulaire R2 avec un plat sans prix"
+    "description": "total en direct du formulaire R2 avec un plat sans prix"
   },
   "public.r2.toast.nothingConfirmed": {
     "defaultMessage": "Aucun des plats choisis n'est disponible en quantité suffisante.",
@@ -685,11 +685,11 @@
   },
   "public.summary.r1.total": {
     "defaultMessage": "{seats} — {total}",
-    "description": "04 § 7 — total du récapitulatif R1 (« 3 couverts — 16,00 € », espaces normales)"
+    "description": "total du récapitulatif R1 (« 3 couverts — 16,00 € », espaces normales)"
   },
   "public.summary.r2.totalWithGap": {
     "defaultMessage": "{amounts} (hors plats sans prix indiqué)",
-    "description": "04 § 7, D-03, E-28 — total du récapitulatif R2 avec un plat sans prix"
+    "description": "total du récapitulatif R2 avec un plat sans prix"
   },
   "public.summary.title": {
     "defaultMessage": "Réservation enregistrée",
@@ -717,7 +717,7 @@
   },
   "staff.action.adding": {
     "defaultMessage": "Ajout en cours…",
-    "description": "08 § 4.2, 06 § 6.2, § 8.2, § 8.3 — libellé du bouton occupé d'un ajout"
+    "description": "libellé du bouton occupé d'un ajout"
   },
   "staff.addBooking.duplicate": {
     "defaultMessage": "Cette personne était déjà enregistrée : elle n'a pas été ajoutée une seconde fois.",
@@ -801,11 +801,11 @@
   },
   "staff.day.capacity.label": {
     "defaultMessage": "Nombre de couverts disponibles",
-    "description": "06 § 4.1, § 5.1 — libellé de la capacité d'un jour R1"
+    "description": "libellé de la capacité d'un jour R1"
   },
   "staff.day.capacity.required": {
     "defaultMessage": "Indiquez un nombre de couverts supérieur à 0.",
-    "description": "06 § 4.1, § 5.1 — capacité vide, nulle ou négative"
+    "description": "capacité vide, nulle ou négative"
   },
   "staff.day.delete": {
     "defaultMessage": "Supprimer ce jour",
@@ -825,11 +825,11 @@
   },
   "staff.day.menu.label": {
     "defaultMessage": "Menu du jour (optionnel)",
-    "description": "06 § 4.1, § 5.1 — libellé du menu d'un jour R1"
+    "description": "libellé du menu d'un jour R1"
   },
   "staff.day.theme.label": {
     "defaultMessage": "Thème du jour (optionnel)",
-    "description": "06 § 4.1, § 4.2, § 5.1 — libellé du thème"
+    "description": "libellé du thème"
   },
   "staff.dayCard.noService": {
     "defaultMessage": "Aucun jour ouvert. Utilisez le formulaire « Ouvrir un jour » pour en créer un à cette date.",
@@ -881,7 +881,7 @@
   },
   "staff.dish.error.zeroPrice": {
     "defaultMessage": "Indiquez un prix supérieur à 0, ou laissez le champ vide.",
-    "description": "PLAN annexe F, D-22 — prix d'un plat à 0, négatif ou illisible (« Ouvrir un jour » R2, plats)"
+    "description": "prix d'un plat à 0, négatif ou illisible (« Ouvrir un jour » R2, plats)"
   },
   "staff.dishForm.name.label": {
     "defaultMessage": "Nom du plat",
@@ -889,7 +889,7 @@
   },
   "staff.dishForm.name.placeholder": {
     "defaultMessage": "Ex. salade César",
-    "description": "06 § 4.2, § 6.1 — exemple de nom d'un plat (ligne de « Ouvrir un jour » R2, ajout d'un plat)"
+    "description": "exemple de nom d'un plat (ligne de « Ouvrir un jour » R2, ajout d'un plat)"
   },
   "staff.dishForm.name.required": {
     "defaultMessage": "Indiquez le nom du plat.",
@@ -897,7 +897,7 @@
   },
   "staff.dishForm.price.label": {
     "defaultMessage": "Prix (optionnel)",
-    "description": "06 § 4.2, § 6.1 — prix d'un plat (en-tête des lignes de « Ouvrir un jour » R2, formulaire de plat)"
+    "description": "prix d'un plat (en-tête des lignes de « Ouvrir un jour » R2, formulaire de plat)"
   },
   "staff.dishForm.price.placeholder": {
     "defaultMessage": "Ex. 3,50",
@@ -905,11 +905,11 @@
   },
   "staff.dishForm.price.voucherPlaceholder": {
     "defaultMessage": "Ticket",
-    "description": "06 § 4.3 — exemple du prix désactivé d'un plat au ticket restaurant"
+    "description": "exemple du prix désactivé d'un plat au ticket restaurant"
   },
   "staff.dishForm.stock.label": {
     "defaultMessage": "Stock",
-    "description": "06 § 4.2, § 6.1 — stock d'un plat (en-tête des lignes de « Ouvrir un jour » R2, formulaire de plat)"
+    "description": "stock d'un plat (en-tête des lignes de « Ouvrir un jour » R2, formulaire de plat)"
   },
   "staff.dishForm.stock.placeholder": {
     "defaultMessage": "Ex. 10",
@@ -921,7 +921,7 @@
   },
   "staff.dishForm.voucher.label": {
     "defaultMessage": "Ticket restaurant",
-    "description": "06 § 4.2-4.3, § 6.1 — case du plat payé par un ticket restaurant"
+    "description": "case du plat payé par un ticket restaurant"
   },
   "staff.editBooking.contact.label": {
     "defaultMessage": "Téléphone ou email",
@@ -965,11 +965,11 @@
   },
   "staff.form.className.required": {
     "defaultMessage": "Indiquez la classe ou le service.",
-    "description": "06 § 7.2, § 8.1 — classe vide (modification, ajout d'une personne)"
+    "description": "classe vide (modification, ajout d'une personne)"
   },
   "staff.form.name.required": {
     "defaultMessage": "Indiquez le nom.",
-    "description": "06 § 7.2, § 8.1 — nom vide (modification, ajout d'une personne)"
+    "description": "nom vide (modification, ajout d'une personne)"
   },
   "staff.form.quantity.required": {
     "defaultMessage": "Indiquez une quantité supérieure à 0.",
@@ -1017,15 +1017,15 @@
   },
   "staff.openDay.error.pastDate": {
     "defaultMessage": "Choisissez la date d'aujourd'hui ou une date ultérieure.",
-    "description": "PLAN annexe F, D-19 — date passée dans « Ouvrir un jour » (R1 et R2)"
+    "description": "date passée dans « Ouvrir un jour » (R1 et R2)"
   },
   "staff.openDay.openedBy.label": {
     "defaultMessage": "Votre nom (collègue qui ouvre ce jour)",
-    "description": "06 § 4.1, § 4.2 — libellé du collègue qui ouvre le jour"
+    "description": "libellé du collègue qui ouvre le jour"
   },
   "staff.openDay.pending": {
     "defaultMessage": "Ouverture en cours…",
-    "description": "08 § 4.2, 06 § 4.1, § 4.2 — libellé du bouton occupé de « Ouvrir un jour »"
+    "description": "libellé du bouton occupé de « Ouvrir un jour »"
   },
   "staff.openDay.r1.alreadyOpen": {
     "defaultMessage": "Ce jour est déjà ouvert : utilisez « Modifier ce jour ».",
@@ -1117,7 +1117,7 @@
   },
   "staff.openDay.submit": {
     "defaultMessage": "Ouvrir ce jour",
-    "description": "06 § 4.1, § 4.2 — bouton d'envoi de « Ouvrir un jour »"
+    "description": "bouton d'envoi de « Ouvrir un jour »"
   },
   "staff.openDay.success": {
     "defaultMessage": "Jour ajouté.",
@@ -1289,62 +1289,62 @@
   },
   "ui.calendar.nextMonth": {
     "defaultMessage": "Mois suivant",
-    "description": "05 § 2.3, 06 § 3.2 — aria-label du bouton › en vue mois et du sélecteur de date"
+    "description": "aria-label du bouton › en vue mois et du sélecteur de date"
   },
   "ui.calendar.nextWeek": {
     "defaultMessage": "Semaine suivante",
-    "description": "05 § 2.3 — aria-label du bouton › en vue semaine"
+    "description": "aria-label du bouton › en vue semaine"
   },
   "ui.calendar.previousMonth": {
     "defaultMessage": "Mois précédent",
-    "description": "05 § 2.3, 06 § 3.2 — aria-label du bouton ‹ en vue mois et du sélecteur de date"
+    "description": "aria-label du bouton ‹ en vue mois et du sélecteur de date"
   },
   "ui.calendar.previousWeek": {
     "defaultMessage": "Semaine précédente",
-    "description": "05 § 2.3 — aria-label du bouton ‹ en vue semaine"
+    "description": "aria-label du bouton ‹ en vue semaine"
   },
   "ui.confirm.armedAnnouncement": {
     "defaultMessage": "Cliquez de nouveau pour confirmer.",
-    "description": "PLAN annexe F, a-19 — annonce masquée quand un bouton de suppression s'arme"
+    "description": "annonce masquée quand un bouton de suppression s'arme"
   },
   "ui.confirm.label": {
     "defaultMessage": "Confirmer ?",
-    "description": "00 § 2.1, 06 § 5.2 — libellé d'un bouton de suppression armé"
+    "description": "libellé d'un bouton de suppression armé"
   },
   "ui.datePicker.dialog": {
     "defaultMessage": "Choisir la date",
-    "description": "06 § 3.2 — aria-label du calendrier déplié du sélecteur de date"
+    "description": "aria-label du calendrier déplié du sélecteur de date"
   },
   "ui.datePicker.marked": {
     "defaultMessage": "déjà ouvert",
-    "description": "06 § 3.2 — légende de la pastille et suffixe de l'aria-label d'un jour déjà ouvert"
+    "description": "légende de la pastille et suffixe de l'aria-label d'un jour déjà ouvert"
   },
   "ui.datePicker.part": {
     "defaultMessage": "{text}, {part}",
-    "description": "06 § 3.2 — une partie de l'aria-label d'un jour ajoutée après une virgule"
+    "description": "une partie de l'aria-label d'un jour ajoutée après une virgule"
   },
   "ui.datePicker.past": {
     "defaultMessage": "passé",
-    "description": "06 § 3.2 — suffixe de l'aria-label d'un jour passé du sélecteur de date"
+    "description": "suffixe de l'aria-label d'un jour passé du sélecteur de date"
   },
   "ui.numberField.roleDescription": {
     "defaultMessage": "champ numérique",
-    "description": "D-17, R-16 — aria-roledescription du champ numérique (remplace « Number field » de Base UI)"
+    "description": "aria-roledescription du champ numérique (remplace « Number field » de Base UI)"
   },
   "ui.passwordField.hide": {
     "defaultMessage": "Masquer le mot de passe",
-    "description": "06 § 1.2 — bouton œil quand le mot de passe est affiché"
+    "description": "bouton œil quand le mot de passe est affiché"
   },
   "ui.passwordField.show": {
     "defaultMessage": "Afficher le mot de passe",
-    "description": "06 § 1.2 — bouton œil quand le mot de passe est masqué"
+    "description": "bouton œil quand le mot de passe est masqué"
   },
   "ui.submitButton.pending": {
     "defaultMessage": "Envoi en cours…",
-    "description": "04 § 6.1 — libellé du bouton d'envoi pendant l'envoi"
+    "description": "libellé du bouton d'envoi pendant l'envoi"
   },
   "ui.toast.viewport": {
     "defaultMessage": "Notifications",
-    "description": "PLAN annexe F, a-8 — nom de la zone des notifications"
+    "description": "nom de la zone des notifications"
   }
 }

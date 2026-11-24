@@ -29,7 +29,7 @@ describe("Button", () => {
     ["ghost", "default"],
     ["danger", "small"],
   ] as const)(
-    "exposes the %s variant and the %s size as data attributes (08 § 4.2)",
+    "exposes the %s variant and the %s size as data attributes",
     async (variant, size) => {
       const { screen } = await renderWithProviders(
         <Button variant={variant} size={size}>
@@ -42,7 +42,7 @@ describe("Button", () => {
     },
   );
 
-  it("draws 40 px buttons, 32 px small ones, and the primary one in the accent (08 § 4.2)", async () => {
+  it("draws 40 px buttons, 32 px small ones, and the primary one in the accent", async () => {
     const { screen } = await renderWithProviders(
       <>
         <Button variant="primary">Réserver</Button>
@@ -60,7 +60,7 @@ describe("Button", () => {
     expect(styleOf(primary).userSelect).toBe("none");
   });
 
-  it("grows to 44 px on a touch screen; a small one keeps 36 px and a 48 px target (08 § 4.2)", async () => {
+  it("grows to 44 px on a touch screen; a small one keeps 36 px and a 48 px target", async () => {
     await cdp().send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
     try {
       const { screen } = await renderWithProviders(
@@ -80,7 +80,7 @@ describe("Button", () => {
     }
   });
 
-  it("shows the keyboard focus ring: 3 px of the accent, 2 px away (08 § 3)", async () => {
+  it("shows the keyboard focus ring: 3 px of the accent, 2 px away", async () => {
     const { screen } = await renderWithProviders(<Button>Modifier</Button>);
     await userEvent.tab();
     const button = screen.getByRole("button", { name: "Modifier" }).element();
@@ -90,7 +90,7 @@ describe("Button", () => {
     expect(styleOf(button).outlineOffset).toBe("2px");
   });
 
-  it("dims a disabled button to 38 % and ignores it (08 § 4.2)", async () => {
+  it("dims a disabled button to 38 % and ignores it", async () => {
     const onClick = vi.fn();
     const { screen } = await renderWithProviders(
       <Button disabled onClick={onClick}>
@@ -104,7 +104,7 @@ describe("Button", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it("stays focused while busy, says « Envoi en cours… » and ignores clicks (08 § 4.2, E-04)", async () => {
+  it("stays focused while busy, says « Envoi en cours… » and ignores clicks", async () => {
     const onClick = vi.fn();
     const { screen } = await renderWithProviders(
       <Button variant="primary" busy onClick={onClick}>
@@ -122,7 +122,7 @@ describe("Button", () => {
     expect(styleOf(button.element()).opacity).toBe("0.38");
   });
 
-  it("takes the waiting label given by the caller (03 § 3.2)", async () => {
+  it("takes the waiting label given by the caller", async () => {
     const { screen } = await renderWithProviders(
       <Button variant="primary" busy busyLabel="Nouvelle tentative…">
         Réessayer
@@ -133,7 +133,7 @@ describe("Button", () => {
       .toHaveAttribute("aria-busy", "true");
   });
 
-  it("keeps an icon out of the name (07 § 1)", async () => {
+  it("keeps an icon out of the name", async () => {
     const { screen } = await renderWithProviders(
       <Button>
         <PrintIcon />

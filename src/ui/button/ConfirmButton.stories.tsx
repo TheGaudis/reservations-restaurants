@@ -16,14 +16,14 @@ const meta = preview.meta({
 
 export const Rest = meta.story();
 
-/** After the first click (06 § 5.2); back to rest after 4 s. */
+/** After the first click; back to rest after 4 s. */
 export const Armed = meta.story({
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole("button", { name: "Supprimer ce jour" }));
   },
 });
 
-/** Day with bookings: the detail is also written next to the button (D-21). */
+/** Day with bookings: the detail is also written next to the button. */
 export const ArmedWithDetail = meta.story({
   args: {
     detail:
@@ -35,5 +35,5 @@ export const ArmedWithDetail = meta.story({
   },
 });
 
-/** Second click sent, waiting for the script (E-04). */
+/** Second click sent, waiting for the script. */
 export const Busy = meta.story({ args: { busy: true } });

@@ -7,6 +7,6 @@ export default defineMain({
   // public/mockServiceWorker.js: the msw worker of the stories.
   staticDirs: ["../public"],
   core: { disableTelemetry: true },
-  // .env.test in every mode: the fake Apps Script URL (PLAN § 3.11).
+  // .env.test in every mode: the fake Apps Script URL.
   viteFinal: (config) => ({ ...config, mode: "test" }),
 });

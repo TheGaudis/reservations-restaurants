@@ -1,5 +1,5 @@
-/* − field + (D-17). The input keeps the look of the other fields (Field.module.css); the buttons look like .btn
-   (08 § 4.2), 40 px visible, 48 px touch target. */
+/* − field +. The input keeps the look of the other fields (Field.module.css); the buttons look like
+   `Button`, 40 px visible, 48 px touch target. */
 .group {
   display: flex;
   align-items: stretch;

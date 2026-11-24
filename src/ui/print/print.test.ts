@@ -5,8 +5,8 @@ import { clearPrintedDocument, printDocument } from "@/ui/print/print";
 
 import "@/styles/print.css";
 
-// Printing in the same document (PLAN § 3.8, E-15, R-27): `window.print` is replaced by a spy that records what
-// .print-root holds and the title at the moment of the call.
+// Printing in the same document: `window.print` is replaced by a spy that records what .print-root
+// holds and the title at the moment of the call.
 
 const PAGE_TITLE = "Réservations — Restaurants pédagogiques";
 
@@ -47,7 +47,7 @@ function opener(): HTMLButtonElement {
 }
 
 describe("printDocument", () => {
-  it("renders the document before print(), with the title of the PDF (07 § 3)", async () => {
+  it("renders the document before print(), with the title of the PDF", async () => {
     const pending = printDocument(createElement("h1", null, "Restaurant Pédagogique"), {
       title: "Restaurant Pédagogique — mardi 6 octobre 2026",
       opener: null,
@@ -70,7 +70,7 @@ describe("printDocument", () => {
     expect(root === null ? "" : getComputedStyle(root).display).toBe("none");
   });
 
-  it("after afterprint: previous title, empty .print-root, focus back on the button (PLAN P6)", async () => {
+  it("after afterprint: previous title, empty .print-root, focus back on the button", async () => {
     const button = opener();
     await printDocument(createElement("p", null, "Liste"), { title: "Liste", opener: button });
     expect(document.title).toBe("Liste");
@@ -81,7 +81,7 @@ describe("printDocument", () => {
     button.remove();
   });
 
-  it("waits 2 s at most for the fonts (07 § 8, R-27)", async () => {
+  it("waits 2 s at most for the fonts", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     vi.spyOn(document.fonts, "ready", "get").mockReturnValue(FONTS_NEVER_READY);
     const pending = printDocument(createElement("p", null, "Liste"), {
@@ -106,7 +106,7 @@ describe("printDocument", () => {
     expect(printRoot()?.childElementCount).toBe(0);
   });
 
-  it("clearPrintedDocument: empty .print-root and title of the page without afterprint (invariant 1)", async () => {
+  it("clearPrintedDocument: empty .print-root and title of the page without afterprint", async () => {
     await printDocument(createElement("p", null, "Cyrille Ungerer"), {
       title: "Liste",
       opener: null,

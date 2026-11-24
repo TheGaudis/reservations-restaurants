@@ -20,7 +20,7 @@ function VoucherForm({ ariaLabel }: { ariaLabel?: string }) {
 }
 
 describe("CheckboxField", () => {
-  it("toggles the field with a click on the box or on its text (08 § 4.6)", async () => {
+  it("toggles the field with a click on the box or on its text", async () => {
     const { screen } = await renderWithProviders(<VoucherForm />);
     const box = screen.getByRole("checkbox", { name: "Ticket restaurant" });
     await expect.element(box).not.toBeChecked();
@@ -40,7 +40,7 @@ describe("CheckboxField", () => {
     await expect.element(box).toBeChecked();
   });
 
-  it("takes the name of a dish line instead of its text (06 § 4.2)", async () => {
+  it("takes the name of a dish line instead of its text", async () => {
     const { screen } = await renderWithProviders(
       <VoucherForm ariaLabel="Plat 1 : au prix d'un ticket restaurant" />,
     );
@@ -49,7 +49,7 @@ describe("CheckboxField", () => {
       .toBeInTheDocument();
   });
 
-  it("gives a 48 px touch target to the label (08 § 4.6)", async () => {
+  it("gives a 48 px touch target to the label", async () => {
     const { screen } = await renderWithProviders(<VoucherForm />);
     const label = screen.getByText("Ticket restaurant").element();
     expect(label.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);

@@ -5,7 +5,7 @@ import { renderWithProviders } from "@/test/render";
 import { useAppForm } from "@/ui/form/app-form";
 import { Form } from "@/ui/form/Form";
 
-// The price of the dish form, with the meal voucher box that disables it (06 § 4.3, § 6.1).
+// The price of the dish form, with the meal voucher box that disables it.
 function DishPriceForm({ suggestions }: { suggestions?: readonly string[] }) {
   const form = useAppForm({ defaultValues: { price: "", voucher: false } });
   return (
@@ -42,7 +42,7 @@ function DishPriceForm({ suggestions }: { suggestions?: readonly string[] }) {
 }
 
 describe("PriceField", () => {
-  it("is a text input with a decimal keyboard, which keeps a comma (06 § 6.1)", async () => {
+  it("is a text input with a decimal keyboard, which keeps a comma", async () => {
     const { screen } = await renderWithProviders(<DishPriceForm />);
     const input = screen.getByRole("textbox", { name: "Prix (optionnel)" });
     await expect.element(input).toHaveAttribute("type", "text");
@@ -54,7 +54,7 @@ describe("PriceField", () => {
     expect(screen.container.querySelector("output")?.textContent).toBe("3,50");
   });
 
-  it("offers the prices already used in a datalist (06 § 6.1)", async () => {
+  it("offers the prices already used in a datalist", async () => {
     const { screen } = await renderWithProviders(<DishPriceForm suggestions={["3,50", "4,50"]} />);
     const input = screen.getByRole("combobox", { name: "Prix (optionnel)" }).element();
     const list = document.querySelector(`#${CSS.escape(input.getAttribute("list") ?? "")}`);
@@ -64,7 +64,7 @@ describe("PriceField", () => {
     ).toStrictEqual(["3,50", "4,50"]);
   });
 
-  it("is cleared and disabled by « Ticket restaurant » (06 § 4.3)", async () => {
+  it("is cleared and disabled by « Ticket restaurant »", async () => {
     const { screen } = await renderWithProviders(<DishPriceForm />);
     const input = screen.getByRole("textbox", { name: "Prix (optionnel)" });
     await userEvent.type(input, "3,50");

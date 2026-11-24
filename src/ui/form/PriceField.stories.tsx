@@ -11,7 +11,7 @@ interface DemoProps {
   suggestions: readonly string[];
 }
 
-// Price of the dish form (06 § 6.1); « Ticket restaurant » clears and disables it (06 § 4.3).
+// Price of the dish form; « Ticket restaurant » clears and disables it.
 function PriceDemo({ initial, voucher, suggestions }: DemoProps) {
   const form = useAppForm({
     defaultValues: { price: initial, voucher },

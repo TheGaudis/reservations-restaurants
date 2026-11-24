@@ -16,47 +16,46 @@ import styles from "@/ui/calendar/DatePickerPopover.module.css";
 const dialogMessage = defineMessage({
   id: "ui.datePicker.dialog",
   defaultMessage: "Choisir la date",
-  description: "06 § 3.2 — aria-label du calendrier déplié du sélecteur de date",
+  description: "aria-label du calendrier déplié du sélecteur de date",
 });
 
 const markedMessage = defineMessage({
   id: "ui.datePicker.marked",
   defaultMessage: "déjà ouvert",
-  description: "06 § 3.2 — légende de la pastille et suffixe de l'aria-label d'un jour déjà ouvert",
+  description: "légende de la pastille et suffixe de l'aria-label d'un jour déjà ouvert",
 });
 
 const pastMessage = defineMessage({
   id: "ui.datePicker.past",
   defaultMessage: "passé",
-  description: "06 § 3.2 — suffixe de l'aria-label d'un jour passé du sélecteur de date",
+  description: "suffixe de l'aria-label d'un jour passé du sélecteur de date",
 });
 
 const partMessage = defineMessage<{ text: string; part: string }>({
   id: "ui.datePicker.part",
   defaultMessage: "{text}, {part}",
-  description: "06 § 3.2 — une partie de l'aria-label d'un jour ajoutée après une virgule",
+  description: "une partie de l'aria-label d'un jour ajoutée après une virgule",
 });
 
 export interface DatePickerPopoverProps {
-  /** Id of the trigger, for the `<label htmlFor>` of the field (« Date », 06 § 3.1). */
+  /** Id of the trigger, for the `<label htmlFor>` of the field (« Date »). */
   id: string;
-  /** Id of that label: the trigger is named « Date », as the `<label for>` of 06 § 3.1 names it; the date shown
-   * describes it. */
+  /** Id of that label: the trigger is named « Date »; the date shown describes it. */
   labelId: string;
   value: IsoDate;
-  /** Today in Paris: earlier days cannot be chosen (06 § 3.2). */
+  /** Today in Paris: earlier days cannot be chosen. */
   today: IsoDate;
   onChange: (iso: IsoDate) => void;
-  /** Day the restaurant already opened: dot and « déjà ouvert » (06 § 3.2). */
+  /** Day the restaurant already opened: dot and « déjà ouvert ». */
   isMarked?: ((iso: IsoDate) => boolean) | undefined;
-  /** Accent of the popup, rendered in a portal outside the column (PLAN § 3.6). */
+  /** Accent of the popup, rendered in a portal outside the column. */
   accent?: "r1" | "r2" | undefined;
   invalid?: boolean | undefined;
   /** Error message of the field. */
   describedBy?: string | undefined;
 }
 
-/** « {date longue}[, déjà ouvert][, passé] » (06 § 3.2). */
+/** « {date longue}[, déjà ouvert][, passé] ». */
 function dayLabel(iso: IsoDate, marked: boolean, past: boolean, intl: IntlShape): string {
   let label = formatLongDate(iso);
   for (const [applies, part] of [
@@ -70,7 +69,7 @@ function dayLabel(iso: IsoDate, marked: boolean, past: boolean, intl: IntlShape)
   return label;
 }
 
-/** Tab stop of a month (06 § 3.2): the chosen date, else today when shown, else the 1st. */
+/** Tab stop of a month: the chosen date, else today when shown, else the 1st. */
 function tabStopOf(month: IsoDate, value: IsoDate, today: IsoDate): IsoDate {
   if (isSameMonth(value, month)) return value;
   if (isSameMonth(today, month)) return today;
@@ -87,7 +86,7 @@ interface MonthPanelProps {
   onChoose: (iso: IsoDate) => void;
 }
 
-/** Content of the popup (`.date-picker`, 06 § 3.2): ‹ month ›, the 42 squares and the legend of the dot. */
+/** Content of the popup: ‹ month ›, the 42 squares and the legend of the dot. */
 function MonthPanel({
   gridId,
   month,
@@ -143,10 +142,10 @@ function MonthPanel({
 }
 
 /**
- * Date field of « Ouvrir un jour » (06 § 3): a trigger with the long date and a month grid in a Base UI popover.
- * The arrow keys only move the focus and change the month when needed; Enter, Space or a click on a day that is not
- * past chooses it and gives the focus back to the trigger; Escape does the same without choosing; a press outside
- * closes without moving the focus.
+ * Date field of « Ouvrir un jour »: a trigger with the long date and a month grid in a Base UI
+ * popover. The arrow keys only move the focus and change the month when needed; Enter, Space or a
+ * click on a day that is not past chooses it and gives the focus back to the trigger; Escape does
+ * the same without choosing; a press outside closes without moving the focus.
  */
 export function DatePickerPopover({
   id,
@@ -163,7 +162,7 @@ export function DatePickerPopover({
   const valueId = useId();
   const gridId = useId();
   const [open, setOpen] = useState(false);
-  // False after a press outside the popup: the focus stays where the user pressed (06 § 3.3).
+  // False after a press outside the popup: the focus stays where the user pressed.
   const [returnFocus, setReturnFocus] = useState(true);
   const [month, setMonth] = useState(value);
   return (
@@ -190,7 +189,7 @@ export function DatePickerPopover({
           <Popover.Popup
             aria-label={intl.formatMessage(dialogMessage)}
             className={styles["popup"]}
-            // The day with tabindex="0" of the month shown: the chosen date when it is there (06 § 3.3).
+            // The day with tabindex="0" of the month shown: the chosen date when it is there.
             initialFocus={() =>
               document.querySelector<HTMLElement>(`#${CSS.escape(gridId)} [tabindex="0"]`)
             }

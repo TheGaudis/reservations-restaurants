@@ -3,7 +3,7 @@ import { Form } from "@/ui/form/Form";
 
 import preview from "../../../.storybook/preview";
 
-// « Ticket restaurant » of a dish (06 § 4.3).
+// « Ticket restaurant » of a dish.
 function VoucherDemo({ checked }: { checked: boolean }) {
   const form = useAppForm({ defaultValues: { voucher: checked } });
   return (

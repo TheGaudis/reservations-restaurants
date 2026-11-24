@@ -1,4 +1,4 @@
-// "Now" in Paris, whatever the device's time zone (D-12, E-01, PLAN § 3.7).
+// "Now" in Paris, whatever the device's time zone.
 // Adapted from AppResaAristide `convex/model/dates.ts`.
 
 import type { IsoDate } from "@/domain/types";
@@ -31,7 +31,7 @@ export function parisDate(now: number): IsoDate {
   return `${part(parts, "year")}-${part(parts, "month")}-${part(parts, "day")}`;
 }
 
-/** Paris hour (0 to 23) of the instant `now` (ms since epoch), for the 10 a.m. cutoff (01 § 3.7). */
+/** Paris hour (0 to 23) of the instant `now` (ms since epoch), for the 10 a.m. cutoff. */
 export function parisHour(now: number): number {
   return Number(part(parisHourFormat.formatToParts(new Date(now)), "hour"));
 }

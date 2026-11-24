@@ -7,10 +7,10 @@ import { DatePickerPopover } from "@/ui/calendar/DatePickerPopover";
 
 import preview from "../../../.storybook/preview";
 
-// Days already open in R1 (parite.md § 2).
+// Days already open in R1.
 const OPEN_DAYS = new Set(["2026-10-01", "2026-10-05", "2026-10-06", "2026-10-09"]);
 
-// « Date » of « Ouvrir un jour » (06 § 3.1).
+// « Date » of « Ouvrir un jour ».
 function DateFieldDemo({ initial, accent }: { initial: IsoDate; accent: "r1" | "r2" }) {
   const id = useId();
   const labelId = useId();
@@ -42,7 +42,7 @@ const meta = preview.meta({
 /** Closed: the long date and the calendar icon. */
 export const Closed = meta.story();
 
-/** Open on the month of the field: past days disabled, open days marked (06 § 3.2). */
+/** Open on the month of the field: past days disabled, open days marked. */
 export const Open = meta.story({
   args: { initial: "2026-10-20" },
   play: async ({ canvas }) => {

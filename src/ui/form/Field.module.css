@@ -1,4 +1,4 @@
-/* Fields of the forms: .field, label, input, .field-help, .field-error of v1-final:design-system.css (08 § 4.6). */
+/* Fields of the forms: field, label, input, help, error. */
 .field {
   margin-bottom: var(--space-3);
 }
@@ -47,7 +47,7 @@
     0 0 0 var(--space-1) var(--accent-soft);
 }
 
-/* Disabled field (price of a dish paid by a meal voucher, 06 § 4.3). */
+/* Disabled field (price of a dish paid by a meal voucher). */
 .control:disabled {
   background: var(--surface-alt);
   border-color: var(--border-strong);

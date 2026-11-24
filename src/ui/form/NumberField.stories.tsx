@@ -11,7 +11,7 @@ interface DemoProps {
   hideLabel: boolean;
 }
 
-// An R1 counter (04 § 5.2) or, with a hidden label and a max, the quantity of an R2 dish (04 § 5.3).
+// An R1 counter or, with a hidden label and a max, the quantity of an R2 dish.
 function CounterDemo({ initial, max, hideLabel }: DemoProps) {
   const form = useAppForm({
     defaultValues: { quantity: initial },
@@ -55,12 +55,12 @@ const meta = preview.meta({
   globals: { accent: "r1" },
 });
 
-/** Empty counter (null, 06 § 7.3): shows the grey « 0 » placeholder and counts as 0. */
+/** Empty counter (null): shows the grey « 0 » placeholder and counts as 0. */
 export const Empty = meta.story();
 
 export const Filled = meta.story({ args: { initial: 2 } });
 
-/** Quantity of an R2 dish at its remaining stock: + is disabled (D-18). */
+/** Quantity of an R2 dish at its remaining stock: + is disabled. */
 export const DishAtMax = meta.story({
   args: { initial: 3, max: 3, hideLabel: true },
   globals: { accent: "r2" },

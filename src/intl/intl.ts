@@ -13,8 +13,8 @@ export const intl = createIntl(
       b: (chunks) => createElement("b", null, chunks),
       i: (chunks) => createElement("i", null, chunks),
     },
-    // A descriptor stored in a plain variable is not precompiled and fails here in production (PLAN § 3.10):
-    // the E2E console check turns this into a test failure.
+    // A descriptor stored in a plain variable is not precompiled and fails here in production: the
+    // E2E console check turns this into a test failure.
     onError: (error) => {
       console.error(error);
     },

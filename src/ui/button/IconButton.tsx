@@ -7,9 +7,12 @@ export interface IconButtonProps extends Omit<
   BaseButton.Props,
   "className" | "render" | "nativeButton" | "children" | "aria-label"
 > {
-  /** The only name of the button: an icon says nothing to a screen reader (08 § 4.4). Already formatted by `intl`. */
+  /**
+   * The only name of the button: an icon says nothing to a screen reader. Already formatted by
+   * `intl`.
+   */
   "aria-label": string;
-  /** `tonal`: accent-tinted background, the ‹ › of the calendars (08 § 4.4). */
+  /** `tonal`: accent-tinted background, the ‹ › of the calendars. */
   tone?: "standard" | "tonal" | undefined;
   /** Layout from the parent; colours and sizes stay here. */
   className?: string | undefined;
@@ -17,7 +20,7 @@ export interface IconButtonProps extends Omit<
   children: ReactNode;
 }
 
-/** Round icon button of the charter (08 § 4.4): 40 px, 48 px touch target, `type="button"`. */
+/** Round icon button: 40 px, 48 px touch target, `type="button"`. */
 export function IconButton({ tone = "standard", className, children, ...props }: IconButtonProps) {
   return (
     <BaseButton

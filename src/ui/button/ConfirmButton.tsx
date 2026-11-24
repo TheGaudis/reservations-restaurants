@@ -11,28 +11,30 @@ import styles from "@/ui/button/ConfirmButton.module.css";
 const labelMessage = defineMessage({
   id: "ui.confirm.label",
   defaultMessage: "Confirmer ?",
-  description: "00 § 2.1, 06 § 5.2 — libellé d'un bouton de suppression armé",
+  description: "libellé d'un bouton de suppression armé",
 });
 
 export interface ConfirmButtonProps {
   /** Label at rest: « Supprimer ce jour », « Supprimer »… */
   children: ReactNode;
-  /** `aria-label` and `title` while armed (06 § 5.2, D-21), already formatted by `intl`. */
+  /** `aria-label` and `title` while armed, already formatted by `intl`. */
   detail: string;
   /** Second click within 4 s. */
   onConfirm: () => void;
-  /** Shows `detail` next to the armed button: deletion of a day or a dish that has bookings (D-21, E-38). */
+  /** Shows `detail` next to the armed button: deletion of a day or a dish that has bookings. */
   showDetail?: boolean | undefined;
-  /** Deletion sent: the button stays « Confirmer ? », busy (E-04); back to rest when the parent clears it. */
+  /**
+   * Deletion sent: the button stays « Confirmer ? », busy; back to rest when the parent clears it.
+   */
   busy?: boolean | undefined;
   disabled?: boolean | undefined;
   size?: ButtonSize | undefined;
 }
 
 /**
- * Two-click deletion (06 § 5.2, `confirmClick` of 00 § 3). First click: armed, « Confirmer ? », width frozen, detail
- * in `aria-label` and `title`, hidden announcement. Second click within 4 s: `onConfirm`. Otherwise back to rest. Each
- * click cancels the previous timer, so a fast new arming gets its full 4 s (a-19).
+ * Two-click deletion. First click: armed, « Confirmer ? », width frozen, detail in `aria-label` and
+ * `title`, hidden announcement. Second click within 4 s: `onConfirm`. Otherwise back to rest. Each
+ * click cancels the previous timer, so a fast new arming gets its full 4 s.
  */
 export function ConfirmButton({
   children,
@@ -93,7 +95,7 @@ export function ConfirmButton({
           <FormattedMessage
             id="ui.confirm.armedAnnouncement"
             defaultMessage="Cliquez de nouveau pour confirmer."
-            description="PLAN annexe F, a-19 — annonce masquée quand un bouton de suppression s'arme"
+            description="annonce masquée quand un bouton de suppression s'arme"
           />
         ) : null}
       </output>

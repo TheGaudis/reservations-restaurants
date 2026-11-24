@@ -56,7 +56,7 @@ Goal: a small tree before any backend work. All of it remains on `main`.
 - [x] Remove `docs/spec/`
 - [x] Remove `Code.gs`; replace the README with a short v2 stub (what the project is, `v2` in progress, link to
       `docs/v2/`, the commands)
-- [ ] Update `CLAUDE.md`: references, « State of the tree », and any rule that cites a removed file; strip
+- [x] Update `CLAUDE.md`: references, « State of the tree », and any rule that cites a removed file; strip
       section-reference comments (`04 § 5.3`, `PLAN § 6`) from the files that survive phase 2 (`src/ui/`,
       `src/styles/`, `src/intl/`, `src/domain/paris.ts`, config files)
 
@@ -170,8 +170,7 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 - [ ] Retention rule implemented once decided; account deletion
 - [ ] Accessibility pass (axe) and a pass on a small phone
-- [ ] README rewritten for v2; `docs/spec/`, `docs/migration/`, `Code.gs` removed; this folder trimmed to what is
-      still true
+- [ ] README rewritten for v2; this folder trimmed to what is still true
 - [ ] CI deploys the Convex backend and the site together from `main`
 - [ ] Switch procedure and rollback written; rehearsal on a copy
 
@@ -181,4 +180,8 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-24: phase 0 done. CI now triggers on pushes to `v2` (it named the old migration branch). `docs/**` stays in
+  the oxlint and oxfmt ignore lists so oxfmt leaves the design and plan tables alone. Section references are stripped
+  from `src/ui/`, `src/styles/`, `src/intl/`, `src/domain/paris.ts` and config files only; the v1 code that phase 2
+  deletes still carries them.
 - 2026-11-24: plan written. Design decisions so far in `design.md`; § 3 still provisional.

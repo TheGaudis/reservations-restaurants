@@ -10,17 +10,19 @@ import { CheckIcon } from "@/ui/icons";
 import styles from "@/ui/form/CheckboxField.module.css";
 
 export interface CheckboxFieldProps {
-  /** Visible text beside the box (« Ticket restaurant », 06 § 4.3). */
+  /** Visible text beside the box (« Ticket restaurant »). */
   label: ReactNode;
-  /** Name that replaces the visible text for assistive technologies (06 § 4.2: « Plat 1 : au prix d'un ticket
-   * restaurant »). */
+  /**
+   * Name that replaces the visible text for assistive technologies (« Plat 1 : au prix d'un ticket
+   * restaurant »).
+   */
   "aria-label"?: string | undefined;
   disabled?: boolean | undefined;
 }
 
 /**
- * Check box bound to a boolean field; the whole label is clickable, 48 px high (08 § 4.6). A form that reacts to it
- * (the price disabled by « Ticket restaurant ») reads the value with `form.Subscribe`.
+ * Check box bound to a boolean field; the whole label is clickable, 48 px high. A form that reacts
+ * to it (the price disabled by « Ticket restaurant ») reads the value with `form.Subscribe`.
  */
 export function CheckboxField({
   label,
@@ -29,8 +31,9 @@ export function CheckboxField({
 }: CheckboxFieldProps) {
   const field = useFieldContext<boolean>();
   const fieldMessages = useFieldMessages(field);
-  // Base UI names the box by the label element; a name of its own needs `aria-labelledby`, which wins. A native button
-  // takes the label's `for`: the hidden input of the form value gets no label (one control per name, REG-37).
+  // Base UI names the box by the label element; a name of its own needs `aria-labelledby`, which
+  // wins. A native button takes the label's `for`: the hidden input of the form value gets no label
+  // (one control per name).
   const nameId = useId();
   return (
     <FieldShell field={field} messages={fieldMessages} disabled={disabled}>

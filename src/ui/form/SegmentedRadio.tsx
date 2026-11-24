@@ -16,19 +16,19 @@ interface SegmentedRadioOption<T extends string> {
 }
 
 export interface SegmentedRadioProps<T extends string> {
-  /** Name of the group (04 § 5.3: « Mode de service »). */
+  /** Name of the group (« Mode de service »). */
   legend: ReactNode;
-  /** The public R2 form names the group for assistive technologies only (04 § 5.3). */
+  /** The public R2 form names the group for assistive technologies only. */
   hideLegend?: boolean | undefined;
-  /** Help under the group (04 § 5.3: « Sur place uniquement ce jour-là… »). */
+  /** Help under the group (« Sur place uniquement ce jour-là… »). */
   description?: ReactNode;
-  /** One option is allowed: a day with a meal voucher dish offers « Sur place » only (04 § 5.3, D-19). */
+  /** One option is allowed: a day with a meal voucher dish offers « Sur place » only. */
   options: ReadonlyArray<SegmentedRadioOption<T>>;
 }
 
 /**
- * Exclusive choice inside a form, drawn as Material 3 segmented buttons (08 § 4.5): a radio group, so the arrow
- * keys move the choice and Tab enters and leaves the group at once.
+ * Exclusive choice inside a form, drawn as Material 3 segmented buttons: a radio group, so the
+ * arrow keys move the choice and Tab enters and leaves the group at once.
  */
 export function SegmentedRadio<T extends string>({
   legend,

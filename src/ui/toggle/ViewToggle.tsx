@@ -9,29 +9,31 @@ import styles from "@/ui/toggle/ViewToggle.module.css";
 interface ViewToggleItem<V extends string> {
   value: V;
   label: ReactNode;
-  /** « Collègue » opens the login panel: it names that panel and says whether it is open (06 § 1.1). */
+  /** « Collègue » opens the login panel: it names that panel and says whether it is open. */
   "aria-controls"?: string | undefined;
   "aria-expanded"?: boolean | undefined;
 }
 
 export interface ViewToggleProps<V extends string> {
-  /** Name of the group (08 § 6.3: « Mode d'accès », « Affichage du calendrier »), already formatted by `intl`. */
+  /**
+   * Name of the group (« Mode d'accès », « Affichage du calendrier »), already formatted by `intl`.
+   */
   "aria-label": string;
   items: ReadonlyArray<ViewToggleItem<V>>;
   value: V;
-  /** A new item was chosen; pressing the current one again changes nothing (06 § 1.2). */
+  /** A new item was chosen; pressing the current one again changes nothing. */
   onValueChange: (value: V) => void;
-  /** `small`: 32 px, the calendar views (08 § 4.5). */
+  /** `small`: 32 px, the calendar views. */
   size?: "default" | "small" | undefined;
-  /** Takes the width of its container (`.seg-group.block`). */
+  /** Takes the width of its container. */
   fullWidth?: boolean | undefined;
-  /** Layout from the parent, and `--segment-min-width` (108 px segments of the header, 08 § 4.5). */
+  /** Layout from the parent, and `--segment-min-width` (108 px segments of the header). */
   className?: string | undefined;
 }
 
 /**
- * Choice between views, drawn as Material 3 segmented buttons (08 § 4.5, § 6.3): toggle buttons with `aria-pressed`
- * in a named group. Each segment is a stop of the Tab key, as in the legacy `segGroup`; Enter or Space chooses.
+ * Choice between views, drawn as Material 3 segmented buttons: toggle buttons with `aria-pressed`
+ * in a named group. Each segment is a stop of the Tab key; Enter or Space chooses.
  */
 export function ViewToggle<V extends string>({
   "aria-label": ariaLabel,
@@ -42,10 +44,10 @@ export function ViewToggle<V extends string>({
   fullWidth = false,
   className,
 }: ViewToggleProps<V>) {
-  // Segment chosen by this user: it bounces once (`seg-pop` of 08 § 4.5).
+  // Segment chosen by this user: it bounces once.
   const [popped, setPopped] = useState<V | null>(null);
   return (
-    // A <fieldset> is a group (role "group"), named by aria-label like the legacy segGroup.
+    // A <fieldset> is a group (role "group"), named by aria-label.
     <fieldset
       aria-label={ariaLabel}
       data-size={size}
@@ -57,7 +59,7 @@ export function ViewToggle<V extends string>({
           key={item.value}
           pressed={item.value === value}
           onPressedChange={(pressed) => {
-            // A second click on the pressed segment would release it (R-16): the view stays.
+            // A second click on the pressed segment would release it: the view stays.
             if (!pressed) return;
             setPopped(item.value);
             onValueChange(item.value);

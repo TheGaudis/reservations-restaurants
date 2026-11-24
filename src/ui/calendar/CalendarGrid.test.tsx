@@ -5,7 +5,7 @@ import { CalendarDemo } from "@/test/calendar-demo";
 import { TODAY } from "@/test/clock";
 import { renderWithProviders } from "@/test/render";
 
-// Seed of parite.md § 2 for R1, around Monday 5 October 2026 (REG-09 to REG-12).
+// Service days of R1 around Monday 5 October 2026.
 const STATUSES = {
   "2026-10-01": "available",
   "2026-10-05": "available",
@@ -21,7 +21,7 @@ function selectedButton(screen: Awaited<ReturnType<typeof renderWithProviders>>[
   return grid(screen).getByRole("gridcell", { selected: true }).getByRole("button");
 }
 
-describe("CalendarGrid: structure (05 § 2.2-2.6, E-05)", () => {
+describe("CalendarGrid: structure", () => {
   it("is a grid named by the period label, one selected cell, a button per day", async () => {
     const { screen } = await renderWithProviders(
       <CalendarDemo today={TODAY} statuses={STATUSES} />,
@@ -37,7 +37,7 @@ describe("CalendarGrid: structure (05 § 2.2-2.6, E-05)", () => {
       .toHaveAccessibleName("lundi 5 octobre 2026, places disponibles");
   });
 
-  it("names each day as 05 § 2.5, with « 1er » (E-21) and the 10:00 cut-off (E-43)", async () => {
+  it("names each day, with « 1er » and the 10:00 cut-off", async () => {
     const { screen } = await renderWithProviders(
       <CalendarDemo
         restaurant="r2"
@@ -69,7 +69,7 @@ describe("CalendarGrid: structure (05 § 2.2-2.6, E-05)", () => {
     expect(grid(screen).element().querySelectorAll("[aria-current]")).toHaveLength(1);
   });
 
-  it("has one Tab stop: the selected day (05 § 2.6)", async () => {
+  it("has one Tab stop: the selected day", async () => {
     const { screen } = await renderWithProviders(<CalendarDemo today={TODAY} />);
     expect(grid(screen).element().querySelectorAll('[tabindex="0"]')).toHaveLength(1);
     await expect.element(selectedButton(screen)).toHaveAttribute("tabindex", "0");
@@ -79,7 +79,7 @@ describe("CalendarGrid: structure (05 § 2.2-2.6, E-05)", () => {
     await expect.element(selectedButton(screen)).toHaveFocus();
   });
 
-  it("puts the Tab stop on the first square when the selected day is not shown (05 § 2.6)", async () => {
+  it("puts the Tab stop on the first square when the selected day is not shown", async () => {
     const { screen } = await renderWithProviders(<CalendarDemo today={TODAY} />);
     await userEvent.click(screen.getByRole("button", { name: "Semaine suivante" }));
     await expect.element(grid(screen)).toHaveAccessibleName("12 – 18 oct. 2026");
@@ -87,7 +87,7 @@ describe("CalendarGrid: structure (05 § 2.2-2.6, E-05)", () => {
     const stops = grid(screen).element().querySelectorAll<HTMLElement>('[tabindex="0"]');
     expect(stops).toHaveLength(1);
     expect(stops[0]?.dataset["iso"]).toBe("2026-10-12");
-    // ‹ › keep the focus on the button (05 § 2.6).
+    // ‹ › keep the focus on the button.
     await expect.element(screen.getByRole("button", { name: "Semaine suivante" })).toHaveFocus();
   });
 
@@ -97,7 +97,7 @@ describe("CalendarGrid: structure (05 § 2.2-2.6, E-05)", () => {
   });
 });
 
-describe("CalendarGrid: mouse (05 § 3.1)", () => {
+describe("CalendarGrid: mouse", () => {
   it("selects a clicked day, without the keyboard flag", async () => {
     const onSelect = vi.fn();
     const { screen } = await renderWithProviders(
@@ -108,7 +108,7 @@ describe("CalendarGrid: mouse (05 § 3.1)", () => {
     await expect.element(selectedButton(screen)).toHaveAccessibleName(/^mercredi 7 octobre/u);
   });
 
-  it("selects a day of the next month without leaving the month shown (REG-10)", async () => {
+  it("selects a day of the next month without leaving the month shown", async () => {
     const { screen } = await renderWithProviders(
       <CalendarDemo today={TODAY} search={{ r1vue: "mois" }} />,
     );

@@ -16,7 +16,7 @@ import {
   withPrice,
 } from "@/intl/amounts";
 
-// U+00A0 before € (E-20), written explicitly: the spec's « ␣ ».
+// U+00A0 before €, written explicitly.
 const NBSP = " ";
 
 const lasagnes = { price: 4.5, voucher: false };
@@ -29,7 +29,7 @@ function amounts(euros: number, vouchers: number, gap = false): Amounts {
   return { euros, vouchers, gap };
 }
 
-describe("formatEuros (04 § 8, 00 § 3)", () => {
+describe("formatEuros", () => {
   it.each<[number | string, string]>([
     [12.5, `12,50${NBSP}€`],
     ["4.95", `4,95${NBSP}€`],
@@ -51,12 +51,12 @@ describe("formatEuros (04 § 8, 00 § 3)", () => {
     [1000, `1 000,00${NBSP}€`],
     [1188, `1 188,00${NBSP}€`],
     [1234.5, `1 234,50${NBSP}€`],
-  ])("separates thousands with U+202F beyond 999 € (E-20): %s → %s", (value, expected) => {
+  ])("separates thousands with U+202F beyond 999 €: %s → %s", (value, expected) => {
     expect(formatEuros(value)).toBe(expected);
   });
 });
 
-describe("plurals (00 § 3, 04 § 8)", () => {
+describe("plurals", () => {
   it.each([
     [0, "0 couvert"],
     [1, "1 couvert"],
@@ -74,7 +74,7 @@ describe("plurals (00 § 3, 04 § 8)", () => {
   });
 });
 
-describe("amountsText (01 § 3.5)", () => {
+describe("amountsText", () => {
   it.each([
     [amounts(12, 1), `12,00${NBSP}€ + 1 ticket restaurant`],
     [amounts(0, 1), "1 ticket restaurant"],
@@ -88,7 +88,7 @@ describe("amountsText (01 § 3.5)", () => {
   });
 });
 
-describe("dish prices (01 § 3.5, b-8)", () => {
+describe("dish prices", () => {
   it.each<[DishLine["dish"], string]>([
     [{ price: 3.5, voucher: false }, `3,50${NBSP}€`],
     [bowl, "prix d'un ticket restaurant"],
@@ -109,7 +109,7 @@ describe("dish prices (01 § 3.5, b-8)", () => {
   });
 });
 
-describe("withPrice (00 § 3, dash)", () => {
+describe("withPrice", () => {
   it("puts U+00A0, an em dash and a normal space before the price", () => {
     expect(withPrice("Bowl", `3,50${NBSP}€`)).toBe(`Bowl${NBSP}— 3,50${NBSP}€`);
     expect(withPrice("Lasagnes", dishPriceText(lasagnes))).toBe(`Lasagnes${NBSP}— 4,50${NBSP}€`);
@@ -122,7 +122,7 @@ describe("withPrice (00 § 3, dash)", () => {
   });
 });
 
-describe("live totals of the forms (04 § 5.2, § 5.3)", () => {
+describe("live totals of the forms", () => {
   const prices = { priceStudent: 4.95, priceStaff: 6.1, priceExternal: 9.9 };
 
   it.each([
@@ -161,7 +161,7 @@ describe("live totals of the forms (04 § 5.2, § 5.3)", () => {
   });
 });
 
-describe("summary totals (04 § 7, D-03, E-28)", () => {
+describe("summary totals", () => {
   it.each([
     [3, 16, `3 couverts — 16,00${NBSP}€`],
     [1, 4.95, `1 couvert — 4,95${NBSP}€`],

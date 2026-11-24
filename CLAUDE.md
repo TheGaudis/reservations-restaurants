@@ -3,8 +3,8 @@
 Booking site for the two teaching restaurants of lycée Aristide Briand. React 19 + TanStack Router (Vite SPA, no
 server rendering) on GitHub Pages.
 
-**Version 2 is in progress on the `v2` bookmark.** It replaces the Google Apps Script backend (`Code.gs`, Google
-Sheets) with Convex, adds user accounts, and puts both restaurants on one data model. `main` still deploys version 1
+**Version 2 is in progress on the `v2` bookmark.** It replaces the Google Apps Script backend (Google Sheets)
+with Convex, adds user accounts, and puts both restaurants on one data model. `main` still deploys version 1
 and stays untouched until the switch.
 
 ## References
@@ -14,8 +14,9 @@ and stays untouched until the switch.
   restaurants): build them so they stay cheap to reverse.
 - `docs/v2/plan.md`: the ordered steps, their checkboxes, the checkpoints where Quentin verifies, and a log. To
   continue the work, follow its « How to use this file ».
-- Version 1 (code, `docs/spec/`, `docs/migration/`) is on `main`, tagged `v1-react`: `jj file show -r v1-react <path>`.
-  Reference for wording and existing UX, no longer binding. No parity requirement with version 1.
+- Version 1 (code, its spec in `docs/spec/`, its Apps Script `Code.gs`) is on `main`, tagged `v1-react`:
+  `jj file show -r v1-react <path>`. Reference for wording and existing UX, no longer binding. No parity requirement
+  with version 1.
 - `docs/v2/notes-discussion-florian.md`: raw notes behind the design.
 
 ## Who works here
@@ -26,11 +27,11 @@ a check instead of relying on someone knowing a convention.
 
 ## State of the tree
 
-The tree still holds version 1 code that v2 removes: `src/api/`, `src/mocks/`, `src/queries/local-cache.ts`,
-`src/session/`, the early-fetch script in `index.html`, `e2e/regression/`, `Code.gs`. Do not extend it, and do not
-keep a v1 behaviour for its own sake. Plan phases 0 and 2 delete it, with no copy kept on the side: v1 stays readable
-on `main` (`jj file show -r main <path>`), and plan steps name the v1 files worth reading. The toolchain, design
-tokens (`src/styles/`), base components (`src/ui/`) and i18n setup stay.
+The tree still holds version 1 code that v2 removes: `src/api/`, `src/mocks/`, `src/queries/`, `src/mutations/`,
+`src/session/`, the v1 routes and features, the early-fetch script in `index.html`, `e2e/regression/`. Do not extend
+it, and do not keep a v1 behaviour for its own sake. Plan phase 2 deletes it, with no copy kept on the side: v1 stays
+readable at the `v1-react` tag, and plan steps name the v1 files worth reading. The toolchain, design tokens
+(`src/styles/`), base components (`src/ui/`) and i18n setup stay.
 
 ## Commands
 

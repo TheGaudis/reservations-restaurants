@@ -7,7 +7,7 @@ const meta = preview.meta({ component: Button, args: { children: "Modifier ce jo
 
 export const Neutral = meta.story();
 
-/** One per zone (08 § 8), in the colour of the column. */
+/** One per zone, in the colour of the column. */
 export const Primary = meta.story({
   args: { variant: "primary", children: "Réserver" },
   globals: { accent: "r1" },
@@ -40,13 +40,13 @@ export const WithIcon = meta.story({
 
 export const Disabled = meta.story({ args: { disabled: true, children: "Annuler" } });
 
-/** Busy with the default label (04 § 6.1). */
+/** Busy with the default label. */
 export const Busy = meta.story({
   args: { variant: "primary", busy: true, children: "Confirmer la réservation" },
   globals: { accent: "r1" },
 });
 
-/** Busy with the label of the load error box (03 § 3.2). */
+/** Busy with the label of the load error box. */
 export const BusyRetry = meta.story({
   args: { variant: "primary", busy: true, busyLabel: "Nouvelle tentative…", children: "Réessayer" },
 });

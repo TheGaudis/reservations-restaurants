@@ -54,7 +54,7 @@ function motions() {
   );
 }
 
-describe("prefers-reduced-motion (08 § 5)", () => {
+describe("prefers-reduced-motion", () => {
   it("animates the components by default", async () => {
     const { screen } = await renderWithProviders(<Components />);
     await userEvent.click(screen.getByRole("button", { name: "Supprimer" }));

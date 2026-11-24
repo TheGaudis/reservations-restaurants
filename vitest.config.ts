@@ -27,7 +27,7 @@ const browserMode = (portOffset: number) => ({
   },
 });
 
-// Directories whose tests need a DOM (PLAN § 3.1); a .tsx test runs in the browser wherever it lives.
+// Directories whose tests need a DOM; a .tsx test runs in the browser wherever it lives.
 const BROWSER_DIRS = "src/{background,ui,features,routes,mutations}/**";
 
 export default defineConfig({
@@ -35,7 +35,7 @@ export default defineConfig({
   css: { modules: cssModules }, // class names of the static skeleton of index.html
   plugins: [react(), formatjs({ ast: true, preserveWhitespace: true })],
   // Prebundled up front: a cold Vite cache otherwise reloads the browser page in the middle of a run.
-  // Base UI: the components wrapped in ui/ (PLAN § 3.5).
+  // Base UI: the components wrapped in ui/.
   optimizeDeps: {
     include: [
       "react-intl",

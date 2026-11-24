@@ -9,11 +9,11 @@ interface CounterFormProps {
   initial: number | null;
   max?: number | undefined;
   rule?: ((students: number) => string | undefined) | undefined;
-  /** Id of a message outside the field (row of counters, 04 § 5.2). */
+  /** Id of a message outside the field (row of counters). */
   errorShownBy?: string | undefined;
 }
 
-// An R1 counter (04 § 5.2, D-17); the value shown under the form is what the form holds.
+// An R1 counter; the value shown under the form is what the form holds.
 function CounterForm({ initial, max, rule, errorShownBy }: CounterFormProps) {
   const form = useAppForm({
     defaultValues: { students: initial },
@@ -51,7 +51,7 @@ function held(container: HTMLElement) {
 }
 
 describe("NumberField", () => {
-  it("is a French text input named by its label, with French − and + buttons (D-17, R-16)", async () => {
+  it("is a French text input named by its label, with French − and + buttons", async () => {
     const { screen } = await renderWithProviders(<CounterForm initial={null} />);
     const input = screen.getByRole("textbox", { name: "Élèves · 4,95 €" });
     await expect.element(input).toHaveAttribute("aria-roledescription", "champ numérique");
@@ -64,8 +64,7 @@ describe("NumberField", () => {
     expect(screen.container.innerHTML).not.toMatch(/Increase|Decrease|Number field/u);
   });
 
-  // E-19: attributes of the visible input, compared with `type="number" min="0" placeholder="0" inputmode="numeric"`.
-  it("renders the attributes listed for E-19", async () => {
+  it("renders a numeric text input without native bounds", async () => {
     const { screen } = await renderWithProviders(<CounterForm initial={null} max={5} />);
     const input = screen.getByRole("textbox", { name: "Élèves · 4,95 €" }).element();
     const attributes = Object.fromEntries(
@@ -94,13 +93,13 @@ describe("NumberField", () => {
     expect(input.hasAttribute("required")).toBe(false);
   });
 
-  it("shows a null counter empty and keeps it null (06 § 7.3)", async () => {
+  it("shows a null counter empty and keeps it null", async () => {
     const { screen } = await renderWithProviders(<CounterForm initial={null} />);
     await expect.element(screen.getByRole("textbox", { name: "Élèves · 4,95 €" })).toHaveValue("");
     expect(held(screen.container)).toBe("null");
   });
 
-  it("steps with the buttons: + from empty gives 1, − stops at 0 (D-17)", async () => {
+  it("steps with the buttons: + from empty gives 1, − stops at 0", async () => {
     const { screen } = await renderWithProviders(<CounterForm initial={null} />);
     const input = screen.getByRole("textbox", { name: "Élèves · 4,95 €" });
     const plus = screen.getByRole("button", { name: "Augmenter : Élèves" });
@@ -134,7 +133,7 @@ describe("NumberField", () => {
     ["abc", "", null],
     ["", "", null],
   ])(
-    "keeps whole numbers within max: « %s » becomes « %s » once the field is left (E-19)",
+    "keeps whole numbers within max: « %s » becomes « %s » once the field is left",
     async (typed, shown, value) => {
       const { screen } = await renderWithProviders(<CounterForm initial={2} max={5} />);
       const input = screen.getByRole("textbox", { name: "Élèves · 4,95 €" });
@@ -146,7 +145,7 @@ describe("NumberField", () => {
     },
   );
 
-  it("shows the error of the form under the field and links it (04 § 5.4)", async () => {
+  it("shows the error of the form under the field and links it", async () => {
     const { screen } = await renderWithProviders(
       <CounterForm
         initial={null}
@@ -162,7 +161,7 @@ describe("NumberField", () => {
     await expect.element(input).not.toHaveAttribute("aria-invalid");
   });
 
-  it("leaves its error to an element outside the field (row of counters, 04 § 5.2)", async () => {
+  it("leaves its error to an element outside the field (row of counters)", async () => {
     const { screen } = await renderWithProviders(
       <CounterForm
         initial={null}

@@ -7,7 +7,7 @@ describe("errorText", () => {
     [[], ""],
     [["Indiquez vos nom et prénom."], "Indiquez vos nom et prénom."],
     [[undefined, "", "Indiquez le nom."], "Indiquez le nom."],
-    // Standard Schema (valibot): issue objects (R-17).
+    // Standard Schema (valibot): issue objects.
     [
       [{ message: "Indiquez un stock supérieur à 0.", path: [] }],
       "Indiquez un stock supérieur à 0.",
@@ -26,7 +26,7 @@ describe("focusFirstInvalid", () => {
     return root;
   }
 
-  it("focuses the first invalid control in DOM order (04 § 5.4)", () => {
+  it("focuses the first invalid control in DOM order", () => {
     const root = container(
       '<input id="name"><input id="contact" aria-invalid="true"><input id="class" aria-invalid="true">',
     );
@@ -35,7 +35,7 @@ describe("focusFirstInvalid", () => {
     root.remove();
   });
 
-  it("skips an invalid element that takes no focus, and a disabled control (04 § 5.4)", () => {
+  it("skips an invalid element that takes no focus, and a disabled control", () => {
     const root = container(
       '<div id="group" aria-invalid="true"></div><input id="price" aria-invalid="true" disabled>' +
         '<span id="box" role="checkbox" tabindex="0" aria-invalid="true"></span>',
