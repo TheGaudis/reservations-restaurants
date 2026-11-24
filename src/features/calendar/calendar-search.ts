@@ -11,6 +11,7 @@ import {
   type CalendarView,
 } from "@/domain/dates";
 import type { IsoDate } from "@/domain/paris";
+import { loadMyBookings } from "@/features/booking/bookings-query";
 import { loadRestaurant } from "@/features/restaurants/restaurant-query";
 import { serviceQuery, servicesBetweenQuery } from "@/features/services/services-query";
 
@@ -60,5 +61,6 @@ export async function loadCalendar(
   await Promise.all([
     queryClient.ensureQueryData(shownServicesQuery(restaurant, search, selected)),
     queryClient.ensureQueryData(serviceQuery(restaurant, selected)),
+    loadMyBookings(queryClient),
   ]);
 }

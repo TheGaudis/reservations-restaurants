@@ -1,4 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { FormattedMessage } from "react-intl";
 
@@ -22,6 +23,8 @@ interface RequireRoleProps {
 export function RequireRole({ atLeast, children }: RequireRoleProps) {
   const { data: me } = useSuspenseQuery(meQuery);
   const session = useSession();
+  // Path and search of this page, for the sign-in page to come back to.
+  const here = useLocation({ select: (location) => location.href });
   if (me === null) {
     // A reload of a reserved page: the stored session is still being checked.
     if (session.loading) return <PagePending />;
@@ -38,7 +41,7 @@ export function RequireRole({ atLeast, children }: RequireRoleProps) {
         <Alert
           tone="warning"
           action={
-            <ButtonLink to="/sign-in" variant="primary">
+            <ButtonLink to="/sign-in" search={{ redirect: here }} variant="primary">
               <FormattedMessage
                 id="session.signInRequired.action"
                 defaultMessage="Se connecter"

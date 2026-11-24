@@ -1,9 +1,17 @@
+import type { ReactNode } from "react";
 import { FormattedMessage } from "react-intl";
 
 import type { IsoDate } from "@/domain/paris";
-import { bookingState } from "@/features/services/service-state";
-import { ServiceActions, ServiceRemark } from "@/features/services/ServiceCard";
+import type { MyBooking } from "@/features/booking/bookings-query";
+import {
+  bookingState,
+  canChangeBooking,
+  type BookingState,
+} from "@/features/services/service-state";
+import { ServiceActions, ServiceRemark, ServiceTextBlock } from "@/features/services/ServiceCard";
 import type { Service } from "@/features/services/services-query";
+import type { Role } from "@/features/session/me";
+import { seatsAndTotalText } from "@/intl/amounts";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
 
@@ -12,31 +20,33 @@ interface ServiceBookingProps {
   /** Paris date and instant fixed by the loader of the route. */
   today: IsoDate;
   now: number;
+  /** Role of the signed-in account; `null` for a visitor. */
+  role: Role | null;
+  /** The active booking of the signed-in account on this service, if any. */
+  booking: MyBooking | undefined;
 }
 
-/**
- * Foot of a service card: « Réserver » while the service takes bookings, otherwise why it does not. A past day
- * says nothing. The booking mutation checks all of it again.
- */
-export function ServiceBooking({ service, today, now }: ServiceBookingProps) {
-  switch (bookingState(service, today, now)) {
-    case "open": {
-      return (
-        <ServiceActions>
-          <ButtonLink
-            to="/$restaurant/$date/book"
-            params={{ restaurant: service.restaurant, date: service.date }}
-            variant="primary"
-          >
-            <FormattedMessage
-              id="service.book"
-              defaultMessage="Réserver"
-              description="lien de la fiche d'un service vers le formulaire de réservation"
-            />
-          </ButtonLink>
-        </ServiceActions>
-      );
-    }
+/** What the account booked, in one line: « 3 couverts — 16,00 € ». */
+function OwnBooking({ booking }: { booking: MyBooking }) {
+  return (
+    <ServiceTextBlock
+      label={
+        <FormattedMessage
+          id="service.ownBooking.label"
+          defaultMessage="Votre réservation"
+          description="surtitre du bloc de la fiche d'un service qui rappelle la réservation du compte connecté"
+        />
+      }
+      text={
+        booking.detail.mode === "menu" ? seatsAndTotalText(booking.detail.seats, booking.total) : ""
+      }
+    />
+  );
+}
+
+/** Why the service takes no booking, or no change to the account's booking. A past day says nothing. */
+function Unavailable({ service, state }: { service: Service; state: BookingState }): ReactNode {
+  switch (state) {
     case "cancelled": {
       return (
         <ServiceActions>
@@ -86,4 +96,46 @@ export function ServiceBooking({ service, today, now }: ServiceBookingProps) {
       return null;
     }
   }
+}
+
+/**
+ * Foot of a service card: « Réserver » while the service takes bookings, otherwise why it does not. An account
+ * that already booked sees its booking, and « Modifier ma réservation » while it can still change. The booking
+ * mutations check all of it again.
+ */
+export function ServiceBooking({ service, today, now, role, booking }: ServiceBookingProps) {
+  const params = { restaurant: service.restaurant, date: service.date };
+  const state = bookingState(service, today, now, role);
+  if (booking !== undefined && role !== null) {
+    return (
+      <>
+        <OwnBooking booking={booking} />
+        {canChangeBooking(service, role, today, now) ? (
+          <ServiceActions>
+            <ButtonLink to="/$restaurant/$date/book" params={params} variant="primary">
+              <FormattedMessage
+                id="service.editBooking"
+                defaultMessage="Modifier ma réservation"
+                description="lien de la fiche d'un service vers la page de réservation, quand le compte a déjà réservé"
+              />
+            </ButtonLink>
+          </ServiceActions>
+        ) : (
+          <Unavailable service={service} state={state} />
+        )}
+      </>
+    );
+  }
+  if (state !== "open") return <Unavailable service={service} state={state} />;
+  return (
+    <ServiceActions>
+      <ButtonLink to="/$restaurant/$date/book" params={params} variant="primary">
+        <FormattedMessage
+          id="service.book"
+          defaultMessage="Réserver"
+          description="lien de la fiche d'un service vers le formulaire de réservation"
+        />
+      </ButtonLink>
+    </ServiceActions>
+  );
 }

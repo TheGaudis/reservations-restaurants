@@ -7,13 +7,15 @@ export type PanelAccent = "r1" | "r2";
 
 interface PanelProps {
   accent?: PanelAccent | undefined;
+  /** Id of the element that names the panel (its `PanelTitle`): the panel is then a region of the page. */
+  labelledBy?: string | undefined;
   children: ReactNode;
 }
 
 /** White card under a coloured edge: one column of the site. */
-export function Panel({ accent, children }: PanelProps) {
+export function Panel({ accent, labelledBy, children }: PanelProps) {
   return (
-    <section className={styles["panel"]} data-accent={accent}>
+    <section className={styles["panel"]} data-accent={accent} aria-labelledby={labelledBy}>
       {children}
     </section>
   );
@@ -21,14 +23,16 @@ export function Panel({ accent, children }: PanelProps) {
 
 interface PanelTitleProps {
   level: 1 | 2;
+  /** For the `labelledBy` of the panel. */
+  id?: string | undefined;
   children: ReactNode;
 }
 
 /** Title of a panel, after the oblique mark of the logo. */
-export function PanelTitle({ level, children }: PanelTitleProps) {
+export function PanelTitle({ level, id, children }: PanelTitleProps) {
   const Heading = level === 1 ? "h1" : "h2";
   return (
-    <Heading className={styles["title"]}>
+    <Heading id={id} className={styles["title"]}>
       <span className={styles["titleText"]}>{children}</span>
     </Heading>
   );

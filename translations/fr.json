@@ -1,4 +1,176 @@
 {
+  "booking.back": {
+    "defaultMessage": "Revenir au service",
+    "description": "lien de la page de réservation vers la page du service"
+  },
+  "booking.cancel.action": {
+    "defaultMessage": "Annuler ma réservation",
+    "description": "bouton d'annulation de sa réservation, sur la page de réservation"
+  },
+  "booking.cancel.confirm": {
+    "defaultMessage": "Confirmer l'annulation de ma réservation",
+    "description": "nom du bouton d'annulation d'une réservation une fois armé"
+  },
+  "booking.cancel.done": {
+    "defaultMessage": "Réservation annulée.",
+    "description": "confirmation après l'annulation d'une réservation"
+  },
+  "booking.details.observation": {
+    "defaultMessage": "Observation",
+    "description": "ligne de l'observation d'une réservation"
+  },
+  "booking.details.seats": {
+    "defaultMessage": "Couverts",
+    "description": "ligne d'une réservation qui n'a que son nombre de couverts"
+  },
+  "booking.details.title": {
+    "defaultMessage": "Votre réservation",
+    "description": "titre du rappel de la réservation du compte sur un service"
+  },
+  "booking.details.total": {
+    "defaultMessage": "Total",
+    "description": "ligne du total d'une réservation"
+  },
+  "booking.error.alreadyBooked": {
+    "defaultMessage": "Vous avez déjà une réservation pour ce service : modifiez-la.",
+    "description": "réservation refusée : le compte a déjà une réservation active sur ce service"
+  },
+  "booking.error.bookingNotFound": {
+    "defaultMessage": "Cette réservation n'existe plus : elle a peut-être déjà été annulée.",
+    "description": "modification ou annulation refusée : le compte n'a plus de réservation sur ce service"
+  },
+  "booking.error.full": {
+    "defaultMessage": "{remaining, plural, =0 {Il ne reste plus de couvert ce jour-là.} one {Il ne reste que # couvert ce jour-là.} other {Il ne reste que # couverts ce jour-là.}}",
+    "description": "réservation refusée : plus assez de couverts libres ; {remaining} : ceux qui restent"
+  },
+  "booking.error.invalidGuests": {
+    "defaultMessage": "Indiquez au moins une personne.",
+    "description": "réservation refusée : aucun couvert, ou un nombre qui n'est pas entier"
+  },
+  "booking.error.notAMenuService": {
+    "defaultMessage": "Ce service ne se réserve pas par nombre de couverts.",
+    "description": "réservation refusée : le service propose des plats à emporter, pas un menu"
+  },
+  "booking.error.observationTooLong": {
+    "defaultMessage": "L'observation est trop longue.",
+    "description": "réservation refusée : observation au-delà de la longueur acceptée"
+  },
+  "booking.error.profileIncomplete": {
+    "defaultMessage": "Indiquez vos nom et prénom dans votre compte avant de réserver.",
+    "description": "réservation refusée : le profil du compte n'a pas de nom"
+  },
+  "booking.error.serviceCancelled": {
+    "defaultMessage": "Ce service vient d'être annulé.",
+    "description": "réservation refusée : le service a été annulé par l'équipe"
+  },
+  "booking.error.serviceNotFound": {
+    "defaultMessage": "Ce service n'existe plus.",
+    "description": "réservation refusée : le service a disparu"
+  },
+  "booking.error.tooLate": {
+    "defaultMessage": "Les réservations en ligne sont closes pour ce jour. Adressez-vous à l'équipe du restaurant.",
+    "description": "réservation, modification ou annulation refusée : l'heure limite est passée"
+  },
+  "booking.error.unauthenticated": {
+    "defaultMessage": "Votre session a expiré. Reconnectez-vous, puis réessayez.",
+    "description": "réservation refusée : plus personne n'est connecté"
+  },
+  "booking.error.unexpected": {
+    "defaultMessage": "La demande n'a pas abouti. Vérifiez votre connexion, puis réessayez.",
+    "description": "réservation, modification ou annulation en échec pour une raison inattendue"
+  },
+  "booking.form.booked": {
+    "defaultMessage": "Réservation enregistrée.",
+    "description": "confirmation après une réservation"
+  },
+  "booking.form.observation.label": {
+    "defaultMessage": "Observation (optionnel)",
+    "description": "libellé du champ observation du formulaire de réservation"
+  },
+  "booking.form.observation.placeholder": {
+    "defaultMessage": "Ex. table partagée, allergie…",
+    "description": "exemple du champ observation du formulaire de réservation"
+  },
+  "booking.form.observation.tooLong": {
+    "defaultMessage": "{max, number} caractères au plus.",
+    "description": "formulaire de réservation : observation trop longue"
+  },
+  "booking.form.save": {
+    "defaultMessage": "Enregistrer",
+    "description": "bouton d'envoi de la modification d'une réservation"
+  },
+  "booking.form.seats.decrement": {
+    "defaultMessage": "Diminuer : {label}",
+    "description": "bouton − d'un compteur du formulaire de réservation"
+  },
+  "booking.form.seats.increment": {
+    "defaultMessage": "Augmenter : {label}",
+    "description": "bouton + d'un compteur du formulaire de réservation"
+  },
+  "booking.form.seats.legend": {
+    "defaultMessage": "Nombre de personnes ({max, number} au maximum)",
+    "description": "légende des compteurs du formulaire de réservation ; {max} : couverts encore libres"
+  },
+  "booking.form.seats.max": {
+    "defaultMessage": "{count, plural, one {# couvert} other {# couverts}} au maximum (places restantes ce jour-là).",
+    "description": "formulaire de réservation : plus de couverts que de places restantes"
+  },
+  "booking.form.seats.required": {
+    "defaultMessage": "Indiquez au moins une personne.",
+    "description": "formulaire de réservation : aucun couvert saisi"
+  },
+  "booking.form.seats.splitHelp": {
+    "defaultMessage": "Réservation enregistrée avant les tarifs : indiquez la répartition de {seats, plural, one {son # couvert} other {ses # couverts}}.",
+    "description": "aide des compteurs à la modification d'une réservation qui n'a que son nombre de couverts"
+  },
+  "booking.form.seats.withPrice": {
+    "defaultMessage": "{label} · {price}",
+    "description": "libellé d'un compteur avec son tarif (« Élèves · 4,95 € »)"
+  },
+  "booking.form.submit": {
+    "defaultMessage": "Confirmer la réservation",
+    "description": "bouton d'envoi d'une nouvelle réservation"
+  },
+  "booking.form.total": {
+    "defaultMessage": "{seats} · Total : {total}",
+    "description": "total en direct du formulaire de réservation (« 3 couverts · Total : 16,00 € »)"
+  },
+  "booking.form.updated": {
+    "defaultMessage": "Réservation modifiée.",
+    "description": "confirmation après la modification d'une réservation"
+  },
+  "booking.guests.externals": {
+    "defaultMessage": "Extérieurs",
+    "description": "personnes d'une réservation au tarif extérieur : compteur du formulaire, ligne d'une réservation"
+  },
+  "booking.guests.staff": {
+    "defaultMessage": "Personnels",
+    "description": "personnes d'une réservation au tarif personnel : compteur du formulaire, ligne d'une réservation"
+  },
+  "booking.guests.students": {
+    "defaultMessage": "Élèves",
+    "description": "personnes d'une réservation au tarif élève : compteur du formulaire, ligne d'une réservation"
+  },
+  "booking.identity.class": {
+    "defaultMessage": "Classe / service",
+    "description": "page de réservation : libellé de la classe ou du service du compte"
+  },
+  "booking.identity.edit": {
+    "defaultMessage": "Modifier mon profil",
+    "description": "page de réservation : lien vers le profil du compte"
+  },
+  "booking.identity.email": {
+    "defaultMessage": "Adresse e-mail",
+    "description": "page de réservation : libellé de l'adresse du compte"
+  },
+  "booking.identity.name": {
+    "defaultMessage": "Nom",
+    "description": "page de réservation : libellé du nom du compte"
+  },
+  "booking.identity.title": {
+    "defaultMessage": "Réservation au nom de",
+    "description": "page de réservation : titre du bloc qui rappelle le nom, la classe et l'adresse du compte"
+  },
   "booking.kicker": {
     "defaultMessage": "{restaurant} · {date}",
     "description": "ligne au-dessus du titre de la page de réservation : restaurant et jour du service"
@@ -6,6 +178,42 @@
   "booking.title": {
     "defaultMessage": "Réserver",
     "description": "titre de la page de réservation"
+  },
+  "booking.title.edit": {
+    "defaultMessage": "Ma réservation",
+    "description": "titre de la page de réservation quand le compte a déjà réservé sur ce service"
+  },
+  "booking.unavailable.cancelled": {
+    "defaultMessage": "Ce service est annulé.",
+    "description": "page de réservation d'un service annulé par l'équipe"
+  },
+  "booking.unavailable.closed": {
+    "defaultMessage": "Les réservations en ligne sont closes pour ce jour. Pour réserver, modifier ou annuler, adressez-vous à l'équipe du restaurant.",
+    "description": "page de réservation d'un service dont l'heure limite est passée"
+  },
+  "booking.unavailable.full": {
+    "defaultMessage": "Ce service est complet.",
+    "description": "page de réservation d'un service sans couvert libre, pour un compte qui n'y a pas réservé"
+  },
+  "booking.unavailable.items": {
+    "defaultMessage": "La commande en ligne de ce service arrive bientôt.",
+    "description": "page de réservation d'un service de plats à emporter, pas encore commandable en ligne"
+  },
+  "booking.unavailable.noService": {
+    "defaultMessage": "Le restaurant n'ouvre pas ce jour-là.",
+    "description": "page de réservation d'un jour sans service"
+  },
+  "booking.unavailable.past": {
+    "defaultMessage": "Ce service est passé.",
+    "description": "page de réservation d'un service d'un jour passé"
+  },
+  "booking.unavailable.profile": {
+    "defaultMessage": "Indiquez d'abord vos nom et prénom dans votre compte : ils figureront sur la réservation.",
+    "description": "page de réservation d'un compte dont le profil n'a pas encore de nom"
+  },
+  "booking.unavailable.profile.action": {
+    "defaultMessage": "Compléter mon profil",
+    "description": "lien de la page de réservation vers le profil du compte, quand il n'a pas de nom"
   },
   "calendar.today": {
     "defaultMessage": "Aujourd'hui",
@@ -27,6 +235,14 @@
     "defaultMessage": "Annuler",
     "description": "bouton de fermeture d'un formulaire"
   },
+  "common.amount.seats": {
+    "defaultMessage": "{count, plural, one {# couvert} other {# couverts}}",
+    "description": "nombre de couverts d'une réservation : 0 et 1 au singulier"
+  },
+  "common.amount.seatsAndTotal": {
+    "defaultMessage": "{seats} — {total}",
+    "description": "couverts et montant d'une réservation (« 3 couverts — 16,00 € »)"
+  },
   "common.calendar.week.sameMonth": {
     "defaultMessage": "{startDay} – {endDayMonth} {endYear}",
     "description": "libellé d'une semaine dans un seul mois (« 5 – 11 oct. 2026 »)"
@@ -47,6 +263,18 @@
     "defaultMessage": "Aucun service n'est ouvert pour le moment.",
     "description": "accueil sans aucun service à venir"
   },
+  "home.empty.filtered": {
+    "defaultMessage": "Aucun service n'est ouvert pour le moment dans ce restaurant.",
+    "description": "accueil filtré sur un restaurant qui n'a aucun service à venir"
+  },
+  "home.filter.all": {
+    "defaultMessage": "Tous",
+    "description": "segment du filtre de l'accueil qui montre les services des deux restaurants"
+  },
+  "home.filter.label": {
+    "defaultMessage": "Restaurant affiché",
+    "description": "nom du groupe de boutons qui filtre les services de l'accueil par restaurant"
+  },
   "home.restaurant.calendar": {
     "defaultMessage": "Voir le calendrier",
     "description": "lien d'un restaurant de l'accueil vers son calendrier"
@@ -54,6 +282,42 @@
   "home.title": {
     "defaultMessage": "Réservations",
     "description": "titre de la page d'accueil, lu par les lecteurs d'écran : l'en-tête montre déjà le nom du site"
+  },
+  "me.bookings.edit": {
+    "defaultMessage": "Modifier",
+    "description": "lien d'une réservation à venir de la liste du compte vers sa page de réservation"
+  },
+  "me.bookings.edit.label": {
+    "defaultMessage": "Modifier la réservation du {date}, {restaurant}",
+    "description": "nom accessible du lien « Modifier » d'une réservation de la liste du compte"
+  },
+  "me.bookings.empty": {
+    "defaultMessage": "Vous n'avez aucune réservation à venir.",
+    "description": "liste des réservations du compte quand aucune n'est à venir"
+  },
+  "me.bookings.empty.link": {
+    "defaultMessage": "Voir les prochains services",
+    "description": "lien de la liste vide des réservations du compte vers l'accueil"
+  },
+  "me.bookings.others": {
+    "defaultMessage": "Passées et annulées",
+    "description": "titre de la liste des réservations passées ou annulées du compte"
+  },
+  "me.bookings.status.cancelled": {
+    "defaultMessage": "Annulée",
+    "description": "état d'une réservation annulée, dans la liste du compte"
+  },
+  "me.bookings.status.confirmed": {
+    "defaultMessage": "Confirmée",
+    "description": "état d'une réservation active, dans la liste du compte"
+  },
+  "me.bookings.status.serviceCancelled": {
+    "defaultMessage": "Service annulé",
+    "description": "état d'une réservation dont le service a été annulé par l'équipe, dans la liste du compte"
+  },
+  "me.bookings.title": {
+    "defaultMessage": "Mes réservations",
+    "description": "titre de la partie réservations de la page du compte"
   },
   "me.profile.class.help": {
     "defaultMessage": "Facultatif. Repris sur vos réservations.",
@@ -163,6 +427,10 @@
     "defaultMessage": "Réserver",
     "description": "lien de la fiche d'un service vers le formulaire de réservation"
   },
+  "service.booked": {
+    "defaultMessage": "Vous avez réservé",
+    "description": "marque de la fiche d'un service sur lequel le compte connecté a une réservation"
+  },
   "service.cancelled": {
     "defaultMessage": "Ce service est annulé.",
     "description": "note de la fiche d'un service annulé par l'équipe"
@@ -170,6 +438,10 @@
   "service.closed": {
     "defaultMessage": "Les réservations en ligne sont closes pour ce jour.",
     "description": "note de la fiche d'un service dont l'heure limite de réservation est passée"
+  },
+  "service.editBooking": {
+    "defaultMessage": "Modifier ma réservation",
+    "description": "lien de la fiche d'un service vers la page de réservation, quand le compte a déjà réservé"
   },
   "service.full.items": {
     "defaultMessage": "Tous les plats sont épuisés.",
@@ -206,6 +478,10 @@
   "service.note.label": {
     "defaultMessage": "Note",
     "description": "surtitre du bloc note de la fiche d'un service"
+  },
+  "service.ownBooking.label": {
+    "defaultMessage": "Votre réservation",
+    "description": "surtitre du bloc de la fiche d'un service qui rappelle la réservation du compte connecté"
   },
   "service.seats.left": {
     "defaultMessage": "{left, number} / {capacity, plural, one {# couvert} other {# couverts}}",
@@ -463,17 +739,269 @@
     "defaultMessage": "Menu servi sur place ou plats à emporter, selon le jour",
     "description": "sous-titre de l'en-tête tant que les noms des restaurants ne sont pas connus"
   },
+  "staff.dashboard.cancelled": {
+    "defaultMessage": "Annulé",
+    "description": "tableau de bord de l'équipe : état d'un service annulé"
+  },
+  "staff.dashboard.empty": {
+    "defaultMessage": "Aucun jour ouvert à venir.",
+    "description": "tableau de bord de l'équipe : restaurant sans service à venir"
+  },
+  "staff.dashboard.items": {
+    "defaultMessage": "Plats à emporter",
+    "description": "tableau de bord de l'équipe : service de plats à emporter, sans jauge de couverts"
+  },
+  "staff.dashboard.open": {
+    "defaultMessage": "Ouvrir un jour",
+    "description": "tableau de bord de l'équipe : lien vers le formulaire d'ouverture d'un jour du restaurant"
+  },
   "staff.dashboard.title": {
     "defaultMessage": "Équipe",
     "description": "titre du tableau de bord de l'équipe"
+  },
+  "staff.nav.dashboard": {
+    "defaultMessage": "Tableau de bord",
+    "description": "lien de la navigation de l'équipe vers le tableau de bord"
+  },
+  "staff.nav.kicker": {
+    "defaultMessage": "Équipe",
+    "description": "surtitre de la navigation de l'espace de l'équipe"
+  },
+  "staff.nav.label": {
+    "defaultMessage": "Espace équipe",
+    "description": "nom accessible de la navigation de l'espace de l'équipe"
+  },
+  "staff.nav.restaurants": {
+    "defaultMessage": "Restaurants",
+    "description": "lien de la navigation de l'équipe vers les textes et tarifs des restaurants, pour un administrateur"
+  },
+  "staff.nav.users": {
+    "defaultMessage": "Comptes",
+    "description": "lien de la navigation de l'équipe vers les comptes et leurs rôles, pour un administrateur"
+  },
+  "staff.open.capacity.decrement": {
+    "defaultMessage": "Diminuer le nombre de couverts",
+    "description": "ouvrir un jour : nom du bouton − de la capacité"
+  },
+  "staff.open.capacity.increment": {
+    "defaultMessage": "Augmenter le nombre de couverts",
+    "description": "ouvrir un jour : nom du bouton + de la capacité"
+  },
+  "staff.open.capacity.label": {
+    "defaultMessage": "Nombre de couverts disponibles",
+    "description": "ouvrir un jour : libellé de la capacité"
+  },
+  "staff.open.capacity.required": {
+    "defaultMessage": "Indiquez un nombre de couverts supérieur à 0.",
+    "description": "ouvrir un jour : capacité vide ou nulle"
+  },
+  "staff.open.capacity.tooHigh": {
+    "defaultMessage": "Indiquez {max, number} couverts au plus.",
+    "description": "ouvrir un jour : capacité au-dessus du maximum"
+  },
+  "staff.open.cutoff.help": {
+    "defaultMessage": "Passé ce moment, les usagers ne peuvent plus réserver, modifier ni annuler. L'équipe le peut toujours.",
+    "description": "ouvrir un jour : aide sous le jour et l'heure de fin des réservations"
+  },
+  "staff.open.cutoff.late": {
+    "defaultMessage": "Ce moment est déjà passé : seule l'équipe pourra ajouter des réservations à ce jour.",
+    "description": "ouvrir un jour : avertissement quand la fin des réservations choisie est déjà passée"
+  },
+  "staff.open.cutoff.legend": {
+    "defaultMessage": "Fin des réservations en ligne",
+    "description": "ouvrir un jour : titre du groupe jour et heure de fin des réservations"
+  },
+  "staff.open.cutoffDate.afterDay": {
+    "defaultMessage": "Choisissez le jour du service ou un jour qui le précède.",
+    "description": "ouvrir un jour : fin des réservations placée après le jour du service"
+  },
+  "staff.open.cutoffDate.label": {
+    "defaultMessage": "Jour",
+    "description": "ouvrir un jour : libellé du jour de fin des réservations"
+  },
+  "staff.open.cutoffDate.tooEarly": {
+    "defaultMessage": "Choisissez un jour à {days, number} jours au plus du service.",
+    "description": "ouvrir un jour : fin des réservations placée trop longtemps avant le jour du service"
+  },
+  "staff.open.cutoffTime.invalid": {
+    "defaultMessage": "Indiquez une heure (ex. 10:00).",
+    "description": "ouvrir un jour : heure de fin des réservations vide ou illisible"
+  },
+  "staff.open.cutoffTime.label": {
+    "defaultMessage": "Heure",
+    "description": "ouvrir un jour : libellé de l'heure de fin des réservations"
+  },
+  "staff.open.date.alreadyOpen": {
+    "defaultMessage": "Ce restaurant a déjà un service ce jour-là. Choisissez un autre jour.",
+    "description": "ouvrir un jour : le restaurant a déjà un service, ouvert ou annulé, à cette date"
+  },
+  "staff.open.date.label": {
+    "defaultMessage": "Date",
+    "description": "ouvrir un jour : libellé du jour du service"
+  },
+  "staff.open.date.past": {
+    "defaultMessage": "Choisissez la date d'aujourd'hui ou une date ultérieure.",
+    "description": "ouvrir un jour : date passée"
+  },
+  "staff.open.description": {
+    "defaultMessage": "Un menu servi sur place, réservé par nombre de couverts.",
+    "description": "sous le titre de la page d'ouverture d'un jour : le mode du service qui sera ouvert"
+  },
+  "staff.open.error.forbidden": {
+    "defaultMessage": "Votre compte n'a plus le droit d'ouvrir un jour.",
+    "description": "ouverture d'un jour refusée : le compte n'est plus de l'équipe"
+  },
+  "staff.open.error.invalidCapacity": {
+    "defaultMessage": "Indiquez un nombre de couverts entre 1 et 500.",
+    "description": "ouverture d'un jour refusée : capacité hors limites"
+  },
+  "staff.open.error.invalidCutoff": {
+    "defaultMessage": "Cette fin des réservations n'est pas acceptée. Choisissez le jour du service ou l'un des 60 jours qui le précèdent.",
+    "description": "ouverture d'un jour refusée : fin des réservations hors limites"
+  },
+  "staff.open.error.invalidDate": {
+    "defaultMessage": "Cette date n'existe pas. Choisissez un jour dans le calendrier.",
+    "description": "ouverture d'un jour refusée : date illisible"
+  },
+  "staff.open.error.modeNotAllowed": {
+    "defaultMessage": "Ce restaurant ne propose pas de menu servi sur place.",
+    "description": "ouverture d'un jour refusée : le restaurant n'ouvre pas en mode menu"
+  },
+  "staff.open.error.restaurantNotFound": {
+    "defaultMessage": "Ce restaurant n'existe plus. Revenez au tableau de bord.",
+    "description": "ouverture d'un jour refusée : restaurant inconnu du serveur"
+  },
+  "staff.open.error.textTooLong": {
+    "defaultMessage": "Le menu, le thème ou la note est trop long. Raccourcissez le texte.",
+    "description": "ouverture d'un jour refusée : un des textes dépasse la longueur admise"
+  },
+  "staff.open.error.unauthenticated": {
+    "defaultMessage": "Vous n'êtes plus connecté. Reconnectez-vous, puis recommencez.",
+    "description": "ouverture d'un jour refusée : la session a expiré"
+  },
+  "staff.open.error.unexpected": {
+    "defaultMessage": "Le jour n'a pas pu être ouvert. Vérifiez votre connexion, puis réessayez.",
+    "description": "ouverture d'un jour : erreur inattendue ou serveur injoignable"
+  },
+  "staff.open.menu.label": {
+    "defaultMessage": "Menu du jour",
+    "description": "ouvrir un jour : libellé du menu"
+  },
+  "staff.open.menu.placeholder": {
+    "defaultMessage": "Ex. velouté de potimarron, suprême de volaille, tarte fine",
+    "description": "ouvrir un jour : exemple de menu"
+  },
+  "staff.open.menu.required": {
+    "defaultMessage": "Indiquez le menu du jour.",
+    "description": "ouvrir un jour : menu laissé vide"
+  },
+  "staff.open.note.help": {
+    "defaultMessage": "Affichée sur la fiche du jour : un horaire, une consigne.",
+    "description": "ouvrir un jour : aide sous le champ note"
+  },
+  "staff.open.note.label": {
+    "defaultMessage": "Note (optionnelle)",
+    "description": "ouvrir un jour : libellé de la note affichée sur la fiche du jour"
+  },
+  "staff.open.pending": {
+    "defaultMessage": "Ouverture en cours…",
+    "description": "ouvrir un jour : bouton pendant l'envoi"
+  },
+  "staff.open.prices.help": {
+    "defaultMessage": "Ce sont les tarifs actuels du restaurant ; le jour les garde ensuite. Un administrateur peut les modifier.",
+    "description": "ouvrir un jour : note sous les tarifs copiés du restaurant"
+  },
+  "staff.open.prices.title": {
+    "defaultMessage": "Tarifs de ce jour",
+    "description": "ouvrir un jour : titre du rappel des tarifs qui seront copiés"
+  },
+  "staff.open.submit": {
+    "defaultMessage": "Ouvrir ce jour",
+    "description": "ouvrir un jour : bouton d'envoi"
+  },
+  "staff.open.success": {
+    "defaultMessage": "Jour ouvert : {date}.",
+    "description": "confirmation après l'ouverture d'un jour ; {date} : « jeudi 8 octobre 2026 »"
+  },
+  "staff.open.theme.label": {
+    "defaultMessage": "Thème du jour (optionnel)",
+    "description": "ouvrir un jour : libellé du thème"
+  },
+  "staff.open.theme.placeholder": {
+    "defaultMessage": "Ex. cuisine italienne",
+    "description": "ouvrir un jour : exemple de thème"
   },
   "staff.open.title": {
     "defaultMessage": "Ouvrir un jour",
     "description": "titre de la page où l'équipe ouvre un jour de service"
   },
+  "staff.open.tooLong": {
+    "defaultMessage": "{max, number} caractères au plus.",
+    "description": "ouvrir un jour : menu, thème ou note trop long"
+  },
+  "staff.prices.external": {
+    "defaultMessage": "Extérieur",
+    "description": "tarif d'un menu pour une personne extérieure, côté équipe"
+  },
+  "staff.prices.staff": {
+    "defaultMessage": "Personnel",
+    "description": "tarif d'un menu pour un professeur ou un personnel, côté équipe"
+  },
+  "staff.prices.student": {
+    "defaultMessage": "Élève",
+    "description": "tarif d'un menu pour un élève, côté équipe"
+  },
   "staff.restaurants.title": {
     "defaultMessage": "Restaurants",
     "description": "titre de la page où un administrateur modifie les textes et les tarifs des restaurants"
+  },
+  "staff.service.cancelled": {
+    "defaultMessage": "Ce service est annulé.",
+    "description": "fiche d'un service côté équipe : service annulé"
+  },
+  "staff.service.cutoff": {
+    "defaultMessage": "Fin des réservations en ligne",
+    "description": "fiche d'un service côté équipe : surtitre du moment où les réservations ferment"
+  },
+  "staff.service.cutoff.value": {
+    "defaultMessage": "Le {date} à {time}",
+    "description": "fiche d'un service côté équipe : jour et heure de fin des réservations (« Le jeudi 8 octobre 2026 à 10:00 »)"
+  },
+  "staff.service.items": {
+    "defaultMessage": "{count, plural, =0 {Plats à emporter : aucun plat pour le moment.} one {Plats à emporter : # plat.} other {Plats à emporter : # plats.}}",
+    "description": "fiche d'un service de plats à emporter côté équipe : nombre de plats"
+  },
+  "staff.service.menu": {
+    "defaultMessage": "Menu du jour",
+    "description": "fiche d'un service côté équipe : surtitre du menu"
+  },
+  "staff.service.none": {
+    "defaultMessage": "Ce restaurant n'est pas ouvert ce jour-là.",
+    "description": "page d'un jour côté équipe : aucun service à cette date"
+  },
+  "staff.service.note": {
+    "defaultMessage": "Note",
+    "description": "fiche d'un service côté équipe : surtitre de la note"
+  },
+  "staff.service.open": {
+    "defaultMessage": "Ouvrir ce jour",
+    "description": "page d'un jour côté équipe : lien vers l'ouverture de ce jour"
+  },
+  "staff.service.prices": {
+    "defaultMessage": "Tarifs de ce jour",
+    "description": "fiche d'un service côté équipe : surtitre des tarifs copiés à l'ouverture"
+  },
+  "staff.service.public": {
+    "defaultMessage": "Voir la page publique",
+    "description": "page d'un jour côté équipe : lien vers la page du jour que voient les usagers"
+  },
+  "staff.service.seats": {
+    "defaultMessage": "{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}",
+    "description": "jauge d'un service à menu côté équipe : couverts réservés sur la capacité (« 22 / 30 réservés »)"
+  },
+  "staff.service.theme": {
+    "defaultMessage": "Thème du jour",
+    "description": "fiche d'un service côté équipe : surtitre du thème"
   },
   "staff.users.title": {
     "defaultMessage": "Comptes",

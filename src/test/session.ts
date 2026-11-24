@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import type { IsoDate } from "@/domain/paris";
+import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-query";
 import {
   calendarCells,
   shownServicesQuery,
@@ -76,13 +77,18 @@ export function fillCalendar(
 
 /**
  * A query cache holding what the routes preload: who is signed in (`null`: nobody), the restaurants, the services
- * from `TODAY` on, and the calendar of each restaurant on `TODAY`. A test that renders a route which reads
- * « today » freezes the clock at `TEST_NOW`.
+ * from `TODAY` on, the calendar of each restaurant on `TODAY`, and the bookings of the account when someone is
+ * signed in. A test that renders a route which reads « today » freezes the clock at `TEST_NOW`.
  */
-export function sessionCache(who: Role | null, services: Service[] = []): QueryClient {
+export function sessionCache(
+  who: Role | null,
+  services: Service[] = [],
+  bookings: MyBooking[] = [],
+): QueryClient {
   const queryClient = testQueryClient();
   queryClient.setQueryData(meQuery.queryKey, who === null ? null : account(who));
   queryClient.setQueryData(restaurantsQuery.queryKey, RESTAURANTS);
+  if (who !== null) queryClient.setQueryData(myBookingsQuery.queryKey, bookings);
   queryClient.setQueryData(
     servicesFromQuery(TODAY).queryKey,
     services.filter((service) => service.date >= TODAY),

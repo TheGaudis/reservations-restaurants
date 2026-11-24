@@ -5,18 +5,27 @@ import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { FormattedMessage } from "react-intl";
 
 import { meQuery } from "@/features/session/me";
+import { SignInSearch } from "@/features/session/redirect";
 import { SignInForm } from "@/features/session/SignInForm";
 import { Page } from "@/ui/layout/Page";
 
 export const Route = createFileRoute("/sign-in")({
+  validateSearch: SignInSearch,
   component: SignInPage,
 });
 
 function SignInPage() {
   const { data: me } = useSuspenseQuery(meQuery);
+  const { redirect } = Route.useSearch();
+  // Also what happens right after a sign-in: the account arrives through the live query. Back to the page that
+  // asked to sign in, which `href` names and which wins over `to`, or to the home page.
+  if (me !== null)
+    return <Navigate to="/" {...(redirect === undefined ? {} : { href: redirect })} />;
+  return <SignIn />;
+}
+
+function SignIn() {
   const { signIn } = useSignInWithEmailPassword(api.auth);
-  // Also what happens right after a sign-in: the account arrives through the live query.
-  if (me !== null) return <Navigate to="/" />;
   return (
     <Page
       title={

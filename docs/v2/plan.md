@@ -114,15 +114,15 @@ Goal: the v1 app is gone, an empty v2 app talks to Convex.
 
 Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
-- [ ] Staff: open a day in `menu` mode (date, menu, theme, capacity, cutoff prefilled at 10:00, prices copied)
-- [ ] Service page: menu, prices, remaining seats, live (v1: `src/domain/gauge.ts` for the fill thresholds,
+- [x] Staff: open a day in `menu` mode (date, menu, theme, capacity, cutoff prefilled at 10:00, prices copied)
+- [x] Service page: menu, prices, remaining seats, live (v1: `src/domain/gauge.ts` for the fill thresholds,
       `src/features/calendar/` and `src/features/r1/` for layout and wording)
 - [x] Booking mutation: counts per person type, total, capacity in the same transaction, one active booking per user
       per service, cutoff; tests including concurrent bookings
-- [ ] Booking page, also editing; cancel (v1: `src/features/booking/` and `src/domain/validation.ts` for field rules
+- [x] Booking page, also editing; cancel (v1: `src/features/booking/` and `src/domain/validation.ts` for field rules
       and wording, `src/domain/pricing.ts` for the total)
-- [ ] `/me`: my upcoming and past bookings
-- [ ] Home: own bookings marked, restaurant filter
+- [x] `/me`: my upcoming and past bookings
+- [x] Home: own bookings marked, restaurant filter
 
 **Checkpoint 4.** Quentin books, edits and cancels as a user, on a phone. Good moment to show Florian.
 
@@ -186,6 +186,16 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-25: phase 4 screens, built by two agents in parallel (user side, staff side) and committed together: they
+  share the form kit, the translations and the route tree. The booking page names the account it books for and does
+  not ask for a name; an account without a name is sent to its profile first. Sign-in returns to the page that asked
+  for it (`?redirect=`, in-app paths only); sign-up does not carry it yet. The staff pages `/staff`,
+  `/staff/$restaurant/open` and a read-only `/staff/$restaurant/$date` exist; the open form also sets the cutoff
+  as a day and a time, and warns when it is already past. E2E tests sign up with `@e2e.example` addresses and open
+  days from the year 3000 on; `testing:purge` removes both before and after a run. Trap found by the E2E run only:
+  with React Compiler, a `<FormattedMessage>` that takes `values` can be hoisted so that formatjs does not
+  precompile it, and it then throws in a production build; such messages use `defineMessage`. No stories for the
+  new feature components yet.
 - 2026-11-25: v1 look restored on the v2 routes, read from `v1-react`: page frame, header with the logo, footer,
   restaurant panels, day cards, the calendar with week and month views on `/$restaurant` and
   `/$restaurant/$date`, account pages in the same panels. Not brought back: view transitions between calendar

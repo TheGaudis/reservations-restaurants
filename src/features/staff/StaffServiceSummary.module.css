@@ -1,0 +1,19 @@
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.block {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* Typed by the staff: the lines of a menu stay lines. */
+.text {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

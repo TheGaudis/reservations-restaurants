@@ -9,6 +9,7 @@ import type { Service, ServiceItem } from "@/features/services/services-query";
 import { formatCents } from "@/intl/amounts";
 import { formatLongDate } from "@/intl/dates";
 import { CapacityPill } from "@/ui/feedback/CapacityPill";
+import { CheckIcon } from "@/ui/icons";
 
 import styles from "@/features/services/ServiceCard.module.css";
 
@@ -33,6 +34,8 @@ interface ServiceCardProps {
   variant: "list" | "detail";
   /** Name of the service's restaurant, above the date of a `list` card. */
   restaurantName?: string | undefined;
+  /** The signed-in account holds a booking on the service: the card says so. */
+  booked?: boolean | undefined;
   /** Day before today: the card pales, its gauges lose their colour. */
   past?: boolean | undefined;
   /** Under the card's texts: « Réserver », or why the service cannot be booked. */
@@ -45,6 +48,7 @@ export function ServiceCard({
   variant,
   restaurantName,
   past = false,
+  booked = false,
   children,
 }: ServiceCardProps) {
   const { detail } = service;
@@ -90,7 +94,17 @@ export function ServiceCard({
           </CapacityPill>
         ) : null}
       </header>
-      <TextBlock
+      {booked ? (
+        <p className={styles["booked"]}>
+          <CheckIcon />
+          <FormattedMessage
+            id="service.booked"
+            defaultMessage="Vous avez réservé"
+            description="marque de la fiche d'un service sur lequel le compte connecté a une réservation"
+          />
+        </p>
+      ) : null}
+      <ServiceTextBlock
         label={
           <FormattedMessage
             id="service.theme.label"
@@ -101,7 +115,7 @@ export function ServiceCard({
         text={service.theme}
       />
       {detail.mode === "menu" ? (
-        <TextBlock
+        <ServiceTextBlock
           label={
             <FormattedMessage
               id="service.menu.label"
@@ -112,7 +126,7 @@ export function ServiceCard({
           text={detail.menu}
         />
       ) : null}
-      <TextBlock
+      <ServiceTextBlock
         label={
           <FormattedMessage
             id="service.note.label"
@@ -169,7 +183,8 @@ interface TextBlockProps {
   text: string;
 }
 
-function TextBlock({ label, text }: TextBlockProps) {
+/** A block of a card: small capitals over a text. */
+export function ServiceTextBlock({ label, text }: TextBlockProps) {
   if (text === "") return null;
   return (
     <div className={styles["block"]}>

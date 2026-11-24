@@ -128,3 +128,22 @@
 .restaurant {
   margin: 0 0 var(--space-1);
 }
+
+/* « Vous avez réservé »: the green of a success, always with its words. */
+.booked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: color-mix(in srgb, var(--success) var(--note-ink), var(--text));
+  background: color-mix(in srgb, var(--success) var(--alert-tint), var(--surface));
+  border-radius: var(--radius-full);
+}
+
+.booked svg {
+  width: var(--check-size-small);
+  height: var(--check-size-small);
+}

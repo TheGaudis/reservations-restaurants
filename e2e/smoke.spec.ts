@@ -6,9 +6,9 @@ import { expect, test } from "./fixtures";
 test("the home page lists the seeded services, and one leads to its page", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
-  const cards = page.getByRole("article");
-  await expect(cards).toHaveCount(5);
-  const takeaway = cards.filter({ hasText: "Lasagnes" });
+  // No count of the cards: the backend keeps the days that other specs open, run after run.
+  const takeaway = page.getByRole("article").filter({ hasText: "Lasagnes" });
+  await expect(takeaway).toHaveCount(1);
   await expect(takeaway.getByText("Aristide")).toBeVisible();
   await expect(takeaway.getByText("Épuisé")).toBeVisible();
 

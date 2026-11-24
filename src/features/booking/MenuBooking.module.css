@@ -1,0 +1,5 @@
+/* Apart from the form, under a thin rule: cancelling is not one of its actions. */
+.cancel {
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border);
+}

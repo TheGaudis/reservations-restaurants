@@ -46,3 +46,14 @@
     grid-column: auto;
   }
 }
+
+/* The filter keeps its own width, in the middle of the page. Its segments take the width of their names, which
+   differ too much to share it equally. */
+.filter {
+  justify-self: center;
+  max-width: 100%;
+}
+
+.filter > button {
+  flex: 1 1 auto;
+}

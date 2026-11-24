@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bookingState, serviceStatus } from "@/features/services/service-state";
+import { bookingState, canChangeBooking, serviceStatus } from "@/features/services/service-state";
 import type { Service } from "@/features/services/services-query";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { itemsService, menuService } from "@/test/services";
@@ -76,5 +76,40 @@ describe("bookingState", () => {
     ["items with portions left", itemsService(), TODAY, TEST_NOW, "open"],
   ])("%s: %s", (_, service, today, now, expected) => {
     expect(bookingState(service, today, now)).toBe(expected);
+  });
+});
+
+describe("the closing time by role", () => {
+  const menu = menuService(3);
+  const full = menuService(30);
+
+  it.each([
+    [null, "closed", "closed"],
+    ["user", "closed", "closed"],
+    ["staff", "open", "full"],
+    ["admin", "open", "full"],
+  ] as const)("at the closing time, %s sees %s, and %s when full", (role, state, whenFull) => {
+    expect(bookingState(menu, "2026-10-06", menu.closesAt, role)).toBe(state);
+    expect(bookingState(full, "2026-10-06", full.closesAt, role)).toBe(whenFull);
+  });
+
+  it.each(["staff", "admin"] as const)("a past day stays past for %s", (role) => {
+    expect(bookingState(menu, "2026-10-07", menu.closesAt, role)).toBe("past");
+  });
+});
+
+describe("canChangeBooking", () => {
+  const menu = menuService(30); // full: the booking keeps its seats
+
+  it.each([
+    ["a user before the closing time", menu, "user", TODAY, TEST_NOW, true],
+    ["a user at the closing time", menu, "user", "2026-10-06", menu.closesAt, false],
+    ["staff at the closing time", menu, "staff", "2026-10-06", menu.closesAt, true],
+    ["admin at the closing time", menu, "admin", "2026-10-06", menu.closesAt, true],
+    ["staff the day after", menu, "staff", "2026-10-07", menu.closesAt, false],
+    ["a user on a cancelled service", cancelled(menu), "user", TODAY, TEST_NOW, false],
+    ["staff on a cancelled service", cancelled(menu), "staff", TODAY, TEST_NOW, false],
+  ] as const)("%s: %s", (_, service, role, today, now, expected) => {
+    expect(canChangeBooking(service, role, today, now)).toBe(expected);
   });
 });

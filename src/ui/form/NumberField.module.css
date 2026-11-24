@@ -6,9 +6,11 @@
   gap: var(--space-1);
 }
 
+/* Shrinks when three counters share a narrow row. */
 .input {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   width: var(--qty-input-width);
+  min-width: 0;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }

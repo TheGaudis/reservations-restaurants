@@ -86,7 +86,7 @@ interface MonthPanelProps {
   onChoose: (iso: IsoDate) => void;
 }
 
-/** Content of the popup: ‹ month ›, the 42 squares and the legend of the dot. */
+/** Content of the popup: ‹ month ›, the 42 squares and, when days can be marked, the legend of the dot. */
 function MonthPanel({
   gridId,
   month,
@@ -133,10 +133,12 @@ function MonthPanel({
         onSelect={onChoose}
         onShowDay={onMonthChange}
       />
-      <p className={styles["legend"]}>
-        <span aria-hidden="true" className={styles["dot"]} />
-        <FormattedMessage {...markedMessage} />
-      </p>
+      {isMarked === undefined ? null : (
+        <p className={styles["legend"]}>
+          <span aria-hidden="true" className={styles["dot"]} />
+          <FormattedMessage {...markedMessage} />
+        </p>
+      )}
     </>
   );
 }

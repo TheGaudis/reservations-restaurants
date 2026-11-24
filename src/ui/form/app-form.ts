@@ -1,6 +1,7 @@
 import { createFormHook, revalidateLogic } from "@tanstack/react-form";
 
 import { CheckboxField } from "@/ui/form/CheckboxField";
+import { DateField } from "@/ui/form/DateField";
 import { fieldContext, formContext } from "@/ui/form/form-context";
 import { FormAlert } from "@/ui/form/FormAlert";
 import { NumberField } from "@/ui/form/NumberField";
@@ -8,6 +9,7 @@ import { PasswordField } from "@/ui/form/PasswordField";
 import { PriceField } from "@/ui/form/PriceField";
 import { SegmentedRadio } from "@/ui/form/SegmentedRadio";
 import { SubmitButton } from "@/ui/form/SubmitButton";
+import { TextAreaField } from "@/ui/form/TextAreaField";
 import { TextField } from "@/ui/form/TextField";
 
 /**
@@ -35,6 +37,8 @@ const { useAppForm: useBaseAppForm, withFieldGroup } = createFormHook({
   formContext,
   fieldComponents: {
     TextField,
+    TextAreaField,
+    DateField,
     PasswordField,
     NumberField,
     PriceField,

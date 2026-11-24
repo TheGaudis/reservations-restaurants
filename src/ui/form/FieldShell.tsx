@@ -34,7 +34,7 @@ type FieldMessages = ReturnType<typeof useFieldMessages>;
  * Red round « ! » before an error message. It stays outside the element that `aria-describedby`
  * reads: the error text is the message alone.
  */
-function ErrorMark() {
+export function ErrorMark() {
   return (
     <span className={styles["mark"]} aria-hidden="true">
       !

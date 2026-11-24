@@ -1,0 +1,63 @@
+/* Body of « Ouvrir un jour »: the fields one under the other, the button below. */
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.form > button {
+  justify-self: start;
+  margin-top: var(--space-3);
+}
+
+/* A group of fields under its own title: the end of the bookings, the prices. */
+.group {
+  min-width: 0;
+  margin: var(--space-2) 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--tint);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+
+.legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+/* The day takes the room left by the time. */
+.cutoff {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(var(--space-10) * 4);
+  gap: 0 var(--space-3);
+  align-items: start;
+  clear: both;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  clear: both;
+}
+
+.group > .hint + * {
+  margin-top: var(--space-2);
+}
+
+.prices {
+  display: grid;
+  gap: var(--space-2);
+  clear: both;
+}
+
+@media (max-width: 480px) {
+  .cutoff {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

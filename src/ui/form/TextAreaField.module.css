@@ -1,0 +1,6 @@
+/* Over `.control` of Field.module.css: lines of text, taller by hand only. */
+.area {
+  display: block;
+  line-height: var(--lh-body);
+  resize: vertical;
+}

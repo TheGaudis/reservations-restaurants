@@ -4,17 +4,28 @@ import { useMutation } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { FormattedMessage } from "react-intl";
 
+import { parisDate } from "@/domain/paris";
+import { loadMyBookings } from "@/features/booking/bookings-query";
+import { MyBookings } from "@/features/booking/MyBookings";
+import { useMyBookings } from "@/features/booking/use-my-bookings";
 import type { Me } from "@/features/session/me";
 import { ProfileForm } from "@/features/session/ProfileForm";
 import { RequireRole } from "@/features/session/RequireRole";
 import { useSession } from "@/features/session/session-context";
 import { Button } from "@/ui/button/Button";
 import { Note } from "@/ui/feedback/Alert";
+import { Skeleton } from "@/ui/feedback/Skeleton";
 import { Page } from "@/ui/layout/Page";
 
 import styles from "@/routes/-me.module.css";
 
+// The loader fixes « today » and « now »: which bookings are still to come, and which can still change.
 export const Route = createFileRoute("/me")({
+  loader: async ({ context }) => {
+    const now = Date.now();
+    await loadMyBookings(context.queryClient);
+    return { today: parisDate(now), now };
+  },
   component: AccountPage,
 });
 
@@ -24,6 +35,8 @@ function AccountPage() {
 
 function Account({ me }: { me: Me }) {
   const session = useSession();
+  const { today, now } = Route.useLoaderData();
+  const bookings = useMyBookings();
   const updateProfile = useMutation({ mutationFn: useConvexMutation(api.users.updateProfile) });
   const signOut = useMutation({ mutationFn: session.signOut });
   return (
@@ -36,6 +49,20 @@ function Account({ me }: { me: Me }) {
         />
       }
     >
+      <section className={styles["section"]} aria-labelledby="bookings-title">
+        <h2 id="bookings-title" className={styles["heading"]}>
+          <FormattedMessage
+            id="me.bookings.title"
+            defaultMessage="Mes réservations"
+            description="titre de la partie réservations de la page du compte"
+          />
+        </h2>
+        {bookings === undefined ? (
+          <Skeleton width="60%" />
+        ) : (
+          <MyBookings bookings={bookings} role={me.role} today={today} now={now} />
+        )}
+      </section>
       <section className={styles["section"]} aria-labelledby="profile-title">
         <h2 id="profile-title" className={styles["heading"]}>
           <FormattedMessage
