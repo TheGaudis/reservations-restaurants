@@ -1,0 +1,33 @@
+import { execFileSync } from "node:child_process";
+
+/** Domain of the addresses the E2E tests sign up with. */
+const TEST_DOMAIN = "e2e.example";
+
+function convex(...args: string[]): string {
+  return execFileSync("pnpm", ["exec", "convex", ...args], {
+    encoding: "utf8",
+    env: { ...process.env, CONVEX_AGENT_MODE: "anonymous" },
+  }).trim();
+}
+
+function allowedDomains(): string[] {
+  try {
+    return convex("env", "get", "ALLOWED_EMAIL_DOMAINS")
+      .split(",")
+      .map((domain) => domain.trim())
+      .filter((domain) => domain !== "");
+  } catch {
+    return []; // not set yet
+  }
+}
+
+/**
+ * Runs once the backend started by `playwright.config.ts` answers: lets the test domain sign up, on top of whatever
+ * the developer allowed on this backend.
+ */
+export default function globalSetup() {
+  const domains = allowedDomains();
+  if (!domains.includes(TEST_DOMAIN)) {
+    convex("env", "set", "ALLOWED_EMAIL_DOMAINS", [...domains, TEST_DOMAIN].join(","));
+  }
+}

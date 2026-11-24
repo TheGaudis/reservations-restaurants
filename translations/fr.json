@@ -35,6 +35,58 @@
     "defaultMessage": "Réservations",
     "description": "titre de la page d'accueil"
   },
+  "me.profile.class.help": {
+    "defaultMessage": "Facultatif. Repris sur vos réservations.",
+    "description": "profil : aide sous le champ classe"
+  },
+  "me.profile.class.label": {
+    "defaultMessage": "Classe ou service",
+    "description": "profil : libellé du champ classe (élèves) ou service (personnels)"
+  },
+  "me.profile.failed": {
+    "defaultMessage": "Le profil n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.",
+    "description": "échec de l'enregistrement du profil"
+  },
+  "me.profile.incomplete": {
+    "defaultMessage": "Indiquez vos nom et prénom : ils figureront sur vos réservations.",
+    "description": "invitation à compléter le profil d'un compte qui vient d'être créé"
+  },
+  "me.profile.name.label": {
+    "defaultMessage": "Nom et prénom",
+    "description": "profil : libellé du champ nom"
+  },
+  "me.profile.name.required": {
+    "defaultMessage": "Indiquez vos nom et prénom.",
+    "description": "profil : champ nom laissé vide"
+  },
+  "me.profile.saved": {
+    "defaultMessage": "Profil enregistré.",
+    "description": "confirmation après l'enregistrement du profil"
+  },
+  "me.profile.submit": {
+    "defaultMessage": "Enregistrer",
+    "description": "bouton du formulaire de profil"
+  },
+  "me.profile.title": {
+    "defaultMessage": "Profil",
+    "description": "titre de la partie profil de la page du compte"
+  },
+  "me.profile.tooLong": {
+    "defaultMessage": "{max, number} caractères au plus.",
+    "description": "profil : nom ou classe trop long"
+  },
+  "me.session.email": {
+    "defaultMessage": "Connecté avec {email}.",
+    "description": "adresse du compte connecté, sur la page du compte"
+  },
+  "me.session.signOut": {
+    "defaultMessage": "Se déconnecter",
+    "description": "bouton de déconnexion de la page du compte"
+  },
+  "me.session.title": {
+    "defaultMessage": "Connexion",
+    "description": "titre de la partie connexion de la page du compte"
+  },
   "me.title": {
     "defaultMessage": "Mon compte",
     "description": "titre de la page des réservations et du profil du compte"
@@ -95,6 +147,58 @@
     "defaultMessage": "{left, number} / {capacity, plural, one {# couvert} other {# couverts}}",
     "description": "jauge d'un service à menu : couverts encore libres sur la capacité (« 8 / 30 couverts »)"
   },
+  "session.checkInbox": {
+    "defaultMessage": "Vérifiez votre boîte de réception.",
+    "description": "début en gras du message affiché après l'envoi d'un lien par e-mail"
+  },
+  "session.error.domainNotAllowed": {
+    "defaultMessage": "Seules les adresses de l'établissement peuvent se connecter.",
+    "description": "connexion refusée : l'adresse n'est pas dans un domaine de l'établissement"
+  },
+  "session.error.emailTaken": {
+    "defaultMessage": "Un compte existe déjà pour cette adresse. Connectez-vous.",
+    "description": "création de compte refusée : l'adresse a déjà un compte"
+  },
+  "session.error.invalidCredentials": {
+    "defaultMessage": "Adresse ou mot de passe incorrect.",
+    "description": "connexion refusée : adresse inconnue ou mauvais mot de passe, sans dire lequel"
+  },
+  "session.error.invalidEmail": {
+    "defaultMessage": "Vérifiez votre adresse e-mail.",
+    "description": "adresse e-mail mal formée"
+  },
+  "session.error.invalidLink": {
+    "defaultMessage": "Ce lien n'est plus valable. Recommencez pour en recevoir un nouveau.",
+    "description": "lien reçu par e-mail expiré, déjà utilisé ou incorrect"
+  },
+  "session.error.missingSecret": {
+    "defaultMessage": "Ce lien ne fonctionne que dans le navigateur où vous avez fait la demande. Ouvrez-le dans ce navigateur, ou recommencez ici.",
+    "description": "lien reçu par e-mail ouvert dans un autre navigateur que celui de la demande"
+  },
+  "session.error.passwordTooCommon": {
+    "defaultMessage": "Ce mot de passe est trop courant. Choisissez-en un autre.",
+    "description": "mot de passe présent dans la liste des mots de passe les plus utilisés"
+  },
+  "session.error.passwordTooLong": {
+    "defaultMessage": "Choisissez un mot de passe de {length, number} caractères au plus.",
+    "description": "mot de passe trop long ; la longueur maximale vient du serveur"
+  },
+  "session.error.passwordTooShort": {
+    "defaultMessage": "Choisissez un mot de passe d''au moins {length, number} caractères.",
+    "description": "mot de passe trop court ; la longueur minimale vient du serveur"
+  },
+  "session.error.passwordWhitespace": {
+    "defaultMessage": "Le mot de passe ne peut ni commencer ni finir par un espace.",
+    "description": "mot de passe qui commence ou finit par un espace"
+  },
+  "session.error.rateLimited": {
+    "defaultMessage": "Trop de tentatives. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+    "description": "demande refusée parce que trop d'essais ont été faits ; le délai est en minutes"
+  },
+  "session.error.unexpected": {
+    "defaultMessage": "La demande n'a pas abouti. Vérifiez votre connexion, puis réessayez.",
+    "description": "erreur inattendue pendant une connexion, une création de compte ou un changement de mot de passe"
+  },
   "session.forbidden.text": {
     "defaultMessage": "Votre compte n'a pas accès à cette page.",
     "description": "message affiché à un compte qui n'a pas le rôle demandé par la page"
@@ -103,6 +207,98 @@
     "defaultMessage": "Accès réservé",
     "description": "titre de la page affichée à un compte qui n'a pas le rôle demandé"
   },
+  "session.form.email.domain": {
+    "defaultMessage": "Utilisez votre adresse de l'établissement ({domains}). Les autres adresses ne peuvent pas créer de compte.",
+    "description": "création de compte avec une adresse hors des domaines de l'établissement ; {domains} : « @a, @b »"
+  },
+  "session.form.email.invalid": {
+    "defaultMessage": "Vérifiez votre adresse e-mail (ex. prenom.nom@exemple.fr).",
+    "description": "adresse e-mail mal formée"
+  },
+  "session.form.email.label": {
+    "defaultMessage": "Adresse e-mail",
+    "description": "libellé du champ adresse e-mail des formulaires de compte"
+  },
+  "session.form.email.required": {
+    "defaultMessage": "Indiquez votre adresse e-mail.",
+    "description": "champ adresse e-mail laissé vide"
+  },
+  "session.form.newPassword.help": {
+    "defaultMessage": "Au moins {length, number} caractères.",
+    "description": "aide sous le champ où l'on choisit un mot de passe"
+  },
+  "session.form.newPassword.label": {
+    "defaultMessage": "Mot de passe",
+    "description": "libellé du champ où l'on choisit un mot de passe"
+  },
+  "session.form.password.label": {
+    "defaultMessage": "Mot de passe",
+    "description": "libellé du champ mot de passe de la connexion"
+  },
+  "session.form.password.required": {
+    "defaultMessage": "Indiquez votre mot de passe.",
+    "description": "champ mot de passe laissé vide"
+  },
+  "session.form.password.tooShort": {
+    "defaultMessage": "Choisissez un mot de passe d''au moins {length, number} caractères.",
+    "description": "nouveau mot de passe trop court"
+  },
+  "session.reset.confirm.restart": {
+    "defaultMessage": "Demander un nouveau lien",
+    "description": "lien de la page de nouveau mot de passe en échec vers la demande"
+  },
+  "session.reset.confirm.submit": {
+    "defaultMessage": "Enregistrer et me connecter",
+    "description": "bouton qui enregistre le nouveau mot de passe"
+  },
+  "session.reset.confirm.title": {
+    "defaultMessage": "Nouveau mot de passe",
+    "description": "titre de la page où l'on choisit un nouveau mot de passe"
+  },
+  "session.reset.newPassword.label": {
+    "defaultMessage": "Nouveau mot de passe",
+    "description": "libellé du champ nouveau mot de passe"
+  },
+  "session.reset.request.submit": {
+    "defaultMessage": "Recevoir le lien",
+    "description": "bouton qui demande le lien de nouveau mot de passe"
+  },
+  "session.reset.sent": {
+    "defaultMessage": "Si un compte existe pour cette adresse, un e-mail vient de lui être envoyé. Ouvrez le lien qu'il contient dans ce navigateur, sur cet appareil : il est valable 10 minutes.",
+    "description": "message affiché après une demande de nouveau mot de passe, sans dire si l'adresse a un compte"
+  },
+  "session.reset.title": {
+    "defaultMessage": "Mot de passe oublié",
+    "description": "titre de la page de demande de nouveau mot de passe"
+  },
+  "session.reset.toSignIn": {
+    "defaultMessage": "Revenir à la connexion",
+    "description": "lien de la demande de nouveau mot de passe vers la connexion"
+  },
+  "session.signIn.forgot": {
+    "defaultMessage": "Mot de passe oublié",
+    "description": "lien de la connexion vers la demande de nouveau mot de passe"
+  },
+  "session.signIn.pending": {
+    "defaultMessage": "Connexion…",
+    "description": "bouton de connexion pendant l'envoi"
+  },
+  "session.signIn.submit": {
+    "defaultMessage": "Se connecter",
+    "description": "bouton du formulaire de connexion"
+  },
+  "session.signIn.title": {
+    "defaultMessage": "Connexion",
+    "description": "titre de la page de connexion"
+  },
+  "session.signIn.toSignUp": {
+    "defaultMessage": "Créer un compte",
+    "description": "lien de la connexion vers la création de compte"
+  },
+  "session.signInRequired.action": {
+    "defaultMessage": "Se connecter",
+    "description": "lien vers la connexion, sur une page réservée aux comptes"
+  },
   "session.signInRequired.text": {
     "defaultMessage": "Connectez-vous pour accéder à cette page.",
     "description": "message affiché à un visiteur non connecté sur une page réservée aux comptes"
@@ -110,6 +306,34 @@
   "session.signInRequired.title": {
     "defaultMessage": "Connexion requise",
     "description": "titre de la page affichée à un visiteur non connecté sur une page réservée aux comptes"
+  },
+  "session.signUp.confirm.failed": {
+    "defaultMessage": "Le compte n'a pas pu être activé",
+    "description": "titre de la page d'activation du compte quand le lien est refusé"
+  },
+  "session.signUp.confirm.restart": {
+    "defaultMessage": "Recommencer la création du compte",
+    "description": "lien de la page d'activation en échec vers la création de compte"
+  },
+  "session.signUp.email.help": {
+    "defaultMessage": "Votre adresse de l'établissement. Un lien y sera envoyé pour activer le compte.",
+    "description": "aide sous le champ adresse e-mail de la création de compte"
+  },
+  "session.signUp.sent": {
+    "defaultMessage": "Un e-mail vient d'être envoyé à {email}. Ouvrez le lien qu'il contient dans ce navigateur, sur cet appareil, pour activer votre compte.",
+    "description": "message affiché après la création du compte, en attendant que le lien reçu par e-mail soit ouvert"
+  },
+  "session.signUp.submit": {
+    "defaultMessage": "Créer mon compte",
+    "description": "bouton du formulaire de création de compte"
+  },
+  "session.signUp.title": {
+    "defaultMessage": "Créer un compte",
+    "description": "titre de la page de création de compte"
+  },
+  "session.signUp.toSignIn": {
+    "defaultMessage": "J'ai déjà un compte",
+    "description": "lien de la création de compte vers la connexion"
   },
   "shell.brand": {
     "defaultMessage": "Réservations",
@@ -134,6 +358,10 @@
   "shell.nav.me": {
     "defaultMessage": "Mon compte",
     "description": "lien de l'en-tête vers les réservations et le profil du compte"
+  },
+  "shell.nav.signIn": {
+    "defaultMessage": "Se connecter",
+    "description": "lien de l'en-tête vers la connexion, affiché aux visiteurs"
   },
   "shell.nav.staff": {
     "defaultMessage": "Équipe",

@@ -145,6 +145,7 @@
 
   /* Page layout */
   --page-max-width: 1040px;
+  --form-max-width: 420px; /* a form of a few fields, alone on its page */
   --stripe-height: 6px; /* .ab-stripe, top edge of a column */
   --logo-height: 96px;
   --logo-height-small: 64px; /* under 640 px */

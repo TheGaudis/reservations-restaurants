@@ -99,7 +99,13 @@
     },
     {
       // Configurations d'outils et scripts : Node, `export default` exigé par Vite, Vitest, Playwright et Storybook.
-      "files": ["*.config.ts", "scripts/**", ".storybook/**", "**/*.stories.tsx"],
+      "files": [
+        "*.config.ts",
+        "scripts/**",
+        ".storybook/**",
+        "**/*.stories.tsx",
+        "e2e/global-setup.ts"
+      ],
       "env": { "node": true },
       "rules": {
         "import/no-default-export": "off",

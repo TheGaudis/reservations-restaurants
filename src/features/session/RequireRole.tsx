@@ -1,23 +1,30 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { FormattedMessage } from "react-intl";
 
-import { hasRole, meQuery, type Role } from "@/features/session/me";
+import { hasRole, meQuery, type Me, type Role } from "@/features/session/me";
+import { useSession } from "@/features/session/session-context";
+import { PagePending } from "@/features/shell/PagePending";
 import { Alert } from "@/ui/feedback/Alert";
 import { Page } from "@/ui/layout/Page";
 
 interface RequireRoleProps {
   atLeast: Role;
-  children: ReactNode;
+  /** The screen, or a function of the signed-in account that renders it. */
+  children: ReactNode | ((me: Me) => ReactNode);
 }
 
 /**
- * Shows its children to an account that holds the role `atLeast` or a higher one, and says why to anyone else. It only spares a visitor a
- * screen that would fail: every function behind the screen checks the role on the server.
+ * Shows its children to an account that holds the role `atLeast` or a higher one, and says why to anyone else. It
+ * only spares a visitor a screen that would fail: every function behind the screen checks the role on the server.
  */
 export function RequireRole({ atLeast, children }: RequireRoleProps) {
   const { data: me } = useSuspenseQuery(meQuery);
+  const session = useSession();
   if (me === null) {
+    // A reload of a reserved page: the stored session is still being checked.
+    if (session.loading) return <PagePending />;
     return (
       <Page
         title={
@@ -28,7 +35,18 @@ export function RequireRole({ atLeast, children }: RequireRoleProps) {
           />
         }
       >
-        <Alert tone="warning">
+        <Alert
+          tone="warning"
+          action={
+            <Link to="/sign-in">
+              <FormattedMessage
+                id="session.signInRequired.action"
+                defaultMessage="Se connecter"
+                description="lien vers la connexion, sur une page réservée aux comptes"
+              />
+            </Link>
+          }
+        >
           <FormattedMessage
             id="session.signInRequired.text"
             defaultMessage="Connectez-vous pour accéder à cette page."
@@ -59,5 +77,5 @@ export function RequireRole({ atLeast, children }: RequireRoleProps) {
       </Page>
     );
   }
-  return children;
+  return typeof children === "function" ? children(me) : children;
 }

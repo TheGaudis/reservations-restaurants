@@ -109,25 +109,53 @@ describe("pages reserved to an account or a role", () => {
 });
 
 describe("header", () => {
-  it.each([null, "user", "staff", "admin"] as const)(
-    "links to the account page when signed in as %s",
-    async (who) => {
-      const { screen } = await renderRoute("/", sessionCache(who));
-      const nav = screen.getByRole("navigation", { name: "Navigation principale" });
-      await expect.element(nav.getByRole("link", { name: "Mon compte" })).toBeVisible();
-    },
-  );
+  it("offers a visitor to sign in, and nothing reserved to an account", async () => {
+    const { screen } = await renderRoute("/", sessionCache(null));
+    const nav = screen.getByRole("navigation", { name: "Navigation principale" });
+    await expect.element(nav.getByRole("link", { name: "Se connecter" })).toBeVisible();
+    await expect.element(nav.getByRole("link", { name: "Mon compte" })).not.toBeInTheDocument();
+    await expect.element(nav.getByRole("link", { name: "Équipe" })).not.toBeInTheDocument();
+  });
+
+  it("links a user to their account, not to the staff area", async () => {
+    const { screen } = await renderRoute("/", sessionCache("user"));
+    const nav = screen.getByRole("navigation", { name: "Navigation principale" });
+    await expect.element(nav.getByRole("link", { name: "Mon compte" })).toBeVisible();
+    await expect.element(nav.getByRole("link", { name: "Se connecter" })).not.toBeInTheDocument();
+    await expect.element(nav.getByRole("link", { name: "Équipe" })).not.toBeInTheDocument();
+  });
 
   it.each(["staff", "admin"] as const)("links to the staff area for %s", async (who) => {
     const { screen } = await renderRoute("/", sessionCache(who));
     const nav = screen.getByRole("navigation", { name: "Navigation principale" });
     await expect.element(nav.getByRole("link", { name: "Équipe" })).toBeVisible();
+    await expect.element(nav.getByRole("link", { name: "Mon compte" })).toBeVisible();
+  });
+});
+
+describe("account page", () => {
+  it("shows the profile of the account and the address it signed in with", async () => {
+    const { screen } = await renderRoute("/me", sessionCache("user"));
+    await expect
+      .element(screen.getByRole("textbox", { name: "Nom et prénom" }))
+      .toHaveValue("Camille Martin");
+    await expect
+      .element(screen.getByRole("textbox", { name: "Classe ou service" }))
+      .toHaveValue("2 MHR");
+    await expect.element(screen.getByText("Connecté avec user@example.test.")).toBeVisible();
+    await expect.element(screen.getByRole("button", { name: "Se déconnecter" })).toBeVisible();
   });
 
-  it.each([null, "user"] as const)("hides the staff area from %s", async (who) => {
-    const { screen } = await renderRoute("/", sessionCache(who));
-    const nav = screen.getByRole("navigation", { name: "Navigation principale" });
-    await expect.element(nav.getByRole("link", { name: "Mon compte" })).toBeVisible();
-    await expect.element(nav.getByRole("link", { name: "Équipe" })).not.toBeInTheDocument();
+  it("refuses an empty name before sending anything", async () => {
+    const { screen } = await renderRoute("/me", sessionCache("user"));
+    await screen.getByRole("textbox", { name: "Nom et prénom" }).clear();
+    await screen.getByRole("button", { name: "Enregistrer" }).click();
+    await expect.element(screen.getByText("Indiquez vos nom et prénom.")).toBeVisible();
+  });
+
+  it("sends a visitor to the sign-in page", async () => {
+    const { screen, router } = await renderRoute("/me", sessionCache(null));
+    await screen.getByRole("link", { name: "Se connecter" }).last().click();
+    await expect.poll(() => router.state.location.pathname).toBe("/sign-in");
   });
 });

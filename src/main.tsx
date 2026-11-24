@@ -3,6 +3,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { connectClients } from "@/clients";
+import { AuthSession } from "@/features/session/AuthSession";
 import { createAppRouter } from "@/router";
 
 const container = document.getElementById("root");
@@ -14,6 +15,6 @@ if (convexUrl === undefined) throw new Error("VITE_CONVEX_URL is not set: run `p
 
 createRoot(container).render(
   <StrictMode>
-    <RouterProvider router={createAppRouter(connectClients(convexUrl))} />
+    <RouterProvider router={createAppRouter(connectClients(convexUrl), AuthSession)} />
   </StrictMode>,
 );

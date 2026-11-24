@@ -1,8 +1,9 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { FormattedMessage, useIntl, defineMessage } from "react-intl";
+import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
 import { hasRole, meQuery } from "@/features/session/me";
+import { useSession } from "@/features/session/session-context";
 
 import styles from "@/features/shell/SiteHeader.module.css";
 
@@ -16,6 +17,7 @@ const navLabel = defineMessage({
 export function SiteHeader() {
   const intl = useIntl();
   const { data: me } = useSuspenseQuery(meQuery);
+  const session = useSession();
   return (
     <header className={styles["header"]}>
       <div className={styles["inner"]}>
@@ -36,13 +38,26 @@ export function SiteHeader() {
               />
             </Link>
           ) : null}
-          <Link to="/me" className={styles["link"]}>
-            <FormattedMessage
-              id="shell.nav.me"
-              defaultMessage="Mon compte"
-              description="lien de l'en-tête vers les réservations et le profil du compte"
-            />
-          </Link>
+          {me === null ? (
+            // While the stored session is being checked, the account is not known yet: no sign-in link to flash.
+            session.loading ? null : (
+              <Link to="/sign-in" className={styles["link"]}>
+                <FormattedMessage
+                  id="shell.nav.signIn"
+                  defaultMessage="Se connecter"
+                  description="lien de l'en-tête vers la connexion, affiché aux visiteurs"
+                />
+              </Link>
+            )
+          ) : (
+            <Link to="/me" className={styles["link"]}>
+              <FormattedMessage
+                id="shell.nav.me"
+                defaultMessage="Mon compte"
+                description="lien de l'en-tête vers les réservations et le profil du compte"
+              />
+            </Link>
+          )}
         </nav>
       </div>
     </header>

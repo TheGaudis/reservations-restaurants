@@ -7,6 +7,7 @@ import { render } from "vitest-browser-react";
 import { createAppRouter } from "@/router";
 import { TestProviders } from "@/test/providers";
 import type { Accent } from "@/test/providers";
+import { StaticSession } from "@/test/StaticSession";
 
 // Styles of index.html: tokens, base rules, print rules.
 import "@/styles/tokens.css";
@@ -50,7 +51,7 @@ export async function renderWithProviders(ui: ReactNode, options: RenderOptions 
  */
 export async function renderRoute(url: string, queryClient: QueryClient = testQueryClient()) {
   const convex = new ConvexReactClient("https://backend.invalid");
-  const router = createAppRouter({ convex, queryClient });
+  const router = createAppRouter({ convex, queryClient }, StaticSession);
   router.update({ ...router.options, history: createMemoryHistory({ initialEntries: [url] }) });
   const screen = await render(<RouterProvider router={router} />);
   return { router, screen, queryClient };

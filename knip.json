@@ -15,8 +15,7 @@
     // Lues par url() dans src/styles/base.css, que knip n'analyse pas
     "@fontsource-variable/outfit",
     "@fontsource-variable/work-sans",
-    // Kept for the next steps: search params of the routes, accessibility checks of the E2E flows
-    "valibot",
+    // Kept for the accessibility checks of the E2E flows
     "@axe-core/playwright"
   ]
 }

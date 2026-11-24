@@ -1,0 +1,38 @@
+import { useSignInWithEmailPassword } from "@convex-dev/auth/methods/email-password/react";
+import { api } from "@convex/_generated/api";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { FormattedMessage } from "react-intl";
+
+import { meQuery } from "@/features/session/me";
+import { SignInForm } from "@/features/session/SignInForm";
+import { Page } from "@/ui/layout/Page";
+
+export const Route = createFileRoute("/sign-in")({
+  component: SignInPage,
+});
+
+function SignInPage() {
+  const { data: me } = useSuspenseQuery(meQuery);
+  const { signIn } = useSignInWithEmailPassword(api.auth);
+  // Also what happens right after a sign-in: the account arrives through the live query.
+  if (me !== null) return <Navigate to="/" />;
+  return (
+    <Page
+      title={
+        <FormattedMessage
+          id="session.signIn.title"
+          defaultMessage="Connexion"
+          description="titre de la page de connexion"
+        />
+      }
+    >
+      <SignInForm
+        onSubmit={async (credentials) => {
+          const result = await signIn(credentials);
+          return result.status === "error" ? result.userError : null;
+        }}
+      />
+    </Page>
+  );
+}

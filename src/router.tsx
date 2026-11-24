@@ -1,6 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createRouter } from "@tanstack/react-router";
-import { ConvexProvider } from "convex/react";
+import type { ConvexReactClient } from "convex/react";
+import type { ComponentType, ReactNode } from "react";
 import { RawIntlProvider } from "react-intl";
 
 import type { Clients } from "@/clients";
@@ -10,7 +11,10 @@ import { PagePending } from "@/features/shell/PagePending";
 import { intl } from "@/intl/intl";
 import { routeTree } from "@/routeTree.gen";
 
-export function createAppRouter({ convex, queryClient }: Clients) {
+/** Provides the Convex client and the sign-in state: `AuthSession` in the app, a static one in tests. */
+export type SessionProvider = ComponentType<{ convex: ConvexReactClient; children: ReactNode }>;
+
+export function createAppRouter({ convex, queryClient }: Clients, Session: SessionProvider) {
   return createRouter({
     routeTree,
     basepath: import.meta.env.BASE_URL, // `base` of vite.config.ts
@@ -21,11 +25,11 @@ export function createAppRouter({ convex, queryClient }: Clients) {
     defaultErrorComponent: PageError,
     defaultNotFoundComponent: NotFound,
     Wrap: ({ children }) => (
-      <ConvexProvider client={convex}>
-        <QueryClientProvider client={queryClient}>
+      <QueryClientProvider client={queryClient}>
+        <Session convex={convex}>
           <RawIntlProvider value={intl}>{children}</RawIntlProvider>
-        </QueryClientProvider>
-      </ConvexProvider>
+        </Session>
+      </QueryClientProvider>
     ),
   });
 }

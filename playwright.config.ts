@@ -9,6 +9,7 @@ const baseURL = `http://127.0.0.1:${port}/reservations-restaurants/`;
 
 export default defineConfig({
   testDir: "e2e",
+  globalSetup: "./e2e/global-setup.ts",
   forbidOnly: process.env["CI"] !== undefined,
   retries: process.env["CI"] === undefined ? 0 : 1,
   reporter: process.env["CI"] === undefined ? "list" : [["list"], ["html", { open: "never" }]],

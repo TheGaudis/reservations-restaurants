@@ -112,3 +112,10 @@ export const updateProfile = userMutation({
     return null;
   },
 });
+
+/** Domains whose addresses may hold an account, for the sign-up form to say so before sending anything. */
+export const signUpDomains = publicQuery({
+  args: {},
+  returns: v.array(v.string()),
+  handler: () => allowedDomains(),
+});

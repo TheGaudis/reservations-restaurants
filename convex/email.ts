@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 
 import { components } from "./_generated/api.js";
-import { internalMutation } from "./_generated/server.js";
+import { internalMutation, internalQuery } from "./_generated/server.js";
 import { frenchEmail } from "./emailCopy.ts";
 
 /**
@@ -50,5 +50,16 @@ export const deliver = internalMutation({
       subject: email.subject,
       text: email.text,
     });
+  },
+});
+
+/** The last email kept for `to` on a backend without a Resend key, for the E2E tests: `convex run email:lastKept`. */
+export const lastKept = internalQuery({
+  args: { to: v.string() },
+  returns: v.union(v.object({ subject: v.string(), text: v.string() }), v.null()),
+  handler: async (ctx, { to }) => {
+    const kept = await ctx.db.query("devOutbox").order("desc").take(50);
+    const email = kept.find((candidate) => candidate.to.includes(to));
+    return email === undefined ? null : { subject: email.subject, text: email.text };
   },
 });

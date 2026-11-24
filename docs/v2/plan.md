@@ -104,8 +104,8 @@ Goal: the v1 app is gone, an empty v2 app talks to Convex.
 - [x] Email sending through Resend, replaced by a recorder in tests and local dev
 - [ ] Field components in `src/ui/form/` take `autocomplete`, `inputmode` and `enterkeyhint`; errors show on blur
       (`:user-invalid`), submit focuses the first invalid field; no `type="number"` for a code; paste never blocked
-- [ ] Sign-up, sign-in, sign-out, password reset screens
-- [ ] `/me`: profile (name, class)
+- [x] Sign-up, sign-in, sign-out, password reset screens
+- [x] `/me`: profile (name, class)
 - [x] Tests: refused domain, unconfirmed account cannot sign in, role checks with real sessions
 
 **Checkpoint 3.** Quentin signs up on the dev deployment with a real address and promotes himself in the dashboard.
@@ -186,6 +186,11 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-24: phase 3 done. The account screens use the hooks of Convex Auth; their forms take an `onSubmit` and
+  are plain components. Route tests run under `StaticSession` (no Convex Auth), so the sign-in pages themselves are
+  only covered by `e2e/account.spec.ts`, which reads the emailed link from `devOutbox` with `convex run`.
+  `e2e/global-setup.ts` adds the test domain `e2e.example` to `ALLOWED_EMAIL_DOMAINS` of the local backend. After
+  sign-in the user lands on the home page: no return to the page that asked for the sign-in yet.
 - 2026-11-24: accounts, backend. `@convex-dev/auth` 2.0.0 (2.1.0 is inside the 7-day cooldown), `@convex-dev/resend`
   0.2.10, `convex-helpers` 0.1.135 (required peer of the Resend component, approved by Quentin). What the library
   imposes: an emailed link, not a code, usable only in the browser that asked; sign-up takes an address and a

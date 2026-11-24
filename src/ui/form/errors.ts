@@ -35,3 +35,11 @@ export function setServerErrors(
 ) {
   form.setErrorMap({ onServer: { fields } });
 }
+
+/**
+ * Shows a refusal that is about no field in particular (wrong credentials, a failed request) in the `FormAlert`
+ * of the form. The next valid change clears it.
+ */
+export function setFormError(form: Pick<AnyFormApi, "setErrorMap">, message: string) {
+  form.setErrorMap({ onServer: { form: message, fields: {} } });
+}
