@@ -26,7 +26,7 @@ None of these blocks phases 0 and 1. Each names the phase that needs it.
       sessions use a local backend)
 - [ ] Resend account and sender domain (phase 3, for real emails; tests never send)
 - [ ] Florian's answers on design § 3, at least points 1, 2, 7 before phase 4 and points 3 to 6 before phase 6
-- [ ] Baseline target for CSS and web APIs, given the phones students use (phase 2; then one line in `CLAUDE.md`)
+- [x] Baseline target for CSS and web APIs: Baseline Newly available (Quentin, 24 November 2026)
 - [ ] Print layouts wanted for each restaurant (phase 5)
 - [ ] Reminder timing: day before or morning (phase 8)
 - [ ] Retention of personal data (phase 10)
@@ -93,7 +93,7 @@ Goal: the v1 app is gone, an empty v2 app talks to Convex.
       for the loading and error convention of `CLAUDE.md` « React »: loader, suspense query, pending and error
       components
 - [x] Home page lists upcoming services from the seeded backend (read-only)
-- [ ] E2E: Playwright against the local backend, one smoke flow; CI updated
+- [x] E2E: Playwright against the local backend, one smoke flow; CI updated
 
 **Checkpoint 2.** Quentin runs `pnpm dev` and sees the seeded services.
 
@@ -186,6 +186,9 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-24: phase 2 done. CI builds the site under test with `VITE_CONVEX_URL` set to the local backend, and the
+  published build with the repository variable `VITE_CONVEX_URL`, which does not exist yet (phase 10). No story for
+  `ServiceCard`: it holds a `<Link>` and Storybook has no router; its states are covered by the home route test.
 - 2026-11-24: route skeleton. `RequireRole` guards `/staff`, the admin pages, `/me` and the booking page in the
   component, not in `beforeLoad`: the signed-in account comes from a live query. `src/live-query.ts` wraps the
   adapter's `convexQuery`, whose options type fails `exactOptionalPropertyTypes`. Playwright starts the local backend

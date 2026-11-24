@@ -1,11 +1,28 @@
 import { expect, test } from "./fixtures";
 
-test("the home page shows its title", async ({ page }) => {
+// The backend holds the demo data of `seed:demo`: its services are dated after the day it ran, so after the frozen
+// clock of the tests too.
+
+test("the home page lists the seeded services, and one leads to its page", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
+  const cards = page.getByRole("article");
+  await expect(cards).toHaveCount(5);
+  const takeaway = cards.filter({ hasText: "Lasagnes" });
+  await expect(takeaway.getByText("Aristide")).toBeVisible();
+  await expect(takeaway.getByText("Épuisé")).toBeVisible();
+
+  await takeaway.getByRole("heading", { level: 2 }).getByRole("link").click();
+  await expect(page).toHaveURL(/\/aristide\/\d{4}-\d{2}-\d{2}$/u);
+  await expect(page.getByText("Aristide")).toBeVisible();
+});
+
+test("a deep link to a page reserved to staff asks a visitor to sign in", async ({ page }) => {
+  await page.goto("./staff");
+  await expect(page.getByRole("heading", { level: 1, name: "Connexion requise" })).toBeVisible();
 });
 
 test("a deep link to an unknown path shows the not-found page", async ({ page }) => {
-  await page.goto("./unknown");
+  await page.goto("./unknown/path");
   await expect(page.getByRole("heading", { level: 1, name: "Page introuvable" })).toBeVisible();
 });

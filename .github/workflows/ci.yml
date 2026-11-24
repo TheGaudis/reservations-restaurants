@@ -90,7 +90,10 @@ jobs:
           cache: true
           require-lockfile: true
 
+      # The site under test talks to the local backend that Playwright starts.
       - run: pnpm build
+        env:
+          VITE_CONVEX_URL: http://127.0.0.1:3210
       - name: Route tree up to date (src/routeTree.gen.ts committed)
         run: git diff --exit-code src/routeTree.gen.ts
 
@@ -105,12 +108,15 @@ jobs:
 
       # retries: 1 comes from playwright.config.ts when CI is set.
       - run: pnpm test:e2e
+      - name: Convex generated code up to date (convex/_generated committed)
+        run: git diff --exit-code convex/_generated
 
       # Production build, as the deploy job will publish it.
       - name: Production build
         run: pnpm build
         env:
           BASE_PATH: /reservations-restaurants/
+          VITE_CONVEX_URL: ${{ vars.VITE_CONVEX_URL }}
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

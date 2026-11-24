@@ -120,6 +120,8 @@ Lint enforces the first two. The rest is checked in review: when in doubt, write
   do not hand-write a parallel model.
 - Named exports; no barrels; `@/` alias; co-location `X.tsx`, `X.module.css`, `X.test.tsx`, `X.stories.tsx`.
 - `domain/` without React; `ui/` without business logic; Base UI imported only in `ui/`.
+- Browser target: Baseline Newly available. A CSS feature or web API outside it needs a fallback; Safari on iPhone
+  is the browser to check first.
 - Styles: CSS Modules and `var(--…)` tokens; variants as `data-*`; no hard-coded colour, size or radius (print margin
   boxes excepted).
 
