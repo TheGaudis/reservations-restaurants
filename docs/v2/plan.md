@@ -180,6 +180,10 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-24: dependencies refreshed to the newest versions at least 7 days old (`pnpm update --latest
+  --config.minimumReleaseAge=10080`, the Dependabot cooldown). Held back: `lefthook` 2.2.1 (pnpm's `trustPolicy`
+  refuses 2.2.2 as a trust downgrade), `oxc-transform-react` 0.156.0 (`@vitejs/plugin-react` 6.3.0 accepts < 0.157),
+  `@axe-core/playwright` 4.13.0 (goes with the `axe-core` override in `pnpm-workspace.yaml`).
 - 2026-11-24: phase 0 done. CI now triggers on pushes to `v2` (it named the old migration branch). `docs/**` stays in
   the oxlint and oxfmt ignore lists so oxfmt leaves the design and plan tables alone. Section references are stripped
   from `src/ui/`, `src/styles/`, `src/intl/`, `src/domain/paris.ts` and config files only; the v1 code that phase 2
