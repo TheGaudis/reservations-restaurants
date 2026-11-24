@@ -14,7 +14,7 @@ const { values } = parseArgs({
     root: { type: "string", default: "dist" },
     base: { type: "string", default: "/reservations-restaurants/" },
     port: { type: "string", default: "4311" },
-    // Local only by default (E2E); "0.0.0.0" lets a tablet on the same network open the build (docs/migration/validation.md).
+    // Local only by default (E2E); "0.0.0.0" lets a tablet on the same network open the build.
     host: { type: "string", default: "127.0.0.1" },
     "port-env": { type: "string" },
   },

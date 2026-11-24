@@ -14,8 +14,8 @@ and stays untouched until the switch.
   restaurants): build them so they stay cheap to reverse.
 - `docs/v2/plan.md`: the ordered steps, their checkboxes, the checkpoints where Quentin verifies, and a log. To
   continue the work, follow its « How to use this file ».
-- `docs/spec/`, `docs/migration/`: version 1 behaviour and the history of its React migration. Reference for wording
-  and existing UX, no longer binding. No parity requirement with version 1.
+- `docs/spec/`: version 1 behaviour. Reference for wording and existing UX, no longer binding. No parity requirement
+  with version 1.
 - `docs/v2/notes-discussion-florian.md`: raw notes behind the design.
 
 ## Who works here
@@ -40,9 +40,6 @@ tokens (`src/styles/`), base components (`src/ui/`) and i18n setup stay.
 - `pnpm check:fast` before each commit: i18n extraction, format, lint, `tsc`, `node` tests.
 - `pnpm check` before a PR: the same plus every Vitest project and knip.
 - `pnpm test:node`, `pnpm test:browser`, `pnpm test`, `pnpm test:e2e`, `pnpm storybook`.
-- oxlint and oxfmt run through the scripts (`pnpm lint`, `pnpm format`, `pnpm lint:fix`), which pass
-  `--disable-nested-config`; without it both tools read the config of the trial project under
-  `docs/migration/recherche/`.
 - `pnpm i18n:extract` after adding or changing a message.
 - Convex commands and the local backend for tests are added with the first backend change; document them here then.
 

@@ -64,7 +64,7 @@ export default defineConfig(({ command }) => ({
         : {},
   },
   css: { modules: cssModules },
-  // The dependency scan would also read the HTML pages of docs/migration/recherche/.
+  // Without it the dependency scan reads every HTML file in the tree (playwright-report/, storybook-static/).
   optimizeDeps: { entries: ["index.html"] },
   build: { sourcemap: true },
   plugins: [

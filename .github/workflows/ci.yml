@@ -1,11 +1,11 @@
-# Checks every push to main and to the integration branch, and every pull request (PLAN § 3.1, P0).
-# Only main deploys: a push, or « Run workflow » on main (PLAN § 7, R-29).
+# Checks every push to main and to v2, and every pull request.
+# Only main deploys: a push, or « Run workflow » on main.
 # Actions are pinned by commit SHA (git ls-remote --tags), version in the trailing comment.
 name: CI
 
 on:
   push:
-    branches: [main, claude/frontend-react-migration-lw5zfz]
+    branches: [main, v2]
   pull_request:
   workflow_dispatch:
 
@@ -73,9 +73,8 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
 
       - run: pnpm test:browser
-      # Stories as tests checked by axe, from P3 (0) on (PLAN § 1.5, S5).
-      - if: hashFiles('.storybook/main.ts') != ''
-        run: pnpm test --project=storybook
+      # Stories as tests, checked by axe.
+      - run: pnpm test --project=storybook
 
   e2e:
     runs-on: ubuntu-latest
@@ -106,22 +105,22 @@ jobs:
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - run: pnpm exec playwright install --with-deps chromium
 
-      # react-only: new code (PDF printing, accessibility); react: the whole regression suite (PLAN § 1.5 S1).
+      # react-only: PDF printing, accessibility; react: the whole regression suite.
       # retries: 1 comes from playwright.config.ts when CI is set.
       - name: E2E (react-only, react)
         run: pnpm test:e2e --project=react-only --project=react
 
       # Production build, as the deploy job will publish it. Without the repository variable the build
-      # still succeeds and the site shows the configuration banner (D-05, G-05).
+      # still succeeds and the site shows the configuration banner.
       - name: Repository variable VITE_APPS_SCRIPT_URL missing
         if: vars.VITE_APPS_SCRIPT_URL == ''
-        run: echo "::warning::Repository variable VITE_APPS_SCRIPT_URL is not set, the build has no script URL (D-05 banner)"
+        run: echo "::warning::Repository variable VITE_APPS_SCRIPT_URL is not set, the build has no script URL"
       - name: Production build
         run: pnpm build
         env:
           BASE_PATH: /reservations-restaurants/
           VITE_APPS_SCRIPT_URL: ${{ vars.VITE_APPS_SCRIPT_URL }}
-      - name: No mock service worker in the build (PLAN § 7, R-28)
+      - name: No mock service worker in the build
         run: |
           test ! -e dist/mockServiceWorker.js
           if grep -rl 'setupWorker\|mockServiceWorker' dist; then exit 1; fi
@@ -138,7 +137,7 @@ jobs:
           path: playwright-report/
           retention-days: 30
 
-  # A push to main, or « Run workflow » on main (back from a rollback, PLAN § 7), publishes the dist artifact of
+  # A push to main, or « Run workflow » on main (back from a rollback), publishes the dist artifact of
   # this run (Pages source « GitHub Actions »).
   deploy:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')

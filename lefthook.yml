@@ -4,8 +4,8 @@ pre-commit:
   jobs:
     - name: oxlint (fix)
       glob: "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}"
-      run: pnpm exec oxlint --disable-nested-config --no-error-on-unmatched-pattern --fix {staged_files}
+      run: pnpm exec oxlint --no-error-on-unmatched-pattern --fix {staged_files}
       stage_fixed: true
     - name: oxfmt
-      run: pnpm exec oxfmt --disable-nested-config --no-error-on-unmatched-pattern {staged_files}
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
       stage_fixed: true
