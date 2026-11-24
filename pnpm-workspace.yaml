@@ -1,3 +1,4 @@
+saveExact: true
 trustPolicy: no-downgrade
 # lefthook 2.2.2: wrapper published by hand by its maintainer, identical to 2.2.1 apart from the version; the
 # binary packages keep their provenance.
