@@ -19,7 +19,7 @@ Starting a session with no context:
 
 ## Needed from Quentin
 
-None of these blocks phase 1. Each names the phase that needs it.
+None of these blocks phases 0 and 1. Each names the phase that needs it.
 
 - [ ] Convex project created in the EU region, dev deployment access for sessions (phase 3 at the latest; before that,
       sessions use a local backend)
@@ -33,6 +33,34 @@ None of these blocks phase 1. Each names the phase that needs it.
 Packages this plan adds, to approve once: `convex`, `@convex-dev/auth` and its peer `@auth/core`,
 `@convex-dev/react-query`, `convex-test`, `resend` (or Convex's Resend component), a web push library for Convex
 actions, `vite-plugin-pwa`. Exact versions chosen when each is added and noted in the log.
+
+## Reading version 1
+
+`v2` does not keep v1 code or docs on the side. Everything stays on `main` (tagged `v1-react` in phase 0):
+
+```
+jj file show -r v1-react src/domain/gauge.ts
+jj file list -r v1-react src/features
+```
+
+Read v1 only where a step says so, for wording, layout or a rule worth keeping. Do not port its data flow (etag,
+local copy, staff password, search-param panels).
+
+## Phase 0: clean the repo
+
+Goal: a small tree before any backend work. All of it remains on `main`.
+
+- [ ] Tag `main` as `v1-react` (local; Quentin pushes it)
+- [ ] Remove `docs/migration/`; drop `--disable-nested-config` from the lint and format scripts and from `CLAUDE.md`
+      if nothing else needs it; fix knip, lint and CI references to the folder
+- [ ] Remove `docs/spec/`
+- [ ] Remove `Code.gs`; replace the README with a short v2 stub (what the project is, `v2` in progress, link to
+      `docs/v2/`, the commands)
+- [ ] Update `CLAUDE.md`: references, « State of the tree », and any rule that cites a removed file; strip
+      section-reference comments (`04 § 5.3`, `PLAN § 6`) from the files that survive phase 2 (`src/ui/`,
+      `src/styles/`, `src/intl/`, `src/domain/paris.ts`, config files)
+
+**Checkpoint 0.** Quentin looks at the tree and the diff stat. `pnpm check` still passes on the v1 app.
 
 ## Phase 1: backend foundation
 
@@ -53,10 +81,11 @@ Goal: the schema and the rules of design § 2 and § 7 exist and are tested, wit
 
 Goal: the v1 app is gone, an empty v2 app talks to Convex.
 
-- [ ] Remove v1: `src/api/`, `src/mocks/`, `src/queries/`, `src/mutations/`, `src/session/`, `src/background/`
-      (keep the clock if still useful), v1 routes and features, early-fetch in `index.html` and `vite.config.ts`,
-      `e2e/regression/`, `e2e/smoke-production.spec.ts`, msw, zustand if nothing uses it. `Code.gs` and `docs/spec/`
-      stay until the switch.
+- [ ] Delete v1 (no `legacy/` copy): `src/api/`, `src/mocks/`, `src/queries/`, `src/mutations/`, `src/session/`,
+      `src/background/` (keep the clock if still useful), v1 routes and features, `src/domain/` except what v2 reuses
+      (`paris.ts`, date helpers), early-fetch in `index.html` and `vite.config.ts`, `e2e/regression/`,
+      `e2e/smoke-production.spec.ts`, msw, zustand if nothing uses it, their env files and scripts. Keep toolchain,
+      `src/styles/`, `src/ui/`, `src/intl/` setup.
 - [ ] Convex client and TanStack Query adapter in `main.tsx`
 - [ ] Route skeleton of design § 9 with placeholder pages; `/staff` guarded by role
 - [ ] Home page lists upcoming services from the seeded backend (read-only)
@@ -80,10 +109,12 @@ Goal: the v1 app is gone, an empty v2 app talks to Convex.
 Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 - [ ] Staff: open a day in `menu` mode (date, menu, theme, capacity, cutoff prefilled at 10:00, prices copied)
-- [ ] Service page: menu, prices, remaining seats, live
+- [ ] Service page: menu, prices, remaining seats, live (v1: `src/domain/gauge.ts` for the fill thresholds,
+      `src/features/calendar/` and `src/features/r1/` for layout and wording)
 - [ ] Booking mutation: counts per person type, total, capacity in the same transaction, one active booking per user
       per service, cutoff; tests including concurrent bookings
-- [ ] Booking page, also editing; cancel
+- [ ] Booking page, also editing; cancel (v1: `src/features/booking/` and `src/domain/validation.ts` for field rules
+      and wording, `src/domain/pricing.ts` for the total)
 - [ ] `/me`: my upcoming and past bookings
 - [ ] Home: own bookings marked, restaurant filter
 
@@ -95,14 +126,14 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 - [ ] Service screen: bookings list, edit the service, change the cutoff
 - [ ] Add a booking by hand (free text or an account), edit and cancel any booking, after the cutoff too
 - [ ] Cancel a service with confirmation and count of affected bookings
-- [ ] Print layout for `menu` mode; PDF test
+- [ ] Print layout for `menu` mode; PDF test (v1: `src/features/print/`, `src/domain/print.ts`, `e2e/print-pdf.spec.ts`)
 
 **Checkpoint 5.** Quentin runs a full day as staff. Second moment to show Florian.
 
 ## Phase 6: `items` mode
 
 - [ ] Staff: open a day in `items` mode; manage items (name, price, stock, order) and their option groups
-- [ ] Service page for items with remaining stock
+- [ ] Service page for items with remaining stock (v1: `src/features/r2/`, `src/domain/dishes.ts`)
 - [ ] Booking mutation for lines and selections: stock per item in the same transaction, unit price copied; tests
 - [ ] Booking page for items with options; edit, cancel
 - [ ] Staff bookings list, by-hand entry and print layout for `items` mode (per item totals for the kitchen)

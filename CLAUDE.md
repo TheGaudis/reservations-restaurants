@@ -28,7 +28,8 @@ a check instead of relying on someone knowing a convention.
 
 The tree still holds version 1 code that v2 removes: `src/api/`, `src/mocks/`, `src/queries/local-cache.ts`,
 `src/session/`, the early-fetch script in `index.html`, `e2e/regression/`, `Code.gs`. Do not extend it, and do not
-keep a v1 behaviour for its own sake. Delete a v1 module in the same change that replaces it. The toolchain, design
+keep a v1 behaviour for its own sake. Plan phases 0 and 2 delete it, with no copy kept on the side: v1 stays readable
+on `main` (`jj file show -r main <path>`), and plan steps name the v1 files worth reading. The toolchain, design
 tokens (`src/styles/`), base components (`src/ui/`) and i18n setup stay.
 
 ## Commands
