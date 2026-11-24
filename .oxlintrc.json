@@ -66,6 +66,28 @@
   },
   "overrides": [
     {
+      // A Convex function states its access level: only `convex/functions.ts` reaches the raw builders.
+      "files": ["convex/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["**/_generated/server", "**/_generated/server.js"],
+                "importNames": ["query", "mutation", "action", "httpAction"],
+                "message": "Declare the function with a builder of `convex/functions.ts` (publicQuery, userQuery, staffMutation…)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["convex/functions.ts"],
+      "rules": { "no-restricted-imports": "off" }
+    },
+    {
       // Convex reads the default export of these files.
       "files": ["convex/schema.ts", "convex/*.config.ts"],
       "rules": { "import/no-default-export": "off" }

@@ -44,6 +44,7 @@ jobs:
       - run: pnpm lint -f github
       - run: pnpm typecheck
       - run: pnpm test:node
+      - run: pnpm test:backend
       - run: pnpm knip
 
   browser:

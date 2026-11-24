@@ -39,9 +39,11 @@ readable at the `v1-react` tag, and plan steps name the v1 files worth reading. 
   `devEngines.runtime` in `package.json` declares and `pnpm-lock.yaml` locks; scripts run with it.
 - `pnpm dev`: dev server. `pnpm build` then `pnpm serve`: the site as GitHub Pages serves it from `dist/` (port 4311,
   `404.html` for deep links; `vite preview` does not reproduce that).
-- `pnpm check:fast` before each commit: i18n extraction, format, lint, `tsc` (app, then `convex/`), `node` tests.
+- `pnpm check:fast` before each commit: i18n extraction, format, lint, `tsc` (app, then `convex/`), `node` and
+  backend tests.
 - `pnpm check` before a PR: the same plus every Vitest project and knip.
-- `pnpm test:node`, `pnpm test:browser`, `pnpm test`, `pnpm test:e2e`, `pnpm storybook`.
+- `pnpm test:node`, `pnpm test:backend` (Convex functions on `convex-test`), `pnpm test:browser`, `pnpm test`,
+  `pnpm test:e2e`, `pnpm storybook`.
 - `pnpm i18n:extract` after adding or changing a message.
 - `pnpm dev:backend`: `convex dev` against a local backend, no account needed. It pushes `convex/`, regenerates
   `convex/_generated/` and writes `VITE_CONVEX_URL` to `.env.local`. In a session, run it once with
@@ -54,8 +56,10 @@ readable at the `v1-react` tag, and plan steps name the v1 files worth reading. 
   run. Tests and dev use a local or dev deployment. The v1 Apps Script is never called either; `pnpm dev:real` and
   `pnpm test:e2e:production` are Quentin's.
 - Never modify `.claude/`.
-- Every Convex function checks the caller's role on the server through the shared access helper. A hidden button is
-  not a protection. Access table: design § 7.
+- Every Convex function checks the caller's role on the server. It is declared with a builder of
+  `convex/functions.ts` (`publicQuery`, `userQuery`, `staffMutation`, `adminMutation`…), which runs the check of
+  `convex/access.ts` before the handler; lint forbids the raw `query` and `mutation`. A hidden button is not a
+  protection. Access table: design § 7.
 - A public query returns objects built field by field: never a `bookings` document, never a staff-only field.
 - Capacity and stock: the mutation that writes a booking reads and updates `seatsBooked` or `booked` in the same
   transaction. No counter is computed on the client or updated in a separate mutation.

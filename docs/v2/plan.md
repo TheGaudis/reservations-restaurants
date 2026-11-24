@@ -70,11 +70,11 @@ Goal: the schema and the rules of design § 2 and § 7 exist and are tested, wit
 - [x] Add Convex; local backend for dev and tests; `convex/` folder; scripts and their documentation in `CLAUDE.md`;
       lint, `tsc` and knip cover `convex/`
 - [x] Schema of design § 2
-- [ ] Access helper (`requireUser`, `requireStaff`, `requireAdmin`) and its tests
+- [x] Vitest project for `convex-test`, wired into `pnpm check:fast` and CI
+- [x] Access helper (`requireUser`, `requireStaff`, `requireAdmin`), function builders that apply it, and their tests
 - [ ] Seed: the two restaurants with their allowed modes and default prices
 - [ ] Public queries: restaurants, upcoming services, one service with its items and counters; a test proves no
       booking field leaks
-- [ ] Vitest project for `convex-test`, wired into `pnpm check:fast` and CI
 
 **Checkpoint 1.** Quentin reviews the schema as code and the test list.
 
@@ -185,6 +185,10 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-24: `convex-test` 0.0.72 and `@edge-runtime/vm` 5.0.0. The Vitest project moved before the access helper,
+  which needs it. `convex/functions.ts` wraps `query` and `mutation` by hand with two casts; `customQuery` of
+  `convex-helpers` would replace them if Quentin approves that package. Until Convex Auth (phase 3), the helper reads
+  the user id from the identity subject the way Convex Auth writes it (`userId|sessionId`).
 - 2026-11-24: `convex` 1.50.0 added with the schema in one commit: an empty `convex/` folder fails `tsc` and knip.
   Sessions use the account-free local backend (`CONVEX_AGENT_MODE=anonymous`, beta in the CLI). Quentin allowed
   working through phase 4 without stopping at checkpoints 1 to 3, approved `@edge-runtime/vm` for `convex-test`, and
