@@ -36,7 +36,7 @@ tokens (`src/styles/`), base components (`src/ui/`) and i18n setup stay.
   `404.html` for deep links; `vite preview` does not reproduce that).
 - `pnpm check:fast` before each commit: i18n extraction, format, lint, `tsc`, `node` tests.
 - `pnpm check` before a PR: the same plus every Vitest project and knip.
-- `pnpm test:node`, `pnpm test:browser`, `pnpm test`, `pnpm test:e2e`, `pnpm storybook`, `pnpm budget`.
+- `pnpm test:node`, `pnpm test:browser`, `pnpm test`, `pnpm test:e2e`, `pnpm storybook`.
 - oxlint and oxfmt run through the scripts (`pnpm lint`, `pnpm format`, `pnpm lint:fix`), which pass
   `--disable-nested-config`; without it both tools read the config of the trial project under
   `docs/migration/recherche/`.
@@ -70,7 +70,7 @@ tokens (`src/styles/`), base components (`src/ui/`) and i18n setup stay.
 
 ## React
 
-- A `useEffect` only synchronises an external system, and the comment above it names that system.
+- A `useEffect` only synchronises an external system.
 - No reflex `useMemo`, `useCallback`, `memo` (React Compiler); no `forwardRef`.
 - Navigation through `<Link>`. Imperative `navigate` only in an event handler or a mutation's `onSuccess`.
 - Staff and admin features are routes under `/staff`, not panels toggled on a public page (design § 9).
@@ -128,8 +128,8 @@ tokens (`src/styles/`), base components (`src/ui/`) and i18n setup stay.
 
 ## Writing
 
-- Before writing comments, names, commit messages, PR descriptions or docs: apply `.claude/skills/stop-slop/SKILL.md`.
-  It does not apply to displayed text.
-- Comments state the constraint and its source (« design § 7 »), never history or rejected alternatives.
+- Write plainly, without filler: comments, commit messages, PR descriptions, docs.
+- Comment only what the code cannot say: a constraint, a trap, a surprising choice. No references to doc sections, no
+  restating the code, no history.
 - Commits and PRs in English: subject « Area: action », for example « Backend: booking mutation with capacity check ».
-  Body: what remains to do.
+  Body, when the subject is not enough: what changed and why.

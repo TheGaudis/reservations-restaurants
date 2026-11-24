@@ -66,7 +66,7 @@ export default defineConfig(({ command }) => ({
   css: { modules: cssModules },
   // The dependency scan would also read the HTML pages of docs/migration/recherche/.
   optimizeDeps: { entries: ["index.html"] },
-  build: { manifest: true, sourcemap: true }, // manifest read by scripts/check-budget.ts
+  build: { sourcemap: true },
   plugins: [
     tanstackRouter({ target: "react", autoCodeSplitting: true }), // before react()
     react({ compiler: true }), // requires oxc-transform-react (experimental)

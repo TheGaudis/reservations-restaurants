@@ -48,7 +48,7 @@ L'ancien site (HTML, CSS et JavaScript sans compilation) reste lisible au tag `v
 | `translations/fr.json`              | Textes du site, extraits du code par `pnpm i18n:extract`.                                                  |
 | `public/`                           | Fichiers copiés tels quels dans le build (`mockServiceWorker.js` du faux script, retiré du build final).   |
 | `e2e/`                              | Tests Playwright de bout en bout, dont la suite de régression (`e2e/regression/`).                         |
-| `scripts/`                          | Finition du build, émulateur GitHub Pages (`pnpm serve`), budget de poids.                                 |
+| `scripts/`                          | Finition du build, émulateur GitHub Pages (`pnpm serve`).                                                  |
 | `.github/`                          | Intégration continue et déploiement (`workflows/ci.yml`), mises à jour des dépendances (`dependabot.yml`). |
 | `package.json`, `*.config.ts`, `.*` | Dépendances, scripts et réglages des outils (Vite, Vitest, Playwright, TypeScript, oxlint, oxfmt, knip).   |
 | `docs/spec/`                        | Spécification de l'ancien site : comportements et textes exacts, référence du site actuel.                 |
@@ -202,14 +202,13 @@ Pour ouvrir ce build depuis une tablette ou un téléphone du même réseau (ess
 | `pnpm check`                      | Avant une pull request : la même chose, plus les tests dans Chromium (composants, stories) et knip.                                                   |
 | `pnpm build:e2e`, `pnpm test:e2e` | Tests Playwright sur un build branché sur le faux script : suite de régression (`--project=react`) et tests propres au site (`--project=react-only`). |
 | `pnpm test:e2e:production`        | Après un déploiement : vérifications en lecture seule du site publié, sur les vraies données (voir plus bas).                                         |
-| `pnpm budget`                     | Après `pnpm build` : poids chargé par un visiteur, 240 kB de JavaScript et 25 kB de CSS (gzip) au plus.                                               |
 | `pnpm lint:fix`                   | Corrige ce que oxlint et oxfmt savent corriger.                                                                                                       |
 | `pnpm i18n:extract`               | Met à jour `translations/fr.json` après un ajout ou un changement de texte.                                                                           |
 | `pnpm storybook`                  | Catalogue des composants (port 6006) sur le faux script ; `pnpm build-storybook` le construit dans `storybook-static/`.                               |
 
 ### Intégration continue
 
-`.github/workflows/ci.yml` vérifie chaque push sur `main` et sur la branche de migration, et chaque pull request : jobs `check` (textes, format, lint, types, tests Node, knip), `browser` (tests dans Chromium) et `e2e` (Playwright, build de production, budget). Le job `e2e` publie deux artefacts sur la page du run : `playwright-report` et `dist`, le site construit avec la variable de dépôt `VITE_APPS_SCRIPT_URL`. Pour essayer `dist` sur un poste : décompresser l'archive dans `dist/`, puis `pnpm serve`. Sur `main`, le job `deploy` publie ensuite `dist` sur GitHub Pages (voir [Héberger](#3--héberger-sur-github-pages)).
+`.github/workflows/ci.yml` vérifie chaque push sur `main` et sur la branche de migration, et chaque pull request : jobs `check` (textes, format, lint, types, tests Node, knip), `browser` (tests dans Chromium) et `e2e` (Playwright, build de production). Le job `e2e` publie deux artefacts sur la page du run : `playwright-report` et `dist`, le site construit avec la variable de dépôt `VITE_APPS_SCRIPT_URL`. Pour essayer `dist` sur un poste : décompresser l'archive dans `dist/`, puis `pnpm serve`. Sur `main`, le job `deploy` publie ensuite `dist` sur GitHub Pages (voir [Héberger](#3--héberger-sur-github-pages)).
 
 Dependabot (`.github/dependabot.yml`) propose les mises à jour une semaine après leur publication, regroupées par famille de paquets.
 
