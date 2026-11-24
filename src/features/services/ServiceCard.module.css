@@ -1,0 +1,68 @@
+.card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-top: var(--stripe-height) solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.date {
+  margin: 0;
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-title);
+}
+
+.date a {
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+.date a:hover {
+  text-decoration: underline;
+}
+
+/* « mardi 6 octobre 2026 » comes lowercase from Intl. */
+.date a::first-letter {
+  text-transform: uppercase;
+}
+
+.theme {
+  margin: 0;
+  font-weight: var(--fw-semibold);
+  color: var(--accent-ink);
+}
+
+.menu {
+  margin: 0;
+}
+
+.items {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.itemName {
+  flex: 1;
+  font-weight: var(--fw-medium);
+}

@@ -92,7 +92,7 @@ Goal: the v1 app is gone, an empty v2 app talks to Convex.
 - [x] Route skeleton of design § 9 with placeholder pages; `/staff` guarded by role. The home route is the reference
       for the loading and error convention of `CLAUDE.md` « React »: loader, suspense query, pending and error
       components
-- [ ] Home page lists upcoming services from the seeded backend (read-only)
+- [x] Home page lists upcoming services from the seeded backend (read-only)
 - [ ] E2E: Playwright against the local backend, one smoke flow; CI updated
 
 **Checkpoint 2.** Quentin runs `pnpm dev` and sees the seeded services.

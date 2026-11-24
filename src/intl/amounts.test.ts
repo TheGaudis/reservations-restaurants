@@ -1,28 +1,29 @@
 import { describe, expect, it } from "vitest";
 
-import { formatEuros } from "@/intl/amounts";
+import { formatCents } from "@/intl/amounts";
 
-// U+00A0 before €, written explicitly.
-const NBSP = " ";
+// No-break space before €, narrow no-break space between thousands.
+const NBSP = "\u00a0";
+const NNBSP = "\u202f";
 
-describe("formatEuros", () => {
+describe("formatCents", () => {
   it.each([
-    [12.5, `12,50${NBSP}€`],
+    [1250, `12,50${NBSP}€`],
     [0, `0,00${NBSP}€`],
-    [16, `16,00${NBSP}€`],
-    [999.99, `999,99${NBSP}€`],
-    [0.5, `0,50${NBSP}€`],
-    [4.95, `4,95${NBSP}€`],
-    [6.1, `6,10${NBSP}€`],
-    [120.45, `120,45${NBSP}€`],
-  ])("%s → %s", (value, expected) => {
-    expect(formatEuros(value)).toBe(expected);
+    [1600, `16,00${NBSP}€`],
+    [99_999, `999,99${NBSP}€`],
+    [50, `0,50${NBSP}€`],
+    [495, `4,95${NBSP}€`],
+    [610, `6,10${NBSP}€`],
+    [5, `0,05${NBSP}€`],
+  ])("%s → %s", (cents, expected) => {
+    expect(formatCents(cents)).toBe(expected);
   });
 
   it.each([
-    [1000, `1 000,00${NBSP}€`],
-    [1234.5, `1 234,50${NBSP}€`],
-  ])("separates thousands with U+202F beyond 999 €: %s → %s", (value, expected) => {
-    expect(formatEuros(value)).toBe(expected);
+    [100_000, `1${NNBSP}000,00${NBSP}€`],
+    [123_450, `1${NNBSP}234,50${NBSP}€`],
+  ])("separates thousands with U+202F beyond 999 €: %s → %s", (cents, expected) => {
+    expect(formatCents(cents)).toBe(expected);
   });
 });

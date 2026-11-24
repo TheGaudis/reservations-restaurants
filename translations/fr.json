@@ -27,6 +27,10 @@
     "defaultMessage": "{weekday} {day, selectordinal, one {#er} other {#}} {month} {year}",
     "description": "date longue avec « 1er » (« jeudi 1er octobre 2026 ») ; majuscule initiale par CSS"
   },
+  "home.empty": {
+    "defaultMessage": "Aucun service n'est ouvert pour le moment.",
+    "description": "accueil sans aucun service à venir"
+  },
   "home.title": {
     "defaultMessage": "Réservations",
     "description": "titre de la page d'accueil"
@@ -78,6 +82,18 @@
   "public.dayCard.status.full": {
     "defaultMessage": "Complet",
     "description": "mot d'état à côté de la jauge, état rouge"
+  },
+  "service.item.left": {
+    "defaultMessage": "{left, number} / {stock, number}",
+    "description": "jauge d'un plat : portions encore libres sur le stock (« 6 / 20 »)"
+  },
+  "service.item.soldOut": {
+    "defaultMessage": "Épuisé",
+    "description": "mot d'état d'un plat dont toutes les portions sont réservées"
+  },
+  "service.seats.left": {
+    "defaultMessage": "{left, number} / {capacity, plural, one {# couvert} other {# couverts}}",
+    "description": "jauge d'un service à menu : couverts encore libres sur la capacité (« 8 / 30 couverts »)"
   },
   "session.forbidden.text": {
     "defaultMessage": "Votre compte n'a pas accès à cette page.",

@@ -1,7 +1,9 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restaurant-query";
+import { servicesFromQuery, type Service } from "@/features/services/services-query";
 import { meQuery, type Me, type Role } from "@/features/session/me";
+import { TODAY } from "@/test/clock";
 import { testQueryClient } from "@/test/render";
 
 const PRICES = { student: 495, staff: 610, external: 990 };
@@ -36,10 +38,14 @@ function account(role: Role): Me {
   };
 }
 
-/** A query cache holding what every route preloads: who is signed in (`null`: nobody) and the restaurants. */
-export function sessionCache(who: Role | null): QueryClient {
+/**
+ * A query cache holding what the routes preload: who is signed in (`null`: nobody), the restaurants, and the
+ * services from `TODAY` on. A test that renders a route which reads « today » freezes the clock at `TEST_NOW`.
+ */
+export function sessionCache(who: Role | null, services: Service[] = []): QueryClient {
   const queryClient = testQueryClient();
   queryClient.setQueryData(meQuery.queryKey, who === null ? null : account(who));
   queryClient.setQueryData(restaurantsQuery.queryKey, RESTAURANTS);
+  queryClient.setQueryData(servicesFromQuery(TODAY).queryKey, services);
   return queryClient;
 }

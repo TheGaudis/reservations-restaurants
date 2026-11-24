@@ -1,7 +1,62 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { TEST_NOW } from "@/test/clock";
 import { renderRoute } from "@/test/render";
+import { itemsService, menuService } from "@/test/services";
 import { sessionCache } from "@/test/session";
+
+// The home loader reads « today » from the clock.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: TEST_NOW });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("home page", () => {
+  it("lists the open services with what is served and what is left", async () => {
+    const cancelled = { ...menuService(), id: itemsService().id, status: "cancelled" as const };
+    const cache = sessionCache(null, [menuService(), itemsService(), cancelled]);
+    const { screen } = await renderRoute("/", cache);
+    const cards = screen.getByRole("article");
+    await expect.element(cards).toHaveLength(2);
+
+    const menu = cards.nth(0);
+    await expect.element(menu.getByRole("heading", { name: "mardi 6 octobre 2026" })).toBeVisible();
+    await expect.element(menu.getByText("Restaurant Pédagogique")).toBeVisible();
+    await expect.element(menu.getByText("Automne")).toBeVisible();
+    await expect
+      .element(menu.getByText("Velouté de potimarron, suprême de volaille, tarte fine"))
+      .toBeVisible();
+    await expect.element(menu.getByText("8 / 30 couverts")).toBeVisible();
+    await expect.element(menu.getByText("Bientôt complet")).toBeVisible();
+
+    const items = cards.nth(1);
+    await expect
+      .element(items.getByRole("heading", { name: "mercredi 7 octobre 2026" }))
+      .toBeVisible();
+    await expect.element(items.getByText("Aristide")).toBeVisible();
+    await expect.element(items.getByRole("listitem")).toHaveLength(3);
+    await expect.element(items.getByText("4,50 €")).toBeVisible();
+    await expect.element(items.getByText("6 / 20")).toBeVisible();
+    await expect.element(items.getByText("Épuisé")).toBeVisible();
+    await expect.element(items.getByText("Retrait entre 12 h et 13 h.")).toBeVisible();
+  });
+
+  it("leads from a service to its page", async () => {
+    const { screen, router } = await renderRoute("/", sessionCache(null, [menuService()]));
+    await screen.getByRole("link", { name: "mardi 6 octobre 2026" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
+  });
+
+  it("says so when no service is open", async () => {
+    const { screen } = await renderRoute("/", sessionCache(null));
+    await expect
+      .element(screen.getByText("Aucun service n'est ouvert pour le moment."))
+      .toBeVisible();
+  });
+});
 
 describe("public pages", () => {
   it.each([
