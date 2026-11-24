@@ -1,9 +1,10 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
+import { ConvexReactClient } from "convex/react";
 import type { ReactNode } from "react";
 import { render } from "vitest-browser-react";
 
-import { getRouter } from "@/router";
+import { createAppRouter } from "@/router";
 import { TestProviders } from "@/test/providers";
 import type { Accent } from "@/test/providers";
 
@@ -12,10 +13,20 @@ import "@/styles/tokens.css";
 import "@/styles/base.css";
 import "@/styles/print.css";
 
+/**
+ * A query cache with no backend behind it: a test fills it with `queryClient.setQueryData(convexQuery(…).queryKey,
+ * data)` before rendering. A query the test did not fill fails, which names what is missing.
+ */
+export function testQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity, retry: false } },
+  });
+}
+
 interface RenderOptions {
   /** Restaurant accent of the container; none: blue. */
   accent?: Accent;
-  /** Defaults to a new client: no cache leaks from a test to the next. */
+  /** Defaults to an empty cache: nothing leaks from a test to the next. */
   queryClient?: QueryClient;
 }
 
@@ -24,7 +35,7 @@ interface RenderOptions {
  * `render` of vitest-browser-react 2: await it before querying the screen.
  */
 export async function renderWithProviders(ui: ReactNode, options: RenderOptions = {}) {
-  const queryClient = options.queryClient ?? new QueryClient();
+  const queryClient = options.queryClient ?? testQueryClient();
   const screen = await render(
     <TestProviders queryClient={queryClient} accent={options.accent}>
       {ui}
@@ -33,10 +44,14 @@ export async function renderWithProviders(ui: ReactNode, options: RenderOptions 
   return { screen, queryClient };
 }
 
-/** Renders the whole app at `url` (path and search) with a memory history: routes and the router's `Wrap`. */
-export async function renderRoute(url: string) {
-  const router = getRouter();
+/**
+ * Renders the whole app at `url` (path and search) with a memory history: routes, loaders and the router's `Wrap`.
+ * The Convex client points nowhere and only connects if a test calls a mutation it did not replace.
+ */
+export async function renderRoute(url: string, queryClient: QueryClient = testQueryClient()) {
+  const convex = new ConvexReactClient("https://backend.invalid");
+  const router = createAppRouter({ convex, queryClient });
   router.update({ ...router.options, history: createMemoryHistory({ initialEntries: [url] }) });
   const screen = await render(<RouterProvider router={router} />);
-  return { router, screen, queryClient: router.options.context.queryClient };
+  return { router, screen, queryClient };
 }

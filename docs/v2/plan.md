@@ -88,7 +88,7 @@ Goal: the v1 app is gone, an empty v2 app talks to Convex.
       (`paris.ts`, date helpers), early-fetch in `index.html` and `vite.config.ts`, `e2e/regression/`,
       `e2e/smoke-production.spec.ts`, msw, zustand if nothing uses it, their env files and scripts. Keep toolchain,
       `src/styles/`, `src/ui/`, `src/intl/` setup.
-- [ ] Convex client and TanStack Query adapter in `main.tsx`
+- [x] Convex client and TanStack Query adapter in `main.tsx`
 - [ ] Route skeleton of design § 9 with placeholder pages; `/staff` guarded by role. The home route is the reference
       for the loading and error convention of `CLAUDE.md` « React »: loader, suspense query, pending and error
       components

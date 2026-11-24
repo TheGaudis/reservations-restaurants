@@ -17,7 +17,11 @@
     "noUncheckedSideEffectImports": true,
     "forceConsistentCasingInFileNames": true,
 
-    "paths": { "@/*": ["./src/*"], "@translations/*": ["./translations/*"] }
+    "paths": {
+      "@/*": ["./src/*"],
+      "@convex/*": ["./convex/*"],
+      "@translations/*": ["./translations/*"]
+    }
   },
   "include": ["src", "e2e", "scripts", ".storybook/**/*", "*.config.ts"]
 }
