@@ -50,7 +50,7 @@ local copy, staff password, search-param panels).
 
 Goal: a small tree before any backend work. All of it remains on `main`.
 
-- [ ] Tag `main` as `v1-react` (local; Quentin pushes it)
+- [x] Tag `main` as `v1-react` (local; Quentin pushes it)
 - [ ] Remove `docs/migration/`; drop `--disable-nested-config` from the lint and format scripts and from `CLAUDE.md`
       if nothing else needs it; fix knip, lint and CI references to the folder
 - [ ] Remove `docs/spec/`
