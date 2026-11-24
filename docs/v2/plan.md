@@ -67,9 +67,9 @@ Goal: a small tree before any backend work. All of it remains on `main`.
 
 Goal: the schema and the rules of design § 2 and § 7 exist and are tested, with no UI.
 
-- [ ] Add Convex; local backend for dev and tests; `convex/` folder; scripts and their documentation in `CLAUDE.md`;
+- [x] Add Convex; local backend for dev and tests; `convex/` folder; scripts and their documentation in `CLAUDE.md`;
       lint, `tsc` and knip cover `convex/`
-- [ ] Schema of design § 2
+- [x] Schema of design § 2
 - [ ] Access helper (`requireUser`, `requireStaff`, `requireAdmin`) and its tests
 - [ ] Seed: the two restaurants with their allowed modes and default prices
 - [ ] Public queries: restaurants, upcoming services, one service with its items and counters; a test proves no
@@ -185,6 +185,10 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-24: `convex` 1.50.0 added with the schema in one commit: an empty `convex/` folder fails `tsc` and knip.
+  Sessions use the account-free local backend (`CONVEX_AGENT_MODE=anonymous`, beta in the CLI). Quentin allowed
+  working through phase 4 without stopping at checkpoints 1 to 3, approved `@edge-runtime/vm` for `convex-test`, and
+  chose Baseline Newly available as the browser target.
 - 2026-11-24: Node comes from `devEngines.runtime` in `package.json` (26.x, locked in `pnpm-lock.yaml`, downloaded by
   `pnpm install`), as in element-admin. `.node-version` and `engines` are gone; Node moved from 22 to 26.
 - 2026-11-24: React rules extended in `CLAUDE.md`; lint now bans memo hooks everywhere, effects outside `use-*.ts`

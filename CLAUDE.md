@@ -39,11 +39,13 @@ readable at the `v1-react` tag, and plan steps name the v1 files worth reading. 
   `devEngines.runtime` in `package.json` declares and `pnpm-lock.yaml` locks; scripts run with it.
 - `pnpm dev`: dev server. `pnpm build` then `pnpm serve`: the site as GitHub Pages serves it from `dist/` (port 4311,
   `404.html` for deep links; `vite preview` does not reproduce that).
-- `pnpm check:fast` before each commit: i18n extraction, format, lint, `tsc`, `node` tests.
+- `pnpm check:fast` before each commit: i18n extraction, format, lint, `tsc` (app, then `convex/`), `node` tests.
 - `pnpm check` before a PR: the same plus every Vitest project and knip.
 - `pnpm test:node`, `pnpm test:browser`, `pnpm test`, `pnpm test:e2e`, `pnpm storybook`.
 - `pnpm i18n:extract` after adding or changing a message.
-- Convex commands and the local backend for tests are added with the first backend change; document them here then.
+- `pnpm dev:backend`: `convex dev` against a local backend, no account needed. It pushes `convex/`, regenerates
+  `convex/_generated/` and writes `VITE_CONVEX_URL` to `.env.local`. In a session, run it once with
+  `CONVEX_AGENT_MODE=anonymous pnpm dev:backend --once` after changing the schema or a function signature.
 
 ## Hard rules
 

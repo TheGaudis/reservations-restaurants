@@ -1,11 +1,14 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["scripts/*.ts"],
+  "convex": { "entry": ["convex/*.ts"] },
   "project": [
     "src/**/*.{ts,tsx}!",
     "!src/mocks/**!",
     "!src/test/**!",
     "e2e/**/*.ts",
+    "convex/**/*.ts",
+    "!convex/_generated/**",
     "scripts/*.ts",
     ".storybook/*.{ts,tsx}"
   ],

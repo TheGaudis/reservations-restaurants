@@ -66,6 +66,11 @@
   },
   "overrides": [
     {
+      // Convex reads the default export of these files.
+      "files": ["convex/schema.ts", "convex/*.config.ts"],
+      "rules": { "import/no-default-export": "off" }
+    },
+    {
       // Configurations d'outils et scripts : Node, `export default` exigé par Vite, Vitest, Playwright et Storybook.
       "files": ["*.config.ts", "scripts/**", ".storybook/**", "**/*.stories.tsx"],
       "env": { "node": true },
@@ -161,6 +166,7 @@
     "translations/**",
     "public/mockServiceWorker.js",
     "src/routeTree.gen.ts",
+    "convex/_generated/**",
     "dist/**",
     "coverage/**",
     "storybook-static/**",
