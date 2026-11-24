@@ -14,8 +14,8 @@ and stays untouched until the switch.
   restaurants): build them so they stay cheap to reverse.
 - `docs/v2/plan.md`: the ordered steps, their checkboxes, the checkpoints where Quentin verifies, and a log. To
   continue the work, follow its « How to use this file ».
-- `docs/spec/`: version 1 behaviour. Reference for wording and existing UX, no longer binding. No parity requirement
-  with version 1.
+- Version 1 (code, `docs/spec/`, `docs/migration/`) is on `main`, tagged `v1-react`: `jj file show -r v1-react <path>`.
+  Reference for wording and existing UX, no longer binding. No parity requirement with version 1.
 - `docs/v2/notes-discussion-florian.md`: raw notes behind the design.
 
 ## Who works here
