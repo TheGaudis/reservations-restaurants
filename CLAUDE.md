@@ -48,6 +48,8 @@ readable at the `v1-react` tag, and plan steps name the v1 files worth reading. 
 - `pnpm dev:backend`: `convex dev` against a local backend, no account needed. It pushes `convex/`, regenerates
   `convex/_generated/` and writes `VITE_CONVEX_URL` to `.env.local`. In a session, run it once with
   `CONVEX_AGENT_MODE=anonymous pnpm dev:backend --once` after changing the schema or a function signature.
+- `pnpm exec convex run seed:restaurants` creates the two restaurants; `seed:demo` adds sample services to an empty
+  development backend.
 
 ## Hard rules
 
@@ -60,7 +62,8 @@ readable at the `v1-react` tag, and plan steps name the v1 files worth reading. 
   `convex/functions.ts` (`publicQuery`, `userQuery`, `staffMutation`, `adminMutation`…), which runs the check of
   `convex/access.ts` before the handler; lint forbids the raw `query` and `mutation`. A hidden button is not a
   protection. Access table: design § 7.
-- A public query returns objects built field by field: never a `bookings` document, never a staff-only field.
+- A public query returns objects built field by field, and declares a `returns` validator so that Convex refuses any
+  other field: never a `bookings` document, never a staff-only field.
 - Capacity and stock: the mutation that writes a booking reads and updates `seatsBooked` or `booked` in the same
   transaction. No counter is computed on the client or updated in a separate mutation.
 - Cancelling sets a status. Bookings and services are not deleted.

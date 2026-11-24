@@ -2,8 +2,9 @@
 // api/schemas.ts validates the script's responses and translates them into these types; the script's
 // field names never appear outside the API boundary.
 
-/** Business day, `YYYY-MM-DD`, compared as a string; "today" is the Paris date (PLAN § 3.7, D-12). */
-export type IsoDate = string;
+import type { IsoDate } from "@/domain/paris";
+
+export type { IsoDate };
 
 /** R1: table service booked by seats; R2: dishes ordered by portions (00 § 1). */
 export type Restaurant = "r1" | "r2";

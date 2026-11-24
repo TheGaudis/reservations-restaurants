@@ -10,6 +10,9 @@
 
 import type * as access from "../access.js";
 import type * as functions from "../functions.js";
+import type * as restaurants from "../restaurants.js";
+import type * as seed from "../seed.js";
+import type * as services from "../services.js";
 
 import type {
   ApiFromModules,
@@ -20,6 +23,9 @@ import type {
 declare const fullApi: ApiFromModules<{
   access: typeof access;
   functions: typeof functions;
+  restaurants: typeof restaurants;
+  seed: typeof seed;
+  services: typeof services;
 }>;
 
 /**

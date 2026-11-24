@@ -72,8 +72,8 @@ Goal: the schema and the rules of design § 2 and § 7 exist and are tested, wit
 - [x] Schema of design § 2
 - [x] Vitest project for `convex-test`, wired into `pnpm check:fast` and CI
 - [x] Access helper (`requireUser`, `requireStaff`, `requireAdmin`), function builders that apply it, and their tests
-- [ ] Seed: the two restaurants with their allowed modes and default prices
-- [ ] Public queries: restaurants, upcoming services, one service with its items and counters; a test proves no
+- [x] Seed: the two restaurants with their allowed modes and default prices
+- [x] Public queries: restaurants, upcoming services, one service with its items and counters; a test proves no
       booking field leaks
 
 **Checkpoint 1.** Quentin reviews the schema as code and the test list.
@@ -185,6 +185,10 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-24: phase 1 done. Seed and public queries share a commit: the seed tests read through the queries.
+  `src/domain/paris.ts` is imported by `convex/` with a relative path and must stay free of imports. Restaurant slugs
+  are `pedagogique` and `aristide`; the seeded descriptions and prices (4,95 €, 6,10 €, 9,90 €) come from v1 test
+  data, to confirm with Florian. `seed:demo` adds sample services for development.
 - 2026-11-24: `convex-test` 0.0.72 and `@edge-runtime/vm` 5.0.0. The Vitest project moved before the access helper,
   which needs it. `convex/functions.ts` wraps `query` and `mutation` by hand with two casts; `customQuery` of
   `convex-helpers` would replace them if Quentin approves that package. Until Convex Auth (phase 3), the helper reads
