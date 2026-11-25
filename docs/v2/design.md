@@ -1,6 +1,6 @@
 # Version 2: design draft
 
-State on 24 November 2026. Working document for replacing Google Apps Script and Google Sheets with a real backend.
+State on 25 November 2026. Working document for replacing Google Apps Script and Google Sheets with a real backend.
 Nothing is coded yet. The points in § 3 wait for Florian's input and can change. Delete this file once v2 ships and
 its content lives in the code and the regular docs.
 
@@ -157,6 +157,10 @@ Each row gives the current choice and what reversing it would cost.
 | 8 | Notifications | Confirmation, edit or cancellation by staff, reminder before the service. New day opened: opt-in. | Adjust the event list; no schema impact. |
 | 9 | Who can create an account | School addresses (MBN, académie). An external comes as a guest. | Open sign-up: abuse protection, approval by an admin. |
 
+| 10 | How people look for a meal | By day: one agenda for both restaurants, the restaurant shown on each card and offered as a filter. No page per restaurant, no calendar on the diner side (§ 9). | By restaurant: the filter becomes two tabs, or each restaurant gets its page back. |
+| 11 | Booking one seat for oneself | One tap, at the price of the account's own tier. The profile says student or staff (`tier` on `users`, asked with the name). | No tier on the profile: the booking always shows the three counters. |
+| 12 | Meal time | Not modelled; staff type it in the note. | Shown on cards and bookings: a field on `services`, with a default per restaurant. |
+
 Also for Florian: reminder the day before or the morning of the service; print layouts for each restaurant.
 
 ## 4. Decisions made
@@ -195,7 +199,9 @@ one-time codes, only gets security fixes).
 
 - Sign-up asks for an address and a password, then emails a link. The account can sign in once the link is opened,
   and the link only works in the browser that asked for it. A forgotten password is reset the same way.
-- Name and class are not part of sign-up: the account fills them in its profile, and booking asks for them first.
+- Name, tier (student or staff) and class are not part of sign-up. Booking asks for the missing ones in place,
+  on the service page, and saves them to the profile; the profile page edits them later.
+- Signing in or up from a service returns to that service, through the emailed link too.
 - Only an address of the school domains can hold an account (§ 3, point 9). The server refuses any other address
   where the emails leave (`email.deliver`), which undoes the sign-up, and again each time a session opens. The form
   checks the domain before sending.
@@ -239,8 +245,9 @@ Details:
   rewritten for the new model wherever that is simpler. The old spec (`docs/spec/`), the parity scenarios and the
   Apps Script-era rules of `CLAUDE.md` (local copy, etag, staff password in memory, `requestId`) stop being binding;
   `CLAUDE.md` needs a rewrite when v2 work starts.
-- The look stays: the v1 visual identity (header with the logo, footer, restaurant colours, day cards, calendars,
-  form layout) carries over to the v2 screens. What changes is the structure. The "mode collègue" (one page with
+- The look stays: the v1 visual identity (the logo, the three-colour bar, restaurant colours, type, day cards,
+  form layout) carries over to the v2 screens. The large header card shows on the home page of a visitor who is
+  not signed in; every other page has a slim bar. The week and month calendar is not used on the diner side. What changes is the structure. The "mode collègue" (one page with
   panels toggled by search params, inherited from the vanilla JS site) goes away: staff and admin features become
   real routes and screens.
 - Data: Convex through its TanStack Query adapter.
@@ -258,25 +265,40 @@ Details:
 
 ## 9. Routes
 
-Public and user pages only book. Staff work in a separate area with its own navigation.
+Decided on 25 November 2026 after an audit of the phase 4 screens on a phone. Diners think by day, not by
+restaurant (§ 3, point 10), and the first screen must show what is open.
 
 ```
-/                              upcoming open services of both restaurants, in date order;
-                               the user's own bookings marked; restaurant as a filter
-/:restaurant                   calendar of one restaurant
-/:restaurant/:date             service page: menu or items, remaining seats
-/:restaurant/:date/book        booking form, also used to edit one's booking
-/me                            my bookings, profile, notification settings
+/                              agenda of open days of both restaurants, soonest first; restaurant as a filter.
+                               Signed in: « Vos réservations » (upcoming) above the agenda
+/:restaurant/:date             the service: menu or items, prices, seats left, cutoff.
+                               `menu` mode: book here, then this page shows the booking with edit and cancel.
+                               Staff also see a link to the staff page of the day
+/:restaurant/:date/book        `items` mode only: the order form, also used to edit the order
+/me                            profile, notification settings, past bookings, sign out
 
-/staff                         dashboard: upcoming services
-/staff/:restaurant/:date       bookings, edit service, print
-/staff/:restaurant/open        open a day
+/staff                         the next service: totals, bookings, add by hand, print; the other days as a strip
+/staff/:restaurant/:date       the same view for any day; edit or cancel the service
+/staff/open                    open a day (the restaurant is a field of the form)
 /staff/users                   (admin) roles
 /staff/restaurants             (admin) texts, default prices
 ```
 
-The booking form is a page, not a dialog: it works with the back button and with links from notifications, and leaves
-room for item options on a phone.
+- Navigation is a slim top bar: the site name leads home, the account on the right, « Équipe » for staff. No tab
+  bar: a diner has two destinations.
+- A card of the agenda and the service page state what one needs to decide: day, restaurant, menu, the price of
+  one's tier (all three for a visitor), seats left, the cutoff as a day and a time, and a visible action. Seats
+  left are written in words (« 8 places restantes ») and stressed only when few remain. Staff screens count the
+  other way, seats booked out of capacity, and say so (« 22 / 30 réservés »).
+- Booking in `menu` mode is one button for one seat at the account's tier. « Ajouter des invités » opens the three
+  counters in place. Without an account the button leads to sign-in and comes back (§ 6).
+- A booking has no page of its own: the service page of a booked day is the confirmation, the view and the target
+  of notifications. It states the seats, the amount to pay on site and until when the booking can change.
+- The order form of `items` mode is a page, not a dialog: it works with the back button and leaves room for item
+  options on a phone.
+- Staff pages are a separate area because they show other people's bookings; public pages are the same for
+  every role except the link to the staff page.
+- Not kept: `/:restaurant` and its calendar. A short text about each restaurant sits below the agenda.
 
 ## 10. Open
 

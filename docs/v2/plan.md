@@ -27,7 +27,8 @@ None of these blocks phases 0 and 1. Each names the phase that needs it.
 - [ ] Convex project created in the EU region, dev deployment access for sessions (phase 3 at the latest; before that,
       sessions use a local backend)
 - [ ] Resend account and sender domain (phase 3, for real emails; tests never send)
-- [ ] Florian's answers on design § 3, at least points 1, 2, 7 before phase 4 and points 3 to 6 before phase 6
+- [ ] Florian's answers on design § 3, at least points 1, 2, 7 before phase 4 and points 3 to 6 before phase 6;
+      points 10 to 12 (by day or by restaurant, tier on the profile, meal time) at checkpoint 4b
 - [x] Baseline target for CSS and web APIs: Baseline Newly available (Quentin, 24 November 2026)
 - [ ] Print layouts wanted for each restaurant (phase 5)
 - [ ] Reminder timing: day before or morning (phase 8)
@@ -128,10 +129,33 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 **Checkpoint 4.** Quentin books, edits and cancels as a user, on a phone. Good moment to show Florian.
 
+## Phase 4b: structure of the diner side
+
+Goal: the screens of phase 4 follow design § 9 as rewritten on 25 November 2026. No new feature. The bookmarks
+`ux/home`, `ux/shell` and `ux/booking` hold earlier variants of the same ideas: read them for layout, do not
+merge them.
+
+- [ ] Shell: slim top bar on every page; the large header card only on the home page of a signed-out visitor
+- [ ] Home: agenda by day with price, seats left in words, cutoff and a visible action on each card; « Vos
+      réservations » above it; a short text per restaurant below; restaurant cards and `/:restaurant` removed with
+      the calendar components nothing else uses
+- [ ] Service page on its own, without the calendar; a day with no service gets a real empty state
+- [ ] `tier` on `users` (student or staff); booking on the service page: one seat at one's tier in one tap, guests
+      on demand, name and tier asked in place when missing; `/:restaurant/:date/book` removed for `menu` mode
+- [ ] The booked state of the service page: seats, amount to pay on site, cutoff, edit, cancel
+- [ ] Sign-in and sign-up return to the service they came from, through the emailed link too; the « Connexion
+      requise » page goes away where a redirect can replace it
+- [ ] `/me`: profile and past bookings; upcoming ones live on the home page
+- [ ] E2E: a first booking from a signed-out visit ends on the booked service page
+
+**Checkpoint 4b.** Quentin books a first seat from a signed-out phone and counts the screens. Then Florian and,
+if possible, two or three students try it.
+
 ## Phase 5: staff area
 
-- [ ] `/staff` dashboard: upcoming services with fill level
-- [ ] Service screen: bookings list, edit the service, change the cutoff
+- [ ] `/staff` opens on the next service, with the other upcoming days as a strip; `/staff/open` takes the
+      restaurant as a field; `/staff/:restaurant` removed; public service pages link staff to the staff page
+- [ ] Service screen: totals per tier, bookings list with observations, edit the service, change the cutoff
 - [ ] Add a booking by hand (free text or an account), edit and cancel any booking, after the cutoff too
 - [ ] Cancel a service with confirmation and count of affected bookings
 - [ ] Print layout for `menu` mode; PDF test (v1: `src/features/print/`, `src/domain/print.ts`, `e2e/print-pdf.spec.ts`)
@@ -187,6 +211,16 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-25: UX review of the phase 4 screens, walked on a 390 × 844 phone. Found: the first bookable service
+  below the fold of the home page; 12 screens for a first booking, the service picked twice because sign-up lands
+  on the account page; no page for a service outside the restaurant calendar; « Mes réservations » buried in the
+  account; price and cutoff absent before the form; the seat counter read as seats left on public pages and seats
+  booked on staff pages. Quentin's picks, written into design § 9: bookings as a block on the home agenda with a
+  slim top bar, booking on the service page, a staff area that opens on the next service plus a link from public
+  pages, no restaurant pages or calendar for diners. Phase 4b carries the rework; phase 5's first steps changed.
+  Three points wait for Florian (design § 3, points 10 to 12). Also seen: `/staff/pedagogique` renders an empty
+  page. Not settled by the sources read: bookings block against own tab, print on Safari for iPad.
 
 - 2026-11-25: Quentin at checkpoint 1: the schema anticipated features far down the plan (import shapes, dishes,
   push), and a schema is easy to change when the need comes. Decision: the schema holds only what phases 1 to 4
