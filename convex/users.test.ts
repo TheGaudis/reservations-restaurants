@@ -25,30 +25,60 @@ describe("users.me", () => {
       email: "user.camille.martin@lycee.example",
       className: "2 MHR",
       role: "user",
+      tier: null,
     });
   });
 });
 
 describe("users.updateProfile", () => {
-  it("writes the trimmed name and class of the caller, and of nobody else", async () => {
+  it("writes the trimmed name, the class and the tier of the caller, and of nobody else", async () => {
     const t = backend();
     const camille = await signedIn(t, "user", "Camille Martin");
     const other = await signedIn(t, "user", "Sacha Petit");
     await camille.as.mutation(api.users.updateProfile, {
       name: "  Camille Dupont ",
       className: " T MHR ",
+      tier: "student",
     });
     expect(await camille.as.query(api.users.me)).toMatchObject({
       name: "Camille Dupont",
       className: "T MHR",
+      tier: "student",
     });
-    expect(await other.as.query(api.users.me)).toMatchObject({ name: "Sacha Petit" });
+    expect(await other.as.query(api.users.me)).toMatchObject({ name: "Sacha Petit", tier: null });
+  });
+
+  it("gives the tier whatever the role: an admin can pay as a student, a user as staff", async () => {
+    const t = backend();
+    const admin = await signedIn(t, "admin");
+    const user = await signedIn(t, "user", "Sacha Petit");
+    await admin.as.mutation(api.users.updateProfile, { name: "A", className: "", tier: "student" });
+    await user.as.mutation(api.users.updateProfile, { name: "B", className: "", tier: "staff" });
+    expect(await admin.as.query(api.users.me)).toMatchObject({ role: "admin", tier: "student" });
+    expect(await user.as.query(api.users.me)).toMatchObject({ role: "user", tier: "staff" });
+  });
+
+  it("refuses a tier that is not one of the two", async () => {
+    const t = backend();
+    const { as } = await signedIn(t, "user");
+    const call = as.mutation(api.users.updateProfile, {
+      name: "Camille",
+      className: "",
+      // @ts-expect-error: the validator of the arguments refuses what the type refuses.
+      tier: "external",
+    });
+    await expect(call).rejects.toThrow(/Validator/u);
+    expect(await as.query(api.users.me)).toMatchObject({ tier: null });
   });
 
   it("removes the class when it is sent empty", async () => {
     const t = backend();
     const { as } = await signedIn(t, "staff");
-    await as.mutation(api.users.updateProfile, { name: "Camille Martin", className: "" });
+    await as.mutation(api.users.updateProfile, {
+      name: "Camille Martin",
+      className: "",
+      tier: "staff",
+    });
     expect(await as.query(api.users.me)).toMatchObject({ className: null });
   });
 
@@ -56,11 +86,11 @@ describe("users.updateProfile", () => {
     ["an empty name", { name: "   ", className: "" }, "name"],
     ["a name over 80 characters", { name: "a".repeat(81), className: "" }, "name"],
     ["a class over 40 characters", { name: "Camille", className: "b".repeat(41) }, "className"],
-  ])("refuses %s", async (_case, args, field) => {
+  ] as const)("refuses %s", async (_case, args, field) => {
     const t = backend();
     const { as } = await signedIn(t, "user");
     const error = await as
-      .mutation(api.users.updateProfile, args)
+      .mutation(api.users.updateProfile, { ...args, tier: "student" })
       .catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(ConvexError);
     expect(error).toMatchObject({ data: { code: "invalidProfile", field } });
@@ -68,7 +98,11 @@ describe("users.updateProfile", () => {
 
   it("refuses an anonymous caller", async () => {
     const t = backend();
-    const call = t.mutation(api.users.updateProfile, { name: "Camille", className: "" });
+    const call = t.mutation(api.users.updateProfile, {
+      name: "Camille",
+      className: "",
+      tier: "student",
+    });
     await expect(call).rejects.toMatchObject({ data: { code: "unauthenticated" } });
   });
 });

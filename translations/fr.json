@@ -420,8 +420,8 @@
     "description": "échec de l'enregistrement du profil"
   },
   "me.profile.incomplete": {
-    "defaultMessage": "Indiquez vos nom et prénom : ils figureront sur vos réservations.",
-    "description": "invitation à compléter le profil d'un compte qui vient d'être créé"
+    "defaultMessage": "Indiquez vos nom et prénom, et si vous êtes élève ou personnel : votre nom figurera sur vos réservations, et votre place sera comptée à votre tarif.",
+    "description": "invitation à compléter le profil d'un compte qui n'a pas encore de nom ou de tarif"
   },
   "me.profile.name.label": {
     "defaultMessage": "Nom et prénom",
@@ -442,6 +442,26 @@
   "me.profile.submit": {
     "defaultMessage": "Enregistrer",
     "description": "bouton du formulaire de profil"
+  },
+  "me.profile.tier.help": {
+    "defaultMessage": "Votre propre place est comptée à ce tarif.",
+    "description": "profil : aide sous le choix élève ou personnel"
+  },
+  "me.profile.tier.label": {
+    "defaultMessage": "Vous êtes",
+    "description": "profil : libellé du choix élève ou personnel, qui donne le prix de sa propre place"
+  },
+  "me.profile.tier.required": {
+    "defaultMessage": "Indiquez si vous êtes élève ou personnel.",
+    "description": "profil : tarif pas encore choisi"
+  },
+  "me.profile.tier.staff": {
+    "defaultMessage": "Personnel",
+    "description": "profil : option du tarif personnel (enseignants et autres personnels du lycée)"
+  },
+  "me.profile.tier.student": {
+    "defaultMessage": "Élève",
+    "description": "profil : option du tarif élève"
   },
   "me.profile.title": {
     "defaultMessage": "Profil",

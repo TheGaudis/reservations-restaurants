@@ -1,7 +1,9 @@
+import { ConvexReactClient } from "convex/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import type { Service } from "@/features/services/services-query";
+import { meQuery } from "@/features/session/me";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderRoute } from "@/test/render";
 import { aristideService, menuService } from "@/test/services";
@@ -433,6 +435,8 @@ describe("account page", () => {
     await expect
       .element(screen.getByRole("textbox", { name: "Classe ou service" }))
       .toHaveValue("2 MHR");
+    await expect.element(screen.getByRole("radio", { name: "Élève" })).toBeChecked();
+    await expect.element(screen.getByRole("radio", { name: "Personnel" })).not.toBeChecked();
     await expect.element(screen.getByText("Connecté avec user@example.test.")).toBeVisible();
     await expect.element(screen.getByRole("button", { name: "Se déconnecter" })).toBeVisible();
   });
@@ -442,6 +446,30 @@ describe("account page", () => {
     await screen.getByRole("textbox", { name: "Nom et prénom" }).clear();
     await screen.getByRole("button", { name: "Enregistrer" }).click();
     await expect.element(screen.getByText("Indiquez vos nom et prénom.")).toBeVisible();
+  });
+
+  it("asks an account without a tier to pick one before saving, and sends it", async () => {
+    const cache = sessionCache("user");
+    cache.setQueryData(meQuery.queryKey, (me) => (me ? { ...me, tier: null } : me));
+    const save = vi.spyOn(ConvexReactClient.prototype, "mutation").mockResolvedValue(null);
+    const { screen } = await renderRoute("/me", cache);
+    const tier = screen.getByRole("radiogroup", { name: "Vous êtes" });
+    await expect.element(tier.getByRole("radio", { name: "Élève" })).not.toBeChecked();
+    await expect.element(tier.getByRole("radio", { name: "Personnel" })).not.toBeChecked();
+    await screen.getByRole("button", { name: "Enregistrer" }).click();
+    await expect
+      .element(screen.getByText("Indiquez si vous êtes élève ou personnel."))
+      .toBeVisible();
+    expect(save).not.toHaveBeenCalled();
+
+    await tier.getByRole("radio", { name: "Personnel" }).click();
+    await screen.getByRole("button", { name: "Enregistrer" }).click();
+    await expect.poll(() => save.mock.calls).toHaveLength(1);
+    expect(save.mock.calls[0]?.[1]).toEqual({
+      name: "Camille Martin",
+      className: "2 MHR",
+      tier: "staff",
+    });
   });
 
   it("sends a visitor to the sign-in page", async () => {

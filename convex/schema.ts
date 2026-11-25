@@ -6,6 +6,12 @@ import { v } from "convex/values";
 /** `user` books for themself; `staff` runs the services of both restaurants; `admin` also assigns roles. */
 export const role = v.union(v.literal("user"), v.literal("staff"), v.literal("admin"));
 
+/**
+ * Which price one's own seat costs. Unrelated to `role`, which gives rights: a teacher is `staff` whatever their
+ * role.
+ */
+export const tier = v.union(v.literal("student"), v.literal("staff"));
+
 /** Price of one seat, in cents, by who sits on it. `external` is a guest from outside the school. */
 export const prices = v.object({ student: v.number(), staff: v.number(), external: v.number() });
 
@@ -23,6 +29,8 @@ export default defineSchema({
     className: v.optional(v.string()),
     /** Every account starts as `user`. */
     role,
+    /** Price of the person's own seat. Absent until they say, in their profile or when they first book. */
+    tier: v.optional(tier),
   }).index("by_email", ["email"]),
 
   // The two restaurants, created by `seed.restaurants`. None is added or removed by the site.

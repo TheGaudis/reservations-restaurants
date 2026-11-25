@@ -80,3 +80,37 @@ describe("SegmentedRadio", () => {
       );
   });
 });
+
+function TierForm() {
+  const form = useAppForm({ defaultValues: { tier: null as "student" | "staff" | null } });
+  return (
+    <Form form={form}>
+      <form.AppField name="tier">
+        {(field) => (
+          <field.SegmentedRadio
+            legend="Vous êtes"
+            options={[
+              { value: "student", label: "Élève" },
+              { value: "staff", label: "Personnel" },
+            ]}
+          />
+        )}
+      </form.AppField>
+      <form.Subscribe selector={(state) => state.values.tier}>
+        {(tier) => <output>{tier ?? "none"}</output>}
+      </form.Subscribe>
+    </Form>
+  );
+}
+
+describe("SegmentedRadio on a field without a value", () => {
+  it("checks no option until one is picked", async () => {
+    const { screen } = await renderWithProviders(<TierForm />);
+    await expect.element(screen.getByRole("radio", { name: "Élève" })).not.toBeChecked();
+    await expect.element(screen.getByRole("radio", { name: "Personnel" })).not.toBeChecked();
+    expect(screen.container.querySelector("output")?.textContent).toBe("none");
+    await userEvent.click(screen.getByRole("radio", { name: "Personnel" }));
+    await expect.element(screen.getByRole("radio", { name: "Personnel" })).toBeChecked();
+    expect(screen.container.querySelector("output")?.textContent).toBe("staff");
+  });
+});

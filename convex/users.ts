@@ -6,7 +6,7 @@ import { internalMutation, type MutationCtx } from "./_generated/server.js";
 import { currentUser } from "./access.ts";
 import { allowedDomains, isAllowedEmail, type DomainError } from "./domains.ts";
 import { publicQuery, userMutation } from "./functions.ts";
-import { role } from "./schema.ts";
+import { role, tier } from "./schema.ts";
 
 const NAME_MAX_LENGTH = 80;
 const CLASS_MAX_LENGTH = 40;
@@ -74,6 +74,7 @@ export const me = publicQuery({
       email: v.string(),
       className: v.union(v.string(), v.null()),
       role,
+      tier: v.union(tier, v.null()),
     }),
     v.null(),
   ),
@@ -86,6 +87,7 @@ export const me = publicQuery({
       email: user.email,
       className: user.className ?? null,
       role: user.role,
+      tier: user.tier ?? null,
     };
   },
 });
@@ -93,9 +95,9 @@ export const me = publicQuery({
 /** Data of the `ConvexError` thrown for a profile the form should not have sent. */
 export type ProfileError = { code: "invalidProfile"; field: "name" | "className" };
 
-/** The caller's name and class, as their bookings will copy them. */
+/** The caller's name, class and tier. Bookings read the name and class from the account when shown. */
 export const updateProfile = userMutation({
-  args: { name: v.string(), className: v.string() },
+  args: { name: v.string(), className: v.string(), tier },
   handler: async (ctx, args) => {
     const name = args.name.trim();
     const className = args.className.trim();
@@ -109,6 +111,7 @@ export const updateProfile = userMutation({
     await ctx.db.patch("users", ctx.user._id, {
       name,
       className: className === "" ? undefined : className,
+      tier: args.tier,
     });
     return null;
   },

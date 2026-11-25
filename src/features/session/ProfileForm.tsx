@@ -1,6 +1,14 @@
 import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
-import type { Me } from "@/features/session/me";
+import type { Me, Tier } from "@/features/session/me";
+import {
+  nameLabel,
+  profileProblems,
+  profileRefusal,
+  tierLegend,
+  tierOptions,
+  type ProfileValues,
+} from "@/features/session/profile-fields";
 import { refusalData } from "@/refusal";
 import { showToast } from "@/ui/feedback/toast";
 import { useAppForm } from "@/ui/form/app-form";
@@ -9,28 +17,10 @@ import { Form } from "@/ui/form/Form";
 
 import styles from "@/features/session/AuthForm.module.css";
 
-const NAME_MAX_LENGTH = 80;
-const CLASS_MAX_LENGTH = 40;
-
-const nameRequired = defineMessage({
-  id: "me.profile.name.required",
-  defaultMessage: "Indiquez vos nom et prénom.",
-  description: "profil : champ nom laissé vide",
-});
-const tooLong = defineMessage<{ max: number }>({
-  id: "me.profile.tooLong",
-  defaultMessage: "{max, number} caractères au plus.",
-  description: "profil : nom ou classe trop long",
-});
 const saved = defineMessage({
   id: "me.profile.saved",
   defaultMessage: "Profil enregistré.",
   description: "confirmation après l'enregistrement du profil",
-});
-const nameRefused = defineMessage<{ max: number }>({
-  id: "me.profile.name.refused",
-  defaultMessage: "Indiquez vos nom et prénom, en {max, number} caractères au plus.",
-  description: "profil refusé par le serveur : nom vide ou trop long",
 });
 const signedOut = defineMessage({
   id: "me.profile.unauthenticated",
@@ -46,46 +36,42 @@ const failed = defineMessage({
 interface ProfileFormProps {
   me: Me;
   /** Saves the profile; rejects when the backend refuses or cannot be reached. */
-  onSubmit: (profile: { name: string; className: string }) => Promise<unknown>;
+  onSubmit: (profile: { name: string; className: string; tier: Tier }) => Promise<unknown>;
 }
 
-/** Name and class of the account, as its bookings copy them. */
+/** Name, class and tier of the account. Its bookings show the name and class; the tier prices its own seat. */
 export function ProfileForm({ me, onSubmit }: ProfileFormProps) {
   const intl = useIntl();
+  const defaultValues: ProfileValues = {
+    name: me.name,
+    className: me.className ?? "",
+    tier: me.tier,
+  };
   const form = useAppForm({
-    defaultValues: { name: me.name, className: me.className ?? "" },
+    defaultValues,
     validators: {
       onDynamic: ({ value }) => {
-        const fields: { name?: string; className?: string } = {};
-        if (value.name.trim() === "") fields.name = intl.formatMessage(nameRequired);
-        else if (value.name.trim().length > NAME_MAX_LENGTH) {
-          fields.name = intl.formatMessage(tooLong, { max: NAME_MAX_LENGTH });
-        }
-        if (value.className.trim().length > CLASS_MAX_LENGTH) {
-          fields.className = intl.formatMessage(tooLong, { max: CLASS_MAX_LENGTH });
-        }
+        const fields = profileProblems(intl, value);
         return Object.keys(fields).length === 0 ? undefined : { fields };
       },
     },
     onSubmit: async ({ value, formApi }) => {
+      // Checked by the validator.
+      if (value.tier === null) return;
       try {
-        await onSubmit({ name: value.name.trim(), className: value.className.trim() });
+        await onSubmit({
+          name: value.name.trim(),
+          className: value.className.trim(),
+          tier: value.tier,
+        });
         showToast(intl.formatMessage(saved));
       } catch (error) {
-        const refusal = refusalData(error);
-        if (refusal?.["code"] === "invalidProfile" && refusal["field"] === "name") {
-          setServerErrors(formApi, {
-            name: intl.formatMessage(nameRefused, { max: NAME_MAX_LENGTH }),
-          });
-        } else if (refusal?.["code"] === "invalidProfile" && refusal["field"] === "className") {
-          setServerErrors(formApi, {
-            className: intl.formatMessage(tooLong, { max: CLASS_MAX_LENGTH }),
-          });
+        const refused = profileRefusal(intl, error);
+        if (refused === null) {
+          const signedOutNow = refusalData(error)?.["code"] === "unauthenticated";
+          setFormError(formApi, intl.formatMessage(signedOutNow ? signedOut : failed));
         } else {
-          setFormError(
-            formApi,
-            intl.formatMessage(refusal?.["code"] === "unauthenticated" ? signedOut : failed),
-          );
+          setServerErrors(formApi, { [refused.field]: refused.message });
         }
       }
     },
@@ -94,13 +80,19 @@ export function ProfileForm({ me, onSubmit }: ProfileFormProps) {
     <Form form={form} className={styles["form"]}>
       <form.AppField name="name">
         {(field) => (
-          <field.TextField
-            autoComplete="name"
-            label={
+          <field.TextField autoComplete="name" label={<FormattedMessage {...nameLabel} />} />
+        )}
+      </form.AppField>
+      <form.AppField name="tier">
+        {(field) => (
+          <field.SegmentedRadio
+            legend={<FormattedMessage {...tierLegend} />}
+            options={tierOptions}
+            description={
               <FormattedMessage
-                id="me.profile.name.label"
-                defaultMessage="Nom et prénom"
-                description="profil : libellé du champ nom"
+                id="me.profile.tier.help"
+                defaultMessage="Votre propre place est comptée à ce tarif."
+                description="profil : aide sous le choix élève ou personnel"
               />
             }
           />

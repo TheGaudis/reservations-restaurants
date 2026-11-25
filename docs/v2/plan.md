@@ -152,8 +152,9 @@ merge them.
 - [ ] `/:restaurant` and its calendar removed, with the calendar components nothing else uses (once the service
       page stands on its own: next step)
 - [ ] Service page on its own, without the calendar; a day with no service gets a real empty state
-- [ ] `tier` on `users` (student or staff); booking on the service page: one seat at one's tier in one tap, guests
-      on demand, name and tier asked in place when missing; `/:restaurant/:date/book` removed for `menu` mode
+- [x] `tier` on `users` (student or staff), chosen on `/me`
+- [ ] Booking on the service page: one seat at one's tier in one tap, guests on demand, name and tier asked in
+      place when missing; `/:restaurant/:date/book` removed for `menu` mode
 - [ ] The booked state of the service page: seats, amount to pay on site, cutoff, edit, cancel
 - [ ] Sign-in and sign-up return to the service they came from, through the emailed link too; the « Connexion
       requise » page goes away where a redirect can replace it

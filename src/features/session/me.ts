@@ -10,6 +10,9 @@ export type Me = NonNullable<FunctionReturnType<typeof api.users.me>>;
 
 export type Role = Me["role"];
 
+/** Which price one's own seat costs; unrelated to the role. */
+export type Tier = NonNullable<Me["tier"]>;
+
 const RANK: Record<Role, number> = { user: 0, staff: 1, admin: 2 };
 
 /** Whether an account with `role` may see what asks for `required`. The server checks again on every call. */

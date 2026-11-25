@@ -21,6 +21,7 @@ test("someone creates an account, confirms it, fills their profile, signs out an
 
   await page.getByRole("textbox", { name: "Nom et prénom" }).fill("Camille Martin");
   await page.getByRole("textbox", { name: "Classe ou service" }).fill("2 MHR");
+  await page.getByRole("radio", { name: "Élève" }).click();
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Profil enregistré.")).toBeVisible();
 
@@ -36,6 +37,7 @@ test("someone creates an account, confirms it, fills their profile, signs out an
   await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
   await page.getByRole("link", { name: "Mon compte" }).click();
   await expect(page.getByRole("textbox", { name: "Nom et prénom" })).toHaveValue("Camille Martin");
+  await expect(page.getByRole("radio", { name: "Élève" })).toBeChecked();
 });
 
 test("the sign-up form refuses an address outside the school domains", async ({ page }) => {

@@ -16,19 +16,20 @@ interface SegmentedRadioOption<T extends string> {
 }
 
 export interface SegmentedRadioProps<T extends string> {
-  /** Name of the group (« Mode de service »). */
+  /** Name of the group (« Tarif »). */
   legend: ReactNode;
-  /** The public R2 form names the group for assistive technologies only. */
+  /** Names the group for assistive technologies only. */
   hideLegend?: boolean | undefined;
-  /** Help under the group (« Sur place uniquement ce jour-là… »). */
+  /** Help under the group. */
   description?: ReactNode;
-  /** One option is allowed: a day with a meal voucher dish offers « Sur place » only. */
+  /** One option is allowed. */
   options: ReadonlyArray<SegmentedRadioOption<T>>;
 }
 
 /**
  * Exclusive choice inside a form, drawn as Material 3 segmented buttons: a radio group, so the
- * arrow keys move the choice and Tab enters and leaves the group at once.
+ * arrow keys move the choice and Tab enters and leaves the group at once. A field at `null` has no
+ * option checked until the person picks one.
  */
 export function SegmentedRadio<T extends string>({
   legend,
@@ -36,7 +37,7 @@ export function SegmentedRadio<T extends string>({
   description,
   options,
 }: SegmentedRadioProps<T>) {
-  const field = useFieldContext<T>();
+  const field = useFieldContext<T | null>();
   const fieldMessages = useFieldMessages(field);
   return (
     <FieldShell field={field} messages={fieldMessages} description={description}>

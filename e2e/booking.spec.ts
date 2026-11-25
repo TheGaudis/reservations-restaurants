@@ -40,6 +40,7 @@ test("an account signs in from a booking page, books, finds its booking, edits i
   await page.getByRole("link", { name: "Compléter mon profil" }).click();
   await page.getByRole("textbox", { name: "Nom et prénom" }).fill("Léa Schmitt");
   await page.getByRole("textbox", { name: "Classe ou service" }).fill("1 CAP");
+  await page.getByRole("radio", { name: "Élève" }).click();
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Profil enregistré.")).toBeVisible();
 

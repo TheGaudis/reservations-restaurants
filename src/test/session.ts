@@ -39,6 +39,7 @@ function account(role: Role): Me {
     email: `${role}@example.test`,
     className: "2 MHR",
     role,
+    tier: "student",
   };
 }
 

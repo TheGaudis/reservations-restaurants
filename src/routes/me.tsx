@@ -76,12 +76,12 @@ function Account({ me }: { me: Me }) {
             description="titre de la partie profil de la page du compte"
           />
         </h2>
-        {me.name === "" ? (
+        {me.name === "" || me.tier === null ? (
           <Note tone="warning">
             <FormattedMessage
               id="me.profile.incomplete"
-              defaultMessage="Indiquez vos nom et prénom : ils figureront sur vos réservations."
-              description="invitation à compléter le profil d'un compte qui vient d'être créé"
+              defaultMessage="Indiquez vos nom et prénom, et si vous êtes élève ou personnel : votre nom figurera sur vos réservations, et votre place sera comptée à votre tarif."
+              description="invitation à compléter le profil d'un compte qui n'a pas encore de nom ou de tarif"
             />
           </Note>
         ) : null}
