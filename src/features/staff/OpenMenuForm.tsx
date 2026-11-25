@@ -47,16 +47,18 @@ const capacityIncrement = defineMessage({
 });
 
 interface OpenMenuFormProps {
-  /** The restaurant that opens: its accent, and the prices the day will copy. */
-  restaurant: Restaurant;
+  /** The restaurants that can open a day, with the prices a day copies. */
+  restaurants: readonly Restaurant[];
+  /** The restaurant chosen first; `null`: none until the staff choose. */
+  initialRestaurant: string | null;
   /** Today in Paris. */
   today: IsoDate;
   /** The instant the page was loaded at: a cutoff before it is already past. */
   now: number;
   /** Day the form offers first. */
   initialDate: IsoDate;
-  /** Whether the restaurant already has a service on a day. */
-  isOpen: (iso: IsoDate) => boolean;
+  /** Whether a restaurant already has a service on a day. */
+  isOpen: (restaurant: string, iso: IsoDate) => boolean;
   /** Opens the day; resolves to the refusal, or to `null` once the day is open. */
   onSubmit: (day: OpenDayInput) => Promise<OpenDayRefusal | null>;
 }
@@ -66,7 +68,8 @@ interface OpenMenuFormProps {
  * The cutoff starts at 10:00 on the day of the service and its day follows the date until the staff choose one.
  */
 export function OpenMenuForm({
-  restaurant,
+  restaurants,
+  initialRestaurant,
   today,
   now,
   initialDate,
@@ -75,6 +78,7 @@ export function OpenMenuForm({
 }: OpenMenuFormProps) {
   const intl = useIntl();
   const defaultValues: OpenDayValues = {
+    restaurant: initialRestaurant,
     date: initialDate,
     menu: "",
     theme: "",
@@ -105,9 +109,29 @@ export function OpenMenuForm({
   const closesAt = useSelector(form.store, (state) =>
     cutoffInstant(state.values.cutoffDate, state.values.cutoffTime),
   );
-  const accent = accentOf(restaurant.slug);
+  const chosen = useSelector(form.store, (state) =>
+    restaurants.find((restaurant) => restaurant.slug === state.values.restaurant),
+  );
+  const accent = chosen === undefined ? undefined : accentOf(chosen.slug);
   return (
     <Form form={form} className={styles["form"]}>
+      <form.AppField name="restaurant">
+        {(field) => (
+          <field.SegmentedRadio
+            legend={
+              <FormattedMessage
+                id="staff.open.restaurant.label"
+                defaultMessage="Restaurant"
+                description="ouvrir un jour : libellé du choix du restaurant"
+              />
+            }
+            options={restaurants.map((restaurant) => ({
+              value: restaurant.slug,
+              label: restaurant.name,
+            }))}
+          />
+        )}
+      </form.AppField>
       <form.AppField
         name="date"
         listeners={{
@@ -121,7 +145,7 @@ export function OpenMenuForm({
         {(field) => (
           <field.DateField
             today={today}
-            isMarked={isOpen}
+            isMarked={(iso) => chosen !== undefined && isOpen(chosen.slug, iso)}
             accent={accent}
             label={
               <FormattedMessage
@@ -271,14 +295,26 @@ export function OpenMenuForm({
               description="ouvrir un jour : titre du rappel des tarifs qui seront copiés"
             />
           </span>
-          <PriceList prices={restaurant.defaultPrices} />
-          <p className={styles["hint"]}>
-            <FormattedMessage
-              id="staff.open.prices.help"
-              defaultMessage="Ce sont les tarifs actuels du restaurant ; le jour les garde ensuite. Un administrateur peut les modifier."
-              description="ouvrir un jour : note sous les tarifs copiés du restaurant"
-            />
-          </p>
+          {chosen === undefined ? (
+            <p className={styles["hint"]}>
+              <FormattedMessage
+                id="staff.open.prices.noRestaurant"
+                defaultMessage="Choisissez le restaurant pour voir ses tarifs."
+                description="ouvrir un jour : à la place des tarifs, tant qu'aucun restaurant n'est choisi"
+              />
+            </p>
+          ) : (
+            <>
+              <PriceList prices={chosen.defaultPrices} />
+              <p className={styles["hint"]}>
+                <FormattedMessage
+                  id="staff.open.prices.help"
+                  defaultMessage="Ce sont les tarifs actuels du restaurant ; le jour les garde ensuite. Un administrateur peut les modifier."
+                  description="ouvrir un jour : note sous les tarifs copiés du restaurant"
+                />
+              </p>
+            </>
+          )}
         </div>
       </div>
       <form.FormAlert />

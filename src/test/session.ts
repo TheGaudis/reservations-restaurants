@@ -2,29 +2,13 @@ import type { QueryClient } from "@tanstack/react-query";
 
 import type { IsoDate } from "@/domain/paris";
 import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-query";
-import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restaurant-query";
+import { restaurantsQuery } from "@/features/restaurants/restaurant-query";
 import { serviceQuery, servicesFromQuery, type Service } from "@/features/services/services-query";
 import { meQuery, type Me, type Role } from "@/features/session/me";
 import { account } from "@/test/accounts";
 import { TODAY } from "@/test/clock";
 import { testQueryClient } from "@/test/render";
-
-const PRICES = { student: 495, staff: 610, external: 990 };
-
-const RESTAURANTS: Restaurant[] = [
-  {
-    slug: "aristide",
-    name: "Aristide",
-    description: "Selon les jours, un menu servi sur place ou des plats à emporter.",
-    defaultPrices: PRICES,
-  },
-  {
-    slug: "pedagogique",
-    name: "Restaurant Pédagogique",
-    description: "Un menu servi à table, réservé par nombre de couverts.",
-    defaultPrices: PRICES,
-  },
-];
+import { RESTAURANTS } from "@/test/restaurants";
 
 /** Fills what the page of a service preloads: `service`, or `null` for a day without one. */
 export function fillService(

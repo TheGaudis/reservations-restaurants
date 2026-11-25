@@ -10,9 +10,14 @@ import { intl } from "@/intl/intl";
 import { TODAY } from "@/test/clock";
 
 const OPEN_DAYS = new Set(["2026-10-05", "2026-10-06", "2026-10-09"]);
-const context = { today: TODAY, isOpen: (iso: string) => OPEN_DAYS.has(iso) };
+const isOpenHere = (iso: string) => OPEN_DAYS.has(iso);
+const context = {
+  today: TODAY,
+  isOpen: (restaurant: string, iso: string) => restaurant === "pedagogique" && isOpenHere(iso),
+};
 
 const VALID: OpenDayValues = {
+  restaurant: "pedagogique",
   date: "2026-10-08",
   menu: "Velouté, suprême de volaille, tarte fine",
   theme: "",
@@ -28,6 +33,7 @@ describe("openDayProblems", () => {
   });
 
   it.each<[string, Partial<OpenDayValues>, keyof OpenDayValues, string]>([
+    ["no restaurant", { restaurant: null }, "restaurant", "Choisissez le restaurant."],
     [
       "a past date",
       { date: "2026-10-02", cutoffDate: "2026-10-02" },
@@ -76,6 +82,7 @@ describe("openDayProblems", () => {
 
   it.each<[string, Partial<OpenDayValues>]>([
     ["today", { date: TODAY, cutoffDate: TODAY }],
+    ["a day open at the other restaurant only", { restaurant: "aristide", date: "2026-10-09" }],
     [
       "a cutoff already past",
       { date: "2026-10-07", cutoffDate: "2026-10-05", cutoffTime: "08:00" },
@@ -89,7 +96,9 @@ describe("openDayProblems", () => {
       { menu: "a".repeat(600), theme: "b".repeat(200), note: ` ${"c".repeat(200)} ` },
     ],
   ])("accepts %s", (_, change) => {
-    const isOpen = () => false;
+    // Only the Restaurant Pédagogique is open, and only on 9 October.
+    const isOpen = (restaurant: string, iso: string) =>
+      restaurant === "pedagogique" && iso === "2026-10-09";
     expect(
       openDayProblems(intl, { ...VALID, ...change }, { today: TODAY, isOpen }),
     ).toBeUndefined();
@@ -123,6 +132,7 @@ describe("openDayInput", () => {
         cutoffTime: "18:30",
       }),
     ).toStrictEqual({
+      restaurant: "pedagogique",
       date: "2026-10-08",
       menu: "Velouté\nTarte fine",
       theme: "Automne",
@@ -133,6 +143,7 @@ describe("openDayInput", () => {
   });
 
   it.each<[string, Partial<OpenDayValues>]>([
+    ["no restaurant", { restaurant: null }],
     ["an empty capacity", { capacity: null }],
     ["an unreadable time", { cutoffTime: "" }],
   ])("has nothing to send with %s", (_, change) => {
@@ -146,6 +157,6 @@ describe("firstFreeDay", () => {
     ["2026-10-07", "2026-10-07"],
     ["2026-10-09", "2026-10-10"],
   ])("from %s is %s", (today, day) => {
-    expect(firstFreeDay(today, context.isOpen)).toBe(day);
+    expect(firstFreeDay(today, isOpenHere)).toBe(day);
   });
 });

@@ -1,36 +1,35 @@
 import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
-import type { Restaurant } from "@/features/restaurants/restaurant-query";
 import type { OpenDayRefusal } from "@/features/staff/open-day-errors";
 import type { OpenDayInput } from "@/features/staff/open-day-rules";
 import { OpenMenuForm } from "@/features/staff/OpenMenuForm";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderWithProviders } from "@/test/render";
-
-const RESTAURANT: Restaurant = {
-  slug: "pedagogique",
-  name: "Restaurant Pédagogique",
-  description: "Un menu servi à table, réservé par nombre de couverts.",
-  defaultPrices: { student: 495, staff: 610, external: 990 },
-};
+import { RESTAURANTS } from "@/test/restaurants";
 
 const OPEN_DAYS = new Set(["2026-10-06"]);
 
 interface Options {
+  initialRestaurant?: string | null;
   initialDate?: string;
   onSubmit?: (day: OpenDayInput) => Promise<OpenDayRefusal | null>;
 }
 
-async function renderForm({ initialDate = "2026-10-08", onSubmit }: Options = {}) {
+async function renderForm({
+  initialRestaurant = "pedagogique",
+  initialDate = "2026-10-08",
+  onSubmit,
+}: Options = {}) {
   const sent: OpenDayInput[] = [];
   const { screen } = await renderWithProviders(
     <OpenMenuForm
-      restaurant={RESTAURANT}
+      restaurants={RESTAURANTS}
+      initialRestaurant={initialRestaurant}
       today={TODAY}
       now={TEST_NOW}
       initialDate={initialDate}
-      isOpen={(iso) => OPEN_DAYS.has(iso)}
+      isOpen={(restaurant, iso) => restaurant === "pedagogique" && OPEN_DAYS.has(iso)}
       onSubmit={
         onSubmit ??
         ((day) => {
@@ -191,6 +190,7 @@ describe("OpenMenuForm", () => {
       .poll(() => sent)
       .toStrictEqual([
         {
+          restaurant: "pedagogique",
           date: "2026-10-08",
           menu: "Velouté de potimarron\nTarte fine",
           theme: "Automne",
@@ -218,6 +218,36 @@ describe("OpenMenuForm", () => {
 
     await choose(date(), "vendredi 9 octobre 2026");
     await expect.element(date()).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("asks for the restaurant when none was chosen, and shows its prices once chosen", async () => {
+    const { screen, sent } = await renderForm({
+      initialRestaurant: null,
+      initialDate: "2026-10-06",
+    });
+    await expect.element(screen.getByText("4,95 €")).not.toBeInTheDocument();
+    await expect
+      .element(screen.getByText("Choisissez le restaurant pour voir ses tarifs."))
+      .toBeVisible();
+    await userEvent.fill(menu(), "Velouté");
+    await userEvent.fill(capacity(), "12");
+    await userEvent.click(submit());
+    await expect.element(screen.getByText("Choisissez le restaurant.")).toBeVisible();
+    expect(sent).toStrictEqual([]);
+
+    // 6 October is open at the Restaurant Pédagogique only.
+    await userEvent.click(page.getByRole("radio", { name: "Restaurant Pédagogique" }));
+    await expect
+      .element(
+        screen.getByText("Ce restaurant a déjà un service ce jour-là. Choisissez un autre jour."),
+      )
+      .toBeVisible();
+    await userEvent.click(page.getByRole("radio", { name: "Aristide" }));
+    await expect.element(screen.getByText("4,95 €")).toBeVisible();
+    await userEvent.click(submit());
+    await expect
+      .poll(() => sent.map((day) => [day.restaurant, day.date]))
+      .toStrictEqual([["aristide", "2026-10-06"]]);
   });
 
   it("shows a refusal about no field above the button", async () => {

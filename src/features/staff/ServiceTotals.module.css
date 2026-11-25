@@ -1,0 +1,66 @@
+.totals {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+/* Four counts side by side, even on a phone: a glance, not a table. */
+.counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+  margin: 0;
+}
+
+.counts > div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  text-align: center;
+  background: var(--tint);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.counts dt {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.counts dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.counts > div[data-stressed] {
+  background: var(--warning-soft);
+}
+
+.counts > div[data-stressed] dd {
+  color: var(--warning);
+}
+
+/* Two by two on a phone, each count beside its label: four columns would cut « Observations ». */
+@media (max-width: 480px) {
+  .counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .counts > div {
+    flex-direction: row-reverse;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    text-align: start;
+  }
+
+  .counts dd {
+    font-size: var(--fs-xl);
+  }
+}

@@ -23,9 +23,16 @@ export function StaffNav({ admin }: { admin: boolean }) {
       </span>
       <Link to="/staff" activeOptions={{ exact: true }} className={styles["link"]}>
         <FormattedMessage
-          id="staff.nav.dashboard"
-          defaultMessage="Tableau de bord"
-          description="lien de la navigation de l'équipe vers le tableau de bord"
+          id="staff.nav.next"
+          defaultMessage="Prochain service"
+          description="lien de la navigation de l'équipe vers son accueil, le prochain service"
+        />
+      </Link>
+      <Link to="/staff/open" className={styles["link"]}>
+        <FormattedMessage
+          id="staff.nav.open"
+          defaultMessage="Ouvrir un jour"
+          description="lien de la navigation de l'équipe vers le formulaire d'ouverture d'un jour"
         />
       </Link>
       {admin ? (

@@ -451,6 +451,10 @@
     "defaultMessage": "Ce service est complet.",
     "description": "page d'un service sans place libre, pour qui n'y a pas réservé"
   },
+  "service.manage": {
+    "defaultMessage": "Gérer",
+    "description": "lien de la page d'un service vers sa page côté équipe, montré à l'équipe seulement"
+  },
   "service.none": {
     "defaultMessage": "Le restaurant n'ouvre pas ce jour-là.",
     "description": "page d'un jour où le restaurant n'a pas de service"
@@ -735,25 +739,33 @@
     "defaultMessage": "{names} · Menu servi sur place ou plats à emporter, selon le jour",
     "description": "sous-titre de la carte de présentation : les noms des restaurants (« Aristide et Restaurant Pédagogique »), puis ce qu'ils servent"
   },
-  "staff.dashboard.cancelled": {
-    "defaultMessage": "Annulé",
-    "description": "tableau de bord de l'équipe : état d'un service annulé"
+  "staff.bookings.cancelled": {
+    "defaultMessage": "{count, plural, one {# réservation annulée} other {# réservations annulées}}",
+    "description": "liste des réservations côté équipe : titre repliable des réservations annulées"
   },
-  "staff.dashboard.empty": {
-    "defaultMessage": "Aucun jour ouvert à venir.",
-    "description": "tableau de bord de l'équipe : restaurant sans service à venir"
+  "staff.bookings.empty": {
+    "defaultMessage": "Aucune réservation pour l'instant.",
+    "description": "liste des réservations côté équipe : aucune réservation active"
   },
-  "staff.dashboard.open": {
-    "defaultMessage": "Ouvrir un jour",
-    "description": "tableau de bord de l'équipe : lien vers le formulaire d'ouverture d'un jour du restaurant"
+  "staff.bookings.externals": {
+    "defaultMessage": "{count, plural, one {# extérieur} other {# extérieurs}}",
+    "description": "liste des réservations côté équipe : couverts au tarif extérieur d'une réservation"
   },
-  "staff.dashboard.title": {
-    "defaultMessage": "Équipe",
-    "description": "titre du tableau de bord de l'équipe"
+  "staff.bookings.removedAccount": {
+    "defaultMessage": "Compte supprimé",
+    "description": "liste des réservations côté équipe : à la place du nom, quand le compte n'existe plus"
   },
-  "staff.nav.dashboard": {
-    "defaultMessage": "Tableau de bord",
-    "description": "lien de la navigation de l'équipe vers le tableau de bord"
+  "staff.bookings.seats": {
+    "defaultMessage": "{seats, plural, one {# couvert} other {# couverts}}",
+    "description": "liste des réservations côté équipe : couverts d'une réservation"
+  },
+  "staff.bookings.staff": {
+    "defaultMessage": "{count, plural, one {# personnel} other {# personnels}}",
+    "description": "liste des réservations côté équipe : couverts au tarif personnel d'une réservation"
+  },
+  "staff.bookings.students": {
+    "defaultMessage": "{count, plural, one {# élève} other {# élèves}}",
+    "description": "liste des réservations côté équipe : couverts au tarif élève d'une réservation"
   },
   "staff.nav.kicker": {
     "defaultMessage": "Équipe",
@@ -763,6 +775,14 @@
     "defaultMessage": "Espace équipe",
     "description": "nom accessible de la navigation de l'espace de l'équipe"
   },
+  "staff.nav.next": {
+    "defaultMessage": "Prochain service",
+    "description": "lien de la navigation de l'équipe vers son accueil, le prochain service"
+  },
+  "staff.nav.open": {
+    "defaultMessage": "Ouvrir un jour",
+    "description": "lien de la navigation de l'équipe vers le formulaire d'ouverture d'un jour"
+  },
   "staff.nav.restaurants": {
     "defaultMessage": "Restaurants",
     "description": "lien de la navigation de l'équipe vers les textes et tarifs des restaurants, pour un administrateur"
@@ -770,6 +790,22 @@
   "staff.nav.users": {
     "defaultMessage": "Comptes",
     "description": "lien de la navigation de l'équipe vers les comptes et leurs rôles, pour un administrateur"
+  },
+  "staff.next.kicker": {
+    "defaultMessage": "Prochain service · {restaurant}",
+    "description": "surtitre de l'accueil de l'équipe, au-dessus de la date du prochain service"
+  },
+  "staff.next.none.open": {
+    "defaultMessage": "Ouvrir un jour",
+    "description": "accueil de l'équipe sans service à venir : lien vers l'ouverture d'un jour"
+  },
+  "staff.next.none.text": {
+    "defaultMessage": "Aucun des deux restaurants n'a de jour ouvert à partir d'aujourd'hui.",
+    "description": "accueil de l'équipe sans service à venir"
+  },
+  "staff.next.none.title": {
+    "defaultMessage": "Aucun service à venir",
+    "description": "titre de l'accueil de l'équipe quand aucun jour n'est ouvert à partir d'aujourd'hui"
   },
   "staff.open.capacity.decrement": {
     "defaultMessage": "Diminuer le nombre de couverts",
@@ -856,7 +892,7 @@
     "description": "ouverture d'un jour refusée : date illisible"
   },
   "staff.open.error.restaurantNotFound": {
-    "defaultMessage": "Ce restaurant n'existe plus. Revenez au tableau de bord.",
+    "defaultMessage": "Ce restaurant n'existe plus. Choisissez-en un autre.",
     "description": "ouverture d'un jour refusée : restaurant inconnu du serveur"
   },
   "staff.open.error.textTooLong": {
@@ -899,9 +935,21 @@
     "defaultMessage": "Ce sont les tarifs actuels du restaurant ; le jour les garde ensuite. Un administrateur peut les modifier.",
     "description": "ouvrir un jour : note sous les tarifs copiés du restaurant"
   },
+  "staff.open.prices.noRestaurant": {
+    "defaultMessage": "Choisissez le restaurant pour voir ses tarifs.",
+    "description": "ouvrir un jour : à la place des tarifs, tant qu'aucun restaurant n'est choisi"
+  },
   "staff.open.prices.title": {
     "defaultMessage": "Tarifs de ce jour",
     "description": "ouvrir un jour : titre du rappel des tarifs qui seront copiés"
+  },
+  "staff.open.restaurant.label": {
+    "defaultMessage": "Restaurant",
+    "description": "ouvrir un jour : libellé du choix du restaurant"
+  },
+  "staff.open.restaurant.required": {
+    "defaultMessage": "Choisissez le restaurant.",
+    "description": "ouvrir un jour : aucun restaurant choisi"
   },
   "staff.open.submit": {
     "defaultMessage": "Ouvrir ce jour",
@@ -943,6 +991,10 @@
     "defaultMessage": "Restaurants",
     "description": "titre de la page où un administrateur modifie les textes et les tarifs des restaurants"
   },
+  "staff.service.bookings": {
+    "defaultMessage": "Réservations",
+    "description": "page d'un service côté équipe : titre de la liste des réservations"
+  },
   "staff.service.cancelled": {
     "defaultMessage": "Ce service est annulé.",
     "description": "fiche d'un service côté équipe : service annulé"
@@ -954,6 +1006,10 @@
   "staff.service.cutoff.value": {
     "defaultMessage": "Le {date} à {time}",
     "description": "fiche d'un service côté équipe : jour et heure de fin des réservations (« Le jeudi 8 octobre 2026 à 10:00 »)"
+  },
+  "staff.service.details": {
+    "defaultMessage": "Le service",
+    "description": "page d'un service côté équipe : titre de ce que le service propose (menu, fin des réservations, tarifs)"
   },
   "staff.service.menu": {
     "defaultMessage": "Menu du jour",
@@ -986,6 +1042,38 @@
   "staff.service.theme": {
     "defaultMessage": "Thème du jour",
     "description": "fiche d'un service côté équipe : surtitre du thème"
+  },
+  "staff.strip.day.cancelled": {
+    "defaultMessage": "Annulé",
+    "description": "état d'un service annulé, sur la bande des prochains services"
+  },
+  "staff.strip.day.label": {
+    "defaultMessage": "{date}, {restaurant} : {status, select, cancelled {annulé} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}",
+    "description": "nom accessible d'un jour de la bande des prochains services (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés »)"
+  },
+  "staff.strip.day.seats": {
+    "defaultMessage": "{booked, number} / {capacity, number}",
+    "description": "couverts réservés sur la capacité, sur un jour de la bande des prochains services"
+  },
+  "staff.strip.label": {
+    "defaultMessage": "Jours à venir",
+    "description": "nom accessible de la bande des prochains services, en haut de l'espace de l'équipe"
+  },
+  "staff.totals.externals": {
+    "defaultMessage": "Extérieurs",
+    "description": "totaux d'un service côté équipe : couverts au tarif extérieur"
+  },
+  "staff.totals.observations": {
+    "defaultMessage": "Observations",
+    "description": "totaux d'un service côté équipe : réservations qui portent une observation (allergie, table…)"
+  },
+  "staff.totals.staff": {
+    "defaultMessage": "Personnel",
+    "description": "totaux d'un service côté équipe : couverts au tarif personnel"
+  },
+  "staff.totals.students": {
+    "defaultMessage": "Élèves",
+    "description": "totaux d'un service côté équipe : couverts au tarif élève"
   },
   "staff.users.title": {
     "defaultMessage": "Comptes",

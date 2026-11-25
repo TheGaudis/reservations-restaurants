@@ -11,6 +11,8 @@ export const CAPACITY_MAX = 500;
 
 /** What the form « Ouvrir un jour » holds for a day in `menu` mode. */
 export interface OpenDayValues {
+  /** Slug of the restaurant that opens; `null` until the staff choose one. */
+  restaurant: string | null;
   date: IsoDate;
   menu: string;
   theme: string;
@@ -26,6 +28,7 @@ export type OpenDayField = keyof OpenDayValues;
 
 /** What `services.openMenu` receives, the restaurant aside. */
 export interface OpenDayInput {
+  restaurant: string;
   date: IsoDate;
   menu: string;
   theme: string;
@@ -34,6 +37,11 @@ export interface OpenDayInput {
   closesAt: number;
 }
 
+const restaurantRequired = defineMessage({
+  id: "staff.open.restaurant.required",
+  defaultMessage: "Choisissez le restaurant.",
+  description: "ouvrir un jour : aucun restaurant choisi",
+});
 export const pastDate = defineMessage({
   id: "staff.open.date.past",
   defaultMessage: "Choisissez la date d'aujourd'hui ou une date ultérieure.",
@@ -84,8 +92,8 @@ const cutoffTooEarly = defineMessage<{ days: number }>({
 interface OpenDayContext {
   /** Today in Paris. */
   today: IsoDate;
-  /** Whether the restaurant already has a service on a day, cancelled ones included. */
-  isOpen: (iso: IsoDate) => boolean;
+  /** Whether a restaurant already has a service on a day, cancelled ones included. */
+  isOpen: (restaurant: string, iso: IsoDate) => boolean;
 }
 
 function capacityMessage(intl: IntlShape, capacity: number | null): string | undefined {
@@ -107,8 +115,11 @@ export function openDayProblems(
   { today, isOpen }: OpenDayContext,
 ): Partial<Record<OpenDayField, string | undefined>> | undefined {
   const fields: Partial<Record<OpenDayField, string | undefined>> = {};
+  if (value.restaurant === null) fields.restaurant = intl.formatMessage(restaurantRequired);
   if (value.date < today) fields.date = intl.formatMessage(pastDate);
-  else if (isOpen(value.date)) fields.date = intl.formatMessage(alreadyOpen);
+  else if (value.restaurant !== null && isOpen(value.restaurant, value.date)) {
+    fields.date = intl.formatMessage(alreadyOpen);
+  }
 
   if (value.menu.trim() === "") fields.menu = intl.formatMessage(menuRequired);
   else fields.menu = lengthMessage(intl, value.menu, MENU_MAX_LENGTH);
@@ -132,8 +143,9 @@ export function openDayProblems(
 /** The day to send, texts trimmed and the cutoff as an instant; `null` while a field cannot be read. */
 export function openDayInput(value: OpenDayValues): OpenDayInput | null {
   const closesAt = cutoffInstant(value.cutoffDate, value.cutoffTime);
-  if (value.capacity === null || closesAt === null) return null;
+  if (value.restaurant === null || value.capacity === null || closesAt === null) return null;
   return {
+    restaurant: value.restaurant,
     date: value.date,
     menu: value.menu.trim(),
     theme: value.theme.trim(),

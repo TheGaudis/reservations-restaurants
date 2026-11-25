@@ -5,6 +5,7 @@ import {
   formatMonthLabel,
   formatParisDayTime,
   formatPeriodLabel,
+  formatShortDate,
   formatWeekLabel,
 } from "@/intl/dates";
 
@@ -23,6 +24,15 @@ describe("formatLongDate", () => {
     ["2026-10-25", "dimanche 25 octobre 2026"],
   ])("%s → %s", (iso, expected) => {
     expect(formatLongDate(iso)).toBe(expected);
+  });
+});
+
+describe("formatShortDate", () => {
+  it.each([
+    ["2026-10-06", "mar. 6 oct."],
+    ["2026-12-31", "jeu. 31 déc."],
+  ])("%s → %s", (iso, expected) => {
+    expect(formatShortDate(iso)).toBe(expected);
   });
 });
 

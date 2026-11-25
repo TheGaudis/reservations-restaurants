@@ -6,6 +6,7 @@ export const formats = {
     month: { month: "long", timeZone: "UTC" },
     year: { year: "numeric", timeZone: "UTC" },
     dayMonth: { day: "numeric", month: "short", timeZone: "UTC" },
+    shortDate: { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" },
     monthYear: { month: "long", year: "numeric", timeZone: "UTC" },
     // Read part by part: the hour and the minute of an instant on Paris clocks.
     parisTime: { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Paris" },

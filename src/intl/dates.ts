@@ -79,6 +79,11 @@ export function formatLongDate(iso: IsoDate): string {
   });
 }
 
+/** « mar. 6 oct. »: a day among others close by, without its year. */
+export function formatShortDate(iso: IsoDate): string {
+  return intl.formatDate(utcTime(iso), { format: "shortDate" });
+}
+
 /**
  * « jeudi 26 novembre à 10 h 00 »: the Paris day and time of `instant` (ms since epoch), for a deadline close
  * enough to do without its year.

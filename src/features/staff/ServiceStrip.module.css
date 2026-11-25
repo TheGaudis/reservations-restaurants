@@ -1,0 +1,71 @@
+/* As wide as the staff navigation above it. The days scroll sideways rather than wrap: the page below stays where
+   it is. */
+.strip {
+  margin-bottom: var(--space-4);
+}
+
+.list {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0 0 var(--space-2);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+}
+
+.list > li {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+/* One day: its date, its restaurant in its colour, the seats booked. */
+.day {
+  display: grid;
+  gap: var(--space-1);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-top: var(--note-bar) solid var(--accent);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--dur) var(--ease);
+}
+
+@media (hover: hover) {
+  .day:hover {
+    background: var(--tint);
+  }
+}
+
+.day[aria-current] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.date {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+.restaurant {
+  font-size: var(--fs-xs);
+  color: var(--accent-ink);
+}
+
+.seats {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.day[data-cancelled] .seats {
+  font-weight: var(--fw-semibold);
+  color: var(--danger);
+}

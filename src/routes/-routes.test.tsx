@@ -307,9 +307,10 @@ describe("pages reserved to an account or a role", () => {
   it.each([
     ["/me", "user", "Mon compte"],
     ["/staff", "user", "Accès réservé"],
-    ["/staff", "staff", "Équipe"],
-
-    ["/staff/aristide/open", "staff", "Ouvrir un jour"],
+    ["/staff", "staff", "Aucun service à venir"],
+    ["/staff/open", "staff", "Ouvrir un jour"],
+    ["/staff/aristide/open", "staff", "Page introuvable"],
+    ["/staff/pedagogique", "staff", "Page introuvable"],
     ["/staff/aristide/2026-02-31", "staff", "Page introuvable"],
     ["/staff/nowhere/open", "staff", "Page introuvable"],
     ["/staff/users", "staff", "Accès réservé"],
@@ -321,7 +322,7 @@ describe("pages reserved to an account or a role", () => {
     await expect.element(screen.getByRole("heading", { level: 1, name: title })).toBeVisible();
   });
 
-  it.each(["/me", "/staff", "/staff/aristide/open", "/staff/users"])(
+  it.each(["/me", "/staff", "/staff/open", "/staff/pedagogique/2026-10-06", "/staff/users"])(
     "sends a visitor on %s to sign in, to come back to it",
     async (url) => {
       const { router } = await renderRoute(url, sessionCache(null));

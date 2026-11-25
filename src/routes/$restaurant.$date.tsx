@@ -13,7 +13,7 @@ import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restau
 import { bookingState } from "@/features/services/service-state";
 import { ServiceDetails } from "@/features/services/ServiceDetails";
 import { serviceQuery, type Service } from "@/features/services/services-query";
-import { meQuery } from "@/features/session/me";
+import { hasRole, meQuery } from "@/features/session/me";
 import { PagePending } from "@/features/shell/PagePending";
 import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
@@ -129,13 +129,34 @@ function NoService({ restaurant, date }: { restaurant: Restaurant; date: IsoDate
   );
 }
 
+/** For staff: the staff page of the same day, with its bookings. */
+function ManageLink({ service }: { service: Service }) {
+  return (
+    <ButtonLink
+      to="/staff/$restaurant/$date"
+      params={{ restaurant: service.restaurant, date: service.date }}
+    >
+      <FormattedMessage
+        id="service.manage"
+        defaultMessage="Gérer"
+        description="lien de la page d'un service vers sa page côté équipe, montré à l'équipe seulement"
+      />
+    </ButtonLink>
+  );
+}
+
 function OneService({ restaurant, service }: { restaurant: Restaurant; service: Service }) {
   const { today, now } = Route.useLoaderData();
   const { data: me } = useSuspenseQuery(meQuery);
   const state = bookingState(service, today, now, me === null ? null : me.role);
   return (
     <Page
-      back={<BackHome />}
+      back={
+        <div className={styles["top"]}>
+          <BackHome />
+          {me !== null && hasRole(me.role, "staff") ? <ManageLink service={service} /> : null}
+        </div>
+      }
       accent={accentOf(restaurant.slug)}
       kicker={<RestaurantName restaurant={restaurant} />}
       title={formatLongDate(service.date)}

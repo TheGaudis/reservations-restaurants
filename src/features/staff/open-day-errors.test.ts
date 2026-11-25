@@ -10,7 +10,7 @@ import { intl } from "@/intl/intl";
 
 // The table of sentences is exhaustive by type: a few codes here, and those whose sentence names a limit.
 it.each([
-  ["restaurantNotFound", "Ce restaurant n'existe plus. Revenez au tableau de bord.", null],
+  ["restaurantNotFound", "Ce restaurant n'existe plus. Choisissez-en un autre.", "restaurant"],
   ["alreadyOpen", "Ce restaurant a déjà un service ce jour-là. Choisissez un autre jour.", "date"],
   ["invalidCapacity", "Indiquez un nombre de couverts entre 1 et 500.", "capacity"],
   [

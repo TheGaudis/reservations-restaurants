@@ -3,9 +3,9 @@ import { ConvexError, v, type Infer } from "convex/values";
 import { parisDate, parisInstant } from "../src/domain/paris.ts";
 import type { Doc } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server.js";
-import { publicQuery, staffMutation } from "./functions.ts";
-import { prices } from "./schema.ts";
-import { seatsBooked } from "./seats.ts";
+import { publicQuery, staffMutation, staffQuery } from "./functions.ts";
+import { guests, prices } from "./schema.ts";
+import { activeBookings, seatsBooked } from "./seats.ts";
 
 // What anyone may read of a service. Of its bookings, only the number of seats they take. The `returns` validator
 // makes Convex refuse a result that carries another field.
@@ -83,23 +83,129 @@ export const list = publicQuery({
   },
 });
 
+/** The restaurant of `slug` and its service on `date`, or `null` when either does not exist. */
+async function serviceOn(
+  ctx: QueryCtx,
+  slug: string,
+  date: string,
+): Promise<{ restaurant: Doc<"restaurants">; service: Doc<"services"> } | null> {
+  const restaurant = await ctx.db
+    .query("restaurants")
+    .withIndex("by_slug", (q) => q.eq("slug", slug))
+    .unique();
+  if (restaurant === null) return null;
+  const service = await ctx.db
+    .query("services")
+    .withIndex("by_restaurant_date", (q) => q.eq("restaurantId", restaurant._id).eq("date", date))
+    .first();
+  return service === null ? null : { restaurant, service };
+}
+
 /** The service of a restaurant on a day, or `null` when the restaurant does not exist or is not open that day. */
 export const get = publicQuery({
   args: { restaurant: v.string(), date: v.string() },
   returns: v.union(publicService, v.null()),
   handler: async (ctx, args) => {
-    const restaurant = await ctx.db
-      .query("restaurants")
-      .withIndex("by_slug", (q) => q.eq("slug", args.restaurant))
-      .unique();
-    if (restaurant === null) return null;
-    const service = await ctx.db
-      .query("services")
-      .withIndex("by_restaurant_date", (q) =>
-        q.eq("restaurantId", restaurant._id).eq("date", args.date),
-      )
-      .first();
-    return service === null ? null : await publicView(ctx, restaurant, service);
+    const found = await serviceOn(ctx, args.restaurant, args.date);
+    return found === null ? null : await publicView(ctx, found.restaurant, found.service);
+  },
+});
+
+// What staff read of a service: everything it was opened with, its bookings with the name and class of each
+// account (read from the account, never copied), and the totals of the active ones.
+
+const staffBooking = v.object({
+  id: v.id("bookings"),
+  status: v.union(v.literal("active"), v.literal("cancelled")),
+  /** `null` when the account was removed since. */
+  name: v.union(v.string(), v.null()),
+  className: v.union(v.string(), v.null()),
+  observation: v.string(),
+  seats: v.number(),
+  guests,
+  total: v.number(),
+});
+
+const staffService = v.object({
+  id: v.id("services"),
+  restaurant: v.string(),
+  date: v.string(),
+  theme: v.string(),
+  note: v.string(),
+  closesAt: v.number(),
+  status: v.union(v.literal("open"), v.literal("cancelled")),
+  detail: v.object({ mode: v.literal("menu"), menu: v.string(), capacity: v.number(), prices }),
+  /** Sums over the active bookings. */
+  totals: v.object({
+    bookings: v.number(),
+    seats: v.number(),
+    guests,
+    /** Active bookings that carry an observation. */
+    observations: v.number(),
+  }),
+  /** Active and cancelled ones, by name. */
+  bookings: v.array(staffBooking),
+});
+
+/**
+ * The service of a restaurant on a day as staff see it, or `null` when the restaurant does not exist or is not
+ * open that day.
+ */
+export const forStaff = staffQuery({
+  args: { restaurant: v.string(), date: v.string() },
+  returns: v.union(staffService, v.null()),
+  handler: async (ctx, args) => {
+    const found = await serviceOn(ctx, args.restaurant, args.date);
+    if (found === null) return null;
+    const { restaurant, service } = found;
+    const all = await ctx.db
+      .query("bookings")
+      .withIndex("by_service", (q) => q.eq("serviceId", service._id))
+      .collect();
+    const bookings = await Promise.all(
+      all.map(async (booking): Promise<Infer<typeof staffBooking>> => {
+        const user = await ctx.db.get("users", booking.userId);
+        return {
+          id: booking._id,
+          status: booking.status,
+          name: user === null ? null : user.name,
+          className: user === null ? null : (user.className ?? null),
+          observation: booking.observation,
+          seats: booking.detail.seats,
+          guests: booking.detail.guests,
+          total: booking.total,
+        };
+      }),
+    );
+    const active = await activeBookings(ctx, service._id);
+    const sum = (count: (booking: Doc<"bookings">) => number) =>
+      active.reduce((total, booking) => total + count(booking), 0);
+    return {
+      id: service._id,
+      restaurant: restaurant.slug,
+      date: service.date,
+      theme: service.theme,
+      note: service.note,
+      closesAt: service.closesAt,
+      status: service.status,
+      detail: {
+        mode: "menu" as const,
+        menu: service.detail.menu,
+        capacity: service.detail.capacity,
+        prices: service.detail.prices,
+      },
+      totals: {
+        bookings: active.length,
+        seats: await seatsBooked(ctx, service._id),
+        guests: {
+          students: sum((booking) => booking.detail.guests.students),
+          staff: sum((booking) => booking.detail.guests.staff),
+          externals: sum((booking) => booking.detail.guests.externals),
+        },
+        observations: active.filter((booking) => booking.observation !== "").length,
+      },
+      bookings: bookings.toSorted((a, b) => (a.name ?? "").localeCompare(b.name ?? "", "fr")),
+    };
   },
 });
 

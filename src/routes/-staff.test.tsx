@@ -1,10 +1,13 @@
+import type { QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { serviceQuery, type Service } from "@/features/services/services-query";
+import type { Service } from "@/features/services/services-query";
+import { staffServiceQuery } from "@/features/staff/staff-service-query";
 import { TEST_NOW } from "@/test/clock";
 import { renderRoute } from "@/test/render";
 import { aristideService, menuService } from "@/test/services";
 import { sessionCache } from "@/test/session";
+import { staffBooking, staffService } from "@/test/staff-services";
 
 // The loaders read « today » and « now » from the clock.
 beforeEach(() => {
@@ -17,103 +20,253 @@ afterEach(() => {
 
 const cancelled = (service: Service): Service => ({ ...service, status: "cancelled" });
 
-/** A cache that also holds what the staff page of `date` preloads. */
-function cacheWithDay(restaurant: string, date: string, service: Service | null) {
-  const cache = sessionCache("staff", service === null ? [] : [service]);
-  cache.setQueryData(serviceQuery(restaurant, date).queryKey, service);
+/** Fills what a staff page of a day preloads for staff: the service with its bookings, or `null`. */
+function withStaffView(
+  cache: QueryClient,
+  restaurant: string,
+  date: string,
+  service: Service | null,
+): QueryClient {
+  cache.setQueryData(
+    staffServiceQuery(restaurant, date).queryKey,
+    service === null ? null : staffService(service),
+  );
+  return cache;
+}
+
+/** Staff signed in, three coming services; the first is cancelled, so the next is the pedagogique of 6 October. */
+function staffWithServices(role: "staff" | "admin" = "staff") {
+  const services = [
+    cancelled(menuService(3, "2026-10-05")),
+    menuService(22, "2026-10-06"),
+    aristideService(),
+  ];
+  const cache = sessionCache(role, services);
+  withStaffView(cache, "pedagogique", "2026-10-06", menuService(22, "2026-10-06"));
   return cache;
 }
 
 describe("staff navigation", () => {
-  it("leads a staff member back to the dashboard, without the pages of an admin", async () => {
-    const { screen, router } = await renderRoute("/staff/pedagogique/open", sessionCache("staff"));
+  it("leads a staff member back to the next service, without the pages of an admin", async () => {
+    const { screen, router } = await renderRoute("/staff/open", staffWithServices());
     const nav = screen.getByRole("navigation", { name: "Espace équipe" });
     await expect.element(nav.getByRole("link", { name: "Comptes" })).not.toBeInTheDocument();
     await expect.element(nav.getByRole("link", { name: "Restaurants" })).not.toBeInTheDocument();
-    await nav.getByRole("link", { name: "Tableau de bord" }).click();
+    await nav.getByRole("link", { name: "Prochain service" }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/staff");
     await expect
-      .element(nav.getByRole("link", { name: "Tableau de bord" }))
+      .element(nav.getByRole("link", { name: "Prochain service" }))
       .toHaveAttribute("aria-current", "page");
   });
 
   it("links an admin to the accounts and to the restaurants", async () => {
-    const { screen, router } = await renderRoute("/staff", sessionCache("admin"));
+    const { screen, router } = await renderRoute("/staff", staffWithServices("admin"));
     const nav = screen.getByRole("navigation", { name: "Espace équipe" });
     await nav.getByRole("link", { name: "Comptes" }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/staff/users");
     await nav.getByRole("link", { name: "Restaurants" }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/staff/restaurants");
   });
+});
 
-  it.each([null, "user"] as const)("is not shown to %s", async (who) => {
-    const { screen } = await renderRoute("/staff", sessionCache(who));
-    await expect.element(screen.getByRole("heading", { level: 1 })).toBeVisible();
+describe("the staff area for someone who is not staff", () => {
+  it("sends a visitor to sign in, and back", async () => {
+    const { router } = await renderRoute("/staff", sessionCache(null, [menuService()]));
+    await expect.poll(() => router.state.location.pathname).toBe("/sign-in");
+    expect(router.state.location.search).toEqual({ redirect: "/staff" });
+  });
+
+  it.each(["/staff", "/staff/pedagogique/2026-10-06"])(
+    "tells a user that %s is reserved, without asking the server for the bookings",
+    async (url) => {
+      const { screen, queryClient } = await renderRoute(url, sessionCache("user", [menuService()]));
+      await expect
+        .element(screen.getByRole("heading", { level: 1, name: "Accès réservé" }))
+        .toBeVisible();
+      await expect
+        .element(screen.getByRole("navigation", { name: "Espace équipe" }))
+        .not.toBeInTheDocument();
+      expect(
+        queryClient.getQueryState(staffServiceQuery("pedagogique", "2026-10-06").queryKey),
+      ).toBeUndefined();
+    },
+  );
+});
+
+describe("staff home", () => {
+  it("opens on the next service that is not cancelled, totals first, then the bookings", async () => {
+    const { screen } = await renderRoute("/staff", staffWithServices());
+    const main = screen.getByRole("main");
     await expect
-      .element(screen.getByRole("navigation", { name: "Espace équipe" }))
-      .not.toBeInTheDocument();
+      .element(main.getByRole("heading", { level: 1, name: "mardi 6 octobre 2026" }))
+      .toBeVisible();
+    await expect.element(main.getByText("Prochain service · Restaurant Pédagogique")).toBeVisible();
+    // Sample bookings: 2 staff, 1 student, 1 student and 2 externals; one cancelled booking of 4.
+    await expect.element(main.getByText("6 / 30 réservés")).toBeVisible();
+    const counts = main.getByRole("definition");
+    await expect.element(counts.nth(0)).toHaveTextContent("2");
+    await expect.element(counts.nth(1)).toHaveTextContent("2");
+    await expect.element(counts.nth(2)).toHaveTextContent("2");
+    await expect.element(counts.nth(3)).toHaveTextContent("2");
+
+    const bookings = main.getByRole("region", { name: "Réservations" });
+    const rows = bookings.getByRole("listitem");
+    await expect.element(rows).toHaveLength(3);
+    for (const [row, texts] of [
+      [0, ["Alex Durand", "2 couverts", "2 personnels"]],
+      [1, ["Émile Roux", "2 MHR", "1 couvert", "Allergie aux noix"]],
+      [
+        2,
+        [
+          "Zoé Petit",
+          "1 CAP",
+          "3 couverts",
+          "1 élève · 2 extérieurs",
+          "Sans gluten pour les deux invités",
+        ],
+      ],
+    ] as const) {
+      for (const text of texts) {
+        await expect.element(rows.nth(row).getByText(text, { exact: true })).toBeVisible();
+      }
+    }
+    await expect.element(bookings.getByText("1 réservation annulée")).toBeVisible();
+    await expect.element(bookings.getByText("Bruno Leroy")).not.toBeVisible();
+  });
+
+  it("shows the coming days as a strip, the shown one marked, each leading to its staff page", async () => {
+    const cache = staffWithServices();
+    withStaffView(cache, "aristide", "2026-10-07", aristideService());
+    const { screen, router } = await renderRoute("/staff", cache);
+    const strip = screen.getByRole("navigation", { name: "Jours à venir" });
+    await expect
+      .element(
+        strip.getByRole("link", { name: "lundi 5 octobre 2026, Restaurant Pédagogique : annulé" }),
+      )
+      .toBeVisible();
+    await expect
+      .element(
+        strip.getByRole("link", {
+          name: "mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés",
+        }),
+      )
+      .toHaveAttribute("aria-current", "page");
+    await strip
+      .getByRole("link", { name: "mercredi 7 octobre 2026, Aristide : 3 / 30 réservés" })
+      .click();
+    await expect.poll(() => router.state.location.pathname).toBe("/staff/aristide/2026-10-07");
+    const main = screen.getByRole("main");
+    await expect
+      .element(main.getByRole("heading", { level: 1, name: "mercredi 7 octobre 2026" }))
+      .toBeVisible();
+    await expect.element(main.getByText("Aristide", { exact: true })).toBeVisible();
+  });
+
+  it("says when no service is coming, and leads to the form that opens a day", async () => {
+    const { screen, router } = await renderRoute(
+      "/staff",
+      sessionCache("staff", [cancelled(aristideService())]),
+    );
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Aucun service à venir" }))
+      .toBeVisible();
+    await screen.getByRole("main").getByRole("link", { name: "Ouvrir un jour" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe("/staff/open");
   });
 });
 
-describe("staff dashboard", () => {
-  it("lists the coming services of each restaurant with their fill level", async () => {
-    const services = [
-      menuService(22, "2026-10-06"),
-      aristideService(),
-      cancelled(menuService(3, "2026-10-08")),
-      menuService(30, "2026-10-09"),
-    ];
-    const { screen } = await renderRoute("/staff", sessionCache("staff", services));
-    const aristide = screen.getByRole("region", { name: "Aristide" });
-    const pedagogique = screen.getByRole("region", { name: "Restaurant Pédagogique" });
-
-    await expect.element(aristide.getByRole("listitem")).toHaveLength(1);
+describe("staff page of a day", () => {
+  it("shows the bookings and what the service was opened with", async () => {
+    const cache = withStaffView(
+      sessionCache("staff", [menuService()]),
+      "pedagogique",
+      "2026-10-06",
+      menuService(),
+    );
+    const { screen } = await renderRoute("/staff/pedagogique/2026-10-06", cache);
+    const main = screen.getByRole("main");
     await expect
-      .element(aristide.getByRole("link", { name: "mercredi 7 octobre 2026" }))
+      .element(main.getByRole("heading", { level: 1, name: "mardi 6 octobre 2026" }))
       .toBeVisible();
-    await expect.element(aristide.getByText("3 / 30 réservés")).toBeVisible();
-
-    const rows = pedagogique.getByRole("listitem");
-    await expect.element(rows).toHaveLength(3);
+    await expect.element(main.getByText("Restaurant Pédagogique", { exact: true })).toBeVisible();
+    await expect.element(main.getByText("Allergie aux noix")).toBeVisible();
+    await expect.element(main.getByText("Automne")).toBeVisible();
     await expect
-      .element(rows.nth(0).getByRole("link", { name: "mardi 6 octobre 2026" }))
+      .element(main.getByText("Velouté de potimarron, suprême de volaille, tarte fine"))
       .toBeVisible();
-    await expect.element(rows.nth(0).getByText("22 / 30 réservés")).toBeVisible();
-    await expect.element(rows.nth(0).getByText("Bientôt complet")).toBeVisible();
-    await expect.element(rows.nth(1).getByText("Annulé")).toBeVisible();
-    await expect.element(rows.nth(1).getByText(/réservé/u)).not.toBeInTheDocument();
-    await expect.element(rows.nth(2).getByText("30 / 30 réservés")).toBeVisible();
-    await expect.element(rows.nth(2).getByText("Complet")).toBeVisible();
+    await expect.element(main.getByText("Le mardi 6 octobre 2026 à 10:00")).toBeVisible();
+    await expect.element(main.getByText("4,95 €")).toBeVisible();
+    await expect
+      .element(main.getByRole("link", { name: "Voir la page publique" }))
+      .toHaveAttribute("href", expect.stringMatching(/\/pedagogique\/2026-10-06$/u));
   });
 
-  it("says so for a restaurant without a coming service", async () => {
-    const { screen } = await renderRoute("/staff", sessionCache("admin", [aristideService()]));
-    const pedagogique = screen.getByRole("region", { name: "Restaurant Pédagogique" });
-    await expect.element(pedagogique.getByText("Aucun jour ouvert à venir.")).toBeVisible();
-    await expect
-      .element(screen.getByRole("region", { name: "Aristide" }).getByRole("listitem"))
-      .toHaveLength(1);
+  it("says that a service has no booking yet", async () => {
+    const cache = sessionCache("staff", [menuService(0)]);
+    cache.setQueryData(
+      staffServiceQuery("pedagogique", "2026-10-06").queryKey,
+      staffService(menuService(0), []),
+    );
+    const { screen } = await renderRoute("/staff/pedagogique/2026-10-06", cache);
+    await expect.element(screen.getByText("Aucune réservation pour l'instant.")).toBeVisible();
+    await expect.element(screen.getByText("0 / 30 réservé")).toBeVisible();
   });
 
-  it("leads from a service to its staff page", async () => {
-    const cache = cacheWithDay("pedagogique", "2026-10-06", menuService());
-    const { screen, router } = await renderRoute("/staff", cache);
-    await screen.getByRole("link", { name: "mardi 6 octobre 2026" }).click();
-    await expect.poll(() => router.state.location.pathname).toBe("/staff/pedagogique/2026-10-06");
+  it("names a booking whose account was removed", async () => {
+    const cache = sessionCache("staff", [menuService(1)]);
+    cache.setQueryData(
+      staffServiceQuery("pedagogique", "2026-10-06").queryKey,
+      staffService(menuService(1), [staffBooking(null, { className: null })]),
+    );
+    const { screen } = await renderRoute("/staff/pedagogique/2026-10-06", cache);
+    await expect.element(screen.getByText("Compte supprimé")).toBeVisible();
+  });
+
+  it("says that a cancelled service is cancelled", async () => {
+    const cache = withStaffView(
+      sessionCache("staff", [cancelled(menuService())]),
+      "pedagogique",
+      "2026-10-06",
+      cancelled(menuService()),
+    );
+    const { screen } = await renderRoute("/staff/pedagogique/2026-10-06", cache);
+    await expect.element(screen.getByText("Ce service est annulé.")).toBeVisible();
+  });
+
+  it("offers to open a coming day that has no service, for its restaurant", async () => {
+    const cache = withStaffView(sessionCache("staff"), "aristide", "2026-10-06", null);
+    const { screen, router } = await renderRoute("/staff/aristide/2026-10-06", cache);
     await expect
-      .element(screen.getByRole("heading", { level: 1, name: "mardi 6 octobre 2026" }))
+      .element(screen.getByText("Ce restaurant n'est pas ouvert ce jour-là."))
       .toBeVisible();
+    await screen.getByRole("main").getByRole("link", { name: "Ouvrir ce jour" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe("/staff/open");
+    expect(router.state.location.search).toEqual({ restaurant: "aristide", date: "2026-10-06" });
+    await expect.element(screen.getByRole("radio", { name: "Aristide" })).toBeChecked();
+    await expect
+      .element(screen.getByRole("button", { name: "Date", exact: true }))
+      .toHaveTextContent("mardi 6 octobre 2026");
   });
 
-  it("leads from each restaurant to the form that opens a day", async () => {
-    const { screen, router } = await renderRoute("/staff", sessionCache("staff"));
-    await screen
-      .getByRole("region", { name: "Restaurant Pédagogique" })
-      .getByRole("link", { name: "Ouvrir un jour" })
-      .click();
-    await expect.poll(() => router.state.location.pathname).toBe("/staff/pedagogique/open");
+  it("does not offer to open a past day", async () => {
+    const cache = withStaffView(sessionCache("staff"), "aristide", "2026-10-02", null);
+    const { screen } = await renderRoute("/staff/aristide/2026-10-02", cache);
     await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Ouvrir un jour" }))
+      .element(screen.getByText("Ce restaurant n'est pas ouvert ce jour-là."))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("main").getByRole("link", { name: "Ouvrir ce jour" }))
+      .not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["an unknown restaurant", "/staff/nowhere/2026-10-06"],
+    ["a segment that is not a day", "/staff/pedagogique/soon"],
+    ["a restaurant without a day", "/staff/pedagogique"],
+  ])("is not found for %s", async (_, url) => {
+    const { screen } = await renderRoute(url, sessionCache("staff"));
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Page introuvable" }))
       .toBeVisible();
   });
 });
@@ -122,7 +275,17 @@ describe("page that opens a day", () => {
   const date = (screen: Awaited<ReturnType<typeof renderRoute>>["screen"]) =>
     screen.getByRole("button", { name: "Date", exact: true });
 
-  it("offers the first day the restaurant has not opened, with its prices", async () => {
+  it("asks for the restaurant when the link names none", async () => {
+    const { screen } = await renderRoute("/staff/open", sessionCache("staff"));
+    await expect.element(screen.getByRole("radio", { name: "Aristide" })).not.toBeChecked();
+    await expect
+      .element(screen.getByRole("radio", { name: "Restaurant Pédagogique" }))
+      .not.toBeChecked();
+    await screen.getByRole("button", { name: "Ouvrir ce jour" }).click();
+    await expect.element(screen.getByText("Choisissez le restaurant.")).toBeVisible();
+  });
+
+  it("offers the first day the restaurant of the link has not opened, with its prices", async () => {
     // Today and tomorrow are taken at the Restaurant Pédagogique; Aristide's day does not count.
     const services = [
       menuService(3, "2026-10-05"),
@@ -130,16 +293,13 @@ describe("page that opens a day", () => {
       aristideService(),
     ];
     const { screen } = await renderRoute(
-      "/staff/pedagogique/open",
+      "/staff/open?restaurant=pedagogique",
       sessionCache("staff", services),
     );
     await expect
-      .element(screen.getByRole("main").getByText("Restaurant Pédagogique"))
-      .toBeVisible();
+      .element(screen.getByRole("radio", { name: "Restaurant Pédagogique" }))
+      .toBeChecked();
     await expect.element(date(screen)).toHaveTextContent("mercredi 7 octobre 2026");
-    await expect
-      .element(screen.getByRole("button", { name: "Jour", exact: true }))
-      .toHaveTextContent("mercredi 7 octobre 2026");
     await expect.element(screen.getByLabelText("Heure")).toHaveValue("10:00");
     for (const price of ["4,95 €", "6,10 €", "9,90 €"]) {
       await expect.element(screen.getByText(price)).toBeVisible();
@@ -147,17 +307,20 @@ describe("page that opens a day", () => {
   });
 
   it.each([
-    ["a day asked by the link", "?date=2026-10-15", "jeudi 15 octobre 2026"],
-    ["today for a damaged link", "?date=soon", "lundi 5 octobre 2026"],
-    ["today for a past day", "?date=2026-10-01", "lundi 5 octobre 2026"],
+    ["a day asked by the link", "?restaurant=aristide&date=2026-10-15", "jeudi 15 octobre 2026"],
+    ["today for a damaged link", "?restaurant=aristide&date=soon", "lundi 5 octobre 2026"],
+    ["today for a past day", "?restaurant=aristide&date=2026-10-01", "lundi 5 octobre 2026"],
   ])("starts on %s", async (_, search, day) => {
-    const { screen } = await renderRoute(`/staff/aristide/open${search}`, sessionCache("staff"));
+    const { screen } = await renderRoute(`/staff/open${search}`, sessionCache("staff"));
     await expect.element(date(screen)).toHaveTextContent(day);
   });
 
   it("refuses a day that is already open before sending anything", async () => {
     const cache = sessionCache("staff", [menuService(3, "2026-10-08")]);
-    const { screen } = await renderRoute("/staff/pedagogique/open?date=2026-10-08", cache);
+    const { screen } = await renderRoute(
+      "/staff/open?restaurant=pedagogique&date=2026-10-08",
+      cache,
+    );
     await screen.getByRole("button", { name: "Ouvrir ce jour" }).click();
     await expect
       .element(
@@ -168,65 +331,29 @@ describe("page that opens a day", () => {
   });
 });
 
-describe("staff page of a day", () => {
-  it("shows what the service was opened with", async () => {
-    const cache = cacheWithDay("pedagogique", "2026-10-06", menuService());
-    const { screen } = await renderRoute("/staff/pedagogique/2026-10-06", cache);
+describe("public page of a service", () => {
+  it("links staff to the staff page of the day", async () => {
+    const { screen, router } = await renderRoute(
+      "/pedagogique/2026-10-06",
+      withStaffView(
+        sessionCache("staff", [menuService()]),
+        "pedagogique",
+        "2026-10-06",
+        menuService(),
+      ),
+    );
+    await screen.getByRole("link", { name: "Gérer" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe("/staff/pedagogique/2026-10-06");
+  });
+
+  it.each([null, "user"] as const)("shows no such link to %s", async (who) => {
+    const { screen } = await renderRoute(
+      "/pedagogique/2026-10-06",
+      sessionCache(who, [menuService()]),
+    );
     await expect
       .element(screen.getByRole("heading", { level: 1, name: "mardi 6 octobre 2026" }))
       .toBeVisible();
-    const main = screen.getByRole("main");
-    await expect.element(main.getByText("Restaurant Pédagogique")).toBeVisible();
-    await expect.element(main.getByText("22 / 30 réservés")).toBeVisible();
-    await expect.element(main.getByText("Automne")).toBeVisible();
-    await expect
-      .element(main.getByText("Velouté de potimarron, suprême de volaille, tarte fine"))
-      .toBeVisible();
-    await expect.element(main.getByText("Le mardi 6 octobre 2026 à 10:00")).toBeVisible();
-    await expect.element(main.getByText("4,95 €")).toBeVisible();
-    await expect
-      .element(main.getByRole("link", { name: "Ouvrir ce jour" }))
-      .not.toBeInTheDocument();
-    await expect
-      .element(main.getByRole("link", { name: "Voir la page publique" }))
-      .toHaveAttribute("href", expect.stringMatching(/\/pedagogique\/2026-10-06$/u));
-  });
-
-  it("says that a cancelled service is cancelled", async () => {
-    const cache = cacheWithDay("pedagogique", "2026-10-06", cancelled(menuService()));
-    const { screen } = await renderRoute("/staff/pedagogique/2026-10-06", cache);
-    await expect.element(screen.getByText("Ce service est annulé.")).toBeVisible();
-  });
-
-  it("offers to open a coming day that has no service", async () => {
-    const cache = cacheWithDay("aristide", "2026-10-06", null);
-    const { screen, router } = await renderRoute("/staff/aristide/2026-10-06", cache);
-    await expect
-      .element(screen.getByText("Ce restaurant n'est pas ouvert ce jour-là."))
-      .toBeVisible();
-    await screen.getByRole("link", { name: "Ouvrir ce jour" }).click();
-    await expect.poll(() => router.state.location.pathname).toBe("/staff/aristide/open");
-    expect(router.state.location.searchStr).toBe("?date=2026-10-06");
-    await expect
-      .element(screen.getByRole("button", { name: "Date", exact: true }))
-      .toHaveTextContent("mardi 6 octobre 2026");
-  });
-
-  it("does not offer to open a past day", async () => {
-    const cache = cacheWithDay("aristide", "2026-10-02", null);
-    const { screen } = await renderRoute("/staff/aristide/2026-10-02", cache);
-    await expect
-      .element(screen.getByText("Ce restaurant n'est pas ouvert ce jour-là."))
-      .toBeVisible();
-    await expect
-      .element(screen.getByRole("link", { name: "Ouvrir ce jour" }))
-      .not.toBeInTheDocument();
-  });
-
-  it("is not found for an unknown restaurant", async () => {
-    const { screen } = await renderRoute("/staff/nowhere/2026-10-06", sessionCache("staff"));
-    await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Page introuvable" }))
-      .toBeVisible();
+    await expect.element(screen.getByRole("link", { name: "Gérer" })).not.toBeInTheDocument();
   });
 });

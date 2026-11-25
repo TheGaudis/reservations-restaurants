@@ -20,7 +20,7 @@ export type OpenDayRefusal = OpenServiceError["code"] | AccessError["code"] | "u
 
 const restaurantNotFound = defineMessage({
   id: "staff.open.error.restaurantNotFound",
-  defaultMessage: "Ce restaurant n'existe plus. Revenez au tableau de bord.",
+  defaultMessage: "Ce restaurant n'existe plus. Choisissez-en un autre.",
   description: "ouverture d'un jour refusée : restaurant inconnu du serveur",
 });
 const invalidDate = defineMessage({
@@ -70,7 +70,7 @@ interface Refusal {
 
 // A code added to the server fails to compile until it has its sentence here.
 const REFUSALS: Record<OpenDayRefusal, Refusal> = {
-  restaurantNotFound: { message: restaurantNotFound, field: null },
+  restaurantNotFound: { message: restaurantNotFound, field: "restaurant" },
   invalidDate: { message: invalidDate, field: "date" },
   pastDate: { message: pastDate, field: "date" },
   alreadyOpen: { message: alreadyOpen, field: "date" },

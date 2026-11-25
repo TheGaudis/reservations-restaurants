@@ -2,11 +2,9 @@ import type { ReactNode } from "react";
 import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
 import { cutoffParts } from "@/domain/cutoff";
-import type { Service } from "@/features/services/services-query";
 import { PriceList } from "@/features/staff/PriceList";
-import { SeatsPill } from "@/features/staff/SeatsPill";
+import type { StaffService } from "@/features/staff/staff-service-query";
 import { formatLongDate } from "@/intl/dates";
-import { Note } from "@/ui/feedback/Alert";
 
 import styles from "@/features/staff/StaffServiceSummary.module.css";
 
@@ -32,25 +30,13 @@ function Block({ label, children }: BlockProps) {
   );
 }
 
-/** What a service was opened with, read-only: its fill level, what is served, when its bookings close, its prices. */
-export function StaffServiceSummary({ service }: { service: Service }) {
+/** What a service was opened with, read-only: what is served, when its bookings close, its prices. */
+export function StaffServiceSummary({ service }: { service: StaffService }) {
   const intl = useIntl();
   const { detail } = service;
   const cutoff = cutoffParts(service.closesAt);
   return (
     <div className={styles["summary"]}>
-      {service.status === "cancelled" ? (
-        <Note tone="warning">
-          <FormattedMessage
-            id="staff.service.cancelled"
-            defaultMessage="Ce service est annulé."
-            description="fiche d'un service côté équipe : service annulé"
-          />
-        </Note>
-      ) : null}
-      <div>
-        <SeatsPill capacity={detail.capacity} seatsBooked={detail.seatsBooked} />
-      </div>
       {service.theme === "" ? null : (
         <Block
           label={

@@ -1,0 +1,93 @@
+.bookings {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-width) solid var(--border);
+}
+
+/* A name on the left, the seats on the right, the observation below across the row. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) dashed var(--border);
+}
+
+.who,
+.seats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.seats {
+  align-items: flex-end;
+  text-align: end;
+}
+
+.name {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.name[data-missing] {
+  font-weight: var(--fw-regular);
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.class,
+.guests {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.count {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Typed by the person for the staff: an allergy must not be missed. */
+.observation {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--fs-md);
+  color: var(--text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  background: var(--warning-soft);
+  border-left: var(--note-bar) solid var(--warning);
+  border-radius: var(--radius-xs);
+}
+
+.empty {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+.cancelled summary {
+  min-height: var(--control-height);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.cancelled .name,
+.cancelled .count {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}

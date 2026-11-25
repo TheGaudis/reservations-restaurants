@@ -1,0 +1,35 @@
+import { api } from "@convex/_generated/api";
+import type { QueryClient } from "@tanstack/react-query";
+import type { FunctionReturnType } from "convex/server";
+
+import type { IsoDate } from "@/domain/paris";
+import { hasRole, meQuery } from "@/features/session/me";
+import { liveQuery } from "@/live-query";
+
+/** A service as staff see it, with its bookings and their totals; `null` when the restaurant does not open that day. */
+export function staffServiceQuery(restaurant: string, date: IsoDate) {
+  return liveQuery(api.services.forStaff, { restaurant, date });
+}
+
+export type StaffService = NonNullable<FunctionReturnType<typeof api.services.forStaff>>;
+
+export type StaffBooking = StaffService["bookings"][number];
+
+/**
+ * Loader step of a staff page: preloads the staff view of a service for a staff account only. Links preload on
+ * intent, so a visitor or a user runs this too: for them it does nothing, and the page's guard says why. A failure is
+ * left to the page, which reads the same query.
+ */
+export async function loadStaffService(
+  queryClient: QueryClient,
+  restaurant: string,
+  date: IsoDate,
+): Promise<void> {
+  const me = await queryClient.ensureQueryData(meQuery);
+  if (me === null || !hasRole(me.role, "staff")) return;
+  try {
+    await queryClient.ensureQueryData(staffServiceQuery(restaurant, date));
+  } catch {
+    // Read again by the page.
+  }
+}

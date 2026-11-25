@@ -143,6 +143,16 @@ choices made without Quentin.
   would show in the screenshots and the action lists. Its staff account has the `staff` role, so the admin pages
   show « Accès réservé ». Its accounts are on the E2E domain: the E2E purge removes them, the next walk signs up
   again (two sign-ups).
+- `/staff` opens on the first service from today that is not cancelled, both restaurants mixed; the strip lists
+  every service from today on, cancelled ones marked, the one shown marked as current, the page of a past day
+  included. « Ouvrir un jour » is a link of the staff navigation, beside « Prochain service » (the old « Tableau de
+  bord »), not a tile of the strip: on a desktop the strip overflowed and hid it.
+- `/staff/open` checks no restaurant unless the link names one (`?restaurant=`); its prices show once one is
+  checked. A refusal `restaurantNotFound` now goes under that field.
+- The staff list of bookings (`services.forStaff`) gives the name and class of each account, not its address:
+  nothing on the screen uses it yet. Bookings come by name; the cancelled ones are folded under « N réservations
+  annulées ». A booking whose account was removed reads « Compte supprimé ».
+- The public page of a service shows staff a « Gérer » button beside « Tous les services », at full touch size.
 
 ## Needed from Quentin
 
@@ -282,9 +292,9 @@ if possible, two or three students try it.
 
 ## Phase 5: staff area
 
-- [ ] UX pass (see « UX pass » below): what the morning screen shows first, adding a booking by hand in the dining room, the two
-      print sheets (test on Safari for iPad)
-- [ ] `/staff` opens on the next service, with the other upcoming days as a strip; `/staff/open` takes the
+- [x] UX pass (see « UX pass » below): what the morning screen shows first, adding a booking by hand in the dining room, the two
+      print sheets (test on Safari for iPad). Its record is « Phase 5, staff area » of the unattended run
+- [x] `/staff` opens on the next service, with the other upcoming days as a strip; `/staff/open` takes the
       restaurant as a field; `/staff/:restaurant` removed; public service pages link staff to the staff page
 - [ ] Service screen: totals per tier, bookings list with observations, edit the service, change the cutoff
 - [ ] Add a booking by hand (free text or an account), edit and cancel any booking, after the cutoff too

@@ -4,25 +4,33 @@ import { createFileRoute } from "@tanstack/react-router";
 import { parisDate } from "@/domain/paris";
 import { restaurantsQuery } from "@/features/restaurants/restaurant-query";
 import { servicesFromQuery } from "@/features/services/services-query";
-import { ColumnsPending } from "@/features/shell/PagePending";
-import { StaffDashboard } from "@/features/staff/StaffDashboard";
+import { PagePending } from "@/features/shell/PagePending";
+import { nextService } from "@/features/staff/next-service";
+import { loadStaffService } from "@/features/staff/staff-service-query";
+import { NoUpcomingService, StaffDayScreen } from "@/features/staff/StaffDayScreen";
 
+// The landing page of the staff area: the next service of either restaurant, the other days as a strip.
 export const Route = createFileRoute("/staff/")({
   loader: async ({ context }) => {
     const today = parisDate(Date.now());
-    await Promise.all([
+    const [, services] = await Promise.all([
       context.queryClient.ensureQueryData(restaurantsQuery),
       context.queryClient.ensureQueryData(servicesFromQuery(today)),
     ]);
+    const next = nextService(services);
+    if (next !== undefined) await loadStaffService(context.queryClient, next.restaurant, next.date);
     return { today };
   },
-  pendingComponent: ColumnsPending,
-  component: StaffDashboardPage,
+  pendingComponent: PagePending,
+  component: StaffHome,
 });
 
-function StaffDashboardPage() {
+function StaffHome() {
   const { today } = Route.useLoaderData();
-  const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: services } = useSuspenseQuery(servicesFromQuery(today));
-  return <StaffDashboard restaurants={restaurants} services={services} />;
+  const next = nextService(services);
+  if (next === undefined) return <NoUpcomingService />;
+  return (
+    <StaffDayScreen today={today} restaurant={next.restaurant} date={next.date} context="next" />
+  );
 }
