@@ -15,8 +15,19 @@ Starting a session with no context:
    design goes into `design.md` too.
 6. Add a line to the log when something would surprise the next session: a deviation, a blocker, a version pinned
    for a reason.
-7. The schema grows with the phases. The step that first uses a table, a field or an index adds it; nothing is
+7. A phase that adds screens starts with a UX pass (below).
+8. The schema grows with the phases. The step that first uses a table, a field or an index adds it; nothing is
    declared for a later phase.
+
+### UX pass
+
+Short, before the first screen of a phase is built:
+
+1. List the tasks the phase adds: who, how often, on which device, what they must see to decide.
+2. Walk the app as it is with those tasks in mind, on a phone first (`scripts/ux-walk.ts` once phase 4b has
+   added it), and note where the new screens attach.
+3. Look up only the questions that stay open; say which ones no source settles.
+4. Put the choices to Quentin in one batch, write his picks into `design.md`, adjust the steps of the phase.
 
 `pnpm check:fast` passes before every commit, `pnpm check` before every checkpoint.
 
@@ -146,13 +157,18 @@ merge them.
 - [ ] Sign-in and sign-up return to the service they came from, through the emailed link too; the « Connexion
       requise » page goes away where a redirect can replace it
 - [ ] `/me`: profile and past bookings; upcoming ones live on the home page
-- [ ] E2E: a first booking from a signed-out visit ends on the booked service page
+- [ ] E2E: a first booking from a signed-out visit ends on the booked service page in at most six screens; on a
+      390 × 844 screen the first bookable service of the home page is visible without scrolling
+- [ ] `scripts/ux-walk.ts`: walks every screen as a visitor, a user and staff against the local backend and saves
+      a screenshot and the list of actions of each, at phone and desktop width
 
 **Checkpoint 4b.** Quentin books a first seat from a signed-out phone and counts the screens. Then Florian and,
 if possible, two or three students try it.
 
 ## Phase 5: staff area
 
+- [ ] UX pass (see « UX pass » below): what the morning screen shows first, adding a booking by hand in the dining room, the two
+      print sheets (test on Safari for iPad)
 - [ ] `/staff` opens on the next service, with the other upcoming days as a strip; `/staff/open` takes the
       restaurant as a field; `/staff/:restaurant` removed; public service pages link staff to the staff page
 - [ ] Service screen: totals per tier, bookings list with observations, edit the service, change the cutoff
@@ -164,6 +180,8 @@ if possible, two or three students try it.
 
 ## Phase 6: `items` mode
 
+- [ ] UX pass (see « UX pass » below): a takeaway day in the agenda beside menu days, the order form with options on a phone, what
+      replaces one-tap booking
 - [ ] Staff: open a day in `items` mode; manage items (name, price, stock, order) and their option groups
 - [ ] Service page for items with remaining stock (v1: `src/features/r2/`, `src/domain/dishes.ts`)
 - [ ] Booking mutation for lines and selections: stock per item in the same transaction, unit price copied; tests
@@ -181,6 +199,8 @@ if possible, two or three students try it.
 
 ## Phase 8: notifications
 
+- [ ] UX pass (see « UX pass » below): when to ask for the permission, explaining installation on an iPhone, what each message says
+      and where it lands, where the settings live
 - [ ] Emails: booking confirmed, booking changed or cancelled by staff, service cancelled
 - [ ] Reminder before the service (scheduled function)
 - [ ] New day opened, opt-in in `/me`
@@ -191,6 +211,7 @@ if possible, two or three students try it.
 
 ## Phase 9: import
 
+- [ ] UX pass (see « UX pass » below): how bookings without a price or a breakdown read in the past bookings
 - [ ] Import script from a Sheets export into the dev deployment, following design § 5; rerunnable; dry-run mode
       that reports counts and rows it could not place
 - [ ] Screens accept imported shapes (no breakdown, no price, voucher, legacy dine-in/takeaway)
@@ -202,6 +223,8 @@ if possible, two or three students try it.
 
 - [ ] Retention rule implemented once decided; account deletion
 - [ ] Accessibility pass (axe) and a pass on a small phone
+- [ ] A staff-only view of how the site is used, from the data alone (no analytics): bookings typed by staff,
+      cancellations, how long before the cutoff people book, accounts that never booked
 - [ ] README rewritten for v2; this folder trimmed to what is still true
 - [ ] CI deploys the Convex backend and the site together from `main`
 - [ ] Switch procedure and rollback written; rehearsal on a copy
