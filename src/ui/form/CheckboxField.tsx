@@ -3,7 +3,7 @@ import { Field } from "@base-ui/react/field";
 import { useId } from "react";
 import type { ReactNode } from "react";
 
-import { FieldShell, useFieldMessages } from "@/ui/form/FieldShell";
+import { FieldShell, leaveField, useFieldMessages } from "@/ui/form/FieldShell";
 import { useFieldContext } from "@/ui/form/form-context";
 import { CheckIcon } from "@/ui/icons";
 
@@ -45,7 +45,9 @@ export function CheckboxField({
           onCheckedChange={(checked) => {
             field.handleChange(checked);
           }}
-          onBlur={field.handleBlur}
+          onBlur={() => {
+            leaveField(field);
+          }}
           aria-labelledby={ariaLabel === undefined ? undefined : nameId}
           aria-describedby={fieldMessages.describedBy}
           className={styles["box"]}

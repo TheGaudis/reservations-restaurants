@@ -1,7 +1,7 @@
 import { Field } from "@base-ui/react/field";
 import type { ReactNode } from "react";
 
-import { FieldShell, useFieldMessages } from "@/ui/form/FieldShell";
+import { FieldShell, leaveField, useFieldMessages } from "@/ui/form/FieldShell";
 import { useFieldContext } from "@/ui/form/form-context";
 
 import styles from "@/ui/form/Field.module.css";
@@ -58,7 +58,9 @@ export function TextField({
         onValueChange={(value) => {
           field.handleChange(value);
         }}
-        onBlur={field.handleBlur}
+        onBlur={() => {
+          leaveField(field);
+        }}
         aria-describedby={messages.describedBy}
       />
     </FieldShell>

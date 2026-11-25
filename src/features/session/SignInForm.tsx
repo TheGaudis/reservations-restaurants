@@ -42,6 +42,7 @@ export function SignInForm({ redirect, onSubmit }: SignInFormProps) {
             autoComplete="username"
             inputMode="email"
             spellCheck={false}
+            enterKeyHint="next"
             label={
               <FormattedMessage
                 id="session.form.email.label"
@@ -56,6 +57,7 @@ export function SignInForm({ redirect, onSubmit }: SignInFormProps) {
         {(field) => (
           <field.PasswordField
             autoComplete="current-password"
+            enterKeyHint="go"
             label={
               <FormattedMessage
                 id="session.form.password.label"

@@ -76,7 +76,7 @@ Phase 4b, what is left:
       `.convex` folder, without bringing back a localhost default on a deployed backend
 - [ ] The two E2E checks and `scripts/ux-walk.ts` (the last two boxes of phase 4b below)
 - [x] Stories for `AgendaCard`, `UpcomingBookings`, `MenuBooking` (one rendered state each)
-- [ ] Phase 3 leftover: `autocomplete`, `inputmode`, `enterkeyhint` on the field components, errors on blur
+- [x] Phase 3 leftover: `autocomplete`, `inputmode`, `enterkeyhint` on the field components, errors on blur
 
 Phase 5, staff area. The UX pass is done here, from the research of 25 November, so no question is needed:
 
@@ -123,6 +123,14 @@ choices made without Quentin.
 
 - Sign-up without a page to come back to still lands on `/me`; a password reset without one on the home page.
 - « Se déconnecter » on `/me` leads to the home page, not to the sign-in page the guard would send to.
+- `/me` keeps its « Mes réservations » section first: one line and a « Voir mes réservations à venir » button
+  to the home page, then « Passées et annulées ». Cancelled bookings of days to come count as history there.
+- Errors on blur come from TanStack Form's state, not `:user-invalid`: the validator already owns validity, and
+  the CSS pseudo-class would need native constraints the kit refuses. A press on a submit button keeps the focus
+  in the field, so an error appearing on blur cannot push the button from under the pointer.
+- `enterkeyhint`: « next » on an address followed by a password (Enter there lands on the empty password), « go »
+  on sign-in and sign-up, « send » on a password reset request and on the remark of a booking, « done » elsewhere.
+  The class field keeps the browser's own suggestions; staff free texts get `autocomplete="off"`.
 
 ## Needed from Quentin
 
@@ -209,7 +217,7 @@ Goal: the v1 app is gone, an empty v2 app talks to Convex.
 - [x] Convex Auth 2: password, address confirmed by an emailed link before the first sign-in; school domains only
       (design § 6); domain list in the `ALLOWED_EMAIL_DOMAINS` variable of the deployment
 - [x] Email sending through Resend, replaced by a recorder in tests and local dev
-- [ ] Field components in `src/ui/form/` take `autocomplete`, `inputmode` and `enterkeyhint`; errors show on blur
+- [x] Field components in `src/ui/form/` take `autocomplete`, `inputmode` and `enterkeyhint`; errors show on blur
       (`:user-invalid`), submit focuses the first invalid field; no `type="number"` for a code; paste never blocked
 - [x] Sign-up, sign-in, sign-out, password reset screens
 - [x] `/me`: profile (name, class)
@@ -329,6 +337,13 @@ if possible, two or three students try it.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-25, night: errors show on blur. Trap 1: a blur that shows an error moves the submit button between the
+  press and the release, and the click is lost; `SubmitButton` keeps the focus in the field on a press. Trap 2:
+  TanStack Form clears the refusals of the backend on any validation that finds nothing, a blur included, so after
+  a submit a blur only marks the field (`leaveField`). Seen once, not fixed: `e2e/account.spec.ts` reads the last
+  card of the agenda while `staff.spec.ts` opens a random far-future day in parallel, and the card it clicks can
+  be that new one.
 
 - 2026-11-25, night: every story renders inside a router of one route (`src/test/story-router.tsx`, wired in
   `.storybook/preview.tsx`), so a component with a `<Link>` gets a story; its links lead nowhere. The Convex client

@@ -1,8 +1,8 @@
 import { Field } from "@base-ui/react/field";
 import { useId } from "react";
-import type { ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 
-import { FieldShell, useFieldMessages } from "@/ui/form/FieldShell";
+import { FieldShell, leaveField, useFieldMessages } from "@/ui/form/FieldShell";
 import { useFieldContext } from "@/ui/form/form-context";
 
 import styles from "@/ui/form/Field.module.css";
@@ -20,6 +20,8 @@ export interface PriceFieldProps {
   suggestions?: readonly string[] | undefined;
   /** The price of a dish paid by a meal voucher is cleared and disabled. */
   disabled?: boolean | undefined;
+  /** Key of the virtual keyboard that sends the form. */
+  enterKeyHint?: InputHTMLAttributes<HTMLInputElement>["enterKeyHint"] | undefined;
 }
 
 /**
@@ -34,6 +36,7 @@ export function PriceField({
   placeholder,
   suggestions = NO_SUGGESTIONS,
   disabled = false,
+  enterKeyHint,
 }: PriceFieldProps) {
   const field = useFieldContext<string>();
   const fieldMessages = useFieldMessages(field);
@@ -51,6 +54,7 @@ export function PriceField({
         type="text"
         inputMode="decimal"
         autoComplete="off"
+        enterKeyHint={enterKeyHint}
         placeholder={placeholder}
         list={hasSuggestions ? listId : undefined}
         className={styles["control"]}
@@ -58,7 +62,9 @@ export function PriceField({
         onValueChange={(value) => {
           field.handleChange(value);
         }}
-        onBlur={field.handleBlur}
+        onBlur={() => {
+          leaveField(field);
+        }}
         aria-describedby={fieldMessages.describedBy}
       />
       {hasSuggestions ? (

@@ -23,10 +23,12 @@ import { TextField } from "@/ui/form/TextField";
  *   </Form>
  *
  * Rules: one `onDynamic` validator for the whole form, returning `{ fields: { name: "message" } }`,
- * so a submit shows every error at once, cross-field rules included. Nothing is checked before the
- * first submit; after it, each change checks again and a message stays until the value is valid. A
- * submit with errors still runs the validators (`canSubmitWhenInvalid`), so the untouched fields
- * get their message too. `onSubmit` awaits the mutation inside `try/catch` (`handleSubmit`
+ * so a submit shows every error at once, cross-field rules included. The validator runs on every
+ * change, blur and submit, but a field shows its message only once it has lost the focus or the
+ * form was submitted (`useFieldMessages`): nothing turns red while a first value is being typed,
+ * and a message goes away as soon as the value is valid. A submit with errors still runs the
+ * validators (`canSubmitWhenInvalid`), so the untouched fields get their message too, and the
+ * first invalid field gets the focus (`Form`). `onSubmit` awaits the mutation inside `try/catch` (`handleSubmit`
  * rethrows) and reports a refusal of the backend under its field with `setServerErrors`
  * (`ui/form/errors.ts`), cleared by the next valid change. Until the user changes a field, the form
  * follows new `defaultValues` (data pushed by the backend); after that it keeps what was typed. A
@@ -48,7 +50,12 @@ const { useAppForm: useBaseAppForm, withFieldGroup } = createFormHook({
   formComponents: { SubmitButton, FormAlert },
 });
 
-const validationLogic = revalidateLogic({ mode: "submit", modeAfterSubmission: "change" });
+// `revalidateLogic` watches one event besides submit: one logic per event, so that both run the validator. After a
+// submit, a blur checks nothing: it would clear the refusal of the backend as soon as the focus moves to its field.
+const onChange = revalidateLogic({ mode: "change", modeAfterSubmission: "change" });
+const onBlur = revalidateLogic({ mode: "blur", modeAfterSubmission: "change" });
+const validationLogic: typeof onChange = (props) =>
+  props.event.type === "blur" ? onBlur(props) : onChange(props);
 
 /** `useForm` of TanStack Form with the app's fields and validation behaviour (see above). */
 export const useAppForm: typeof useBaseAppForm = (options) =>

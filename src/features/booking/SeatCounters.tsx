@@ -1,3 +1,4 @@
+import type { AnyFormApi } from "@tanstack/react-form";
 import type { ReactNode } from "react";
 import { defineMessage } from "react-intl";
 
@@ -8,7 +9,7 @@ import { formatCents, liveTotalText } from "@/intl/amounts";
 import { intl } from "@/intl/intl";
 import { withFieldGroup } from "@/ui/form/app-form";
 import { errorText } from "@/ui/form/errors";
-import { ErrorMark } from "@/ui/form/FieldShell";
+import { ErrorMark, useSubmitted } from "@/ui/form/FieldShell";
 
 import styles from "@/features/booking/SeatCounters.module.css";
 
@@ -65,6 +66,24 @@ function liveTotal(values: SeatValues, base: Guests, prices: MenuPrices): string
   return liveTotalText(seatCount(guests), menuTotal(guests, prices));
 }
 
+/** The message of the three counters, under their row. It waits for the submit: the − and + buttons never take the focus. */
+interface CountersErrorProps {
+  form: Pick<AnyFormApi, "store">;
+  errors: readonly unknown[];
+  errorId: string;
+}
+
+function CountersError({ form, errors, errorId }: CountersErrorProps) {
+  const submitted = useSubmitted(form);
+  const message = errorText(errors);
+  return !submitted || message === "" ? null : (
+    <p className={styles["error"]}>
+      <ErrorMark />
+      <span id={errorId}>{message}</span>
+    </p>
+  );
+}
+
 /**
  * Students, staff and externals under their legend, each with its price and −/+ buttons, one message under the row
  * for the three counters, then the live total. Bound to the fields `students`, `staff` and `externals` of the
@@ -99,15 +118,9 @@ export const SeatCounters = withFieldGroup({
           })}
         </div>
         <group.Field name="students">
-          {(field) => {
-            const message = errorText(field.state.meta.errors);
-            return message === "" ? null : (
-              <p className={styles["error"]}>
-                <ErrorMark />
-                <span id={errorId}>{message}</span>
-              </p>
-            );
-          }}
+          {(field) => (
+            <CountersError form={group.form} errors={field.state.meta.errors} errorId={errorId} />
+          )}
         </group.Field>
       </fieldset>
       <group.Subscribe selector={(state) => liveTotal(state.values, base, prices)}>

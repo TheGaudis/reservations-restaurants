@@ -1,9 +1,9 @@
 import { Field } from "@base-ui/react/field";
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
-import type { ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 import { defineMessage, useIntl } from "react-intl";
 
-import { FieldShell, useFieldMessages } from "@/ui/form/FieldShell";
+import { FieldShell, leaveField, useFieldMessages } from "@/ui/form/FieldShell";
 import { useFieldContext } from "@/ui/form/form-context";
 
 import styles from "@/ui/form/Field.module.css";
@@ -58,6 +58,8 @@ export interface NumberFieldProps {
    * own.
    */
   errorShownBy?: string | undefined;
+  /** Key of the virtual keyboard that sends the form (« Valider », « Envoyer »). */
+  enterKeyHint?: InputHTMLAttributes<HTMLInputElement>["enterKeyHint"] | undefined;
 }
 
 /**
@@ -76,11 +78,12 @@ export function NumberField({
   max,
   disabled = false,
   errorShownBy,
+  enterKeyHint,
 }: NumberFieldProps) {
   const intl = useIntl();
   const field = useFieldContext<number | null>();
-  const fieldMessages = useFieldMessages(field);
   const shownHere = errorShownBy === undefined;
+  const fieldMessages = useFieldMessages(field, shownHere);
   const describedBy =
     fieldMessages.invalid && !shownHere ? errorShownBy : fieldMessages.describedBy;
   return (
@@ -116,9 +119,12 @@ export function NumberField({
           <BaseNumberField.Input
             className={`${styles["control"]} ${numberStyles["input"]}`}
             placeholder={PLACEHOLDER}
+            enterKeyHint={enterKeyHint}
             aria-roledescription={intl.formatMessage(roleDescriptionMessage)}
             aria-describedby={describedBy}
-            onBlur={field.handleBlur}
+            onBlur={() => {
+              leaveField(field);
+            }}
           />
           <BaseNumberField.Increment className={numberStyles["step"]} aria-label={incrementLabel}>
             <span aria-hidden="true">{PLUS}</span>

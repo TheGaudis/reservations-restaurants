@@ -55,16 +55,56 @@ function IdentityForm({ onSubmit }: { onSubmit: (value: Identity) => void }) {
 
 // The rules of a form, server refusals and `defaultValues`: `app-form.test.tsx`.
 describe("TextField", () => {
-  it("ties the label and the help to the input, without native constraints, and shows nothing before the first submit", async () => {
+  it("ties the label and the help to the input, without native constraints, and shows nothing while a first value is typed", async () => {
     const { screen } = await renderWithProviders(<IdentityForm onSubmit={vi.fn()} />);
     const contact = screen.getByRole("textbox", { name: "Adresse email" });
     await expect.element(contact).toHaveAccessibleDescription("Pour vous envoyer la confirmation.");
     await expect.element(contact).not.toHaveAttribute("required");
     await expect.element(contact).not.toHaveAttribute("pattern");
     await expect.element(contact).toHaveAttribute("type", "email");
+    await expect.element(contact).toHaveAttribute("inputmode", "email");
+    await userEvent.type(contact, "faux");
+    expect(screen.container.querySelector('[aria-invalid="true"]')).toBeNull();
+  });
+
+  it("shows the error of a field once it loses the focus, and only of that field", async () => {
+    const { screen } = await renderWithProviders(<IdentityForm onSubmit={vi.fn()} />);
+    const name = screen.getByRole("textbox", { name: "Nom et prénom" });
+    const contact = screen.getByRole("textbox", { name: "Adresse email" });
     await userEvent.type(contact, "faux");
     await userEvent.tab();
-    expect(screen.container.querySelector('[aria-invalid="true"]')).toBeNull();
+    await expect.element(contact).toHaveAttribute("aria-invalid", "true");
+    await expect
+      .element(contact)
+      .toHaveAccessibleDescription(
+        "Vérifiez votre adresse email (ex. Ariele.gsell@exemple.fr). Pour vous envoyer la confirmation.",
+      );
+    // Empty, but never visited.
+    await expect.element(name).not.toHaveAttribute("aria-invalid");
+
+    // Left empty by the keyboard.
+    await userEvent.click(name);
+    await userEvent.tab();
+    await expect.element(name).toHaveAccessibleDescription("Indiquez vos nom et prénom.");
+
+    // Once shown, the message follows each change.
+    await userEvent.fill(contact, "ariele@exemple.fr");
+    await expect.element(contact).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("does not block pasting", async () => {
+    const { screen } = await renderWithProviders(<IdentityForm onSubmit={vi.fn()} />);
+    const contact = screen.getByRole("textbox", { name: "Adresse email" });
+    await userEvent.click(contact);
+    const data = new DataTransfer();
+    data.setData("text/plain", "ariele@exemple.fr");
+    const event = new ClipboardEvent("paste", {
+      clipboardData: data,
+      bubbles: true,
+      cancelable: true,
+    });
+    contact.element().dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it("describes a field in error by its error then its help, which is hidden, and focuses the first one in DOM order", async () => {
@@ -93,7 +133,7 @@ describe("TextField", () => {
       .toHaveAccessibleDescription(
         "Vérifiez votre adresse email (ex. Ariele.gsell@exemple.fr). Pour vous envoyer la confirmation.",
       );
-    await userEvent.type(contact, "@exemple.fr");
+    await userEvent.fill(contact, "ariele@exemple.fr");
     await expect.element(contact).not.toHaveAttribute("aria-invalid");
     await expect.element(screen.getByText("Pour vous envoyer la confirmation.")).toBeVisible();
   });

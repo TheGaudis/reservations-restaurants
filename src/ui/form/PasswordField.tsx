@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { defineMessage, useIntl } from "react-intl";
 
 import { IconButton } from "@/ui/button/IconButton";
-import { FieldShell, useFieldMessages } from "@/ui/form/FieldShell";
+import { FieldShell, leaveField, useFieldMessages } from "@/ui/form/FieldShell";
 import { useFieldContext } from "@/ui/form/form-context";
 import type { InputProps } from "@/ui/form/TextField";
 import { VisibilityIcon, VisibilityOffIcon } from "@/ui/icons";
@@ -60,7 +60,9 @@ export function PasswordField({
           onValueChange={(value) => {
             field.handleChange(value);
           }}
-          onBlur={field.handleBlur}
+          onBlur={() => {
+            leaveField(field);
+          }}
           aria-describedby={fieldMessages.describedBy}
         />
         <IconButton

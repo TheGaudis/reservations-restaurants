@@ -41,6 +41,7 @@ export function ResetRequestForm({ redirect, onSubmit }: ResetRequestFormProps) 
             autoComplete="username"
             inputMode="email"
             spellCheck={false}
+            enterKeyHint="send"
             label={
               <FormattedMessage
                 id="session.form.email.label"

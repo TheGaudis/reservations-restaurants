@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 import type { IsoDate } from "@/domain/paris";
 import { DatePickerPopover } from "@/ui/calendar/DatePickerPopover";
-import { useFieldMessages } from "@/ui/form/FieldShell";
+import { leaveField, useFieldMessages } from "@/ui/form/FieldShell";
 import { useFieldContext } from "@/ui/form/form-context";
 
 import styles from "@/ui/form/Field.module.css";
@@ -52,7 +52,9 @@ export function DateField({ label, description, today, isMarked, accent }: DateF
             : [messages.describedBy, messages.helpId].filter(Boolean).join(" ")
         }
         onChange={(iso) => {
+          // Picking a day leaves the field: its error shows at once.
           field.handleChange(iso);
+          leaveField(field);
         }}
       />
       {messages.invalid ? (

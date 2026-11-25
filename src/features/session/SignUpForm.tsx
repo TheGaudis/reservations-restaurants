@@ -49,6 +49,7 @@ export function SignUpForm({ redirect, domains, onSubmit }: SignUpFormProps) {
             autoComplete="username"
             inputMode="email"
             spellCheck={false}
+            enterKeyHint="next"
             label={
               <FormattedMessage
                 id="session.form.email.label"
@@ -70,6 +71,7 @@ export function SignUpForm({ redirect, domains, onSubmit }: SignUpFormProps) {
         {(field) => (
           <field.PasswordField
             autoComplete="new-password"
+            enterKeyHint="go"
             label={
               <FormattedMessage
                 id="session.form.newPassword.label"

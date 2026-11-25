@@ -308,7 +308,11 @@ function ProfileStep({ me, onSave }: ProfileStepProps) {
       {me.name === "" ? (
         <form.AppField name="name">
           {(field) => (
-            <field.TextField autoComplete="name" label={<FormattedMessage {...nameLabel} />} />
+            <field.TextField
+              autoComplete="name"
+              enterKeyHint="done"
+              label={<FormattedMessage {...nameLabel} />}
+            />
           )}
         </form.AppField>
       ) : null}
@@ -415,6 +419,8 @@ function BookForm({ service, tier, onBook }: BookFormProps) {
           <form.AppField name="observation">
             {(field) => (
               <field.TextField
+                autoComplete="off"
+                enterKeyHint="send"
                 label={<FormattedMessage {...observationLabel} />}
                 placeholder={intl.formatMessage(observationPlaceholder)}
               />
@@ -588,6 +594,8 @@ function EditForm({ service, booking, onSave, onClose }: EditFormProps) {
       <form.AppField name="observation">
         {(field) => (
           <field.TextField
+            autoComplete="off"
+            enterKeyHint="done"
             label={<FormattedMessage {...observationLabel} />}
             placeholder={intl.formatMessage(observationPlaceholder)}
           />

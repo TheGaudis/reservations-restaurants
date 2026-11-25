@@ -41,7 +41,9 @@ describe("SubmitButton", () => {
   it("is busy while the form sends, keeps the focus, then comes back", async () => {
     const pending = pendingSend();
     const { screen } = await renderWithProviders(<SendForm send={pending.send} />);
-    await userEvent.click(screen.getByRole("button", { name: "Confirmer la réservation" }));
+    await userEvent.click(screen.getByRole("textbox", { name: "Nom et prénom" }));
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
     const busy = screen.getByRole("button", { name: "Envoi en cours…" });
     await expect.element(busy).toHaveAttribute("aria-busy", "true");
     await expect.element(busy).toHaveAttribute("aria-disabled", "true");
@@ -65,6 +67,17 @@ describe("SubmitButton", () => {
     await new Promise((resolve) => {
       setTimeout(resolve, 0);
     });
+    expect(pending.calls).toBe(1);
+    pending.finish();
+  });
+
+  it("leaves the focus in the field on a press, so that an error shown on blur cannot move the button away from the click", async () => {
+    const pending = pendingSend();
+    const { screen } = await renderWithProviders(<SendForm send={pending.send} />);
+    const name = screen.getByRole("textbox", { name: "Nom et prénom" });
+    await userEvent.click(name);
+    await userEvent.click(screen.getByRole("button", { name: "Confirmer la réservation" }));
+    await expect.element(name).toHaveFocus();
     expect(pending.calls).toBe(1);
     pending.finish();
   });

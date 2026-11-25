@@ -136,6 +136,7 @@ export function OpenMenuForm({
       <form.AppField name="menu">
         {(field) => (
           <field.TextAreaField
+            autoComplete="off"
             placeholder={intl.formatMessage(menuPlaceholder)}
             label={
               <FormattedMessage
@@ -150,6 +151,8 @@ export function OpenMenuForm({
       <form.AppField name="theme">
         {(field) => (
           <field.TextField
+            autoComplete="off"
+            enterKeyHint="done"
             placeholder={intl.formatMessage(themePlaceholder)}
             label={
               <FormattedMessage
@@ -164,6 +167,8 @@ export function OpenMenuForm({
       <form.AppField name="note">
         {(field) => (
           <field.TextField
+            autoComplete="off"
+            enterKeyHint="done"
             label={
               <FormattedMessage
                 id="staff.open.note.label"
@@ -186,6 +191,7 @@ export function OpenMenuForm({
           <field.NumberField
             min={1}
             max={CAPACITY_MAX}
+            enterKeyHint="done"
             decrementLabel={intl.formatMessage(capacityDecrement)}
             incrementLabel={intl.formatMessage(capacityIncrement)}
             label={
@@ -226,6 +232,8 @@ export function OpenMenuForm({
             {(field) => (
               <field.TextField
                 type="time"
+                autoComplete="off"
+                enterKeyHint="done"
                 label={
                   <FormattedMessage
                     id="staff.open.cutoffTime.label"

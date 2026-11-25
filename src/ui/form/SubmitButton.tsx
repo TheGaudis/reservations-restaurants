@@ -23,7 +23,17 @@ export function SubmitButton({ children, pendingLabel }: SubmitButtonProps) {
   const form = useFormContext();
   const isSubmitting = useSelector(form.store, (state) => state.isSubmitting);
   return (
-    <Button type="submit" variant="primary" busy={isSubmitting} busyLabel={pendingLabel}>
+    <Button
+      type="submit"
+      variant="primary"
+      busy={isSubmitting}
+      busyLabel={pendingLabel}
+      // A press would blur the field being typed in: its error would show and push the button down before the
+      // release, and the click would be lost. The field keeps the focus; the submit shows every error anyway.
+      onMouseDown={(event) => {
+        event.preventDefault();
+      }}
+    >
       {children}
     </Button>
   );

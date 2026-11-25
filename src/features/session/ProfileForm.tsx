@@ -80,7 +80,11 @@ export function ProfileForm({ me, onSubmit }: ProfileFormProps) {
     <Form form={form} className={styles["form"]}>
       <form.AppField name="name">
         {(field) => (
-          <field.TextField autoComplete="name" label={<FormattedMessage {...nameLabel} />} />
+          <field.TextField
+            autoComplete="name"
+            enterKeyHint="done"
+            label={<FormattedMessage {...nameLabel} />}
+          />
         )}
       </form.AppField>
       <form.AppField name="tier">
@@ -101,6 +105,7 @@ export function ProfileForm({ me, onSubmit }: ProfileFormProps) {
       <form.AppField name="className">
         {(field) => (
           <field.TextField
+            enterKeyHint="done"
             label={
               <FormattedMessage
                 id="me.profile.class.label"

@@ -3,7 +3,7 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import type { ReactNode } from "react";
 
-import { FieldShell, useFieldMessages } from "@/ui/form/FieldShell";
+import { FieldShell, leaveField, useFieldMessages } from "@/ui/form/FieldShell";
 import { useFieldContext } from "@/ui/form/form-context";
 import { CheckIcon } from "@/ui/icons";
 
@@ -62,7 +62,9 @@ export function SegmentedRadio<T extends string>({
             <Radio.Root
               key={option.value}
               value={option.value}
-              onBlur={field.handleBlur}
+              onBlur={() => {
+                leaveField(field);
+              }}
               className={styles["segment"]}
             >
               <Radio.Indicator keepMounted className={styles["check"]}>

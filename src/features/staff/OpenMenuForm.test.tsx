@@ -73,6 +73,22 @@ describe("OpenMenuForm", () => {
     await expect.element(screen.getByText(/Ce moment est déjà passé/u)).not.toBeInTheDocument();
   });
 
+  it("offers no autofill for its free texts, and a numeric keyboard for the seats", async () => {
+    await renderForm();
+    await expect.element(menu()).toHaveAttribute("autocomplete", "off");
+    for (const field of [
+      page.getByRole("textbox", { name: "Thème du jour (optionnel)" }),
+      page.getByRole("textbox", { name: "Note (optionnelle)" }),
+      cutoffTime(),
+    ]) {
+      await expect.element(field).toHaveAttribute("autocomplete", "off");
+      await expect.element(field).toHaveAttribute("enterkeyhint", "done");
+    }
+    await expect.element(capacity()).toHaveAttribute("inputmode", "numeric");
+    await expect.element(capacity()).toHaveAttribute("type", "text");
+    await expect.element(capacity()).toHaveAttribute("enterkeyhint", "done");
+  });
+
   it("moves the day the bookings close with the date, whatever the time, until that day is chosen", async () => {
     await renderForm();
     await userEvent.fill(cutoffTime(), "09:15");

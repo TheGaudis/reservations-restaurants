@@ -36,6 +36,7 @@ export function NewPasswordForm({ onSubmit }: NewPasswordFormProps) {
         {(field) => (
           <field.PasswordField
             autoComplete="new-password"
+            enterKeyHint="go"
             label={
               <FormattedMessage
                 id="session.reset.newPassword.label"
