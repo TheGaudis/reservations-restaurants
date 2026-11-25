@@ -2,7 +2,7 @@ import { ConvexError, v } from "convex/values";
 
 import { components } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
-import { internalMutation } from "./_generated/server.js";
+import { internalMutation, type MutationCtx } from "./_generated/server.js";
 import { currentUser } from "./access.ts";
 import { allowedDomains, isAllowedEmail, type DomainError } from "./domains.ts";
 import { publicQuery, userMutation } from "./functions.ts";
@@ -41,12 +41,29 @@ export const onSignIn = internalMutation({
     // Lowercase: the address is compared with the contacts of imported bookings.
     const address = email.toLowerCase();
     const user = await ctx.db.get("users", userId);
-    if (user !== null && user.email !== address) {
-      await ctx.db.patch("users", userId, { email: address });
-    }
+    // Convex Auth keeps its own record of the account: without this, a removed account would still open sessions
+    // that no function recognises.
+    if (user === null) throw new ConvexError<RemovedError>({ code: "accountRemoved" });
+    if (user.email !== address) await ctx.db.patch("users", userId, { email: address });
     return null;
   },
 });
+
+/** Data of the `ConvexError` thrown at the sign-in of an account that was removed. */
+export type RemovedError = { code: "accountRemoved" };
+
+/**
+ * Removes an account with what Convex Auth holds for it: its address, so that it can sign up again, and its
+ * sessions. Deleting the `users` document alone leaves an account that still signs in and is nobody.
+ */
+export async function removeAccount(ctx: MutationCtx, userId: Id<"users">): Promise<void> {
+  const sessions = await ctx.runQuery(components.auth.public.listSessions, { userId });
+  await ctx.runMutation(components.auth.public.revokeSessions, {
+    sessionIds: sessions.map((session) => session.sessionId),
+  });
+  await ctx.runMutation(components.authEmail.verifiedEmails.deleteUser, { userId });
+  await ctx.db.delete("users", userId);
+}
 
 /** The caller's own account, or `null` when nobody is signed in. */
 export const me = publicQuery({

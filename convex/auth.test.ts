@@ -155,6 +155,48 @@ describe("sign-in", () => {
     expect(result.status).not.toBe("complete");
   });
 
+  it("refuses an account whose `users` document is gone", async () => {
+    const t = browser();
+    await confirmedAccount(t, "camille@lycee.example");
+    await t.run(async (ctx) => {
+      for (const user of await ctx.db.query("users").collect())
+        await ctx.db.delete("users", user._id);
+    });
+    const signIn = t.mutation(api.auth.signInWithEmailPassword, {
+      email: "camille@lycee.example",
+      password: PASSWORD,
+    });
+    await expect(signIn).rejects.toMatchObject({ data: { code: "accountRemoved" } });
+  });
+
+  it("lets a removed account sign up again with its address, and closes its sessions", async () => {
+    const t = browser();
+    vi.stubEnv("ALLOWED_EMAIL_DOMAINS", "lycee.example,e2e.example");
+    const email = "tester@e2e.example";
+    const browserSecret = await signUp(t, email);
+    const first = await t.mutation(api.auth.completeSignUpWithEmailPassword, {
+      emailCode: await emailedCode(t, email),
+      browserSecret,
+    });
+    if (first.status !== "complete") throw new Error("The sign-up did not complete");
+
+    expect(await t.mutation(internal.testing.purge)).toMatchObject({ users: 1 });
+
+    const refreshed = await t.mutation(api.auth.refreshSession, {
+      refreshToken: first.tokens.refreshToken,
+    });
+    expect(refreshed).toEqual({ kind: "noSession" });
+    const signIn = await t.mutation(api.auth.signInWithEmailPassword, {
+      email,
+      password: PASSWORD,
+    });
+    expect(signIn.status).not.toBe("complete");
+
+    await confirmedAccount(t, email);
+    const again = await t.mutation(api.auth.signInWithEmailPassword, { email, password: PASSWORD });
+    expect(again.status).toBe("complete");
+  });
+
   it("refuses an account whose domain is no longer allowed, on sign-in and on password reset", async () => {
     const t = browser();
     await confirmedAccount(t, "camille@lycee.example");

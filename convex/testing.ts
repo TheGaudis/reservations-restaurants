@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 
 import { internalMutation } from "./_generated/server.js";
+import { removeAccount } from "./users.ts";
 
 // Cleans up after the E2E tests, which run against a developer's local backend and would otherwise fill it. It
 // only ever touches what is recognisably test data: accounts of the test domain and services dated in a far
@@ -61,7 +62,7 @@ export const purge = internalMutation({
         await ctx.db.delete("bookings", booking._id);
       }
       bookings += ofUser.length;
-      await ctx.db.delete("users", user._id);
+      await removeAccount(ctx, user._id);
     }
     return { users: users.length, services: services.length, bookings };
   },
