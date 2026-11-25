@@ -5,6 +5,10 @@
   margin-inline: auto;
 }
 
+.back {
+  margin-bottom: var(--space-3);
+}
+
 .kicker {
   margin: 0 0 var(--space-1);
 }

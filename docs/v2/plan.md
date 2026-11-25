@@ -149,9 +149,9 @@ merge them.
 - [x] Shell: slim top bar on every page; the large header card only on the home page of a signed-out visitor
 - [x] Home: agenda by day with price, seats left in words, cutoff and a visible action on each card; « Vos
       réservations » above it; a short text per restaurant below
-- [ ] `/:restaurant` and its calendar removed, with the calendar components nothing else uses (once the service
+- [x] `/:restaurant` and its calendar removed, with the calendar components nothing else uses (once the service
       page stands on its own: next step)
-- [ ] Service page on its own, without the calendar; a day with no service gets a real empty state
+- [x] Service page on its own, without the calendar; a day with no service gets a real empty state
 - [x] `tier` on `users` (student or staff), chosen on `/me`
 - [ ] Booking on the service page: one seat at one's tier in one tap, guests on demand, name and tier asked in
       place when missing; `/:restaurant/:date/book` removed for `menu` mode
@@ -236,6 +236,12 @@ if possible, two or three students try it.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-25: phase 4b, service page. `/:restaurant` and the diner calendar are gone (`ui/calendar` stays for the
+  staff date picker). The layout of `/:restaurant/:date` is `$restaurant.$date.route.tsx`: named
+  `$restaurant.$date.tsx` without a `$restaurant.tsx` beside it, the router generator wires it to a parent that
+  does not exist and every page under it is a 404, with no type error (`as any` in `routeTree.gen.ts`). An
+  unknown restaurant gets an empty state on the service page, not a 404; `/aristide` alone is a 404.
 
 - 2026-11-25: Quentin at checkpoint 1: a booking no longer copies the name, class and address of its account;
   they are read from the account. Phase 5 adds a typed name for bookings staff enter without an account, and the

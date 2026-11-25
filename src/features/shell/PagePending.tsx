@@ -5,8 +5,6 @@ import { Panel } from "@/ui/layout/Panel";
 
 import styles from "@/features/shell/PagePending.module.css";
 
-const WEEK = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
-
 /** Title and description of a panel still loading. */
 function HeadSkeleton() {
   return (
@@ -39,29 +37,6 @@ export function PagePending() {
     <main className={styles["column"]} aria-busy="true">
       <Panel>
         <HeadSkeleton />
-        <Skeleton shape="card" />
-      </Panel>
-      <SlowNotice />
-    </main>
-  );
-}
-
-/** Pending state of a restaurant page: its calendar and the card of the day. */
-export function CalendarPending() {
-  return (
-    <main className={styles["column"]} aria-busy="true">
-      <Panel>
-        <HeadSkeleton />
-        <div className={styles["calendarHeader"]}>
-          <Skeleton shape="circle" />
-          <Skeleton width="40%" />
-          <Skeleton shape="circle" />
-        </div>
-        <div className={styles["grid"]}>
-          {WEEK.map((day) => (
-            <Skeleton key={day} shape="cell" />
-          ))}
-        </div>
         <Skeleton shape="card" />
       </Panel>
       <SlowNotice />

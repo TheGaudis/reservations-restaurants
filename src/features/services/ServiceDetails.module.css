@@ -1,0 +1,82 @@
+.details {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.details p {
+  margin: 0;
+}
+
+.theme {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+}
+
+.menu {
+  font-size: var(--fs-lg);
+  white-space: pre-line;
+}
+
+.note {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  white-space: pre-line;
+}
+
+/* One row of three prices; the account's own first, in the accent colour. */
+.prices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.prices li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1);
+  color: var(--text-muted);
+}
+
+.prices b {
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+.prices li[data-own] {
+  flex-basis: 100%;
+  font-size: var(--fs-md);
+  color: var(--accent-ink);
+}
+
+.prices li[data-own] b {
+  color: var(--accent-ink);
+}
+
+.own {
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding-top: var(--space-2);
+  border-top: var(--border-width) solid var(--border);
+}
+
+.cutoff {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}

@@ -39,21 +39,6 @@
   margin-bottom: var(--space-4);
 }
 
-.calendarHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--space-1);
-  margin: var(--space-6) 0 var(--space-4);
-}
-
 /* Shown once the wait is long. A delay with no movement: it also runs under reduced motion, which base.css would
    otherwise turn off, leaving the message hidden for good. */
 .slow {

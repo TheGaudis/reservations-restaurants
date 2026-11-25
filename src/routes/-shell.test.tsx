@@ -5,10 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-query";
 import { meQuery } from "@/features/session/me";
 import { myBooking } from "@/test/bookings";
-import { TEST_NOW } from "@/test/clock";
+import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderRoute } from "@/test/render";
 import { menuService } from "@/test/services";
-import { fillCalendar, sessionCache } from "@/test/session";
+import { fillService, sessionCache } from "@/test/session";
 
 // The loaders read « today » and « now » from the clock; the test of the minute tick moves the intervals too.
 beforeEach(() => {
@@ -32,7 +32,7 @@ describe("a page left open", () => {
 
   function serviceCache() {
     const cache = sessionCache(null, [menu]);
-    fillCalendar(cache, "pedagogique", [menu], { selected: menu.date });
+    fillService(cache, "pedagogique", menu.date, menu);
     return cache;
   }
 
@@ -51,21 +51,16 @@ describe("a page left open", () => {
     await expect.element(screen.getByRole("link", { name: "Réserver" })).not.toBeInTheDocument();
   });
 
-  it("shows the new day as today on a tab resumed the next morning", async () => {
-    const cache = sessionCache(null, [menu]);
-    fillCalendar(cache, "pedagogique", [menu], { selected: "2026-10-06" });
-    const { screen } = await renderRoute("/pedagogique", cache);
-    const day = (name: RegExp) => screen.getByRole("grid").getByRole("button", { name });
-    await expect.element(day(/^lundi 5 octobre/u)).toHaveAttribute("aria-current", "date");
+  it("knows that today's service is past on a tab resumed the next morning", async () => {
+    const today = { ...menuService(3, TODAY), closesAt: TEST_NOW + 3600 * 1000 };
+    const { screen } = await renderRoute(`/pedagogique/${TODAY}`, sessionCache("staff", [today]));
+    await expect.element(screen.getByRole("link", { name: "Réserver" })).toBeVisible();
 
     setVisibility("hidden");
     vi.setSystemTime(TEST_NOW + 24 * 3600 * 1000);
     setVisibility("visible");
-    await expect.element(day(/^mardi 6 octobre/u)).toHaveAttribute("aria-current", "date");
-    await expect.element(day(/^lundi 5 octobre/u)).not.toHaveAttribute("aria-current");
-    await expect
-      .element(screen.getByRole("gridcell", { selected: true }).getByRole("button"))
-      .toHaveAttribute("data-iso", "2026-10-06");
+    await expect.element(screen.getByText("Ce service est passé.")).toBeVisible();
+    await expect.element(screen.getByRole("link", { name: "Réserver" })).not.toBeInTheDocument();
   });
 
   it("reads the clock again every minute while it shows", async () => {
@@ -94,12 +89,14 @@ describe("announcement of a page", () => {
 
   it("titles the tab after each page and moves the focus to its heading", async () => {
     const cache = sessionCache("user", [menu]);
-    fillCalendar(cache, "pedagogique", [menu], { selected: menu.date });
+    fillService(cache, "pedagogique", menu.date, menu);
     const { screen } = await renderRoute("/", cache);
     await screen.getByRole("link", { name: "mardi 6 octobre 2026" }).click();
-    const restaurant = screen.getByRole("heading", { level: 1, name: "Restaurant Pédagogique" });
-    await expect.element(restaurant).toHaveFocus();
-    expect(document.title).toBe("Restaurant Pédagogique · Restaurants pédagogiques");
+    const day = screen.getByRole("heading", { level: 1, name: "mardi 6 octobre 2026" });
+    await expect.element(day).toHaveFocus();
+    expect(document.title).toBe(
+      "mardi 6 octobre 2026 · Restaurant Pédagogique · Restaurants pédagogiques",
+    );
 
     await screen.getByRole("link", { name: "Réserver" }).click();
     await expect.element(screen.getByRole("heading", { level: 1, name: "Réserver" })).toHaveFocus();
@@ -108,18 +105,12 @@ describe("announcement of a page", () => {
     );
   });
 
-  it("leaves the focus on the calendar when it moves to another day of the same page", async () => {
-    const cache = sessionCache(null, [menu]);
-    fillCalendar(cache, "pedagogique", [menu], { selected: menu.date });
-    const { screen, router } = await renderRoute("/pedagogique", cache);
-    await screen
-      .getByRole("grid")
-      .getByRole("button", { name: /^mardi 6 octobre 2026/u })
-      .click();
-    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
-    await expect
-      .element(screen.getByRole("gridcell", { selected: true }).getByRole("button"))
-      .toHaveFocus();
+  it("leaves the focus on the filter when it changes the agenda of the same page", async () => {
+    const { screen, router } = await renderRoute("/", sessionCache(null, [menu]));
+    const aristide = screen.getByRole("button", { name: "Aristide" });
+    await aristide.click();
+    await expect.poll(() => router.state.location.searchStr).toBe("?restaurant=aristide");
+    await expect.element(aristide).toHaveFocus();
   });
 
   it("announces the sign-in wall that replaces the account page after a sign-out", async () => {
@@ -164,7 +155,7 @@ describe("bookings that cannot be read", () => {
 
   it("says so on the booking page instead of a skeleton, and leads back to the service", async () => {
     const cache = sessionCache("user", [menu]);
-    fillCalendar(cache, "pedagogique", [menu], { selected: menu.date });
+    fillService(cache, "pedagogique", menu.date, menu);
     // No answer for `bookings.mine`: the query fails, as it does when the backend cannot be reached.
     cache.removeQueries({ queryKey: myBookingsQuery.queryKey });
     const { screen, router } = await renderRoute("/pedagogique/2026-10-06/book", cache);

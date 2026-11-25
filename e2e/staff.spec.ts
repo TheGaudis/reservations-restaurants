@@ -75,8 +75,8 @@ test("a staff member opens a day, lands on its staff page, and the day shows on 
   await page.goto(`./staff/pedagogique/${day}`);
   await page.getByRole("link", { name: "Voir la page publique" }).click();
   await expect(page).toHaveURL(new RegExp(`/pedagogique/${day}$`, "u"));
-  const card = page.getByRole("article");
-  await expect(card.getByRole("heading", { name: longDay })).toBeVisible();
+  const card = page.getByRole("main");
+  await expect(card.getByRole("heading", { level: 1, name: longDay })).toBeVisible();
   await expect(card.getByText("Automne")).toBeVisible();
   await expect(card.getByText(/Suprême de volaille/u)).toBeVisible();
 });

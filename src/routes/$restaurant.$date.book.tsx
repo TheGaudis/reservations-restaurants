@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, getRouteApi } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { FormattedMessage } from "react-intl";
 
@@ -12,6 +12,7 @@ import { BookingsError } from "@/features/booking/BookingsError";
 import { MenuBooking } from "@/features/booking/MenuBooking";
 import { useMyBookings } from "@/features/booking/use-my-bookings";
 import { accentOf } from "@/features/restaurants/accent";
+import { loadRestaurant } from "@/features/restaurants/restaurant-query";
 import { serviceQuery } from "@/features/services/services-query";
 import type { Me } from "@/features/session/me";
 import { RequireRole } from "@/features/session/RequireRole";
@@ -26,16 +27,15 @@ import { Page } from "@/ui/layout/Page";
 export const Route = createFileRoute("/$restaurant/$date/book")({
   loader: async ({ context, params }) => {
     const now = Date.now();
-    await Promise.all([
+    const [restaurant] = await Promise.all([
+      loadRestaurant(context.queryClient, params.restaurant),
       context.queryClient.ensureQueryData(serviceQuery(params.restaurant, params.date)),
       loadMyBookings(context.queryClient),
     ]);
-    return { today: parisDate(now), now };
+    return { restaurant, today: parisDate(now), now };
   },
   component: BookingPage,
 });
-
-const restaurantRoute = getRouteApi("/$restaurant");
 
 function BookingPage() {
   return <RequireRole atLeast="user">{(me) => <Booking me={me} />}</RequireRole>;
@@ -115,9 +115,8 @@ function BookingTitle() {
 }
 
 function Booking({ me }: { me: Me }) {
-  const { restaurant } = restaurantRoute.useLoaderData();
   const { date } = Route.useParams();
-  const { today, now } = Route.useLoaderData();
+  const { restaurant, today, now } = Route.useLoaderData();
   const { data: service } = useSuspenseQuery(serviceQuery(restaurant.slug, date));
   const { bookings, failed, retry } = useMyBookings();
   // The booking whose cancellation is on its way: the page shows it until the navigation leaves.

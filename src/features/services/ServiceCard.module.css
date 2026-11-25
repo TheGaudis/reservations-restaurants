@@ -1,36 +1,4 @@
-.card {
-  min-width: 0;
-  padding: var(--space-4);
-  background: var(--tint);
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius);
-  scroll-margin-top: var(--space-4);
-}
-
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.date {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-title);
-  color: var(--accent-ink);
-}
-
-/* « mardi 6 octobre 2026 » comes lowercase from Intl. */
-.date::first-letter {
-  text-transform: uppercase;
-}
-
 .block {
-  margin-top: var(--space-3);
   padding-top: var(--space-2);
   border-top: var(--border-width) solid var(--border);
 }
@@ -45,33 +13,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: var(--space-4);
 }
 
-.empty,
 .remark {
   margin: 0;
   font-size: var(--fs-md);
   color: var(--text-muted);
-}
-
-.empty {
-  padding: var(--space-2) 0;
-}
-
-.remark {
-  margin-top: var(--space-3);
-}
-
-/* Past day: a neutral background, muted texts and gauges without their colour. No opacity: it breaks the contrast. */
-.card[data-past] {
-  background: var(--surface-alt);
-}
-
-.card[data-past] :is(.date, .text) {
-  color: var(--text-muted);
-}
-
-.card[data-past] .top {
-  filter: grayscale(1);
 }

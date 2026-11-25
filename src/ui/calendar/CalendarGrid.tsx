@@ -16,7 +16,7 @@ export interface CalendarDay {
   iso: IsoDate;
   /** Day of the month, the only text shown in the square. */
   day: number;
-  /** Accessible name, already formatted: `calendarDayLabel` or the date picker's. */
+  /** Accessible name, already formatted by the caller (the date picker). */
   label: string;
   /**
    * Day of a neighbouring month in the month view: dimmed in the calendar, an empty square in the

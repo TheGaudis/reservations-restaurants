@@ -2,9 +2,9 @@ import styles from "@/ui/feedback/Skeleton.module.css";
 
 export interface SkeletonProps {
   /**
-   * `line` 14 px, `title` 32 px, `circle` 40 px, `cell` square of a calendar grid, `card` 120 px.
+   * `line` 14 px, `title` 32 px, `card` 120 px.
    */
-  shape?: "line" | "title" | "circle" | "cell" | "card" | undefined;
+  shape?: "line" | "title" | "card" | undefined;
   /** Width of a line or a title, as a share of its container (« 40% »); full width otherwise. */
   width?: `${number}%` | undefined;
   /** Load failure: the shimmer stops. */

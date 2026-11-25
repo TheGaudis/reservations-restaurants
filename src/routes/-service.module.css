@@ -1,0 +1,28 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-height);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.back svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.restaurant {
+  color: var(--accent-ink);
+}
+
+.empty {
+  margin: 0;
+  font-size: var(--fs-md);
+}

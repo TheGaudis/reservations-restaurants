@@ -16,12 +16,16 @@ test("the home page lists the seeded services, and one leads to its page", async
   ).toBeVisible();
   await expect(seeded.getByText(/^Réservation jusqu'au /u)).toBeVisible();
 
+  const day = (await seeded.getByRole("heading", { level: 3 }).textContent()) ?? "";
   await seeded.getByRole("heading", { level: 3 }).getByRole("link").click();
   await expect(page).toHaveURL(/\/aristide\/\d{4}-\d{2}-\d{2}$/u);
-  await expect(page.getByRole("heading", { level: 1, name: "Aristide" })).toBeVisible();
-  // The calendar shows the week of the service.
-  await expect(page.getByRole("gridcell", { selected: true })).toBeVisible();
-  await expect(page.getByRole("article").getByText("Salade de chèvre chaud")).toBeVisible();
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: day })).toBeVisible();
+  await expect(main.getByText("Aristide", { exact: true })).toBeVisible();
+  await expect(main.getByText(/Salade de chèvre chaud/u)).toBeVisible();
+
+  await main.getByRole("link", { name: "Tous les services" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
 });
 
 test("a deep link to a page reserved to staff asks a visitor to sign in", async ({ page }) => {

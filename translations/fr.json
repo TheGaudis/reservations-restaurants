@@ -13,7 +13,7 @@
   },
   "agenda.card.cutoff": {
     "defaultMessage": "Réservation jusqu'au {cutoff}",
-    "description": "échéance d'un service de l'agenda ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)"
+    "description": "échéance d'un service ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)"
   },
   "agenda.card.ownBooking": {
     "defaultMessage": "Voir ma réservation",
@@ -29,11 +29,11 @@
   },
   "agenda.card.seatsLeft": {
     "defaultMessage": "{left, plural, =0 {Complet} one {# place restante} other {# places restantes}}",
-    "description": "places encore libres d'un service de l'agenda, en toutes lettres ; « Complet » quand il n'en reste pas"
+    "description": "places encore libres d'un service, en toutes lettres ; « Complet » quand il n'en reste pas"
   },
   "agenda.card.theme": {
     "defaultMessage": "Thème : {theme}",
-    "description": "ligne d'un service de l'agenda qui a un thème (« Thème : Automne »)"
+    "description": "ligne d'un service qui a un thème (« Thème : Automne »)"
   },
   "booking.back": {
     "defaultMessage": "Revenir au service",
@@ -242,50 +242,6 @@
   "booking.unavailable.profile.action": {
     "defaultMessage": "Compléter mon profil",
     "description": "lien de la page de réservation vers le profil du compte, quand il n'a pas de nom"
-  },
-  "calendar.day.almostFull": {
-    "defaultMessage": "bientôt complet",
-    "description": "état d'un jour dans l'aria-label d'une case du calendrier"
-  },
-  "calendar.day.available": {
-    "defaultMessage": "places disponibles",
-    "description": "état d'un jour dans l'aria-label d'une case du calendrier"
-  },
-  "calendar.day.closed": {
-    "defaultMessage": "réservations closes",
-    "description": "suffixe de l'aria-label d'un jour dont l'heure limite de réservation est passée"
-  },
-  "calendar.day.full": {
-    "defaultMessage": "complet",
-    "description": "état d'un jour dans l'aria-label d'une case du calendrier"
-  },
-  "calendar.day.noService": {
-    "defaultMessage": "aucun service",
-    "description": "jour sans service dans l'aria-label d'une case du calendrier"
-  },
-  "calendar.day.part": {
-    "defaultMessage": "{text}, {part}",
-    "description": "une partie de l'aria-label d'une case ajoutée après une virgule (« {date}, {état}[, passé] »)"
-  },
-  "calendar.day.past": {
-    "defaultMessage": "passé",
-    "description": "suffixe de l'aria-label d'un jour passé"
-  },
-  "calendar.today": {
-    "defaultMessage": "Aujourd'hui",
-    "description": "lien d'un calendrier qui revient à aujourd'hui"
-  },
-  "calendar.view.label": {
-    "defaultMessage": "Affichage du calendrier",
-    "description": "nom du groupe « Semaine | Mois » d'un calendrier"
-  },
-  "calendar.view.month": {
-    "defaultMessage": "Mois",
-    "description": "segment de la vue mois d'un calendrier"
-  },
-  "calendar.view.week": {
-    "defaultMessage": "Semaine",
-    "description": "segment de la vue semaine d'un calendrier"
   },
   "common.action.cancel": {
     "defaultMessage": "Annuler",
@@ -511,6 +467,10 @@
     "defaultMessage": "Complet",
     "description": "mot d'état à côté de la jauge, état rouge"
   },
+  "service.back": {
+    "defaultMessage": "Tous les services",
+    "description": "lien de la page d'un service vers l'agenda de l'accueil"
+  },
   "service.book": {
     "defaultMessage": "Réserver",
     "description": "lien de la fiche d'un service vers le formulaire de réservation"
@@ -527,33 +487,53 @@
     "defaultMessage": "Modifier ma réservation",
     "description": "lien de la fiche d'un service vers la page de réservation, quand le compte a déjà réservé"
   },
+  "service.empty.home": {
+    "defaultMessage": "Voir les prochains services",
+    "description": "lien d'une page de service vide (jour sans service, restaurant inconnu) vers l'accueil"
+  },
   "service.full.menu": {
     "defaultMessage": "Complet.",
     "description": "phrase de la fiche d'un service à menu complet, à la place de « Réserver »"
   },
-  "service.menu.label": {
-    "defaultMessage": "Menu du jour",
-    "description": "surtitre du bloc menu de la fiche d'un service à menu"
-  },
   "service.none": {
-    "defaultMessage": "Aucune réservation possible ce jour-là.",
-    "description": "fiche d'un jour sans service"
-  },
-  "service.note.label": {
-    "defaultMessage": "Note",
-    "description": "surtitre du bloc note de la fiche d'un service"
+    "defaultMessage": "Le restaurant n'ouvre pas ce jour-là.",
+    "description": "page d'un jour où le restaurant n'a pas de service"
   },
   "service.ownBooking.label": {
     "defaultMessage": "Votre réservation",
     "description": "surtitre du bloc de la fiche d'un service qui rappelle la réservation du compte connecté"
   },
-  "service.seats.left": {
-    "defaultMessage": "{left, number} / {capacity, plural, one {# couvert} other {# couverts}}",
-    "description": "jauge d'un service à menu : couverts encore libres sur la capacité (« 8 / 30 couverts »)"
+  "service.past": {
+    "defaultMessage": "Ce service est passé.",
+    "description": "page d'un service d'un jour passé"
   },
-  "service.theme.label": {
-    "defaultMessage": "Thème du jour",
-    "description": "surtitre du bloc thème de la fiche d'un service"
+  "service.price.external": {
+    "defaultMessage": "Extérieur",
+    "description": "page d'un service : libellé du prix d'une place au tarif extérieur"
+  },
+  "service.price.own": {
+    "defaultMessage": "Votre tarif",
+    "description": "page d'un service : marque du prix qui correspond au tarif du compte"
+  },
+  "service.price.staff": {
+    "defaultMessage": "Personnel",
+    "description": "page d'un service : libellé du prix d'une place au tarif personnel"
+  },
+  "service.price.student": {
+    "defaultMessage": "Élève",
+    "description": "page d'un service : libellé du prix d'une place au tarif élève"
+  },
+  "service.prices.label": {
+    "defaultMessage": "Prix d'une place",
+    "description": "page d'un service : nom de la liste des prix par tarif"
+  },
+  "service.unknownRestaurant.text": {
+    "defaultMessage": "Cette adresse ne correspond à aucun des deux restaurants.",
+    "description": "page d'un service dont l'adresse ne nomme aucun des restaurants"
+  },
+  "service.unknownRestaurant.title": {
+    "defaultMessage": "Restaurant introuvable",
+    "description": "titre de la page d'un service dont l'adresse ne nomme aucun des restaurants"
   },
   "session.checkInbox": {
     "defaultMessage": "Vérifiez votre boîte de réception.",

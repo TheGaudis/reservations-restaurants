@@ -2,11 +2,6 @@ import type { QueryClient } from "@tanstack/react-query";
 
 import type { IsoDate } from "@/domain/paris";
 import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-query";
-import {
-  calendarCells,
-  shownServicesQuery,
-  type CalendarSearch,
-} from "@/features/calendar/calendar-search";
 import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restaurant-query";
 import { serviceQuery, servicesFromQuery, type Service } from "@/features/services/services-query";
 import { meQuery, type Me, type Role } from "@/features/session/me";
@@ -43,40 +38,19 @@ function account(role: Role): Me {
   };
 }
 
-interface ShownCalendar {
-  /** Day of the route; today on the page of the restaurant itself. */
-  selected: IsoDate;
-  view?: CalendarSearch["view"];
-  period?: IsoDate;
-}
-
-/**
- * Fills what a calendar page of `restaurant` preloads: its services on the days of the week or month shown, and
- * its service of the selected day. A test fills each state of the calendar it navigates to.
- */
-export function fillCalendar(
+/** Fills what the page of a service preloads: `service`, or `null` for a day without one. */
+export function fillService(
   queryClient: QueryClient,
   restaurant: string,
-  services: readonly Service[],
-  { selected, view = "week", period }: ShownCalendar,
+  date: IsoDate,
+  service: Service | null,
 ): void {
-  const search = { view, period };
-  const days = new Set(calendarCells(search, selected).map((cell) => cell.iso));
-  const own = services.filter((service) => service.restaurant === restaurant);
-  queryClient.setQueryData(
-    shownServicesQuery(restaurant, search, selected).queryKey,
-    own.filter((service) => days.has(service.date)),
-  );
-  queryClient.setQueryData(
-    serviceQuery(restaurant, selected).queryKey,
-    own.find((service) => service.date === selected) ?? null,
-  );
+  queryClient.setQueryData(serviceQuery(restaurant, date).queryKey, service);
 }
 
 /**
  * A query cache holding what the routes preload: who is signed in (`null`: nobody), the restaurants, the services
- * from `TODAY` on, the calendar of each restaurant on `TODAY`, and the bookings of the account when someone is
- * signed in. A test that renders a route which reads « today » freezes the clock at `TEST_NOW`.
+ * from `TODAY` on, the page of each of `services`, and the bookings of the account when someone is signed in. A test that renders a route which reads « today » freezes the clock at `TEST_NOW`.
  */
 export function sessionCache(
   who: Role | null,
@@ -91,8 +65,14 @@ export function sessionCache(
     servicesFromQuery(TODAY).queryKey,
     services.filter((service) => service.date >= TODAY),
   );
-  for (const restaurant of RESTAURANTS) {
-    fillCalendar(queryClient, restaurant.slug, services, { selected: TODAY });
+  for (const service of services) {
+    fillService(queryClient, service.restaurant, service.date, service);
   }
+  return queryClient;
+}
+
+/** Changes the signed-in account of `queryClient`, as `users.me` would answer after a profile change. */
+export function patchMe(queryClient: QueryClient, patch: Partial<Me>): QueryClient {
+  queryClient.setQueryData(meQuery.queryKey, (me) => (me ? { ...me, ...patch } : me));
   return queryClient;
 }

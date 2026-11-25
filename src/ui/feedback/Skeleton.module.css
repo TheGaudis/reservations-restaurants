@@ -17,18 +17,6 @@
   height: var(--space-8);
 }
 
-.skeleton[data-shape="circle"] {
-  flex: 0 0 auto;
-  width: var(--control-height);
-  height: var(--control-height);
-  border-radius: var(--radius-full);
-}
-
-.skeleton[data-shape="cell"] {
-  height: auto;
-  aspect-ratio: 1 / 1;
-}
-
 .skeleton[data-shape="card"] {
   height: var(--skeleton-card);
   border-radius: var(--radius);

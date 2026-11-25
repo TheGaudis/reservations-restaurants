@@ -27,7 +27,7 @@ test("an account signs in from a booking page, books, finds its booking, edits i
   const service = page.getByRole("article").filter({ hasNotText: "Complet" }).last();
   const date = (await service.getByRole("heading", { level: 3 }).textContent()) ?? "";
   await service.getByRole("heading", { level: 3 }).getByRole("link").click();
-  await page.getByRole("article").getByRole("link", { name: "Réserver" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Réserver" }).click();
 
   // A visitor is asked to sign in, and comes back to the booking page.
   await expect(page.getByRole("heading", { level: 1, name: "Connexion requise" })).toBeVisible();
@@ -55,7 +55,7 @@ test("an account signs in from a booking page, books, finds its booking, edits i
   await expect(page.getByText("Réservation enregistrée.")).toBeVisible();
 
   // Back on the service page, which now shows the booking.
-  const card = page.getByRole("article");
+  const card = page.getByRole("main");
   await expect(card.getByText(/^1 couvert — 4,95\s€$/u)).toBeVisible();
   await expect(card.getByRole("link", { name: "Réserver" })).toHaveCount(0);
 

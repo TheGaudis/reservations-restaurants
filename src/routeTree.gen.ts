@@ -10,12 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as RestaurantRouteImport } from './routes/$restaurant'
 import { Route as MeRouteImport } from './routes/me'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as StaffRouteImport } from './routes/staff'
-import { Route as RestaurantIndexRouteImport } from './routes/$restaurant.index'
-import { Route as RestaurantDateRouteImport } from './routes/$restaurant.$date'
+import { Route as RestaurantDateRouteRouteImport } from './routes/$restaurant.$date.route'
 import { Route as ResetPasswordIndexRouteImport } from './routes/reset-password.index'
 import { Route as ResetPasswordConfirmRouteImport } from './routes/reset-password.confirm'
 import { Route as SignUpIndexRouteImport } from './routes/sign-up.index'
@@ -34,11 +32,6 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RestaurantRoute = RestaurantRouteImport.update({
-  id: '/$restaurant',
-  path: '/$restaurant',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const MeRoute = MeRouteImport.update({
   id: '/me',
   path: '/me',
@@ -54,15 +47,10 @@ const StaffRoute = StaffRouteImport.update({
   path: '/staff',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RestaurantIndexRoute = RestaurantIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => RestaurantRoute,
-} as any)
-const RestaurantDateRoute = RestaurantDateRouteImport.update({
-  id: '/$date',
-  path: '/$date',
-  getParentRoute: () => RestaurantRoute,
+const RestaurantDateRouteRoute = RestaurantDateRouteRouteImport.update({
+  id: '/$restaurant/$date',
+  path: '/$restaurant/$date',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordIndexRoute = ResetPasswordIndexRouteImport.update({
   id: '/reset-password/',
@@ -107,12 +95,12 @@ const StaffUsersRoute = StaffUsersRouteImport.update({
 const RestaurantDateIndexRoute = RestaurantDateIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => RestaurantDateRoute,
+  getParentRoute: () => RestaurantDateRouteRoute,
 } as any)
 const RestaurantDateBookRoute = RestaurantDateBookRouteImport.update({
   id: '/book',
   path: '/book',
-  getParentRoute: () => RestaurantDateRoute,
+  getParentRoute: () => RestaurantDateRouteRoute,
 } as any)
 const StaffRestaurantDateRoute = StaffRestaurantDateRouteImport.update({
   id: '/$date',
@@ -127,17 +115,15 @@ const StaffRestaurantOpenRoute = StaffRestaurantOpenRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/$restaurant': typeof RestaurantRouteWithChildren
   '/me': typeof MeRoute
   '/sign-in': typeof SignInRoute
   '/staff': typeof StaffRouteWithChildren
-  '/$restaurant/$date': typeof RestaurantDateRouteWithChildren
+  '/$restaurant/$date': typeof RestaurantDateRouteRouteWithChildren
   '/reset-password/confirm': typeof ResetPasswordConfirmRoute
   '/sign-up/confirm': typeof SignUpConfirmRoute
   '/staff/$restaurant': typeof StaffRestaurantRouteWithChildren
   '/staff/restaurants': typeof StaffRestaurantsRoute
   '/staff/users': typeof StaffUsersRoute
-  '/$restaurant/': typeof RestaurantIndexRoute
   '/reset-password/': typeof ResetPasswordIndexRoute
   '/sign-up/': typeof SignUpIndexRoute
   '/staff/': typeof StaffIndexRoute
@@ -155,7 +141,6 @@ export interface FileRoutesByTo {
   '/staff/$restaurant': typeof StaffRestaurantRouteWithChildren
   '/staff/restaurants': typeof StaffRestaurantsRoute
   '/staff/users': typeof StaffUsersRoute
-  '/$restaurant': typeof RestaurantIndexRoute
   '/reset-password': typeof ResetPasswordIndexRoute
   '/sign-up': typeof SignUpIndexRoute
   '/staff': typeof StaffIndexRoute
@@ -167,17 +152,15 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/$restaurant': typeof RestaurantRouteWithChildren
   '/me': typeof MeRoute
   '/sign-in': typeof SignInRoute
   '/staff': typeof StaffRouteWithChildren
-  '/$restaurant/$date': typeof RestaurantDateRouteWithChildren
+  '/$restaurant/$date': typeof RestaurantDateRouteRouteWithChildren
   '/reset-password/confirm': typeof ResetPasswordConfirmRoute
   '/sign-up/confirm': typeof SignUpConfirmRoute
   '/staff/$restaurant': typeof StaffRestaurantRouteWithChildren
   '/staff/restaurants': typeof StaffRestaurantsRoute
   '/staff/users': typeof StaffUsersRoute
-  '/$restaurant/': typeof RestaurantIndexRoute
   '/reset-password/': typeof ResetPasswordIndexRoute
   '/sign-up/': typeof SignUpIndexRoute
   '/staff/': typeof StaffIndexRoute
@@ -190,7 +173,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/$restaurant'
     | '/me'
     | '/sign-in'
     | '/staff'
@@ -200,7 +182,6 @@ export interface FileRouteTypes {
     | '/staff/$restaurant'
     | '/staff/restaurants'
     | '/staff/users'
-    | '/$restaurant/'
     | '/reset-password/'
     | '/sign-up/'
     | '/staff/'
@@ -218,7 +199,6 @@ export interface FileRouteTypes {
     | '/staff/$restaurant'
     | '/staff/restaurants'
     | '/staff/users'
-    | '/$restaurant'
     | '/reset-password'
     | '/sign-up'
     | '/staff'
@@ -229,7 +209,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/$restaurant'
     | '/me'
     | '/sign-in'
     | '/staff'
@@ -239,7 +218,6 @@ export interface FileRouteTypes {
     | '/staff/$restaurant'
     | '/staff/restaurants'
     | '/staff/users'
-    | '/$restaurant/'
     | '/reset-password/'
     | '/sign-up/'
     | '/staff/'
@@ -251,10 +229,10 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  RestaurantRoute: typeof RestaurantRouteWithChildren
   MeRoute: typeof MeRoute
   SignInRoute: typeof SignInRoute
   StaffRoute: typeof StaffRouteWithChildren
+  RestaurantDateRouteRoute: typeof RestaurantDateRouteRouteWithChildren
   ResetPasswordConfirmRoute: typeof ResetPasswordConfirmRoute
   SignUpConfirmRoute: typeof SignUpConfirmRoute
   ResetPasswordIndexRoute: typeof ResetPasswordIndexRoute
@@ -268,13 +246,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/$restaurant': {
-      id: '/$restaurant'
-      path: '/$restaurant'
-      fullPath: '/$restaurant'
-      preLoaderRoute: typeof RestaurantRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/me': {
@@ -298,19 +269,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$restaurant/': {
-      id: '/$restaurant/'
-      path: '/'
-      fullPath: '/$restaurant/'
-      preLoaderRoute: typeof RestaurantIndexRouteImport
-      parentRoute: typeof RestaurantRoute
-    }
     '/$restaurant/$date': {
       id: '/$restaurant/$date'
-      path: '/$date'
+      path: '/$restaurant/$date'
       fullPath: '/$restaurant/$date'
-      preLoaderRoute: typeof RestaurantDateRouteImport
-      parentRoute: typeof RestaurantRoute
+      preLoaderRoute: typeof RestaurantDateRouteRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/reset-password/': {
       id: '/reset-password/'
@@ -373,14 +337,14 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/$restaurant/$date/'
       preLoaderRoute: typeof RestaurantDateIndexRouteImport
-      parentRoute: typeof RestaurantDateRoute
+      parentRoute: typeof RestaurantDateRouteRoute
     }
     '/$restaurant/$date/book': {
       id: '/$restaurant/$date/book'
       path: '/book'
       fullPath: '/$restaurant/$date/book'
       preLoaderRoute: typeof RestaurantDateBookRouteImport
-      parentRoute: typeof RestaurantDateRoute
+      parentRoute: typeof RestaurantDateRouteRoute
     }
     '/staff/$restaurant/$date': {
       id: '/staff/$restaurant/$date'
@@ -398,34 +362,6 @@ declare module '@tanstack/react-router' {
     }
   }
 }
-
-interface RestaurantDateRouteChildren {
-  RestaurantDateBookRoute: typeof RestaurantDateBookRoute
-  RestaurantDateIndexRoute: typeof RestaurantDateIndexRoute
-}
-
-const RestaurantDateRouteChildren: RestaurantDateRouteChildren = {
-  RestaurantDateBookRoute: RestaurantDateBookRoute,
-  RestaurantDateIndexRoute: RestaurantDateIndexRoute,
-}
-
-const RestaurantDateRouteWithChildren = RestaurantDateRoute._addFileChildren(
-  RestaurantDateRouteChildren,
-)
-
-interface RestaurantRouteChildren {
-  RestaurantDateRoute: typeof RestaurantDateRouteWithChildren
-  RestaurantIndexRoute: typeof RestaurantIndexRoute
-}
-
-const RestaurantRouteChildren: RestaurantRouteChildren = {
-  RestaurantDateRoute: RestaurantDateRouteWithChildren,
-  RestaurantIndexRoute: RestaurantIndexRoute,
-}
-
-const RestaurantRouteWithChildren = RestaurantRoute._addFileChildren(
-  RestaurantRouteChildren,
-)
 
 interface StaffRestaurantRouteChildren {
   StaffRestaurantDateRoute: typeof StaffRestaurantDateRoute
@@ -457,12 +393,25 @@ const StaffRouteChildren: StaffRouteChildren = {
 
 const StaffRouteWithChildren = StaffRoute._addFileChildren(StaffRouteChildren)
 
+interface RestaurantDateRouteRouteChildren {
+  RestaurantDateBookRoute: typeof RestaurantDateBookRoute
+  RestaurantDateIndexRoute: typeof RestaurantDateIndexRoute
+}
+
+const RestaurantDateRouteRouteChildren: RestaurantDateRouteRouteChildren = {
+  RestaurantDateBookRoute: RestaurantDateBookRoute,
+  RestaurantDateIndexRoute: RestaurantDateIndexRoute,
+}
+
+const RestaurantDateRouteRouteWithChildren =
+  RestaurantDateRouteRoute._addFileChildren(RestaurantDateRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  RestaurantRoute: RestaurantRouteWithChildren,
   MeRoute: MeRoute,
   SignInRoute: SignInRoute,
   StaffRoute: StaffRouteWithChildren,
+  RestaurantDateRouteRoute: RestaurantDateRouteRouteWithChildren,
   ResetPasswordConfirmRoute: ResetPasswordConfirmRoute,
   SignUpConfirmRoute: SignUpConfirmRoute,
   ResetPasswordIndexRoute: ResetPasswordIndexRoute,

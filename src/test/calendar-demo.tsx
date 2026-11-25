@@ -12,8 +12,7 @@ import {
 } from "@/domain/dates";
 import type { CalendarView } from "@/domain/dates";
 import type { IsoDate } from "@/domain/paris";
-import { calendarDayLabel } from "@/intl/calendar";
-import { formatPeriodLabel } from "@/intl/dates";
+import { formatLongDate, formatPeriodLabel } from "@/intl/dates";
 import type { Accent } from "@/test/providers";
 import { Button } from "@/ui/button/Button";
 import { CalendarGrid } from "@/ui/calendar/CalendarGrid";
@@ -41,6 +40,20 @@ interface DemoState {
   selected: IsoDate;
   /** Undefined: the period of the selected day. */
   anchor: IsoDate | undefined;
+}
+
+const STATUS_WORDS: Record<CapacityClass, string> = {
+  available: "places disponibles",
+  almostFull: "bientôt complet",
+  full: "complet",
+};
+
+/** « jeudi 1er octobre 2026, places disponibles, passé »: the accessible name a calendar gives a day. */
+function dayLabel(iso: IsoDate, status: CapacityClass | null, past: boolean, closed: boolean) {
+  const parts = [formatLongDate(iso), status === null ? "aucun service" : STATUS_WORDS[status]];
+  if (past) parts.push("passé");
+  else if (closed) parts.push("réservations closes");
+  return parts.join(", ");
 }
 
 const NO_STATUSES: Readonly<Record<IsoDate, CapacityClass>> = {};
@@ -78,11 +91,12 @@ export function CalendarDemo({
     day: cell.day,
     outside: !cell.inMonth,
     dot: statuses[cell.iso] ?? null,
-    label: calendarDayLabel(cell.iso, {
-      status: statuses[cell.iso] ?? null,
-      past: cell.iso < today,
-      ordersClosed: closedDays.includes(cell.iso),
-    }),
+    label: dayLabel(
+      cell.iso,
+      statuses[cell.iso] ?? null,
+      cell.iso < today,
+      closedDays.includes(cell.iso),
+    ),
   }));
   const shiftPeriod = (direction: 1 | -1) => {
     const next =

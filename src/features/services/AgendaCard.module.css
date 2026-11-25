@@ -75,23 +75,6 @@
   border-top: var(--border-width) solid var(--border);
 }
 
-.seats {
-  font-size: var(--fs-md);
-  font-weight: var(--fw-medium);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Stressed only when few seats remain, or none: always in words. */
-.seats[data-state="almostFull"] {
-  font-weight: var(--fw-semibold);
-  color: color-mix(in srgb, var(--warning) var(--note-ink), var(--text));
-}
-
-.seats[data-state="full"] {
-  font-weight: var(--fw-semibold);
-  color: color-mix(in srgb, var(--danger) var(--note-ink), var(--text));
-}
-
 .reason {
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);

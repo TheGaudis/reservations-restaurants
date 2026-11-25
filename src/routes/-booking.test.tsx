@@ -9,7 +9,7 @@ import { myBooking } from "@/test/bookings";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderRoute } from "@/test/render";
 import { aristideService, menuService } from "@/test/services";
-import { fillCalendar, sessionCache } from "@/test/session";
+import { fillService, sessionCache } from "@/test/session";
 
 // The loaders read « today » and « now » from the clock.
 beforeEach(() => {
@@ -25,7 +25,7 @@ const cancelled = (service: Service): Service => ({ ...service, status: "cancell
 /** A cache for the pages of `service`: who is signed in, the service on its day, and the account's bookings. */
 function cacheFor(who: Role | null, service: Service, bookings: MyBooking[] = []): QueryClient {
   const cache = sessionCache(who, [service], bookings);
-  fillCalendar(cache, service.restaurant, [service], { selected: service.date });
+  fillService(cache, service.restaurant, service.date, service);
   return cache;
 }
 
@@ -80,11 +80,11 @@ describe("booking page", () => {
     await expect
       .element(screen.getByRole("group", { name: "Nombre de personnes (8 au maximum)" }))
       .toBeVisible();
-    fillCalendar(cache, "pedagogique", [menuService(28)], { selected: "2026-10-06" });
+    fillService(cache, "pedagogique", "2026-10-06", menuService(28));
     await expect
       .element(screen.getByRole("group", { name: "Nombre de personnes (2 au maximum)" }))
       .toBeVisible();
-    fillCalendar(cache, "pedagogique", [menuService(30)], { selected: "2026-10-06" });
+    fillService(cache, "pedagogique", "2026-10-06", menuService(30));
     await expect.element(screen.getByText("Ce service est complet.")).toBeVisible();
     await expect
       .element(screen.getByRole("button", { name: "Confirmer la réservation" }))
@@ -195,7 +195,7 @@ describe("booking page", () => {
 
   it("has no form on a day without service", async () => {
     const cache = cacheFor("user", menu);
-    fillCalendar(cache, "pedagogique", [], { selected: "2026-10-07" });
+    fillService(cache, "pedagogique", "2026-10-07", null);
     const { screen } = await renderRoute("/pedagogique/2026-10-07/book", cache);
     await expect.element(screen.getByText("Le restaurant n'ouvre pas ce jour-là.")).toBeVisible();
   });
@@ -236,7 +236,7 @@ describe("service page of an account that booked", () => {
   it("shows the booking and leads to its page instead of « Réserver »", async () => {
     const cache = cacheFor("user", menu, [myBooking(menu)]);
     const { screen, router } = await renderRoute("/pedagogique/2026-10-06", cache);
-    const card = screen.getByRole("article");
+    const card = screen.getByRole("main");
     await expect.element(card.getByText("Votre réservation")).toBeVisible();
     await expect.element(card.getByText("3 couverts — 16,00 €")).toBeVisible();
     await expect.element(card.getByRole("link", { name: "Réserver" })).not.toBeInTheDocument();
@@ -290,7 +290,7 @@ describe("bookings of the account page", () => {
       myBooking(menuService(3, "2026-10-08"), { status: "cancelled" }),
     ];
     const cache = sessionCache("user", [], bookings);
-    fillCalendar(cache, "pedagogique", [soon], { selected: soon.date });
+    fillService(cache, "pedagogique", soon.date, soon);
     const { screen, router } = await renderRoute("/me", cache);
     const section = screen.getByRole("region", { name: "Mes réservations" });
     const lists = section.getByRole("list");
@@ -341,7 +341,7 @@ describe("home page of an account, and its filter", () => {
 
   it("leads to the booking of a service the account booked, instead of « Réserver »", async () => {
     const cache = sessionCache("user", [menu, aristide], [myBooking(menu)]);
-    fillCalendar(cache, "pedagogique", [menu], { selected: menu.date });
+    fillService(cache, "pedagogique", menu.date, menu);
     const { screen, router } = await renderRoute("/", cache);
     const cards = screen.getByRole("article");
     await expect.element(cards.nth(1).getByRole("link", { name: /^Réserver/u })).toBeVisible();
@@ -371,7 +371,7 @@ describe("home page of an account, and its filter", () => {
       myBooking({ ...menuService(3, "2026-10-09"), status: "cancelled" }),
     ];
     const cache = sessionCache("user", [today, menu, aristide], bookings);
-    fillCalendar(cache, "aristide", [aristide], { selected: aristide.date });
+    fillService(cache, "aristide", aristide.date, aristide);
     const { screen, router } = await renderRoute("/", cache);
     const section = screen.getByRole("region", { name: "Vos réservations" });
     const rows = section.getByRole("listitem");
@@ -468,7 +468,7 @@ describe("sign-in page", () => {
   ])("%s sends a signed-in account to %s", async (url, expected) => {
     const menu = menuService(22);
     const cache = sessionCache("user", [menu]);
-    fillCalendar(cache, "pedagogique", [menu], { selected: menu.date });
+    fillService(cache, "pedagogique", menu.date, menu);
     const { router } = await renderRoute(url, cache);
     await expect.poll(() => router.state.location.pathname).toBe(expected);
   });
