@@ -75,7 +75,7 @@ Phase 4b, what is left:
       `e2e/global-setup.ts` sets it only after the backend is up. Make `pnpm test:e2e` and CI work from an empty
       `.convex` folder, without bringing back a localhost default on a deployed backend
 - [ ] The two E2E checks and `scripts/ux-walk.ts` (the last two boxes of phase 4b below)
-- [ ] Stories for `AgendaCard`, `UpcomingBookings`, `MenuBooking` (one rendered state each)
+- [x] Stories for `AgendaCard`, `UpcomingBookings`, `MenuBooking` (one rendered state each)
 - [ ] Phase 3 leftover: `autocomplete`, `inputmode`, `enterkeyhint` on the field components, errors on blur
 
 Phase 5, staff area. The UX pass is done here, from the research of 25 November, so no question is needed:
@@ -329,6 +329,12 @@ if possible, two or three students try it.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-25, night: every story renders inside a router of one route (`src/test/story-router.tsx`, wired in
+  `.storybook/preview.tsx`), so a component with a `<Link>` gets a story; its links lead nowhere. The Convex client
+  of a story refuses every mutation. Trap: a story must not import `@/test/session` or `@/test/render`, which pull
+  in `vitest-browser-react`: the story passes under Vitest and fails to render in Storybook. Fixtures shared with
+  stories live in Vitest-free files (`@/test/accounts`, `@/test/services`, `@/test/bookings`).
 
 - 2026-11-25, night: sign-up and password reset return to the page that asked, through the emailed link too: the
   target is kept in `localStorage` (`features/session/return-target.ts`), since the link opens in a new tab. A

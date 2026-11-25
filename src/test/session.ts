@@ -5,6 +5,7 @@ import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-que
 import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restaurant-query";
 import { serviceQuery, servicesFromQuery, type Service } from "@/features/services/services-query";
 import { meQuery, type Me, type Role } from "@/features/session/me";
+import { account } from "@/test/accounts";
 import { TODAY } from "@/test/clock";
 import { testQueryClient } from "@/test/render";
 
@@ -24,19 +25,6 @@ const RESTAURANTS: Restaurant[] = [
     defaultPrices: PRICES,
   },
 ];
-
-/** An account as `users.me` answers it. */
-function account(role: Role): Me {
-  return {
-    // Test double: only the backend mints an `Id<"users">`, a branded string.
-    id: `${role}-id` as Me["id"],
-    name: "Camille Martin",
-    email: `${role}@example.test`,
-    className: "2 MHR",
-    role,
-    tier: "student",
-  };
-}
 
 /** Fills what the page of a service preloads: `service`, or `null` for a day without one. */
 export function fillService(
