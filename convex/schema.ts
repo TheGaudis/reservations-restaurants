@@ -55,13 +55,8 @@ export default defineSchema({
       mode: v.literal("menu"),
       /** The dishes, as free text. */
       menu: v.string(),
-      /** Seats on offer. */
+      /** Seats on offer. The seats taken are not stored: they are the sum of the active bookings (`seats.ts`). */
       capacity: v.number(),
-      /**
-       * Seats of the active bookings. Written only by the booking mutations, in the transaction that writes the
-       * booking, and never above `capacity`. Public pages read this instead of the bookings.
-       */
-      seatsBooked: v.number(),
       /** The restaurant's prices on the day the service opened. */
       prices,
     }),

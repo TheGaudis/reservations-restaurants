@@ -67,8 +67,9 @@ A base component that no v2 screen uses goes away with its tests.
   protection. Access table: design § 7.
 - A public query returns objects built field by field, and declares a `returns` validator so that Convex refuses any
   other field: never a `bookings` document, never a staff-only field.
-- Capacity and stock: the mutation that writes a booking reads and updates `seatsBooked` or `booked` in the same
-  transaction. No counter is computed on the client or updated in a separate mutation.
+- Capacity and stock: seats and portions taken are never stored. They are the sum of the active bookings
+  (`convex/seats.ts`), and the mutation that writes a booking reads that sum in the same transaction before it
+  writes. No count is computed on the client.
 - Cancelling sets a status. Bookings and services are not deleted.
 - Money is integer cents. Prices are copied restaurant → service → booking, never read live from the parent.
 - Reference time is Europe/Paris (`domain/paris.ts`); business days are ISO strings; never `new Date()` or

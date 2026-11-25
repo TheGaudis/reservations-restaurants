@@ -68,8 +68,7 @@ export default defineSchema({
       v.object({
         mode: v.literal("menu"),
         menu: v.string(),
-        capacity: v.number(),
-        seatsBooked: v.number(),
+        capacity: v.number(), // seats taken are the sum of the active bookings, not a field
         prices: v.optional(prices), // copied when the service opens; import: absent before prices existed
       }),
       v.object({ mode: v.literal("items") }),
@@ -82,8 +81,7 @@ export default defineSchema({
     name: v.string(),
     price: v.optional(v.number()), // import: absent for a voucher dish
     legacyVoucher: v.optional(v.boolean()), // import: "ticket restaurant" dish
-    stock: v.number(),
-    booked: v.number(),
+    stock: v.number(), // portions taken are the sum of the active booking lines, not a field
     position: v.number(),
     optionGroups: v.array(optionGroup),
   }).index("by_service", ["serviceId"]),
@@ -133,9 +131,11 @@ export default defineSchema({
 
 ### Rules the schema carries
 
-- The booking mutation reads then updates `seatsBooked` or `booked` in the same transaction: two simultaneous bookings
-  exceed neither capacity nor stock.
-- Public pages read these counters and never read `bookings`. No personal data leaves without a login.
+- Seats and portions taken are computed from the active bookings, never stored (decided 25 November 2026: a
+  stored counter must be kept right by every mutation that touches a booking, and drifts silently when one
+  forgets). The booking mutation reads that sum and writes the booking in one transaction, and Convex retries it
+  when another booking of the service lands first: two simultaneous bookings exceed neither capacity nor stock.
+- Of the bookings, public pages receive that number and nothing else. No personal data leaves without a login.
 - Prices are copied: restaurant → service when it opens → booking. A price change leaves the past untouched.
 - Cancelling sets `status` and frees the seats; it deletes nothing.
 - Convex has no unique constraints: the open-a-day mutation checks the `by_restaurant_date` index, and the booking

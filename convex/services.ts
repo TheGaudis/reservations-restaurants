@@ -2,11 +2,13 @@ import { ConvexError, v, type Infer } from "convex/values";
 
 import { parisDate, parisInstant } from "../src/domain/paris.ts";
 import type { Doc } from "./_generated/dataModel";
+import type { QueryCtx } from "./_generated/server.js";
 import { publicQuery, staffMutation } from "./functions.ts";
 import { prices } from "./schema.ts";
+import { seatsBooked } from "./seats.ts";
 
-// What anyone may read of a service: nothing from `bookings`. The `returns` validator makes Convex refuse a result
-// that carries another field.
+// What anyone may read of a service. Of its bookings, only the number of seats they take. The `returns` validator
+// makes Convex refuse a result that carries another field.
 
 const publicService = v.object({
   id: v.id("services"),
@@ -25,10 +27,11 @@ const publicService = v.object({
   }),
 });
 
-function publicView(
+async function publicView(
+  ctx: QueryCtx,
   restaurant: Doc<"restaurants">,
   service: Doc<"services">,
-): Infer<typeof publicService> {
+): Promise<Infer<typeof publicService>> {
   return {
     id: service._id,
     restaurant: restaurant.slug,
@@ -41,7 +44,7 @@ function publicView(
       mode: "menu",
       menu: service.detail.menu,
       capacity: service.detail.capacity,
-      seatsBooked: service.detail.seatsBooked,
+      seatsBooked: await seatsBooked(ctx, service._id),
       prices: service.detail.prices,
     },
   };
@@ -71,7 +74,7 @@ export const list = publicQuery({
             return args.to === undefined ? from : from.lte("date", args.to);
           })
           .take(LIST_MAX_PER_RESTAURANT);
-        return services.map((service) => publicView(restaurant, service));
+        return await Promise.all(services.map((service) => publicView(ctx, restaurant, service)));
       }),
     );
     return perRestaurant
@@ -96,7 +99,7 @@ export const get = publicQuery({
         q.eq("restaurantId", restaurant._id).eq("date", args.date),
       )
       .first();
-    return service === null ? null : publicView(restaurant, service);
+    return service === null ? null : await publicView(ctx, restaurant, service);
   },
 });
 
@@ -203,7 +206,6 @@ export const openMenu = staffMutation({
         mode: "menu",
         menu,
         capacity: args.capacity,
-        seatsBooked: 0,
         prices: restaurant.defaultPrices,
       },
     });

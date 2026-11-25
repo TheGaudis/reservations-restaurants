@@ -4,9 +4,10 @@ import type { Doc, Id } from "./_generated/dataModel.js";
 import type { MutationCtx } from "./_generated/server.js";
 import { userMutation, userQuery } from "./functions.ts";
 import { guests, prices } from "./schema.ts";
+import { seatsBooked } from "./seats.ts";
 
-// A booking counts people by price; the service's `seatsBooked` is read and written
-// in the same transaction as the booking, so two simultaneous bookings never exceed the capacity.
+// A booking counts people by price. The mutation that writes one first reads the seats the service's active
+// bookings take, in the same transaction, so two simultaneous bookings never exceed the capacity.
 
 const OBSERVATION_MAX_LENGTH = 300;
 
@@ -61,15 +62,11 @@ async function writableService(ctx: Ctx, serviceId: Id<"services">): Promise<Doc
   return service;
 }
 
-/** Takes `delta` seats (negative: frees them). Capacity applies to everyone, staff included. */
-async function takeSeats(ctx: Ctx, service: Doc<"services">, delta: number): Promise<void> {
-  const { capacity, seatsBooked } = service.detail;
-  if (delta > 0 && seatsBooked + delta > capacity) {
-    refuse({ code: "full", remaining: Math.max(0, capacity - seatsBooked) });
-  }
-  await ctx.db.patch("services", service._id, {
-    detail: { ...service.detail, seatsBooked: Math.max(0, seatsBooked + delta) },
-  });
+/** Refuses when the service has no room for `extra` more seats. Capacity applies to everyone, staff included. */
+async function requireRoom(ctx: Ctx, service: Doc<"services">, extra: number): Promise<void> {
+  if (extra <= 0) return;
+  const remaining = service.detail.capacity - (await seatsBooked(ctx, service._id));
+  if (extra > remaining) refuse({ code: "full", remaining: Math.max(0, remaining) });
 }
 
 async function ownActiveBooking(
@@ -95,7 +92,7 @@ export const book = userMutation({
     if (ctx.user.name === "") refuse({ code: "profileIncomplete" });
     const service = await writableService(ctx, args.serviceId);
     if ((await ownActiveBooking(ctx, service._id)) !== null) refuse({ code: "alreadyBooked" });
-    await takeSeats(ctx, service, seats);
+    await requireRoom(ctx, service, seats);
     return await ctx.db.insert("bookings", {
       serviceId: service._id,
       userId: ctx.user._id,
@@ -119,7 +116,7 @@ export const update = userMutation({
     const service = await writableService(ctx, args.serviceId);
     const booking = await ownActiveBooking(ctx, service._id);
     if (booking === null) refuse({ code: "bookingNotFound" });
-    await takeSeats(ctx, service, seats - booking.detail.seats);
+    await requireRoom(ctx, service, seats - booking.detail.seats);
     await ctx.db.patch("bookings", booking._id, {
       observation,
       detail: { mode: "menu", seats, guests: args.guests },
@@ -136,7 +133,6 @@ export const cancel = userMutation({
     const service = await writableService(ctx, args.serviceId);
     const booking = await ownActiveBooking(ctx, service._id);
     if (booking === null) refuse({ code: "bookingNotFound" });
-    await takeSeats(ctx, service, -booking.detail.seats);
     await ctx.db.patch("bookings", booking._id, { status: "cancelled" });
     return null;
   },

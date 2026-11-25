@@ -6,6 +6,9 @@ import { internalMutation, type MutationCtx } from "./_generated/server";
 
 // Internal: run from the CLI (`convex run seed:restaurants`), never callable by a client.
 
+/** Address of the demo account: no domain can receive mail there, and no sign-up can take it. */
+const DEMO_EMAIL = "demo@demo.invalid";
+
 const RESTAURANTS = [
   {
     slug: "pedagogique",
@@ -78,15 +81,33 @@ export const demo = internalMutation({
     ];
     for (const { day, theme, menu } of menus) {
       const date = dayAfter(now, day);
-      await ctx.db.insert("services", {
+      const serviceId = await ctx.db.insert("services", {
         ...common,
         restaurantId: pedagogique,
         date,
         theme,
         closesAt: parisInstant(date, 10),
-        // Seats taken with no booking behind them: enough to show a day that is filling up.
-        detail: { mode: "menu", menu, capacity: 30, seatsBooked: day === 1 ? 22 : 0, prices },
+        detail: { mode: "menu", menu, capacity: 30, prices },
       });
+      // One large booking of an account nobody can sign in to: enough to show a day that is filling up.
+      if (day === 1) {
+        const userId = await ctx.db.insert("users", {
+          name: "Groupe de démonstration",
+          email: DEMO_EMAIL,
+          role: "user",
+        });
+        await ctx.db.insert("bookings", {
+          serviceId,
+          userId,
+          name: "Groupe de démonstration",
+          className: "",
+          contact: DEMO_EMAIL,
+          observation: "",
+          status: "active",
+          detail: { mode: "menu", seats: 22, guests: { students: 22, staff: 0, externals: 0 } },
+          total: 22 * prices.student,
+        });
+      }
     }
 
     const menuDay = dayAfter(now, 3);
@@ -99,7 +120,6 @@ export const demo = internalMutation({
         mode: "menu",
         menu: "Salade de chèvre chaud, blanquette de veau, crème brûlée",
         capacity: 24,
-        seatsBooked: 0,
         prices,
       },
     });

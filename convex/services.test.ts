@@ -45,7 +45,6 @@ async function seeded(t: Backend) {
         mode: "menu",
         menu: "Velouté, volaille, tarte",
         capacity: 30,
-        seatsBooked: 3,
         prices: PRICES,
       },
     });
@@ -56,7 +55,6 @@ async function seeded(t: Backend) {
         mode: "menu",
         menu: "Salade, blanquette",
         capacity: 24,
-        seatsBooked: 0,
         prices: PRICES,
       },
     });

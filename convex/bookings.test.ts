@@ -35,9 +35,13 @@ async function withService(capacity = 10) {
   return { t, staff, serviceId };
 }
 
-async function seatsBooked(t: Backend, serviceId: Id<"services">): Promise<number> {
-  const service = await t.run((ctx) => ctx.db.get("services", serviceId));
-  if (service?.detail.mode !== "menu") throw new Error("not a menu service");
+/** Seats taken on the service of `withService`, as anyone reads them. */
+async function seatsBooked(t: Backend, _serviceId: Id<"services">): Promise<number> {
+  const service = await t.query(api.services.get, {
+    restaurant: "pedagogique",
+    date: "2026-10-06",
+  });
+  if (service === null) throw new Error("no service");
   return service.detail.seatsBooked;
 }
 

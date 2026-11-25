@@ -38,19 +38,7 @@ export const purge = internalMutation({
         .query("bookings")
         .withIndex("by_user", (q) => q.eq("userId", user._id))
         .collect();
-      for (const booking of ofUser) {
-        // A booking on a real service: give its seats back before it goes.
-        const service = await ctx.db.get("services", booking.serviceId);
-        if (service !== null && booking.status === "active") {
-          await ctx.db.patch("services", service._id, {
-            detail: {
-              ...service.detail,
-              seatsBooked: Math.max(0, service.detail.seatsBooked - booking.detail.seats),
-            },
-          });
-        }
-        await ctx.db.delete("bookings", booking._id);
-      }
+      for (const booking of ofUser) await ctx.db.delete("bookings", booking._id);
       bookings += ofUser.length;
       await removeAccount(ctx, user._id);
     }

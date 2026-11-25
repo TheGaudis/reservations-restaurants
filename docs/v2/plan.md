@@ -235,6 +235,12 @@ if possible, two or three students try it.
 
 Newest first. Date, what, why.
 
+- 2026-11-25: Quentin at checkpoint 1: seats taken are computed from the active bookings (`convex/seats.ts`),
+  `seatsBooked` is gone from the schema. Public answers keep the same shape. A local backend seeded before this
+  holds services with the old field and refuses the new schema: empty its `services` table
+  (`convex import --table services --replace` with an empty file) and run `seed:demo` again. The demo day that
+  is filling up now has a real booking, of an account `demo@demo.invalid` that nobody can sign in to.
+
 - 2026-11-25: UX review of the phase 4 screens, walked on a 390 × 844 phone. Found: the first bookable service
   below the fold of the home page; 12 screens for a first booking, the service picked twice because sign-up lands
   on the account page; no page for a service outside the restaurant calendar; « Mes réservations » buried in the

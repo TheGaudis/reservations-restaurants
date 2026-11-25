@@ -17,6 +17,7 @@ import type * as email from "../email.js";
 import type * as emailCopy from "../emailCopy.js";
 import type * as functions from "../functions.js";
 import type * as restaurants from "../restaurants.js";
+import type * as seats from "../seats.js";
 import type * as seed from "../seed.js";
 import type * as services from "../services.js";
 import type * as testing from "../testing.js";
@@ -38,6 +39,7 @@ declare const fullApi: ApiFromModules<{
   emailCopy: typeof emailCopy;
   functions: typeof functions;
   restaurants: typeof restaurants;
+  seats: typeof seats;
   seed: typeof seed;
   services: typeof services;
   testing: typeof testing;
