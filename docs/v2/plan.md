@@ -147,9 +147,10 @@ Goal: the screens of phase 4 follow design § 9 as rewritten on 25 November 2026
 merge them.
 
 - [x] Shell: slim top bar on every page; the large header card only on the home page of a signed-out visitor
-- [ ] Home: agenda by day with price, seats left in words, cutoff and a visible action on each card; « Vos
-      réservations » above it; a short text per restaurant below; restaurant cards and `/:restaurant` removed with
-      the calendar components nothing else uses
+- [x] Home: agenda by day with price, seats left in words, cutoff and a visible action on each card; « Vos
+      réservations » above it; a short text per restaurant below
+- [ ] `/:restaurant` and its calendar removed, with the calendar components nothing else uses (once the service
+      page stands on its own: next step)
 - [ ] Service page on its own, without the calendar; a day with no service gets a real empty state
 - [ ] `tier` on `users` (student or staff); booking on the service page: one seat at one's tier in one tap, guests
       on demand, name and tier asked in place when missing; `/:restaurant/:date/book` removed for `menu` mode
@@ -267,6 +268,12 @@ Newest first. Date, what, why.
   was), and the screen drafts `draft/phase5-staff` and `draft/phase7-admin` sit on that older stack too: material
   to read when their phase starts, not branches to merge as they are.
 
+- 2026-11-25: phase 4b, shell and home. The top bar is `SiteHeader`; the large card is `BrandCard`, rendered by
+  the home route for a visitor only. The home step was split: the agenda is done, `/:restaurant` and the calendar
+  stay until the service page stands without them, and nothing on the home page links to `/:restaurant` any more.
+  The agenda card is `AgendaCard`; `ServiceCard` is now the card of the service page only. A full service has no
+  action on its card: « Complet », where the seats left are written, is the reason. All three prices show to
+  everyone until the profile has a tier. `formatParisDayTime` writes a cutoff (« jeudi 26 novembre à 10 h 00 »).
 - 2026-11-25: app-side review by a separate agent, fixes applied. No « Réserver » on a takeaway day until phase 6.
   The loaders run again when a tab becomes visible and every minute while it is (`use-fresh-loaders.ts`), so
   « today » and the cutoff follow the clock. One hook derives the document title from the page's `<h1>` and moves

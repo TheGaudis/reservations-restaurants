@@ -17,6 +17,22 @@
   }
 }
 
+.agenda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--agenda-card-min-width)), 1fr));
+  gap: var(--space-4) var(--space-5);
+}
+
+.agenda > .slow {
+  margin: 0;
+}
+
 .head {
   display: grid;
   gap: var(--space-2);

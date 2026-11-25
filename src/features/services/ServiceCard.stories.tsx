@@ -3,24 +3,22 @@ import { menuService } from "@/test/services";
 
 import preview from "../../../.storybook/preview";
 
-// The card of the day selected in a calendar. The `list` variant links to a route: the route tests cover it.
-
 const meta = preview.meta({ component: ServiceCard });
 
 /** A menu eaten on site: seats left, theme, menu. */
 export const Menu = meta.story({
-  render: () => <ServiceCard service={menuService(3)} variant="detail" />,
+  render: () => <ServiceCard service={menuService(3)} />,
   globals: { accent: "r1" },
 });
 
 export const MenuAlmostFull = meta.story({
-  render: () => <ServiceCard service={menuService(22)} variant="detail" />,
+  render: () => <ServiceCard service={menuService(22)} />,
   globals: { accent: "r1" },
 });
 
 /** A day before today: muted texts, gauges without their colour. */
 export const Past = meta.story({
-  render: () => <ServiceCard service={menuService(3)} variant="detail" past />,
+  render: () => <ServiceCard service={menuService(3)} past />,
   globals: { accent: "r1" },
 });
 

@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { FormattedMessage } from "react-intl";
 
@@ -8,62 +7,28 @@ import { accentOf } from "@/features/restaurants/accent";
 import type { Service } from "@/features/services/services-query";
 import { formatLongDate } from "@/intl/dates";
 import { CapacityPill } from "@/ui/feedback/CapacityPill";
-import { CheckIcon } from "@/ui/icons";
 
 import styles from "@/features/services/ServiceCard.module.css";
 
 interface ServiceCardProps {
   service: Service;
-  /**
-   * `list`: a card of its own in a list of services, named after its restaurant, whose date links to the service
-   * page. `detail`: the card of the day selected in a calendar.
-   */
-  variant: "list" | "detail";
-  /** Name of the service's restaurant, above the date of a `list` card. */
-  restaurantName?: string | undefined;
-  /** The signed-in account holds a booking on the service: the card says so. */
-  booked?: boolean | undefined;
   /** Day before today: the card pales, its gauges lose their colour. */
   past?: boolean | undefined;
   /** Under the card's texts: « Réserver », or why the service cannot be booked. */
   children?: ReactNode;
 }
 
-/** One service: its day, the seats left, and what the staff wrote about it. */
-export function ServiceCard({
-  service,
-  variant,
-  restaurantName,
-  past = false,
-  booked = false,
-  children,
-}: ServiceCardProps) {
+/** The service of the day selected in a calendar: its day, the seats left, and what the staff wrote about it. */
+export function ServiceCard({ service, past = false, children }: ServiceCardProps) {
   const { detail } = service;
   return (
     <article
       className={styles["card"]}
-      data-variant={variant}
       data-accent={accentOf(service.restaurant)}
       data-past={past || undefined}
     >
       <header className={styles["top"]}>
-        <div>
-          {restaurantName === undefined ? null : (
-            <p className={`kicker ${styles["restaurant"]}`}>{restaurantName}</p>
-          )}
-          <h2 className={styles["date"]}>
-            {variant === "list" ? (
-              <Link
-                to="/$restaurant/$date"
-                params={{ restaurant: service.restaurant, date: service.date }}
-              >
-                {formatLongDate(service.date)}
-              </Link>
-            ) : (
-              formatLongDate(service.date)
-            )}
-          </h2>
-        </div>
+        <h2 className={styles["date"]}>{formatLongDate(service.date)}</h2>
         <CapacityPill
           percent={freePercent(detail.capacity, detail.seatsBooked)}
           state={capacityClass(detail.capacity, detail.seatsBooked)}
@@ -79,16 +44,6 @@ export function ServiceCard({
           />
         </CapacityPill>
       </header>
-      {booked ? (
-        <p className={styles["booked"]}>
-          <CheckIcon />
-          <FormattedMessage
-            id="service.booked"
-            defaultMessage="Vous avez réservé"
-            description="marque de la fiche d'un service sur lequel le compte connecté a une réservation"
-          />
-        </p>
-      ) : null}
       <ServiceTextBlock
         label={
           <FormattedMessage
@@ -127,7 +82,7 @@ export function ServiceCard({
 /** Card of a day on which the restaurant does not open. */
 export function NoServiceCard({ date, past }: { date: IsoDate; past: boolean }) {
   return (
-    <div className={styles["card"]} data-variant="detail" data-past={past || undefined}>
+    <div className={styles["card"]} data-past={past || undefined}>
       <div className={styles["top"]}>
         <h2 className={styles["date"]}>{formatLongDate(date)}</h2>
       </div>

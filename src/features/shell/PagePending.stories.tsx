@@ -1,4 +1,9 @@
-import { CalendarPending, ColumnsPending, PagePending } from "@/features/shell/PagePending";
+import {
+  AgendaPending,
+  CalendarPending,
+  ColumnsPending,
+  PagePending,
+} from "@/features/shell/PagePending";
 
 import preview from "../../../.storybook/preview";
 
@@ -8,4 +13,6 @@ export const Column = meta.story({});
 
 export const Calendar = meta.story({ render: () => <CalendarPending /> });
 
-export const HomeColumns = meta.story({ render: () => <ColumnsPending /> });
+export const HomeAgenda = meta.story({ render: () => <AgendaPending /> });
+
+export const StaffColumns = meta.story({ render: () => <ColumnsPending /> });

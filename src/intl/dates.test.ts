@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { formatLongDate, formatMonthLabel, formatPeriodLabel, formatWeekLabel } from "@/intl/dates";
+import {
+  formatLongDate,
+  formatMonthLabel,
+  formatParisDayTime,
+  formatPeriodLabel,
+  formatWeekLabel,
+} from "@/intl/dates";
 
 describe("formatLongDate", () => {
   it.each([
@@ -17,6 +23,24 @@ describe("formatLongDate", () => {
     ["2026-10-25", "dimanche 25 octobre 2026"],
   ])("%s → %s", (iso, expected) => {
     expect(formatLongDate(iso)).toBe(expected);
+  });
+});
+
+const NBSP = "\u00a0";
+
+describe("formatParisDayTime", () => {
+  it.each([
+    // Winter time: Paris is one hour ahead of UTC.
+    ["2026-11-26T09:00:00.000Z", `jeudi 26 novembre à 10${NBSP}h${NBSP}00`],
+    // Summer time: two hours ahead.
+    ["2026-10-06T08:00:00.000Z", `mardi 6 octobre à 10${NBSP}h${NBSP}00`],
+    ["2026-10-06T07:05:00.000Z", `mardi 6 octobre à 9${NBSP}h${NBSP}05`],
+    // The Paris day, not the UTC one.
+    ["2026-09-30T22:30:00.000Z", `jeudi 1er octobre à 0${NBSP}h${NBSP}30`],
+    ["2026-12-31T23:00:00.000Z", `vendredi 1er janvier à 0${NBSP}h${NBSP}00`],
+    ["2026-10-06T21:59:00.000Z", `mardi 6 octobre à 23${NBSP}h${NBSP}59`],
+  ])("%s → %s", (instant, expected) => {
+    expect(formatParisDayTime(Date.parse(instant))).toBe(expected);
   });
 });
 

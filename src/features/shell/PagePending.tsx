@@ -69,7 +69,22 @@ export function CalendarPending() {
   );
 }
 
-/** Pending state of the home page: one column per restaurant. */
+/** Pending state of the home page: the cards of its agenda. */
+export function AgendaPending() {
+  return (
+    <main className={styles["agenda"]} aria-busy="true">
+      <Skeleton shape="title" width="40%" />
+      <div className={styles["cards"]}>
+        <Skeleton shape="card" />
+        <Skeleton shape="card" />
+        <Skeleton shape="card" />
+      </div>
+      <SlowNotice />
+    </main>
+  );
+}
+
+/** Pending state of the staff dashboard: one column per restaurant. */
 export function ColumnsPending() {
   return (
     <main className={styles["columns"]} aria-busy="true">

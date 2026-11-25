@@ -1,4 +1,40 @@
 {
+  "agenda.card.book": {
+    "defaultMessage": "Réserver",
+    "description": "lien d'un service de l'agenda vers sa page de réservation"
+  },
+  "agenda.card.book.label": {
+    "defaultMessage": "Réserver le {date}, {restaurant}",
+    "description": "nom accessible du lien « Réserver » d'un service de l'agenda"
+  },
+  "agenda.card.closed": {
+    "defaultMessage": "Réservations closes",
+    "description": "à la place de « Réserver », sur un service de l'agenda dont l'heure limite est passée"
+  },
+  "agenda.card.cutoff": {
+    "defaultMessage": "Réservation jusqu'au {cutoff}",
+    "description": "échéance d'un service de l'agenda ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)"
+  },
+  "agenda.card.ownBooking": {
+    "defaultMessage": "Voir ma réservation",
+    "description": "lien d'un service de l'agenda sur lequel le compte a déjà réservé, vers la page du service"
+  },
+  "agenda.card.ownBooking.label": {
+    "defaultMessage": "Voir ma réservation du {date}, {restaurant}",
+    "description": "nom accessible du lien « Voir ma réservation » d'un service de l'agenda"
+  },
+  "agenda.card.prices": {
+    "defaultMessage": "Élève {student} · Personnel {staff} · Extérieur {external}",
+    "description": "prix d'un couvert selon le tarif, sur une ligne d'un service de l'agenda (« Élève 4,95 € · Personnel 6,10 € · Extérieur 9,90 € »)"
+  },
+  "agenda.card.seatsLeft": {
+    "defaultMessage": "{left, plural, =0 {Complet} one {# place restante} other {# places restantes}}",
+    "description": "places encore libres d'un service de l'agenda, en toutes lettres ; « Complet » quand il n'en reste pas"
+  },
+  "agenda.card.theme": {
+    "defaultMessage": "Thème : {theme}",
+    "description": "ligne d'un service de l'agenda qui a un thème (« Thème : Automne »)"
+  },
   "booking.back": {
     "defaultMessage": "Revenir au service",
     "description": "lien de la page de réservation vers la page du service"
@@ -279,9 +315,37 @@
     "defaultMessage": "{startDayMonth} {startYear} – {endDayMonth} {endYear}",
     "description": "libellé d'une semaine à cheval sur deux années (« 29 déc. 2025 – 4 janv. 2026 »)"
   },
+  "common.date.dayTime": {
+    "defaultMessage": "{weekday} {day, selectordinal, one {#er} other {#}} {month} à {hour, number} h {minute}",
+    "description": "jour et heure d'une échéance, sans l'année (« jeudi 26 novembre à 10 h 00 ») ; {minute} : sur deux chiffres"
+  },
   "common.date.long": {
     "defaultMessage": "{weekday} {day, selectordinal, one {#er} other {#}} {month} {year}",
     "description": "date longue avec « 1er » (« jeudi 1er octobre 2026 ») ; majuscule initiale par CSS"
+  },
+  "home.agenda.title": {
+    "defaultMessage": "Prochains services",
+    "description": "titre de la section de l'accueil qui liste les jours ouverts, du plus proche au plus lointain"
+  },
+  "home.bookings.amount": {
+    "defaultMessage": "{seats, plural, one {# place} other {# places}} · {total} à régler sur place",
+    "description": "places et montant d'une réservation à venir, sur l'accueil (« 1 place · 4,95 € à régler sur place »)"
+  },
+  "home.bookings.changeable": {
+    "defaultMessage": "Encore modifiable",
+    "description": "réservation à venir qu'un compte de l'équipe peut encore modifier après l'heure limite, sur l'accueil"
+  },
+  "home.bookings.changeableUntil": {
+    "defaultMessage": "Modifiable jusqu'au {cutoff}",
+    "description": "jusqu'à quand une réservation à venir peut être modifiée ou annulée ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)"
+  },
+  "home.bookings.fixed": {
+    "defaultMessage": "Ne peut plus être modifiée en ligne",
+    "description": "réservation à venir dont l'heure limite est passée, sur l'accueil"
+  },
+  "home.bookings.title": {
+    "defaultMessage": "Vos réservations",
+    "description": "titre de la section de l'accueil qui liste les réservations à venir du compte"
   },
   "home.empty": {
     "defaultMessage": "Aucun service n'est ouvert pour le moment.",
@@ -299,9 +363,9 @@
     "defaultMessage": "Restaurant affiché",
     "description": "nom du groupe de boutons qui filtre les services de l'accueil par restaurant"
   },
-  "home.restaurant.calendar": {
-    "defaultMessage": "Voir le calendrier",
-    "description": "lien d'un restaurant de l'accueil vers son calendrier"
+  "home.restaurants.title": {
+    "defaultMessage": "Les restaurants",
+    "description": "titre de la section de l'accueil qui présente chaque restaurant en une phrase"
   },
   "home.title": {
     "defaultMessage": "Réservations",
@@ -430,10 +494,6 @@
   "service.book": {
     "defaultMessage": "Réserver",
     "description": "lien de la fiche d'un service vers le formulaire de réservation"
-  },
-  "service.booked": {
-    "defaultMessage": "Vous avez réservé",
-    "description": "marque de la fiche d'un service sur lequel le compte connecté a une réservation"
   },
   "service.cancelled": {
     "defaultMessage": "Ce service est annulé.",

@@ -44,51 +44,100 @@ describe("home page", () => {
       .not.toBeInTheDocument();
   });
 
-  it("lists the open services with what is served and what is left", async () => {
+  it("lists the open services in date order, with what one needs to decide", async () => {
     const hidden = cancelled(menuService(3, "2026-10-08"));
     const cache = sessionCache(null, [menuService(), aristideService(), hidden]);
     const { screen } = await renderRoute("/", cache);
-    const cards = screen.getByRole("article");
+    const agenda = screen.getByRole("region", { name: "Prochains services" });
+    const cards = agenda.getByRole("article");
     await expect.element(cards).toHaveLength(2);
 
     const menu = cards.nth(0);
-    await expect.element(menu.getByRole("heading", { name: "mardi 6 octobre 2026" })).toBeVisible();
+    await expect
+      .element(menu.getByRole("heading", { level: 3, name: "mardi 6 octobre 2026" }))
+      .toBeVisible();
     await expect.element(menu.getByText("Restaurant Pédagogique")).toBeVisible();
-    await expect.element(menu.getByText("Thème du jour")).toBeVisible();
-    await expect.element(menu.getByText("Automne")).toBeVisible();
-    await expect.element(menu.getByText("Menu du jour")).toBeVisible();
+    await expect.element(menu.getByText("Thème : Automne")).toBeVisible();
     await expect
       .element(menu.getByText("Velouté de potimarron, suprême de volaille, tarte fine"))
       .toBeVisible();
-    await expect.element(menu.getByText("8 / 30 couverts")).toBeVisible();
-    await expect.element(menu.getByText("Bientôt complet")).toBeVisible();
+    await expect
+      .element(menu.getByText(/^Élève 4,95\s€ · Personnel 6,10\s€ · Extérieur 9,90\s€$/u))
+      .toBeVisible();
+    await expect.element(menu.getByText("8 places restantes")).toBeVisible();
+    await expect
+      .element(menu.getByText(/^Réservation jusqu'au mardi 6 octobre à 10\sh\s00$/u))
+      .toBeVisible();
+    // The gauge is for the staff.
+    await expect.element(menu.getByText(/couverts/u)).not.toBeInTheDocument();
 
     const aristide = cards.nth(1);
     await expect
-      .element(aristide.getByRole("heading", { name: "mercredi 7 octobre 2026" }))
+      .element(aristide.getByRole("heading", { level: 3, name: "mercredi 7 octobre 2026" }))
       .toBeVisible();
     await expect.element(aristide.getByText("Aristide")).toBeVisible();
-    await expect.element(aristide.getByText("27 / 30 couverts")).toBeVisible();
+    await expect.element(aristide.getByText("27 places restantes")).toBeVisible();
   });
 
   it("leads from a service to its page", async () => {
     const cache = sessionCache(null, [menuService()]);
     fillCalendar(cache, "pedagogique", [menuService()], { selected: "2026-10-06" });
     const { screen, router } = await renderRoute("/", cache);
-    await screen.getByRole("link", { name: "mardi 6 octobre 2026" }).click();
+    await screen.getByRole("link", { name: "mardi 6 octobre 2026", exact: true }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
   });
 
-  it("presents each restaurant, with a link to its calendar", async () => {
-    const { screen, router } = await renderRoute("/", sessionCache(null));
+  it("offers to book a service that takes bookings", async () => {
+    const cache = sessionCache(null, [menuService()]);
+    fillCalendar(cache, "pedagogique", [menuService()], { selected: "2026-10-06" });
+    const { screen, router } = await renderRoute("/", cache);
+    await screen
+      .getByRole("link", { name: "Réserver le mardi 6 octobre 2026, Restaurant Pédagogique" })
+      .click();
+    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06/book");
+  });
+
+  it("says that a service is full instead of offering to book it", async () => {
+    const { screen } = await renderRoute("/", sessionCache(null, [menuService(30)]));
+    const card = screen.getByRole("article");
+    await expect.element(card.getByText("Complet")).toBeVisible();
+    await expect.element(card.getByRole("link", { name: /Réserver/u })).not.toBeInTheDocument();
+  });
+
+  // Every state and who it stops: the tables of `service-state.test.ts`.
+  describe("after the closing time of a service", () => {
+    const closed = { ...menuService(3, TODAY), closesAt: TEST_NOW };
+
+    it("says so to a visitor instead of offering to book", async () => {
+      const { screen } = await renderRoute("/", sessionCache(null, [closed]));
+      const card = screen.getByRole("article");
+      await expect.element(card.getByText("Réservations closes")).toBeVisible();
+      await expect.element(card.getByText("27 places restantes")).toBeVisible();
+      await expect.element(card.getByText(/^Réservation jusqu'au/u)).not.toBeInTheDocument();
+      await expect.element(card.getByRole("link", { name: /Réserver/u })).not.toBeInTheDocument();
+    });
+
+    it("still offers staff to book", async () => {
+      const { screen } = await renderRoute("/", sessionCache("staff", [closed]));
+      const card = screen.getByRole("article");
+      await expect.element(card.getByRole("link", { name: /Réserver/u })).toBeVisible();
+      await expect.element(card.getByText("Réservations closes")).not.toBeInTheDocument();
+    });
+  });
+
+  it("presents each restaurant under the services, without a page of its own", async () => {
+    const { screen } = await renderRoute("/", sessionCache(null));
+    const section = screen.getByRole("region", { name: "Les restaurants" });
     await expect
-      .element(screen.getByRole("heading", { level: 2, name: "Restaurant Pédagogique" }))
+      .element(section.getByRole("heading", { level: 3, name: "Restaurant Pédagogique" }))
       .toBeVisible();
     await expect
-      .element(screen.getByText("Un menu servi à table, réservé par nombre de couverts."))
+      .element(section.getByText("Un menu servi à table, réservé par nombre de couverts."))
       .toBeVisible();
-    await screen.getByRole("link", { name: "Aristide", exact: true }).click();
-    await expect.poll(() => router.state.location.pathname).toBe("/aristide");
+    await expect
+      .element(section.getByRole("heading", { level: 3, name: "Aristide" }))
+      .toBeVisible();
+    await expect.element(section.getByRole("link")).not.toBeInTheDocument();
   });
 
   it("says so when no service is open", async () => {

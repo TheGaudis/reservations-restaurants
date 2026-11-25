@@ -24,13 +24,9 @@ test("an account signs in from a booking page, books, finds its booking, edits i
 
   // The last menu service of the Restaurant Pédagogique that still has a seat.
   await page.goto("./?restaurant=pedagogique");
-  const service = page
-    .getByRole("article")
-    .filter({ hasText: "Menu du jour" })
-    .filter({ hasNotText: "Complet" })
-    .last();
-  const date = (await service.getByRole("heading", { level: 2 }).textContent()) ?? "";
-  await service.getByRole("heading", { level: 2 }).getByRole("link").click();
+  const service = page.getByRole("article").filter({ hasNotText: "Complet" }).last();
+  const date = (await service.getByRole("heading", { level: 3 }).textContent()) ?? "";
+  await service.getByRole("heading", { level: 3 }).getByRole("link").click();
   await page.getByRole("article").getByRole("link", { name: "Réserver" }).click();
 
   // A visitor is asked to sign in, and comes back to the booking page.
@@ -70,12 +66,19 @@ test("an account signs in from a booking page, books, finds its booking, edits i
   await expect(row.getByText("Confirmée")).toBeVisible();
 
   await page.getByRole("link", { name: "Restaurants pédagogiques, accueil" }).click();
-  const booked = page.getByRole("article").filter({ hasText: "Vous avez réservé" });
+  // The home page lists the booking above the agenda, and its card of the agenda leads to it.
+  const upcoming = page.getByRole("region", { name: "Vos réservations" }).getByRole("listitem");
+  await expect(upcoming).toHaveCount(1);
+  await expect(upcoming.getByText(date)).toBeVisible();
+  await expect(upcoming.getByText(/^1 place · 4,95\s€ à régler sur place$/u)).toBeVisible();
+  const booked = page
+    .getByRole("article")
+    .filter({ has: page.getByRole("link", { name: /^Voir ma réservation/u }) });
   await expect(booked).toHaveCount(1);
-  await expect(booked.getByRole("heading", { level: 2 })).toHaveText(date, { ignoreCase: true });
+  await expect(booked.getByRole("heading", { level: 3 })).toHaveText(date);
 
   // Edit: one staff member more, and an observation.
-  await booked.getByRole("heading", { level: 2 }).getByRole("link").click();
+  await booked.getByRole("link", { name: /^Voir ma réservation/u }).click();
   await page.getByRole("link", { name: "Modifier ma réservation" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Ma réservation" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: /^Élèves/u })).toHaveValue("1");

@@ -11,7 +11,12 @@ test("the home page lists the seeded services, and one leads to its page", async
   await expect(seeded).toHaveCount(1);
   await expect(seeded.getByText("Aristide")).toBeVisible();
 
-  await seeded.getByRole("heading", { level: 2 }).getByRole("link").click();
+  await expect(
+    seeded.getByText(/^Élève 4,95\s€ · Personnel 6,10\s€ · Extérieur 9,90\s€$/u),
+  ).toBeVisible();
+  await expect(seeded.getByText(/^Réservation jusqu'au /u)).toBeVisible();
+
+  await seeded.getByRole("heading", { level: 3 }).getByRole("link").click();
   await expect(page).toHaveURL(/\/aristide\/\d{4}-\d{2}-\d{2}$/u);
   await expect(page.getByRole("heading", { level: 1, name: "Aristide" })).toBeVisible();
   // The calendar shows the week of the service.

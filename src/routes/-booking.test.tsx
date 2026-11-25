@@ -339,18 +339,89 @@ describe("home page of an account, and its filter", () => {
   const menu = menuService(22);
   const aristide = aristideService();
 
-  it("marks the services the account booked", async () => {
+  it("leads to the booking of a service the account booked, instead of « Réserver »", async () => {
     const cache = sessionCache("user", [menu, aristide], [myBooking(menu)]);
-    const { screen } = await renderRoute("/", cache);
+    fillCalendar(cache, "pedagogique", [menu], { selected: menu.date });
+    const { screen, router } = await renderRoute("/", cache);
     const cards = screen.getByRole("article");
-    await expect.element(cards.nth(0).getByText("Vous avez réservé")).toBeVisible();
-    await expect.element(cards.nth(1).getByText("Vous avez réservé")).not.toBeInTheDocument();
+    await expect.element(cards.nth(1).getByRole("link", { name: /^Réserver/u })).toBeVisible();
+    await expect
+      .element(cards.nth(1).getByRole("link", { name: /^Voir ma réservation/u }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(cards.nth(0).getByRole("link", { name: /^Réserver/u }))
+      .not.toBeInTheDocument();
+    await cards
+      .nth(0)
+      .getByRole("link", {
+        name: "Voir ma réservation du mardi 6 octobre 2026, Restaurant Pédagogique",
+      })
+      .click();
+    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
   });
 
-  it("marks nothing for a visitor", async () => {
-    const { screen } = await renderRoute("/", sessionCache(null, [menu, aristide]));
+  it("lists the bookings to come above the services, the soonest first", async () => {
+    const today = { ...menuService(3, TODAY), closesAt: TEST_NOW };
+    const bookings = [
+      myBooking(aristide, { guests: { students: 1, staff: 0, externals: 0 } }),
+      myBooking(menu),
+      myBooking(today),
+      myBooking(menuService(3, "2026-09-29")),
+      myBooking(menuService(3, "2026-10-08"), { status: "cancelled" }),
+      myBooking({ ...menuService(3, "2026-10-09"), status: "cancelled" }),
+    ];
+    const cache = sessionCache("user", [today, menu, aristide], bookings);
+    fillCalendar(cache, "aristide", [aristide], { selected: aristide.date });
+    const { screen, router } = await renderRoute("/", cache);
+    const section = screen.getByRole("region", { name: "Vos réservations" });
+    const rows = section.getByRole("listitem");
+    await expect.element(rows).toHaveLength(3);
+
+    await expect.element(rows.nth(0).getByText("lundi 5 octobre 2026")).toBeVisible();
+    // Past its closing time.
+    await expect
+      .element(rows.nth(0).getByText("Ne peut plus être modifiée en ligne"))
+      .toBeVisible();
+
+    await expect.element(rows.nth(1).getByText("mardi 6 octobre 2026")).toBeVisible();
+    await expect.element(rows.nth(1).getByText("Restaurant Pédagogique")).toBeVisible();
+    await expect
+      .element(rows.nth(1).getByText(/^3 places · 16,00\s€ à régler sur place$/u))
+      .toBeVisible();
+    await expect
+      .element(rows.nth(1).getByText(/^Modifiable jusqu'au mardi 6 octobre à 10\sh\s00$/u))
+      .toBeVisible();
+
+    await expect
+      .element(rows.nth(2).getByText(/^1 place · 4,95\s€ à régler sur place$/u))
+      .toBeVisible();
+    await rows
+      .nth(2)
+      .getByRole("link", { name: /mercredi 7 octobre 2026/u })
+      .click();
+    await expect.poll(() => router.state.location.pathname).toBe("/aristide/2026-10-07");
+  });
+
+  it("tells staff that a booking past its closing time can still change", async () => {
+    const today = { ...menuService(3, TODAY), closesAt: TEST_NOW };
+    const cache = sessionCache("staff", [today], [myBooking(today)]);
+    const { screen } = await renderRoute("/", cache);
+    const section = screen.getByRole("region", { name: "Vos réservations" });
+    await expect.element(section.getByText("Encore modifiable")).toBeVisible();
+  });
+
+  it.each([
+    ["a visitor", null],
+    ["an account with nothing to come", "user"],
+  ] as const)("shows no bookings to %s", async (_, who) => {
+    const { screen } = await renderRoute("/", sessionCache(who, [menu, aristide]));
     await expect.element(screen.getByRole("article")).toHaveLength(2);
-    await expect.element(screen.getByText("Vous avez réservé")).not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("heading", { name: "Vos réservations" }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("link", { name: /^Voir ma réservation/u }))
+      .not.toBeInTheDocument();
   });
 
   it("filters the services by restaurant, in the URL", async () => {

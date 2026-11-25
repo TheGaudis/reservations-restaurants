@@ -4,7 +4,7 @@ import { defineMessage } from "react-intl";
 
 import { addDays, dayOfMonth, mondayOf, utcTime } from "@/domain/dates";
 import type { CalendarView } from "@/domain/dates";
-import type { IsoDate } from "@/domain/paris";
+import { parisDate, type IsoDate } from "@/domain/paris";
 import { intl } from "@/intl/intl";
 
 const longDateMessage = defineMessage<{
@@ -16,6 +16,20 @@ const longDateMessage = defineMessage<{
   id: "common.date.long",
   defaultMessage: "{weekday} {day, selectordinal, one {#er} other {#}} {month} {year}",
   description: "date longue avec « 1er » (« jeudi 1er octobre 2026 ») ; majuscule initiale par CSS",
+});
+
+const dayTimeMessage = defineMessage<{
+  weekday: string;
+  day: number;
+  month: string;
+  hour: number;
+  minute: string;
+}>({
+  id: "common.date.dayTime",
+  defaultMessage:
+    "{weekday} {day, selectordinal, one {#er} other {#}} {month} à {hour, number} h {minute}",
+  description:
+    "jour et heure d'une échéance, sans l'année (« jeudi 26 novembre à 10 h 00 ») ; {minute} : sur deux chiffres",
 });
 
 const weekSameMonthMessage = defineMessage<{
@@ -62,6 +76,25 @@ export function formatLongDate(iso: IsoDate): string {
     day: dayOfMonth(iso),
     month: intl.formatDate(time, { format: "month" }),
     year: intl.formatDate(time, { format: "year" }),
+  });
+}
+
+/**
+ * « jeudi 26 novembre à 10 h 00 »: the Paris day and time of `instant` (ms since epoch), for a deadline close
+ * enough to do without its year.
+ */
+export function formatParisDayTime(instant: number): string {
+  const day = parisDate(instant);
+  const time = utcTime(day);
+  const parts = intl.formatDateToParts(instant, { format: "parisTime" });
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((candidate) => candidate.type === type)?.value ?? "";
+  return intl.formatMessage(dayTimeMessage, {
+    weekday: intl.formatDate(time, { format: "weekday" }),
+    day: dayOfMonth(day),
+    month: intl.formatDate(time, { format: "month" }),
+    hour: Number(part("hour")),
+    minute: part("minute"),
   });
 }
 

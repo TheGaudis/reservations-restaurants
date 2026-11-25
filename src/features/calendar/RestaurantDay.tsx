@@ -55,7 +55,7 @@ export function RestaurantDay({ date, today, now }: RestaurantDayProps) {
       {service === null ? (
         <NoServiceCard date={selected} past={past} />
       ) : (
-        <ServiceCard service={service} variant="detail" past={past}>
+        <ServiceCard service={service} past={past}>
           <ServiceBooking
             service={service}
             today={today}

@@ -7,13 +7,6 @@
   scroll-margin-top: var(--space-4);
 }
 
-/* On its own in a list: a white card under the colour of its restaurant. */
-.card[data-variant="list"] {
-  background: var(--surface);
-  border-top: var(--space-1) solid var(--accent);
-  box-shadow: var(--shadow);
-}
-
 .top {
   display: flex;
   flex-wrap: wrap;
@@ -31,23 +24,9 @@
   color: var(--accent-ink);
 }
 
-/* « mardi 6 octobre 2026 » comes lowercase from Intl. `::first-letter` needs a block: the link becomes one. */
+/* « mardi 6 octobre 2026 » comes lowercase from Intl. */
 .date::first-letter {
   text-transform: uppercase;
-}
-
-.date a {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-
-.date a::first-letter {
-  text-transform: uppercase;
-}
-
-.date a:hover {
-  text-decoration: underline;
 }
 
 .block {
@@ -95,27 +74,4 @@
 
 .card[data-past] .top {
   filter: grayscale(1);
-}
-
-.restaurant {
-  margin: 0 0 var(--space-1);
-}
-
-/* « Vous avez réservé »: the green of a success, always with its words. */
-.booked {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  margin: var(--space-2) 0 0;
-  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
-  font-size: var(--fs-xs);
-  font-weight: var(--fw-semibold);
-  color: color-mix(in srgb, var(--success) var(--note-ink), var(--text));
-  background: color-mix(in srgb, var(--success) var(--alert-tint), var(--surface));
-  border-radius: var(--radius-full);
-}
-
-.booked svg {
-  width: var(--check-size-small);
-  height: var(--check-size-small);
 }
