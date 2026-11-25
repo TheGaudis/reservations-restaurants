@@ -13,12 +13,6 @@
   color: var(--text);
 }
 
-.help {
-  margin: 0 0 var(--space-2);
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-
 /* Three counters side by side, aligned at the bottom when a label wraps. */
 .row {
   display: grid;

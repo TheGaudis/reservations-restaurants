@@ -18,14 +18,4 @@ describe("CapacityPill", () => {
     expect(pill.parentElement?.textContent).toBe(`${counts}${word}`);
     expect(pill instanceof HTMLElement ? pill.dataset["state"] : null).toBe(state);
   });
-
-  it("says « Épuisé » for a sold-out dish", async () => {
-    const { screen } = await renderWithProviders(
-      <CapacityPill percent={0} state="full" fullLabel="Épuisé">
-        0 / 10
-      </CapacityPill>,
-    );
-    await expect.element(screen.getByText("Épuisé")).toBeVisible();
-    await expect.element(screen.getByText("Complet")).not.toBeInTheDocument();
-  });
 });

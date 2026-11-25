@@ -1,29 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { defineMessage, FormattedMessage, useIntl } from "react-intl";
+import { FormattedMessage } from "react-intl";
 
 import { capacityClass, freePercent, remaining } from "@/domain/capacity";
 import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
-import type { Service, ServiceItem } from "@/features/services/services-query";
-import { formatCents } from "@/intl/amounts";
+import type { Service } from "@/features/services/services-query";
 import { formatLongDate } from "@/intl/dates";
 import { CapacityPill } from "@/ui/feedback/CapacityPill";
 import { CheckIcon } from "@/ui/icons";
 
 import styles from "@/features/services/ServiceCard.module.css";
-
-const withPrice = defineMessage<{ name: string; price: string }>({
-  id: "service.item.withPrice",
-  defaultMessage: "{name} — {price}",
-  description: "nom d'un plat et son prix (« Lasagnes — 4,50 € »)",
-});
-
-const withVoucher = defineMessage<{ name: string }>({
-  id: "service.item.withVoucher",
-  defaultMessage: "{name} — prix d'un ticket restaurant",
-  description: "nom d'un plat payé avec un ticket restaurant",
-});
 
 interface ServiceCardProps {
   service: Service;
@@ -42,7 +29,7 @@ interface ServiceCardProps {
   children?: ReactNode;
 }
 
-/** One service: its day, the seats left or each item with its portions left, and what the staff wrote about it. */
+/** One service: its day, the seats left, and what the staff wrote about it. */
 export function ServiceCard({
   service,
   variant,
@@ -77,22 +64,20 @@ export function ServiceCard({
             )}
           </h2>
         </div>
-        {detail.mode === "menu" ? (
-          <CapacityPill
-            percent={freePercent(detail.capacity, detail.seatsBooked)}
-            state={capacityClass(detail.capacity, detail.seatsBooked)}
-          >
-            <FormattedMessage
-              id="service.seats.left"
-              defaultMessage="{left, number} / {capacity, plural, one {# couvert} other {# couverts}}"
-              description="jauge d'un service à menu : couverts encore libres sur la capacité (« 8 / 30 couverts »)"
-              values={{
-                left: remaining(detail.capacity, detail.seatsBooked),
-                capacity: detail.capacity,
-              }}
-            />
-          </CapacityPill>
-        ) : null}
+        <CapacityPill
+          percent={freePercent(detail.capacity, detail.seatsBooked)}
+          state={capacityClass(detail.capacity, detail.seatsBooked)}
+        >
+          <FormattedMessage
+            id="service.seats.left"
+            defaultMessage="{left, number} / {capacity, plural, one {# couvert} other {# couverts}}"
+            description="jauge d'un service à menu : couverts encore libres sur la capacité (« 8 / 30 couverts »)"
+            values={{
+              left: remaining(detail.capacity, detail.seatsBooked),
+              capacity: detail.capacity,
+            }}
+          />
+        </CapacityPill>
       </header>
       {booked ? (
         <p className={styles["booked"]}>
@@ -114,18 +99,16 @@ export function ServiceCard({
         }
         text={service.theme}
       />
-      {detail.mode === "menu" ? (
-        <ServiceTextBlock
-          label={
-            <FormattedMessage
-              id="service.menu.label"
-              defaultMessage="Menu du jour"
-              description="surtitre du bloc menu de la fiche d'un service à menu"
-            />
-          }
-          text={detail.menu}
-        />
-      ) : null}
+      <ServiceTextBlock
+        label={
+          <FormattedMessage
+            id="service.menu.label"
+            defaultMessage="Menu du jour"
+            description="surtitre du bloc menu de la fiche d'un service à menu"
+          />
+        }
+        text={detail.menu}
+      />
       <ServiceTextBlock
         label={
           <FormattedMessage
@@ -136,13 +119,6 @@ export function ServiceCard({
         }
         text={service.note}
       />
-      {detail.mode === "items" && detail.items.length > 0 ? (
-        <ul className={styles["items"]}>
-          {detail.items.map((item) => (
-            <ItemRow key={item.id} item={item} />
-          ))}
-        </ul>
-      ) : null}
       {children}
     </article>
   );
@@ -171,7 +147,7 @@ export function ServiceActions({ children }: { children: ReactNode }) {
   return <div className={styles["actions"]}>{children}</div>;
 }
 
-/** Why « Réserver » is missing: « Complet. », « Tous les plats sont épuisés. » */
+/** Why « Réserver » is missing: « Complet. » */
 export function ServiceRemark({ children }: { children: ReactNode }) {
   return <p className={styles["remark"]}>{children}</p>;
 }
@@ -191,42 +167,5 @@ export function ServiceTextBlock({ label, text }: TextBlockProps) {
       <span className="kicker">{label}</span>
       <p className={styles["text"]}>{text}</p>
     </div>
-  );
-}
-
-function ItemName({ item }: { item: ServiceItem }) {
-  const intl = useIntl();
-  if (item.legacyVoucher) return intl.formatMessage(withVoucher, { name: item.name });
-  if (item.price === null) return item.name;
-  return intl.formatMessage(withPrice, { name: item.name, price: formatCents(item.price) });
-}
-
-function ItemRow({ item }: { item: ServiceItem }) {
-  return (
-    <li className={styles["item"]}>
-      <span className={styles["itemName"]}>
-        <ItemName item={item} />
-      </span>
-      <span className={styles["itemGauge"]}>
-        <CapacityPill
-          percent={freePercent(item.stock, item.booked)}
-          state={capacityClass(item.stock, item.booked)}
-          fullLabel={
-            <FormattedMessage
-              id="service.item.soldOut"
-              defaultMessage="Épuisé"
-              description="mot d'état d'un plat dont toutes les portions sont réservées"
-            />
-          }
-        >
-          <FormattedMessage
-            id="service.item.left"
-            defaultMessage="{left, number} / {stock, number}"
-            description="jauge d'un plat : portions encore libres sur le stock (« 6 / 20 »)"
-            values={{ left: remaining(item.stock, item.booked), stock: item.stock }}
-          />
-        </CapacityPill>
-      </span>
-    </li>
   );
 }

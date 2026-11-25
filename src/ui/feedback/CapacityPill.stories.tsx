@@ -19,12 +19,6 @@ export const Full = meta.story({
   args: { percent: 0, state: "full", children: "0 / 20 couverts" },
 });
 
-/** Dish of a R2 card: « Épuisé ». */
-export const SoldOutDish = meta.story({
-  args: { percent: 0, state: "full", children: "0 / 10", fullLabel: "Épuisé" },
-  globals: { accent: "r2" },
-});
-
 /** Capacity lowered under the booked seats. */
 export const Negative = meta.story({
   args: { percent: 0, state: "full", children: "-2 / 10 couverts" },

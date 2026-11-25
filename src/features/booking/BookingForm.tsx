@@ -24,13 +24,6 @@ const updated = defineMessage({
   defaultMessage: "Réservation modifiée.",
   description: "confirmation après la modification d'une réservation",
 });
-const splitHelp = defineMessage<{ seats: number }>({
-  id: "booking.form.seats.splitHelp",
-  defaultMessage:
-    "Réservation enregistrée avant les tarifs : indiquez la répartition de {seats, plural, one {son # couvert} other {ses # couverts}}.",
-  description:
-    "aide des compteurs à la modification d'une réservation qui n'a que son nombre de couverts",
-});
 const observationPlaceholder = defineMessage({
   id: "booking.form.observation.placeholder",
   defaultMessage: "Ex. table partagée, allergie…",
@@ -39,9 +32,7 @@ const observationPlaceholder = defineMessage({
 
 /** What the form shows of the booking it edits. */
 interface EditedBooking {
-  seats: number;
-  /** `null`: imported before the prices, with its number of seats only. */
-  guests: Guests | null;
+  guests: Guests;
   observation: string;
 }
 
@@ -51,8 +42,8 @@ export interface BookingInput {
 }
 
 interface BookingFormProps {
-  /** Prices of the service; `null` for a service imported without prices. */
-  prices: MenuPrices | null;
+  /** Prices of the service. */
+  prices: MenuPrices;
   /** Seats this booking may hold: those left that day, plus its own when it is edited. Live. */
   max: number;
   /** The booking to edit; `null` for a new one. */
@@ -64,7 +55,7 @@ interface BookingFormProps {
 }
 
 function initialValues(booking: EditedBooking | null): BookingValues {
-  const guests = booking?.guests ?? null;
+  const guests = booking?.guests;
   // A counter at 0 starts empty, as on a new booking.
   const count = (value: number | undefined) => (value === undefined || value === 0 ? null : value);
   return {
@@ -101,17 +92,9 @@ export function BookingForm({ prices, max, booking, onSubmit, secondaryAction }:
       }
     },
   });
-  const needsSplit = booking !== null && booking.guests === null;
   return (
     <Form form={form} className={styles["form"]}>
-      <SeatCounters
-        form={form}
-        fields={SEATS}
-        max={max}
-        prices={prices}
-        errorId={errorId}
-        help={needsSplit ? intl.formatMessage(splitHelp, { seats: booking.seats }) : ""}
-      />
+      <SeatCounters form={form} fields={SEATS} max={max} prices={prices} errorId={errorId} />
       <form.AppField name="observation">
         {(field) => (
           <field.TextField

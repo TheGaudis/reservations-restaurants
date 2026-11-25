@@ -91,13 +91,8 @@
   color: var(--text-muted);
 }
 
-.cancelled,
-.mode {
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-}
-
 .cancelled {
+  font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   color: var(--danger);
 }

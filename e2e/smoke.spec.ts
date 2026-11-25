@@ -7,20 +7,16 @@ test("the home page lists the seeded services, and one leads to its page", async
   await page.goto("./");
   await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
   // No count of the cards: the backend keeps the days that other specs open, run after run.
-  const takeaway = page.getByRole("article").filter({ hasText: "Lasagnes" });
-  await expect(takeaway).toHaveCount(1);
-  await expect(takeaway.getByText("Aristide")).toBeVisible();
-  await expect(takeaway.getByText("Épuisé")).toBeVisible();
+  const seeded = page.getByRole("article").filter({ hasText: "Salade de chèvre chaud" });
+  await expect(seeded).toHaveCount(1);
+  await expect(seeded.getByText("Aristide")).toBeVisible();
 
-  await takeaway.getByRole("heading", { level: 2 }).getByRole("link").click();
+  await seeded.getByRole("heading", { level: 2 }).getByRole("link").click();
   await expect(page).toHaveURL(/\/aristide\/\d{4}-\d{2}-\d{2}$/u);
   await expect(page.getByRole("heading", { level: 1, name: "Aristide" })).toBeVisible();
-  // The calendar shows the week of the service. A takeaway day is not ordered online yet: its card has no link.
+  // The calendar shows the week of the service.
   await expect(page.getByRole("gridcell", { selected: true })).toBeVisible();
-  const card = page.getByRole("article");
-  await expect(card.getByText("Lasagnes")).toBeVisible();
-  await expect(card.getByText("La commande en ligne arrive bientôt.")).toBeVisible();
-  await expect(card.getByRole("link", { name: "Réserver" })).toHaveCount(0);
+  await expect(page.getByRole("article").getByText("Salade de chèvre chaud")).toBeVisible();
 });
 
 test("a deep link to a page reserved to staff asks a visitor to sign in", async ({ page }) => {

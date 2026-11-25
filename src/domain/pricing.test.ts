@@ -14,7 +14,3 @@ it.each([
   expect(seatCount(guests)).toBe(seats);
   expect(menuTotal(guests, PRICES)).toBe(total);
 });
-
-it("has no total for a service without prices", () => {
-  expect(menuTotal({ students: 2, staff: 0, externals: 0 }, null)).toBeNull();
-});

@@ -89,15 +89,6 @@ function Reason({ state }: { state: BookingPageState }): ReactNode {
         />
       );
     }
-    case "items": {
-      return (
-        <FormattedMessage
-          id="booking.unavailable.items"
-          defaultMessage="La commande en ligne de ce service arrive bientôt."
-          description="page de réservation d'un service de plats à emporter, pas encore commandable en ligne"
-        />
-      );
-    }
     case "profileIncomplete": {
       return (
         <FormattedMessage
@@ -180,12 +171,9 @@ function Booking({ me }: { me: Me }) {
         )
       }
     >
-      {service !== null &&
-      service.detail.mode === "menu" &&
-      (state === "new" || state === "edit") ? (
+      {service !== null && (state === "new" || state === "edit") ? (
         <MenuBooking
           service={service}
-          detail={service.detail}
           booking={booking}
           me={me}
           onCancelling={(sent) => {

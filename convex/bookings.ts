@@ -3,9 +3,9 @@ import { ConvexError, v, type Infer } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel.js";
 import type { MutationCtx } from "./_generated/server.js";
 import { userMutation, userQuery } from "./functions.ts";
-import { prices } from "./schema.ts";
+import { guests, prices } from "./schema.ts";
 
-// Bookings of a `menu` service. A booking counts people by price; the service's `seatsBooked` is read and written
+// A booking counts people by price; the service's `seatsBooked` is read and written
 // in the same transaction as the booking, so two simultaneous bookings never exceed the capacity.
 
 const OBSERVATION_MAX_LENGTH = 300;
@@ -14,7 +14,6 @@ const OBSERVATION_MAX_LENGTH = 300;
 export type BookingError =
   | { code: "serviceNotFound" | "bookingNotFound" }
   | { code: "serviceCancelled" }
-  | { code: "notAMenuService" }
   | { code: "tooLate" }
   | { code: "alreadyBooked" }
   | { code: "profileIncomplete" }
@@ -26,10 +25,7 @@ function refuse(error: BookingError): never {
   throw new ConvexError<BookingError>(error);
 }
 
-const guests = v.object({ students: v.number(), staff: v.number(), externals: v.number() });
-
 type Guests = Infer<typeof guests>;
-type MenuService = Doc<"services"> & { detail: { mode: "menu" } };
 type Ctx = MutationCtx & { user: Doc<"users"> };
 
 function seatsOf(counts: Guests): number {
@@ -41,12 +37,8 @@ function seatsOf(counts: Guests): number {
   return seats;
 }
 
-/** Total in cents at the prices the service copied when it opened; none for a service imported without prices. */
-function totalOf(
-  counts: Guests,
-  servicePrices: Infer<typeof prices> | undefined,
-): number | undefined {
-  if (servicePrices === undefined) return undefined;
+/** Total in cents at the prices the service copied when it opened. */
+function totalOf(counts: Guests, servicePrices: Infer<typeof prices>): number {
   return (
     counts.students * servicePrices.student +
     counts.staff * servicePrices.staff +
@@ -60,18 +52,17 @@ function observationOf(text: string): string {
   return observation;
 }
 
-/** The service a user may still write a booking on: open, in `menu` mode, and before its cutoff unless staff. */
-async function writableService(ctx: Ctx, serviceId: Id<"services">): Promise<MenuService> {
+/** The service a user may still write a booking on: open, and before its cutoff unless staff. */
+async function writableService(ctx: Ctx, serviceId: Id<"services">): Promise<Doc<"services">> {
   const service = await ctx.db.get("services", serviceId);
   if (service === null) refuse({ code: "serviceNotFound" });
   if (service.status === "cancelled") refuse({ code: "serviceCancelled" });
-  if (service.detail.mode !== "menu") refuse({ code: "notAMenuService" });
   if (ctx.user.role === "user" && Date.now() >= service.closesAt) refuse({ code: "tooLate" });
-  return { ...service, detail: service.detail };
+  return service;
 }
 
 /** Takes `delta` seats (negative: frees them). Capacity applies to everyone, staff included. */
-async function takeSeats(ctx: Ctx, service: MenuService, delta: number): Promise<void> {
+async function takeSeats(ctx: Ctx, service: Doc<"services">, delta: number): Promise<void> {
   const { capacity, seatsBooked } = service.detail;
   if (delta > 0 && seatsBooked + delta > capacity) {
     refuse({ code: "full", remaining: Math.max(0, capacity - seatsBooked) });
@@ -84,7 +75,7 @@ async function takeSeats(ctx: Ctx, service: MenuService, delta: number): Promise
 async function ownActiveBooking(
   ctx: Ctx,
   serviceId: Id<"services">,
-): Promise<(Doc<"bookings"> & { detail: { mode: "menu" } }) | null> {
+): Promise<Doc<"bookings"> | null> {
   const mine = await ctx.db
     .query("bookings")
     .withIndex("by_user", (q) => q.eq("userId", ctx.user._id))
@@ -92,12 +83,10 @@ async function ownActiveBooking(
   const booking = mine.find(
     (candidate) => candidate.serviceId === serviceId && candidate.status === "active",
   );
-  if (booking === undefined) return null;
-  if (booking.detail.mode !== "menu") refuse({ code: "notAMenuService" });
-  return { ...booking, detail: booking.detail };
+  return booking ?? null;
 }
 
-/** Books seats on a `menu` service for the caller, under the name and class of their profile. */
+/** Books seats on a service for the caller, under the name and class of their profile. */
 export const book = userMutation({
   args: { serviceId: v.id("services"), guests, observation: v.string() },
   handler: async (ctx, args) => {
@@ -107,18 +96,16 @@ export const book = userMutation({
     const service = await writableService(ctx, args.serviceId);
     if ((await ownActiveBooking(ctx, service._id)) !== null) refuse({ code: "alreadyBooked" });
     await takeSeats(ctx, service, seats);
-    const total = totalOf(args.guests, service.detail.prices);
     return await ctx.db.insert("bookings", {
       serviceId: service._id,
       userId: ctx.user._id,
-      createdBy: ctx.user._id,
       name: ctx.user.name,
       className: ctx.user.className ?? "",
       contact: ctx.user.email,
       observation,
       status: "active",
       detail: { mode: "menu", seats, guests: args.guests },
-      ...(total === undefined ? {} : { total }),
+      total: totalOf(args.guests, service.detail.prices),
     });
   },
 });
@@ -133,11 +120,10 @@ export const update = userMutation({
     const booking = await ownActiveBooking(ctx, service._id);
     if (booking === null) refuse({ code: "bookingNotFound" });
     await takeSeats(ctx, service, seats - booking.detail.seats);
-    const total = totalOf(args.guests, service.detail.prices);
     await ctx.db.patch("bookings", booking._id, {
       observation,
       detail: { mode: "menu", seats, guests: args.guests },
-      ...(total === undefined ? {} : { total }),
+      total: totalOf(args.guests, service.detail.prices),
     });
     return null;
   },
@@ -177,15 +163,12 @@ export const mine = userQuery({
           id: booking._id,
           status: booking.status,
           observation: booking.observation,
-          total: booking.total ?? null,
-          detail:
-            booking.detail.mode === "menu"
-              ? {
-                  mode: "menu" as const,
-                  seats: booking.detail.seats,
-                  guests: booking.detail.guests ?? null,
-                }
-              : { mode: "items" as const },
+          total: booking.total,
+          detail: {
+            mode: "menu" as const,
+            seats: booking.detail.seats,
+            guests: booking.detail.guests,
+          },
           service: {
             id: service._id,
             restaurant: restaurant.slug,

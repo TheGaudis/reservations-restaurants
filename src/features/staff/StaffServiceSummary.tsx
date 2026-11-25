@@ -48,20 +48,9 @@ export function StaffServiceSummary({ service }: { service: Service }) {
           />
         </Note>
       ) : null}
-      {detail.mode === "menu" ? (
-        <div>
-          <SeatsPill capacity={detail.capacity} seatsBooked={detail.seatsBooked} />
-        </div>
-      ) : (
-        <p className={styles["text"]}>
-          <FormattedMessage
-            id="staff.service.items"
-            defaultMessage="{count, plural, =0 {Plats à emporter : aucun plat pour le moment.} one {Plats à emporter : # plat.} other {Plats à emporter : # plats.}}"
-            description="fiche d'un service de plats à emporter côté équipe : nombre de plats"
-            values={{ count: detail.items.length }}
-          />
-        </p>
-      )}
+      <div>
+        <SeatsPill capacity={detail.capacity} seatsBooked={detail.seatsBooked} />
+      </div>
       {service.theme === "" ? null : (
         <Block
           label={
@@ -75,19 +64,17 @@ export function StaffServiceSummary({ service }: { service: Service }) {
           <p className={styles["text"]}>{service.theme}</p>
         </Block>
       )}
-      {detail.mode === "menu" ? (
-        <Block
-          label={
-            <FormattedMessage
-              id="staff.service.menu"
-              defaultMessage="Menu du jour"
-              description="fiche d'un service côté équipe : surtitre du menu"
-            />
-          }
-        >
-          <p className={styles["text"]}>{detail.menu}</p>
-        </Block>
-      ) : null}
+      <Block
+        label={
+          <FormattedMessage
+            id="staff.service.menu"
+            defaultMessage="Menu du jour"
+            description="fiche d'un service côté équipe : surtitre du menu"
+          />
+        }
+      >
+        <p className={styles["text"]}>{detail.menu}</p>
+      </Block>
       {service.note === "" ? null : (
         <Block
           label={
@@ -117,19 +104,17 @@ export function StaffServiceSummary({ service }: { service: Service }) {
           })}
         </p>
       </Block>
-      {detail.mode === "menu" && detail.prices !== null ? (
-        <Block
-          label={
-            <FormattedMessage
-              id="staff.service.prices"
-              defaultMessage="Tarifs de ce jour"
-              description="fiche d'un service côté équipe : surtitre des tarifs copiés à l'ouverture"
-            />
-          }
-        >
-          <PriceList prices={detail.prices} />
-        </Block>
-      ) : null}
+      <Block
+        label={
+          <FormattedMessage
+            id="staff.service.prices"
+            defaultMessage="Tarifs de ce jour"
+            description="fiche d'un service côté équipe : surtitre des tarifs copiés à l'ouverture"
+          />
+        }
+      >
+        <PriceList prices={detail.prices} />
+      </Block>
     </div>
   );
 }

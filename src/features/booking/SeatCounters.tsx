@@ -40,18 +40,20 @@ const seatDefaults: SeatValues = { students: null, staff: null, externals: null 
 interface SeatCountersProps {
   /** Seats this booking may hold: those left that day, plus its own when it is edited. */
   max: number;
-  /** Prices of the service, in the labels and the live total; `null` for a service imported without prices. */
-  prices: MenuPrices | null;
+  /** Prices of the service, in the labels and the live total. */
+  prices: MenuPrices;
   /** Id of the message under the row, unique in the page. */
   errorId: string;
-  /** Help under the legend; empty: none. */
-  help: string;
 }
 
-const seatProps: SeatCountersProps = { max: 0, prices: null, errorId: "", help: "" };
+const seatProps: SeatCountersProps = {
+  max: 0,
+  prices: { student: 0, staff: 0, external: 0 },
+  errorId: "",
+};
 
 /** A string, so that the subscription renders only when the text changes. */
-function liveTotal(values: SeatValues, prices: MenuPrices | null): string {
+function liveTotal(values: SeatValues, prices: MenuPrices): string {
   const guests = guestsOf({ ...values, observation: "" });
   return liveTotalText(seatCount(guests), menuTotal(guests, prices));
 }
@@ -64,7 +66,7 @@ function liveTotal(values: SeatValues, prices: MenuPrices | null): string {
 export const SeatCounters = withFieldGroup({
   defaultValues: seatDefaults,
   props: seatProps,
-  render: ({ group, max, prices, errorId, help }) => (
+  render: ({ group, max, prices, errorId }) => (
     <>
       <fieldset className={styles["group"]}>
         <legend className={styles["legend"]}>
@@ -75,7 +77,6 @@ export const SeatCounters = withFieldGroup({
             values={{ max }}
           />
         </legend>
-        {help === "" ? null : <p className={styles["help"]}>{help}</p>}
         <div className={styles["row"]}>
           {COUNTERS.map((counter) => {
             const label = intl.formatMessage(counter.label);
@@ -83,14 +84,10 @@ export const SeatCounters = withFieldGroup({
               <group.AppField key={counter.name} name={counter.name}>
                 {(field) => (
                   <field.NumberField
-                    label={
-                      prices === null
-                        ? label
-                        : intl.formatMessage(withPriceLabel, {
-                            label,
-                            price: formatCents(prices[counter.price]),
-                          })
-                    }
+                    label={intl.formatMessage(withPriceLabel, {
+                      label,
+                      price: formatCents(prices[counter.price]),
+                    })}
                     decrementLabel={intl.formatMessage(decrementLabel, { label })}
                     incrementLabel={intl.formatMessage(incrementLabel, { label })}
                     max={max}

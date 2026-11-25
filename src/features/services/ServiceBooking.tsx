@@ -37,15 +37,13 @@ function OwnBooking({ booking }: { booking: MyBooking }) {
           description="surtitre du bloc de la fiche d'un service qui rappelle la réservation du compte connecté"
         />
       }
-      text={
-        booking.detail.mode === "menu" ? seatsAndTotalText(booking.detail.seats, booking.total) : ""
-      }
+      text={seatsAndTotalText(booking.detail.seats, booking.total)}
     />
   );
 }
 
 /** Why the service takes no booking, or no change to the account's booking. A past day says nothing. */
-function Unavailable({ service, state }: { service: Service; state: BookingState }): ReactNode {
+function Unavailable({ state }: { state: BookingState }): ReactNode {
   switch (state) {
     case "cancelled": {
       return (
@@ -76,19 +74,11 @@ function Unavailable({ service, state }: { service: Service; state: BookingState
     case "full": {
       return (
         <ServiceRemark>
-          {service.detail.mode === "menu" ? (
-            <FormattedMessage
-              id="service.full.menu"
-              defaultMessage="Complet."
-              description="phrase de la fiche d'un service à menu complet, à la place de « Réserver »"
-            />
-          ) : (
-            <FormattedMessage
-              id="service.full.items"
-              defaultMessage="Tous les plats sont épuisés."
-              description="phrase de la fiche d'un service dont tous les plats sont épuisés, à la place de « Réserver »"
-            />
-          )}
+          <FormattedMessage
+            id="service.full.menu"
+            defaultMessage="Complet."
+            description="phrase de la fiche d'un service à menu complet, à la place de « Réserver »"
+          />
         </ServiceRemark>
       );
     }
@@ -101,7 +91,7 @@ function Unavailable({ service, state }: { service: Service; state: BookingState
 /**
  * Foot of a service card: « Réserver » while the service takes bookings, otherwise why it does not. An account
  * that already booked sees its booking, and « Modifier ma réservation » while it can still change. The booking
- * mutations check all of it again. A takeaway service has no link: its booking page cannot order yet.
+ * mutations check all of it again.
  */
 export function ServiceBooking({ service, today, now, role, booking }: ServiceBookingProps) {
   const params = { restaurant: service.restaurant, date: service.date };
@@ -110,7 +100,7 @@ export function ServiceBooking({ service, today, now, role, booking }: ServiceBo
     return (
       <>
         <OwnBooking booking={booking} />
-        {service.detail.mode === "menu" && canChangeBooking(service, role, today, now) ? (
+        {canChangeBooking(service, role, today, now) ? (
           <ServiceActions>
             <ButtonLink to="/$restaurant/$date/book" params={params} variant="primary">
               <FormattedMessage
@@ -121,23 +111,12 @@ export function ServiceBooking({ service, today, now, role, booking }: ServiceBo
             </ButtonLink>
           </ServiceActions>
         ) : (
-          <Unavailable service={service} state={state} />
+          <Unavailable state={state} />
         )}
       </>
     );
   }
-  if (state !== "open") return <Unavailable service={service} state={state} />;
-  if (service.detail.mode === "items") {
-    return (
-      <ServiceRemark>
-        <FormattedMessage
-          id="service.items.soon"
-          defaultMessage="La commande en ligne arrive bientôt."
-          description="phrase de la fiche d'un service de plats à emporter, pas encore commandable en ligne, à la place de « Réserver »"
-        />
-      </ServiceRemark>
-    );
-  }
+  if (state !== "open") return <Unavailable state={state} />;
   return (
     <ServiceActions>
       <ButtonLink to="/$restaurant/$date/book" params={params} variant="primary">

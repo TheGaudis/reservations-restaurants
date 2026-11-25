@@ -19,9 +19,8 @@ export function seatCount(guests: Guests): number {
   return guests.students + guests.staff + guests.externals;
 }
 
-/** Total in cents; `null` for a service imported without prices. */
-export function menuTotal(guests: Guests, prices: MenuPrices | null): number | null {
-  if (prices === null) return null;
+/** Total in cents. */
+export function menuTotal(guests: Guests, prices: MenuPrices): number {
   return (
     guests.students * prices.student +
     guests.staff * prices.staff +

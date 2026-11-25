@@ -27,11 +27,6 @@ const serviceCancelled = defineMessage({
   defaultMessage: "Ce service vient d'être annulé.",
   description: "réservation refusée : le service a été annulé par l'équipe",
 });
-const notAMenuService = defineMessage({
-  id: "booking.error.notAMenuService",
-  defaultMessage: "Ce service ne se réserve pas par nombre de couverts.",
-  description: "réservation refusée : le service propose des plats à emporter, pas un menu",
-});
 const tooLate = defineMessage({
   id: "booking.error.tooLate",
   defaultMessage:
@@ -74,7 +69,6 @@ const MESSAGES: Record<Exclude<Code, "full">, MessageDescriptor> = {
   serviceNotFound,
   bookingNotFound,
   serviceCancelled,
-  notAMenuService,
   tooLate,
   alreadyBooked,
   profileIncomplete,

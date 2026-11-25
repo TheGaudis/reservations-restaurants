@@ -20,14 +20,12 @@ const RESTAURANTS: Restaurant[] = [
     slug: "aristide",
     name: "Aristide",
     description: "Selon les jours, un menu servi sur place ou des plats à emporter.",
-    allowedModes: ["menu", "items"],
     defaultPrices: PRICES,
   },
   {
     slug: "pedagogique",
     name: "Restaurant Pédagogique",
     description: "Un menu servi à table, réservé par nombre de couverts.",
-    allowedModes: ["menu"],
     defaultPrices: PRICES,
   },
 ];
@@ -41,7 +39,6 @@ function account(role: Role): Me {
     email: `${role}@example.test`,
     className: "2 MHR",
     role,
-    notifyNewDays: false,
   };
 }
 

@@ -10,7 +10,7 @@ import {
 } from "@/features/booking/booking-state";
 import type { MyBooking } from "@/features/booking/bookings-query";
 import type { Role } from "@/features/session/me";
-import { formatCents, seatsAndTotalText } from "@/intl/amounts";
+import { seatsAndTotalText } from "@/intl/amounts";
 import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 
@@ -54,14 +54,6 @@ function StatusWord({ status }: { status: BookingStatus }) {
   }
 }
 
-/** « 3 couverts — 16,00 € » for a menu; the amount alone for an order of items. */
-function amountText(booking: MyBooking): string {
-  if (booking.detail.mode === "menu") {
-    return seatsAndTotalText(booking.detail.seats, booking.total);
-  }
-  return booking.total === null ? "" : formatCents(booking.total);
-}
-
 interface RowProps {
   booking: MyBooking;
   /** The booking can still change: the row links to its booking page. */
@@ -73,7 +65,7 @@ function BookingRow({ booking, changeable }: RowProps) {
   const { service } = booking;
   const params = { restaurant: service.restaurant, date: service.date };
   const status = bookingStatus(booking);
-  const amount = amountText(booking);
+  const amount = seatsAndTotalText(booking.detail.seats, booking.total);
   return (
     <li className={styles["row"]}>
       <div className={styles["line"]}>

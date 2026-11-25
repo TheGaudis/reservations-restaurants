@@ -25,7 +25,6 @@ describe("users.me", () => {
       email: "user.camille.martin@lycee.example",
       className: "2 MHR",
       role: "user",
-      notifyNewDays: false,
     });
   });
 });
@@ -108,7 +107,7 @@ describe("users.purgeUnconfirmed", () => {
   it("deletes the accounts left without an address for more than a day, and no other", async () => {
     vi.useFakeTimers({ now: Date.parse("2026-10-05T07:30:00.000Z") });
     const t = backend();
-    const account = { name: "", role: "user" as const, notifyNewDays: false };
+    const account = { name: "", role: "user" as const };
     const [old, recent, confirmed] = await t.run(async (ctx) => {
       const first = await ctx.db.insert("users", { ...account, email: "" });
       const third = await ctx.db.insert("users", { ...account, email: "camille@lycee.example" });

@@ -24,18 +24,7 @@ function ServiceState({ service }: { service: Service }) {
     );
   }
   const { detail } = service;
-  if (detail.mode === "menu") {
-    return <SeatsPill capacity={detail.capacity} seatsBooked={detail.seatsBooked} />;
-  }
-  return (
-    <span className={styles["mode"]}>
-      <FormattedMessage
-        id="staff.dashboard.items"
-        defaultMessage="Plats à emporter"
-        description="tableau de bord de l'équipe : service de plats à emporter, sans jauge de couverts"
-      />
-    </span>
-  );
+  return <SeatsPill capacity={detail.capacity} seatsBooked={detail.seatsBooked} />;
 }
 
 interface RestaurantColumnProps {

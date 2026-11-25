@@ -9,7 +9,7 @@ import {
 import type { Service } from "@/features/services/services-query";
 import { myBooking } from "@/test/bookings";
 import { TEST_NOW, TODAY } from "@/test/clock";
-import { itemsService, menuService } from "@/test/services";
+import { menuService } from "@/test/services";
 
 const cancelled = (service: Service): Service => ({ ...service, status: "cancelled" });
 
@@ -56,8 +56,6 @@ describe("bookingPageState", () => {
       { service: cancelled(menu), ...user, booked: true, ...before },
       "cancelled",
     ],
-
-    ["a takeaway service", { service: itemsService(), ...user, ...before }, "items"],
 
     ["a day without service", { service: null, ...user, ...before }, "noService"],
   ] as const)("%s: %s", (_, input, expected) => {

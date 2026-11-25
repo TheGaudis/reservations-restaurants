@@ -1,12 +1,12 @@
-// Seats and portions left, and what the gauge shows of them.
+// Seats left, and what the gauge shows of them.
 
 /** Gauge state: green, orange, red. */
 export type CapacityClass = "available" | "almostFull" | "full";
 
-/** « Almost full » once fewer than half the seats or portions remain. */
+/** « Almost full » once fewer than half the seats remain. */
 const ALMOST_FULL_RATIO = 0.5;
 
-/** Seats or portions still free; never negative, whatever an import or a staff edit left in the counters. */
+/** Seats still free; never negative, whatever a staff edit left in the counters. */
 export function remaining(capacity: number, booked: number): number {
   return Math.max(0, capacity - booked);
 }

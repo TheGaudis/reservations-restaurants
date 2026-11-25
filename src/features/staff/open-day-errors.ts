@@ -23,11 +23,6 @@ const restaurantNotFound = defineMessage({
   defaultMessage: "Ce restaurant n'existe plus. Revenez au tableau de bord.",
   description: "ouverture d'un jour refusée : restaurant inconnu du serveur",
 });
-const modeNotAllowed = defineMessage({
-  id: "staff.open.error.modeNotAllowed",
-  defaultMessage: "Ce restaurant ne propose pas de menu servi sur place.",
-  description: "ouverture d'un jour refusée : le restaurant n'ouvre pas en mode menu",
-});
 const invalidDate = defineMessage({
   id: "staff.open.error.invalidDate",
   defaultMessage: "Cette date n'existe pas. Choisissez un jour dans le calendrier.",
@@ -76,7 +71,6 @@ interface Refusal {
 // A code added to the server fails to compile until it has its sentence here.
 const REFUSALS: Record<OpenDayRefusal, Refusal> = {
   restaurantNotFound: { message: restaurantNotFound, field: null },
-  modeNotAllowed: { message: modeNotAllowed, field: null },
   invalidDate: { message: invalidDate, field: "date" },
   pastDate: { message: pastDate, field: "date" },
   alreadyOpen: { message: alreadyOpen, field: "date" },

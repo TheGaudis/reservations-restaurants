@@ -8,14 +8,12 @@ import type { Role } from "@/features/session/me";
  * What the booking page of a service shows to a signed-in account:
  * `new`, `edit`: the form, empty or filled with the account's booking;
  * `profileIncomplete`: the account has no name yet, which a booking copies;
- * `items`: a takeaway service, not bookable online yet;
  * `noService`, `cancelled`, `past`, `closed`, `full`: why nothing can be booked or changed.
  */
 export type BookingPageState =
   | "new"
   | "edit"
   | "profileIncomplete"
-  | "items"
   | "noService"
   | "cancelled"
   | "past"
@@ -46,7 +44,6 @@ export function bookingPageState({
   if (service === null) return "noService";
   const state = bookingState(service, today, now, role);
   if (state === "cancelled" || state === "past" || state === "closed") return state;
-  if (service.detail.mode === "items") return "items";
   if (booked) return "edit";
   if (state === "full") return "full";
   return named ? "new" : "profileIncomplete";

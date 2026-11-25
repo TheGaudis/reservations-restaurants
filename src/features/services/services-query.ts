@@ -20,5 +20,3 @@ export function serviceQuery(restaurant: string, date: IsoDate) {
 }
 
 export type Service = FunctionReturnType<typeof api.services.list>[number];
-
-export type ServiceItem = Extract<Service["detail"], { mode: "items" }>["items"][number];

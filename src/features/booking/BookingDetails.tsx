@@ -3,26 +3,10 @@ import { FormattedMessage, FormattedNumber } from "react-intl";
 import { externalsLabel, staffLabel, studentsLabel } from "@/features/booking/booking-messages";
 import type { MyBooking } from "@/features/booking/bookings-query";
 import { SummaryLines, type SummaryLine } from "@/features/booking/SummaryLines";
-import { formatCents, seatsText } from "@/intl/amounts";
+import { formatCents } from "@/intl/amounts";
 
 function guestLines(booking: MyBooking): SummaryLine[] {
-  if (booking.detail.mode !== "menu") return [];
-  const { guests, seats } = booking.detail;
-  if (guests === null) {
-    return [
-      {
-        key: "seats",
-        label: (
-          <FormattedMessage
-            id="booking.details.seats"
-            defaultMessage="Couverts"
-            description="ligne d'une réservation qui n'a que son nombre de couverts"
-          />
-        ),
-        value: <FormattedNumber value={seats} />,
-      },
-    ];
-  }
+  const { guests } = booking.detail;
   const counters = [
     { key: "students", label: studentsLabel, count: guests.students },
     { key: "staff", label: staffLabel, count: guests.staff },
@@ -53,20 +37,18 @@ export function BookingDetails({ booking }: { booking: MyBooking }) {
       value: booking.observation,
     });
   }
-  if (booking.detail.mode === "menu") {
-    lines.push({
-      key: "total",
-      label: (
-        <FormattedMessage
-          id="booking.details.total"
-          defaultMessage="Total"
-          description="ligne du total d'une réservation"
-        />
-      ),
-      value: booking.total === null ? seatsText(booking.detail.seats) : formatCents(booking.total),
-      total: true,
-    });
-  }
+  lines.push({
+    key: "total",
+    label: (
+      <FormattedMessage
+        id="booking.details.total"
+        defaultMessage="Total"
+        description="ligne du total d'une réservation"
+      />
+    ),
+    value: formatCents(booking.total),
+    total: true,
+  });
   return (
     <SummaryLines
       title={

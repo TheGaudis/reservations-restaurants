@@ -1,13 +1,12 @@
 import { v } from "convex/values";
 
 import { publicQuery } from "./functions.ts";
-import { mode, prices } from "./schema.ts";
+import { prices } from "./schema.ts";
 
 const publicRestaurant = v.object({
   slug: v.string(),
   name: v.string(),
   description: v.string(),
-  allowedModes: v.array(mode),
   defaultPrices: prices,
 });
 
@@ -20,7 +19,6 @@ export const list = publicQuery({
       slug: restaurant.slug,
       name: restaurant.name,
       description: restaurant.description,
-      allowedModes: restaurant.allowedModes,
       defaultPrices: restaurant.defaultPrices,
     }));
   },

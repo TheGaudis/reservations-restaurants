@@ -21,6 +21,10 @@ Hosting: GitHub Pages, unchanged.
 Money in integer cents. Days as ISO strings `YYYY-MM-DD`, Paris time. Fields marked "import" are optional so that old
 Sheets rows fit (§ 5).
 
+This is the target, not what `convex/schema.ts` holds today. The schema in code has only what the phases built so
+far use; the phase that first needs a table, a field, an index or a variant of a union adds it. Until then the
+shapes below are a direction, free to change.
+
 ```ts
 const optionGroup = v.object({
   id: v.string(),

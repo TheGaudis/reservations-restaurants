@@ -4,7 +4,7 @@ import { userEvent } from "vitest/browser";
 import type { Service } from "@/features/services/services-query";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderRoute } from "@/test/render";
-import { itemsService, menuService } from "@/test/services";
+import { aristideService, menuService } from "@/test/services";
 import { fillCalendar, sessionCache } from "@/test/session";
 
 // The loaders read « today » and « now » from the clock.
@@ -20,8 +20,8 @@ const cancelled = (service: Service): Service => ({ ...service, status: "cancell
 
 describe("home page", () => {
   it("lists the open services with what is served and what is left", async () => {
-    const hidden = { ...cancelled(menuService()), id: itemsService().id };
-    const cache = sessionCache(null, [menuService(), itemsService(), hidden]);
+    const hidden = cancelled(menuService(3, "2026-10-08"));
+    const cache = sessionCache(null, [menuService(), aristideService(), hidden]);
     const { screen } = await renderRoute("/", cache);
     const cards = screen.getByRole("article");
     await expect.element(cards).toHaveLength(2);
@@ -38,16 +38,12 @@ describe("home page", () => {
     await expect.element(menu.getByText("8 / 30 couverts")).toBeVisible();
     await expect.element(menu.getByText("Bientôt complet")).toBeVisible();
 
-    const items = cards.nth(1);
+    const aristide = cards.nth(1);
     await expect
-      .element(items.getByRole("heading", { name: "mercredi 7 octobre 2026" }))
+      .element(aristide.getByRole("heading", { name: "mercredi 7 octobre 2026" }))
       .toBeVisible();
-    await expect.element(items.getByText("Aristide")).toBeVisible();
-    await expect.element(items.getByRole("listitem")).toHaveLength(3);
-    await expect.element(items.getByText("Lasagnes — 4,50 €")).toBeVisible();
-    await expect.element(items.getByText("6 / 20")).toBeVisible();
-    await expect.element(items.getByText("Épuisé")).toBeVisible();
-    await expect.element(items.getByText("Retrait entre 12 h et 13 h.")).toBeVisible();
+    await expect.element(aristide.getByText("Aristide")).toBeVisible();
+    await expect.element(aristide.getByText("27 / 30 couverts")).toBeVisible();
   });
 
   it("leads from a service to its page", async () => {
@@ -245,29 +241,6 @@ describe("calendar of a restaurant", () => {
 });
 
 describe("service page", () => {
-  it("shows the items of a takeaway service, with price and portions left", async () => {
-    const cache = sessionCache(null);
-    fillCalendar(cache, "aristide", [itemsService()], { selected: "2026-10-07" });
-    const { screen } = await renderRoute("/aristide/2026-10-07", cache);
-    await expect.element(screen.getByRole("heading", { level: 1, name: "Aristide" })).toBeVisible();
-    await expect
-      .element(screen.getByRole("gridcell", { selected: true }).getByRole("button"))
-      .toHaveAccessibleName("mercredi 7 octobre 2026, bientôt complet");
-    const card = screen.getByRole("article");
-    await expect
-      .element(card.getByRole("heading", { level: 2, name: "mercredi 7 octobre 2026" }))
-      .toBeVisible();
-    await expect.element(card.getByText("Note", { exact: true })).toBeVisible();
-    await expect.element(card.getByText("Retrait entre 12 h et 13 h.")).toBeVisible();
-    await expect.element(card.getByRole("listitem")).toHaveLength(3);
-    await expect.element(card.getByText("Bowl — 6,00 €")).toBeVisible();
-    await expect.element(card.getByText("15 / 15")).toBeVisible();
-    await expect.element(card.getByText("Épuisé")).toBeVisible();
-    // Not ordered online yet: no link to a booking page that could only say so.
-    await expect.element(card.getByText("La commande en ligne arrive bientôt.")).toBeVisible();
-    await expect.element(card.getByRole("link", { name: "Réserver" })).not.toBeInTheDocument();
-  });
-
   it("says that nothing can be booked on a day without service", async () => {
     const cache = sessionCache(null);
     fillCalendar(cache, "aristide", [], { selected: "2026-10-07" });

@@ -18,7 +18,7 @@ export const createUser = internalMutation({
   args: { method: signInMethod },
   returns: v.id("users"),
   handler: async (ctx): Promise<Id<"users">> =>
-    await ctx.db.insert("users", { name: "", email: "", role: "user", notifyNewDays: false }),
+    await ctx.db.insert("users", { name: "", email: "", role: "user" }),
 });
 
 /**
@@ -38,7 +38,6 @@ export const onSignIn = internalMutation({
     if (email === null || !isAllowedEmail(email, allowedDomains())) {
       throw new ConvexError<DomainError>({ code: "domainNotAllowed" });
     }
-    // Lowercase: the address is compared with the contacts of imported bookings.
     const address = email.toLowerCase();
     const user = await ctx.db.get("users", userId);
     // Convex Auth keeps its own record of the account: without this, a removed account would still open sessions
@@ -75,7 +74,6 @@ export const me = publicQuery({
       email: v.string(),
       className: v.union(v.string(), v.null()),
       role,
-      notifyNewDays: v.boolean(),
     }),
     v.null(),
   ),
@@ -88,7 +86,6 @@ export const me = publicQuery({
       email: user.email,
       className: user.className ?? null,
       role: user.role,
-      notifyNewDays: user.notifyNewDays,
     };
   },
 });

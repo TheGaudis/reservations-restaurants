@@ -12,7 +12,6 @@ const RESTAURANT: Restaurant = {
   slug: "pedagogique",
   name: "Restaurant Pédagogique",
   description: "Un menu servi à table, réservé par nombre de couverts.",
-  allowedModes: ["menu"],
   defaultPrices: { student: 495, staff: 610, external: 990 },
 };
 

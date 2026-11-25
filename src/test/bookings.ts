@@ -8,8 +8,8 @@ const RESTAURANT_NAMES: Record<string, string> = {
 
 interface BookingOptions {
   status?: MyBooking["status"];
-  /** Two students and one staff member unless said otherwise; `null`: imported with its seats only. */
-  guests?: { students: number; staff: number; externals: number } | null;
+  /** Two students and one staff member unless said otherwise. */
+  guests?: { students: number; staff: number; externals: number };
   observation?: string;
 }
 
@@ -25,14 +25,13 @@ export function myBooking(
     observation = "",
   }: BookingOptions = {},
 ): MyBooking {
-  const seats = guests === null ? 4 : guests.students + guests.staff + guests.externals;
+  const seats = guests.students + guests.staff + guests.externals;
   return {
     // Test double: only the backend mints an `Id<"bookings">`, a branded string.
     id: `booking-${service.id}-${status}` as MyBooking["id"],
     status,
     observation,
-    total:
-      guests === null ? null : guests.students * 495 + guests.staff * 610 + guests.externals * 990,
+    total: guests.students * 495 + guests.staff * 610 + guests.externals * 990,
     detail: { mode: "menu", seats, guests },
     service: {
       id: service.id,

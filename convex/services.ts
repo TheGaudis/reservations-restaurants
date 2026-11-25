@@ -2,22 +2,11 @@ import { ConvexError, v, type Infer } from "convex/values";
 
 import { parisDate, parisInstant } from "../src/domain/paris.ts";
 import type { Doc } from "./_generated/dataModel";
-import type { QueryCtx } from "./_generated/server";
 import { publicQuery, staffMutation } from "./functions.ts";
-import { optionGroup, prices } from "./schema.ts";
+import { prices } from "./schema.ts";
 
-// What anyone may read of a service: no `openedBy`, no `openedByName`, nothing from `bookings`. The `returns`
-// validators make Convex refuse a result that carries another field.
-
-const publicItem = v.object({
-  id: v.id("items"),
-  name: v.string(),
-  price: v.union(v.number(), v.null()),
-  legacyVoucher: v.boolean(),
-  stock: v.number(),
-  booked: v.number(),
-  optionGroups: v.array(optionGroup),
-});
+// What anyone may read of a service: nothing from `bookings`. The `returns` validator makes Convex refuse a result
+// that carries another field.
 
 const publicService = v.object({
   id: v.id("services"),
@@ -27,57 +16,19 @@ const publicService = v.object({
   note: v.string(),
   closesAt: v.number(),
   status: v.union(v.literal("open"), v.literal("cancelled")),
-  detail: v.union(
-    v.object({
-      mode: v.literal("menu"),
-      menu: v.string(),
-      capacity: v.number(),
-      seatsBooked: v.number(),
-      prices: v.union(prices, v.null()),
-    }),
-    v.object({ mode: v.literal("items"), items: v.array(publicItem) }),
-  ),
+  detail: v.object({
+    mode: v.literal("menu"),
+    menu: v.string(),
+    capacity: v.number(),
+    seatsBooked: v.number(),
+    prices,
+  }),
 });
 
-async function publicDetail(
-  ctx: QueryCtx,
-  service: Doc<"services">,
-): Promise<Infer<typeof publicService>["detail"]> {
-  const { detail } = service;
-  if (detail.mode === "menu") {
-    return {
-      mode: "menu",
-      menu: detail.menu,
-      capacity: detail.capacity,
-      seatsBooked: detail.seatsBooked,
-      prices: detail.prices ?? null,
-    };
-  }
-  const items = await ctx.db
-    .query("items")
-    .withIndex("by_service", (q) => q.eq("serviceId", service._id))
-    .collect();
-  return {
-    mode: "items",
-    items: items
-      .toSorted((a, b) => a.position - b.position)
-      .map((item) => ({
-        id: item._id,
-        name: item.name,
-        price: item.price ?? null,
-        legacyVoucher: item.legacyVoucher ?? false,
-        stock: item.stock,
-        booked: item.booked,
-        optionGroups: item.optionGroups,
-      })),
-  };
-}
-
-async function publicView(
-  ctx: QueryCtx,
+function publicView(
   restaurant: Doc<"restaurants">,
   service: Doc<"services">,
-): Promise<Infer<typeof publicService>> {
+): Infer<typeof publicService> {
   return {
     id: service._id,
     restaurant: restaurant.slug,
@@ -86,7 +37,13 @@ async function publicView(
     note: service.note,
     closesAt: service.closesAt,
     status: service.status,
-    detail: await publicDetail(ctx, service),
+    detail: {
+      mode: "menu",
+      menu: service.detail.menu,
+      capacity: service.detail.capacity,
+      seatsBooked: service.detail.seatsBooked,
+      prices: service.detail.prices,
+    },
   };
 }
 
@@ -114,7 +71,7 @@ export const list = publicQuery({
             return args.to === undefined ? from : from.lte("date", args.to);
           })
           .take(LIST_MAX_PER_RESTAURANT);
-        return await Promise.all(services.map((service) => publicView(ctx, restaurant, service)));
+        return services.map((service) => publicView(restaurant, service));
       }),
     );
     return perRestaurant
@@ -139,7 +96,7 @@ export const get = publicQuery({
         q.eq("restaurantId", restaurant._id).eq("date", args.date),
       )
       .first();
-    return service === null ? null : await publicView(ctx, restaurant, service);
+    return service === null ? null : publicView(restaurant, service);
   },
 });
 
@@ -154,7 +111,6 @@ const CUTOFF_MAX_ADVANCE_MS = 60 * 24 * 3600 * 1000;
 export type OpenServiceError = {
   code:
     | "restaurantNotFound"
-    | "modeNotAllowed"
     | "invalidDate"
     | "pastDate"
     | "alreadyOpen"
@@ -177,7 +133,7 @@ function middayOf(date: string): number | null {
 }
 
 /**
- * Opens a day of a restaurant in `menu` mode: one menu, a number of seats, and the restaurant's prices copied as
+ * Opens a day of a restaurant: one menu, a number of seats, and the restaurant's prices copied as
  * they are today. One service per restaurant and day; cancelled ones count, a cancelled day is not reopened here.
  */
 export const openMenu = staffMutation({
@@ -197,7 +153,6 @@ export const openMenu = staffMutation({
       .withIndex("by_slug", (q) => q.eq("slug", args.restaurant))
       .unique();
     if (restaurant === null) refuseOpening("restaurantNotFound");
-    if (!restaurant.allowedModes.includes("menu")) refuseOpening("modeNotAllowed");
 
     const midday = middayOf(args.date);
     if (midday === null) refuseOpening("invalidDate");
@@ -242,7 +197,6 @@ export const openMenu = staffMutation({
       date: args.date,
       theme,
       note,
-      openedBy: ctx.user._id,
       closesAt,
       status: "open",
       detail: {

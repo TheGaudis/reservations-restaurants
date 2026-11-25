@@ -11,14 +11,12 @@ const RESTAURANTS = [
     slug: "pedagogique",
     name: "Restaurant Pédagogique",
     description: "Un menu servi à table, réservé par nombre de couverts.",
-    allowedModes: ["menu" as const],
     defaultPrices: { student: 495, staff: 610, external: 990 },
   },
   {
     slug: "aristide",
     name: "Aristide",
     description: "Selon les jours, un menu servi sur place ou des plats à emporter.",
-    allowedModes: ["menu" as const, "items" as const],
     defaultPrices: { student: 495, staff: 610, external: 990 },
   },
 ];
@@ -105,51 +103,6 @@ export const demo = internalMutation({
         prices,
       },
     });
-
-    const itemsDay = dayAfter(now, 1);
-    const serviceId = await ctx.db.insert("services", {
-      ...common,
-      restaurantId: aristide,
-      date: itemsDay,
-      note: "Retrait entre 12 h et 13 h.",
-      closesAt: parisInstant(itemsDay, 10),
-      detail: { mode: "items" },
-    });
-    const items = [
-      { name: "Lasagnes", price: 450, stock: 20, booked: 14, optionGroups: [] },
-      {
-        name: "Bowl",
-        price: 600,
-        stock: 15,
-        booked: 0,
-        optionGroups: [
-          {
-            id: "base",
-            label: "Base",
-            min: 1,
-            max: 1,
-            choices: [
-              { id: "riz", label: "Riz" },
-              { id: "quinoa", label: "Quinoa" },
-            ],
-          },
-          {
-            id: "sans",
-            label: "Sans",
-            min: 0,
-            max: 2,
-            choices: [
-              { id: "oignons", label: "Oignons" },
-              { id: "coriandre", label: "Coriandre" },
-            ],
-          },
-        ],
-      },
-      { name: "Tarte au citron", price: 250, stock: 12, booked: 12, optionGroups: [] },
-    ];
-    for (const [position, item] of items.entries()) {
-      await ctx.db.insert("items", { ...item, serviceId, position });
-    }
     return null;
   },
 });

@@ -31,18 +31,16 @@ export function seatsText(count: number): string {
   return intl.formatMessage(seatsMessage, { count });
 }
 
-/** « 3 couverts — 16,00 € »; the seats alone for a booking without a total (imported before the prices). */
-export function seatsAndTotalText(seats: number, total: number | null): string {
-  if (total === null) return seatsText(seats);
+/** « 3 couverts — 16,00 € ». */
+export function seatsAndTotalText(seats: number, total: number): string {
   return intl.formatMessage(seatsAndTotalMessage, {
     seats: seatsText(seats),
     total: formatCents(total),
   });
 }
 
-/** Live total of the booking form: « 3 couverts · Total : 16,00 € »; the seats alone without prices. */
-export function liveTotalText(seats: number, total: number | null): string {
-  if (total === null) return seatsText(seats);
+/** Live total of the booking form: « 3 couverts · Total : 16,00 € ». */
+export function liveTotalText(seats: number, total: number): string {
   return intl.formatMessage(liveTotalMessage, {
     seats: seatsText(seats),
     total: formatCents(total),

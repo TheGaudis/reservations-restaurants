@@ -19,7 +19,7 @@ const PRIVATE = [
   "Allergie aux noix",
 ];
 
-/** Both restaurants; a menu service and an items service on 6 October 2026, each opened by staff and booked. */
+/** Both restaurants, each with a service on 6 October 2026; the one of « pedagogique » is booked. */
 async function seeded(t: Backend) {
   await t.mutation(internal.seed.restaurants);
   return await t.run(async (ctx) => {
@@ -30,14 +30,11 @@ async function seeded(t: Backend) {
       name: "Florian Opener",
       email: "opener@example.test",
       role: "staff",
-      notifyNewDays: false,
     });
     const common = {
       date: "2026-10-06",
       theme: "Automne",
       note: "",
-      openedBy: opener,
-      openedByName: "Florian Opener",
       closesAt: Date.parse("2026-10-06T08:00:00.000Z"),
       status: "open" as const,
     };
@@ -52,32 +49,19 @@ async function seeded(t: Backend) {
         prices: PRICES,
       },
     });
-    const itemsService = await ctx.db.insert("services", {
+    await ctx.db.insert("services", {
       ...common,
       restaurantId: aristide._id,
-      detail: { mode: "items" },
-    });
-    const tarte = await ctx.db.insert("items", {
-      serviceId: itemsService,
-      name: "Tarte au citron",
-      price: 250,
-      stock: 12,
-      booked: 2,
-      position: 1,
-      optionGroups: [],
-    });
-    const lasagnes = await ctx.db.insert("items", {
-      serviceId: itemsService,
-      name: "Lasagnes",
-      price: 450,
-      stock: 20,
-      booked: 0,
-      position: 0,
-      optionGroups: [],
+      detail: {
+        mode: "menu",
+        menu: "Salade, blanquette",
+        capacity: 24,
+        seatsBooked: 0,
+        prices: PRICES,
+      },
     });
     const booking = {
       userId: opener,
-      createdBy: opener,
       name: "Camille Booker",
       className: "2 MHR",
       contact: "camille.booker@example.test",
@@ -90,16 +74,7 @@ async function seeded(t: Backend) {
       detail: { mode: "menu", seats: 3, guests: { students: 3, staff: 0, externals: 0 } },
       total: 1485,
     });
-    await ctx.db.insert("bookings", {
-      ...booking,
-      serviceId: itemsService,
-      detail: {
-        mode: "items",
-        lines: [{ itemId: tarte, quantity: 2, unitPrice: 250, selections: [] }],
-      },
-      total: 500,
-    });
-    return { menuService, itemsService, tarte, lasagnes, pedagogique: pedagogique._id };
+    return { menuService };
   });
 }
 
@@ -127,45 +102,6 @@ describe("services.get", () => {
     });
   });
 
-  it("returns an items service with its items in position order", async () => {
-    const t = backend();
-    const { itemsService, tarte, lasagnes } = await seeded(t);
-    expect(await t.query(api.services.get, { restaurant: "aristide", date: "2026-10-06" })).toEqual(
-      {
-        id: itemsService,
-        restaurant: "aristide",
-        date: "2026-10-06",
-        theme: "Automne",
-        note: "",
-        closesAt: Date.parse("2026-10-06T08:00:00.000Z"),
-        status: "open",
-        detail: {
-          mode: "items",
-          items: [
-            {
-              id: lasagnes,
-              name: "Lasagnes",
-              price: 450,
-              legacyVoucher: false,
-              stock: 20,
-              booked: 0,
-              optionGroups: [],
-            },
-            {
-              id: tarte,
-              name: "Tarte au citron",
-              price: 250,
-              legacyVoucher: false,
-              stock: 12,
-              booked: 2,
-              optionGroups: [],
-            },
-          ],
-        },
-      },
-    );
-  });
-
   it.each([
     ["an unknown restaurant", "nowhere", "2026-10-06"],
     ["a day without service", "pedagogique", "2026-10-07"],
@@ -173,41 +109,6 @@ describe("services.get", () => {
     const t = backend();
     await seeded(t);
     expect(await t.query(api.services.get, { restaurant, date })).toBeNull();
-  });
-
-  it("writes null for the prices and the item price that an imported row lacks", async () => {
-    const t = backend();
-    const { pedagogique, itemsService } = await seeded(t);
-    await t.run(async (ctx) => {
-      await ctx.db.insert("services", {
-        restaurantId: pedagogique,
-        date: "2025-03-04",
-        theme: "",
-        note: "",
-        openedByName: "Florian Opener",
-        closesAt: Date.parse("2025-03-04T09:00:00.000Z"),
-        status: "open",
-        detail: { mode: "menu", menu: "Menu du jour", capacity: 20, seatsBooked: 20 },
-      });
-      await ctx.db.insert("items", {
-        serviceId: itemsService,
-        name: "Bowl",
-        legacyVoucher: true,
-        stock: 5,
-        booked: 0,
-        position: 2,
-        optionGroups: [],
-      });
-    });
-    const imported = await t.query(api.services.get, {
-      restaurant: "pedagogique",
-      date: "2025-03-04",
-    });
-    expect(imported?.detail).toMatchObject({ mode: "menu", prices: null });
-    const items = await t.query(api.services.get, { restaurant: "aristide", date: "2026-10-06" });
-    expect(items?.detail).toMatchObject({
-      items: [{}, {}, { name: "Bowl", price: null, legacyVoucher: true }],
-    });
   });
 });
 
@@ -252,7 +153,7 @@ describe("public answers", () => {
       await t.query(api.services.get, { restaurant: "pedagogique", date: "2026-10-06" }),
       await t.query(api.services.get, { restaurant: "aristide", date: "2026-10-06" }),
     ]);
-    for (const secret of [...PRIVATE, "openedBy", "userId", "contact", "observation"]) {
+    for (const secret of [...PRIVATE, "userId", "contact", "observation"]) {
       expect(answers).not.toContain(secret);
     }
   });

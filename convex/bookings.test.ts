@@ -62,7 +62,6 @@ describe("bookings.book", () => {
     expect(await bookings(t, serviceId)).toMatchObject([
       {
         userId: camille.userId,
-        createdBy: camille.userId,
         name: "Camille Martin",
         className: "2 MHR",
         contact: "user.camille.martin@lycee.example",
@@ -193,28 +192,6 @@ describe("bookings.book", () => {
     await expect(
       as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" }),
     ).rejects.toMatchObject({ data: { code: "serviceCancelled" } });
-  });
-
-  it("refuses a service in items mode", async () => {
-    const { t, serviceId } = await withService();
-    await t.run((ctx) => ctx.db.patch("services", serviceId, { detail: { mode: "items" } }));
-    const { as } = await signedIn(t, "user");
-    await expect(
-      as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" }),
-    ).rejects.toMatchObject({ data: { code: "notAMenuService" } });
-  });
-
-  it("writes no total on a service imported without prices", async () => {
-    const { t, serviceId } = await withService();
-    await t.run((ctx) =>
-      ctx.db.patch("services", serviceId, {
-        detail: { mode: "menu", menu: "Menu", capacity: 10, seatsBooked: 0 },
-      }),
-    );
-    const { as } = await signedIn(t, "user");
-    await as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" });
-    const [booking] = await bookings(t, serviceId);
-    expect(booking).not.toHaveProperty("total");
   });
 
   it("refuses an anonymous caller", async () => {

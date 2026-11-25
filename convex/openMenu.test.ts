@@ -56,8 +56,6 @@ describe("services.openMenu", () => {
         prices: { student: 495, staff: 610, external: 990 },
       },
     });
-    const opened = await t.run((ctx) => ctx.db.get("services", serviceId));
-    expect(opened?.openedBy).toBe(staff.userId);
   });
 
   it("keeps the prices of the day it opened when the restaurant's defaults change", async () => {
@@ -138,22 +136,6 @@ describe("services.openMenu", () => {
     await as.mutation(api.services.openMenu, { ...DAY, closesAt });
     const service = await t.query(api.services.get, { restaurant: "pedagogique", date: DAY.date });
     expect(service?.closesAt).toBe(closesAt);
-  });
-
-  it("refuses a restaurant that does not serve menus", async () => {
-    const t = await seeded();
-    await t.run(async (ctx) => {
-      const restaurant = await ctx.db
-        .query("restaurants")
-        .withIndex("by_slug", (q) => q.eq("slug", "aristide"))
-        .unique();
-      if (restaurant === null) throw new Error("missing restaurant");
-      await ctx.db.patch("restaurants", restaurant._id, { allowedModes: ["items"] });
-    });
-    const { as } = await signedIn(t, "staff");
-    await expect(
-      as.mutation(api.services.openMenu, { ...DAY, restaurant: "aristide" }),
-    ).rejects.toMatchObject({ data: { code: "modeNotAllowed" } });
   });
 
   it("lets the other restaurant open the same day", async () => {

@@ -32,7 +32,6 @@ const cancelled = defineMessage({
 
 interface MenuBookingProps {
   service: Service;
-  detail: Extract<Service["detail"], { mode: "menu" }>;
   /** The account's active booking on the service, which the form then edits. */
   booking: MyBooking | undefined;
   me: Me;
@@ -47,7 +46,8 @@ interface MenuBookingProps {
  * Books on a `menu` service, or edits and cancels the account's booking on it, then goes back to the service page.
  * The service is live: the seats the form allows follow the bookings of others.
  */
-export function MenuBooking({ service, detail, booking, me, onCancelling }: MenuBookingProps) {
+export function MenuBooking({ service, booking, me, onCancelling }: MenuBookingProps) {
+  const { detail } = service;
   const intl = useIntl();
   const navigate = useNavigate();
   const params = { restaurant: service.restaurant, date: service.date };
@@ -71,15 +71,11 @@ export function MenuBooking({ service, detail, booking, me, onCancelling }: Menu
       showToast(bookingErrorMessage(intl, error), "error");
     },
   });
-  const ownSeats = booking?.detail.mode === "menu" ? booking.detail.seats : 0;
+  const ownSeats = booking === undefined ? 0 : booking.detail.seats;
   const edited =
-    booking?.detail.mode === "menu"
-      ? {
-          seats: booking.detail.seats,
-          guests: booking.detail.guests,
-          observation: booking.observation,
-        }
-      : null;
+    booking === undefined
+      ? null
+      : { guests: booking.detail.guests, observation: booking.observation };
   return (
     <>
       <BookingIdentity me={me} />

@@ -114,23 +114,6 @@ describe("BookingForm", () => {
       ]);
   });
 
-  it("asks to split the seats of a booking made before the prices", async () => {
-    const booking = { seats: 4, guests: null, observation: "" };
-    const { screen } = await renderWithProviders(
-      <BookingForm prices={null} max={10} booking={booking} onSubmit={accepted()} />,
-    );
-    await expect
-      .element(
-        screen.getByText(
-          "Réservation enregistrée avant les tarifs : indiquez la répartition de ses 4 couverts.",
-        ),
-      )
-      .toBeVisible();
-    // Without prices: no price in the labels, no amount in the total.
-    await screen.getByRole("textbox", { name: "Élèves", exact: true }).fill("4");
-    await expect.element(screen.getByText("4 couverts", { exact: true })).toBeVisible();
-  });
-
   it("shows under the counters how many seats are left when the server finds the service full", async () => {
     const { screen } = await renderWithProviders(
       <BookingForm

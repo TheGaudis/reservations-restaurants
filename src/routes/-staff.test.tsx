@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { serviceQuery, type Service } from "@/features/services/services-query";
 import { TEST_NOW } from "@/test/clock";
 import { renderRoute } from "@/test/render";
-import { itemsService, menuService } from "@/test/services";
+import { aristideService, menuService } from "@/test/services";
 import { sessionCache } from "@/test/session";
 
 // The loaders read « today » and « now » from the clock.
@@ -59,7 +59,7 @@ describe("staff dashboard", () => {
   it("lists the coming services of each restaurant with their fill level", async () => {
     const services = [
       menuService(22, "2026-10-06"),
-      itemsService(),
+      aristideService(),
       cancelled(menuService(3, "2026-10-08")),
       menuService(30, "2026-10-09"),
     ];
@@ -71,7 +71,7 @@ describe("staff dashboard", () => {
     await expect
       .element(aristide.getByRole("link", { name: "mercredi 7 octobre 2026" }))
       .toBeVisible();
-    await expect.element(aristide.getByText("Plats à emporter")).toBeVisible();
+    await expect.element(aristide.getByText("3 / 30 réservés")).toBeVisible();
 
     const rows = pedagogique.getByRole("listitem");
     await expect.element(rows).toHaveLength(3);
@@ -87,7 +87,7 @@ describe("staff dashboard", () => {
   });
 
   it("says so for a restaurant without a coming service", async () => {
-    const { screen } = await renderRoute("/staff", sessionCache("admin", [itemsService()]));
+    const { screen } = await renderRoute("/staff", sessionCache("admin", [aristideService()]));
     const pedagogique = screen.getByRole("region", { name: "Restaurant Pédagogique" });
     await expect.element(pedagogique.getByText("Aucun jour ouvert à venir.")).toBeVisible();
     await expect
@@ -124,7 +124,11 @@ describe("page that opens a day", () => {
 
   it("offers the first day the restaurant has not opened, with its prices", async () => {
     // Today and tomorrow are taken at the Restaurant Pédagogique; Aristide's day does not count.
-    const services = [menuService(3, "2026-10-05"), menuService(3, "2026-10-06"), itemsService()];
+    const services = [
+      menuService(3, "2026-10-05"),
+      menuService(3, "2026-10-06"),
+      aristideService(),
+    ];
     const { screen } = await renderRoute(
       "/staff/pedagogique/open",
       sessionCache("staff", services),
@@ -192,14 +196,6 @@ describe("staff page of a day", () => {
     const cache = cacheWithDay("pedagogique", "2026-10-06", cancelled(menuService()));
     const { screen } = await renderRoute("/staff/pedagogique/2026-10-06", cache);
     await expect.element(screen.getByText("Ce service est annulé.")).toBeVisible();
-  });
-
-  it("shows a takeaway service without seats", async () => {
-    const cache = cacheWithDay("aristide", "2026-10-07", itemsService());
-    const { screen } = await renderRoute("/staff/aristide/2026-10-07", cache);
-    await expect.element(screen.getByText("Plats à emporter : 3 plats.")).toBeVisible();
-    await expect.element(screen.getByText("Retrait entre 12 h et 13 h.")).toBeVisible();
-    await expect.element(screen.getByText(/réservé/u)).not.toBeInTheDocument();
   });
 
   it("offers to open a coming day that has no service", async () => {

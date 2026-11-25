@@ -64,7 +64,6 @@ export async function signedIn(t: Backend, role: Doc<"users">["role"], name = "C
       email: `${role}.${name.toLowerCase().replaceAll(" ", ".")}@${SCHOOL_DOMAIN}`,
       className: "2 MHR",
       role,
-      notifyNewDays: false,
     }),
   );
   return { userId, as: await sessionOf(t, userId) };

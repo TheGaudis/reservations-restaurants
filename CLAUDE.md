@@ -125,6 +125,8 @@ Lint enforces the first two. The rest is checked in review: when in doubt, write
   URL segments are English too (`/staff`, `/me`).
 - Backend in `convex/`: schema, functions, access helper, and their tests. Domain types come from the Convex schema;
   do not hand-write a parallel model.
+- The schema holds only what built features use. A table, field, index or union variant for a later phase is added
+  by the change that first reads or writes it, even when `docs/v2/design.md` already describes it.
 - Named exports; no barrels; `@/` alias; co-location `X.tsx`, `X.module.css`, `X.test.tsx`, `X.stories.tsx`.
 - `domain/` without React; `ui/` without business logic; Base UI imported only in `ui/`.
 - Browser target: Baseline Newly available. A CSS feature or web API outside it needs a fallback; Safari on iPhone

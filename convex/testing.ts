@@ -12,7 +12,7 @@ const TEST_DOMAIN = "@e2e.example";
 /** The E2E tests open their days from this year on. */
 const TEST_YEAR = "2900";
 
-/** Deletes the E2E accounts, the far-future services, and the bookings and dishes of both. */
+/** Deletes the E2E accounts, the far-future services, and the bookings of both. */
 export const purge = internalMutation({
   args: {},
   returns: v.object({ users: v.number(), services: v.number(), bookings: v.number() }),
@@ -31,11 +31,6 @@ export const purge = internalMutation({
         .collect();
       for (const booking of ofService) await ctx.db.delete("bookings", booking._id);
       bookings += ofService.length;
-      const items = await ctx.db
-        .query("items")
-        .withIndex("by_service", (q) => q.eq("serviceId", service._id))
-        .collect();
-      for (const item of items) await ctx.db.delete("items", item._id);
       await ctx.db.delete("services", service._id);
     }
     for (const user of users) {
@@ -46,12 +41,7 @@ export const purge = internalMutation({
       for (const booking of ofUser) {
         // A booking on a real service: give its seats back before it goes.
         const service = await ctx.db.get("services", booking.serviceId);
-        if (
-          service !== null &&
-          booking.status === "active" &&
-          service.detail.mode === "menu" &&
-          booking.detail.mode === "menu"
-        ) {
+        if (service !== null && booking.status === "active") {
           await ctx.db.patch("services", service._id, {
             detail: {
               ...service.detail,

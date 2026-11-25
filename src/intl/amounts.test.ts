@@ -41,7 +41,6 @@ describe("seats and totals", () => {
     [3, 1600, `3 couverts — 16,00${NBSP}€`, `3 couverts · Total : 16,00${NBSP}€`],
     [1, 495, `1 couvert — 4,95${NBSP}€`, `1 couvert · Total : 4,95${NBSP}€`],
     [0, 0, `0 couvert — 0,00${NBSP}€`, `0 couvert · Total : 0,00${NBSP}€`],
-    [4, null, "4 couverts", "4 couverts"],
   ])("%i seats for %s cents", (seats, total, line, live) => {
     expect(seatsAndTotalText(seats, total)).toBe(line);
     expect(liveTotalText(seats, total)).toBe(live);

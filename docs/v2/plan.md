@@ -15,6 +15,8 @@ Starting a session with no context:
    design goes into `design.md` too.
 6. Add a line to the log when something would surprise the next session: a deviation, a blocker, a version pinned
    for a reason.
+7. The schema grows with the phases. The step that first uses a table, a field or an index adds it; nothing is
+   declared for a later phase.
 
 `pnpm check:fast` passes before every commit, `pnpm check` before every checkpoint.
 
@@ -70,12 +72,12 @@ Goal: the schema and the rules of design § 2 and § 7 exist and are tested, wit
 
 - [x] Add Convex; local backend for dev and tests; `convex/` folder; scripts and their documentation in `CLAUDE.md`;
       lint, `tsc` and knip cover `convex/`
-- [x] Schema of design § 2
+- [x] Schema of design § 2, limited to what phases 1 to 4 use
 - [x] Vitest project for `convex-test`, wired into `pnpm check:fast` and CI
 - [x] Access helper (`requireUser`, `requireStaff`, `requireAdmin`), function builders that apply it, and their tests
-- [x] Seed: the two restaurants with their allowed modes and default prices
-- [x] Public queries: restaurants, upcoming services, one service with its items and counters; a test proves no
-      booking field leaks
+- [x] Seed: the two restaurants with their default prices
+- [x] Public queries: restaurants, upcoming services, one service with its counters; a test proves no booking
+      field leaks
 
 **Checkpoint 1.** Quentin reviews the schema as code and the test list.
 
@@ -185,6 +187,17 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-25: Quentin at checkpoint 1: the schema anticipated features far down the plan (import shapes, dishes,
+  push), and a schema is easy to change when the need comes. Decision: the schema holds only what phases 1 to 4
+  use. Gone from it: the `items` table and the `items` variants, `allowedModes`, `notifyNewDays`,
+  `pushSubscriptions`, `openedBy` and `openedByName`, `createdBy`, the `by_contact` index, and every field that
+  was optional only for imported rows (`prices`, `guests`, `total` are now required; a booking always has a
+  `userId`). `detail` keeps its `mode: "menu"` literal, the one trace of the union to come. The main stack was
+  rebuilt to end at phase 4: the backends drafted overnight for phases 5 to 9, the import script and
+  `docs/v2/switch.md` are no longer on it. They stay readable on the bookmark `draft/backends-5-9` (the tip as it
+  was), and the screen drafts `draft/phase5-staff` and `draft/phase7-admin` sit on that older stack too: material
+  to read when their phase starts, not branches to merge as they are.
 
 - 2026-11-25: app-side review by a separate agent, fixes applied. No « Réserver » on a takeaway day until phase 6.
   The loaders run again when a tab becomes visible and every minute while it is (`use-fresh-loaders.ts`), so

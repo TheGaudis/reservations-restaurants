@@ -1,5 +1,5 @@
 import { NoServiceCard, ServiceCard } from "@/features/services/ServiceCard";
-import { itemsService, menuService } from "@/test/services";
+import { menuService } from "@/test/services";
 
 import preview from "../../../.storybook/preview";
 
@@ -18,16 +18,10 @@ export const MenuAlmostFull = meta.story({
   globals: { accent: "r1" },
 });
 
-/** Takeaway items, each with its price and its portions left. */
-export const Items = meta.story({
-  render: () => <ServiceCard service={itemsService()} variant="detail" />,
-  globals: { accent: "r2" },
-});
-
 /** A day before today: muted texts, gauges without their colour. */
 export const Past = meta.story({
-  render: () => <ServiceCard service={itemsService()} variant="detail" past />,
-  globals: { accent: "r2" },
+  render: () => <ServiceCard service={menuService(3)} variant="detail" past />,
+  globals: { accent: "r1" },
 });
 
 export const NoService = meta.story({

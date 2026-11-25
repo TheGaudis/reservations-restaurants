@@ -8,7 +8,7 @@ import { meQuery, type Role } from "@/features/session/me";
 import { myBooking } from "@/test/bookings";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderRoute } from "@/test/render";
-import { itemsService, menuService } from "@/test/services";
+import { aristideService, menuService } from "@/test/services";
 import { fillCalendar, sessionCache } from "@/test/session";
 
 // The loaders read « today » and « now » from the clock.
@@ -286,7 +286,7 @@ describe("bookings of the account page", () => {
       myBooking(called),
       myBooking(soon),
       myBooking(today, { guests: { students: 1, staff: 0, externals: 0 } }),
-      myBooking(last, { guests: null }),
+      myBooking(last),
       myBooking(menuService(3, "2026-10-08"), { status: "cancelled" }),
     ];
     const cache = sessionCache("user", [], bookings);
@@ -319,7 +319,7 @@ describe("bookings of the account page", () => {
     await expect.element(others.nth(1).getByText("jeudi 8 octobre 2026")).toBeVisible();
     await expect.element(others.nth(1).getByText("Annulée")).toBeVisible();
     await expect.element(others.nth(2).getByText("mardi 29 septembre 2026")).toBeVisible();
-    await expect.element(others.nth(2).getByText("4 couverts")).toBeVisible();
+    await expect.element(others.nth(2).getByText("3 couverts — 16,00 €")).toBeVisible();
     await expect.element(others.nth(2).getByText("Confirmée")).toBeVisible();
     await expect
       .element(lists.nth(1).getByRole("link", { name: /Modifier/u }))
@@ -337,10 +337,10 @@ describe("bookings of the account page", () => {
 
 describe("home page of an account, and its filter", () => {
   const menu = menuService(22);
-  const items = itemsService();
+  const aristide = aristideService();
 
   it("marks the services the account booked", async () => {
-    const cache = sessionCache("user", [menu, items], [myBooking(menu)]);
+    const cache = sessionCache("user", [menu, aristide], [myBooking(menu)]);
     const { screen } = await renderRoute("/", cache);
     const cards = screen.getByRole("article");
     await expect.element(cards.nth(0).getByText("Vous avez réservé")).toBeVisible();
@@ -348,13 +348,13 @@ describe("home page of an account, and its filter", () => {
   });
 
   it("marks nothing for a visitor", async () => {
-    const { screen } = await renderRoute("/", sessionCache(null, [menu, items]));
+    const { screen } = await renderRoute("/", sessionCache(null, [menu, aristide]));
     await expect.element(screen.getByRole("article")).toHaveLength(2);
     await expect.element(screen.getByText("Vous avez réservé")).not.toBeInTheDocument();
   });
 
   it("filters the services by restaurant, in the URL", async () => {
-    const { screen, router } = await renderRoute("/", sessionCache(null, [menu, items]));
+    const { screen, router } = await renderRoute("/", sessionCache(null, [menu, aristide]));
     const filter = screen.getByRole("group", { name: "Restaurant affiché" });
     await expect
       .element(filter.getByRole("button", { name: "Tous" }))
@@ -364,7 +364,7 @@ describe("home page of an account, and its filter", () => {
     await filter.getByRole("button", { name: "Aristide" }).click();
     await expect.poll(() => router.state.location.searchStr).toBe("?restaurant=aristide");
     await expect.element(screen.getByRole("article")).toHaveLength(1);
-    await expect.element(screen.getByRole("article").getByText("Lasagnes — 4,50 €")).toBeVisible();
+    await expect.element(screen.getByRole("article").getByText("Aristide")).toBeVisible();
 
     await filter.getByRole("button", { name: "Tous" }).click();
     await expect.poll(() => router.state.location.searchStr).toBe("");
