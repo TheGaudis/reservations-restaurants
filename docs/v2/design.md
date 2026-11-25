@@ -88,11 +88,12 @@ export default defineSchema({
 
   bookings: defineTable({
     serviceId: v.id("services"),
-    userId: v.optional(v.id("users")), // absent: free-text entry by staff, or import
+    // A booking has an account or a typed identity, never both.
+    userId: v.optional(v.id("users")), // name, class and address are read from the account, not copied
     createdBy: v.optional(v.id("users")), // import: absent
-    name: v.string(), // copied from the profile at booking time
-    className: v.string(),
-    contact: v.string(),
+    name: v.optional(v.string()), // no account: typed by staff, or imported
+    className: v.optional(v.string()),
+    contact: v.optional(v.string()), // import only
     observation: v.string(),
     status: v.union(v.literal("active"), v.literal("cancelled")),
     detail: v.union(
@@ -138,6 +139,9 @@ export default defineSchema({
 - Of the bookings, public pages receive that number and nothing else. No personal data leaves without a login.
 - Prices are copied: restaurant → service when it opens → booking. A price change leaves the past untouched.
 - Cancelling sets `status` and frees the seats; it deletes nothing.
+- A booking of an account does not copy the person's name, class or address (decided 25 November 2026): they are
+  read from the account, so a corrected name shows everywhere and personal data lives in one place. A past booking
+  shows the current name and class. Only a booking without an account carries a typed name.
 - Convex has no unique constraints: the open-a-day mutation checks the `by_restaurant_date` index, and the booking
   mutation checks that the user has no active booking on the service.
 
@@ -188,7 +192,7 @@ The whole history goes into the same tables. The "import" fields exist for that,
 - R2 bookings: the old sheet writes one row per dish, with no order id. The import groups into one booking the rows
   sharing date, name, contact, class, mode, observation and booking day. Two separate orders by one person on the same
   day merge.
-- No imported booking has an account. At first login, bookings whose `contact` equals the verified address get the
+- No imported booking has an account. At first login, bookings whose `contact` equals the verified address lose their typed identity and get the
   new account's `userId`.
 - Imported `closesAt`: 10:00 on the service day.
 

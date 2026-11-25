@@ -66,9 +66,6 @@ describe("bookings.book", () => {
     expect(await bookings(t, serviceId)).toMatchObject([
       {
         userId: camille.userId,
-        name: "Camille Martin",
-        className: "2 MHR",
-        contact: "user.camille.martin@lycee.example",
         observation: "Une allergie aux noix",
         status: "active",
         detail: { mode: "menu", seats: 4, guests: { students: 2, staff: 1, externals: 1 } },

@@ -65,14 +65,11 @@ export default defineSchema({
   // At most one active booking per account and service; the booking mutation checks it.
   bookings: defineTable({
     serviceId: v.id("services"),
-    /** The account that booked. Nobody else reads or changes the booking through the site yet. */
+    /**
+     * The account that booked. Its name, class and address are read from it when the booking is shown, never
+     * copied here. Nobody else reads or changes the booking through the site yet.
+     */
     userId: v.id("users"),
-    /** The three below are copied from the account when it books, and do not follow the profile afterwards. */
-    name: v.string(),
-    /** Empty when the account has no class. */
-    className: v.string(),
-    /** The account's address. */
-    contact: v.string(),
     /** Free text for the staff (an allergy, a shared table). Empty when there is none. */
     observation: v.string(),
     /** Cancelling sets this and frees the seats; the booking stays. */

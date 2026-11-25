@@ -99,9 +99,6 @@ export const demo = internalMutation({
         await ctx.db.insert("bookings", {
           serviceId,
           userId,
-          name: "Groupe de démonstration",
-          className: "",
-          contact: DEMO_EMAIL,
           observation: "",
           status: "active",
           detail: { mode: "menu", seats: 22, guests: { students: 22, staff: 0, externals: 0 } },

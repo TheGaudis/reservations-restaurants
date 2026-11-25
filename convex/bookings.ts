@@ -84,7 +84,7 @@ async function ownActiveBooking(
   return booking ?? null;
 }
 
-/** Books seats on a service for the caller, under the name and class of their profile. */
+/** Books seats on a service for the caller. The profile must have a name: staff read it on their lists. */
 export const book = userMutation({
   args: { serviceId: v.id("services"), guests, observation: v.string() },
   handler: async (ctx, args) => {
@@ -97,9 +97,6 @@ export const book = userMutation({
     return await ctx.db.insert("bookings", {
       serviceId: service._id,
       userId: ctx.user._id,
-      name: ctx.user.name,
-      className: ctx.user.className ?? "",
-      contact: ctx.user.email,
       observation,
       status: "active",
       detail: { mode: "menu", seats, guests: args.guests },

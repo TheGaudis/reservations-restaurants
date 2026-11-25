@@ -235,6 +235,11 @@ if possible, two or three students try it.
 
 Newest first. Date, what, why.
 
+- 2026-11-25: Quentin at checkpoint 1: a booking no longer copies the name, class and address of its account;
+  they are read from the account. Phase 5 adds a typed name for bookings staff enter without an account, and the
+  import does the same. As for the seat counter, a local backend seeded before this must have its `bookings`,
+  `services` and `users` tables emptied, then `seed:demo` run again.
+
 - 2026-11-25: Quentin at checkpoint 1: seats taken are computed from the active bookings (`convex/seats.ts`),
   `seatsBooked` is gone from the schema. Public answers keep the same shape. A local backend seeded before this
   holds services with the old field and refuses the new schema: empty its `services` table

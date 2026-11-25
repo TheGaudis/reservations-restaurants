@@ -10,14 +10,7 @@ afterEach(() => {
 const PRICES = { student: 495, staff: 610, external: 990 };
 
 // Strings that only staff may read: none of them may appear in a public answer.
-const PRIVATE = [
-  "Florian Opener",
-  "opener@example.test",
-  "Camille Booker",
-  "camille.booker@example.test",
-  "2 MHR",
-  "Allergie aux noix",
-];
+const PRIVATE = ["Camille Booker", "camille.booker@example.test", "2 MHR", "Allergie aux noix"];
 
 /** Both restaurants, each with a service on 6 October 2026; the one of « pedagogique » is booked. */
 async function seeded(t: Backend) {
@@ -26,10 +19,11 @@ async function seeded(t: Backend) {
     const restaurants = await ctx.db.query("restaurants").withIndex("by_slug").collect();
     const [aristide, pedagogique] = restaurants;
     if (aristide === undefined || pedagogique === undefined) throw new Error("missing restaurants");
-    const opener = await ctx.db.insert("users", {
-      name: "Florian Opener",
-      email: "opener@example.test",
-      role: "staff",
+    const booker = await ctx.db.insert("users", {
+      name: "Camille Booker",
+      email: "camille.booker@example.test",
+      className: "2 MHR",
+      role: "user",
     });
     const common = {
       date: "2026-10-06",
@@ -59,10 +53,7 @@ async function seeded(t: Backend) {
       },
     });
     const booking = {
-      userId: opener,
-      name: "Camille Booker",
-      className: "2 MHR",
-      contact: "camille.booker@example.test",
+      userId: booker,
       observation: "Allergie aux noix",
       status: "active" as const,
     };
@@ -151,7 +142,7 @@ describe("public answers", () => {
       await t.query(api.services.get, { restaurant: "pedagogique", date: "2026-10-06" }),
       await t.query(api.services.get, { restaurant: "aristide", date: "2026-10-06" }),
     ]);
-    for (const secret of [...PRIVATE, "userId", "contact", "observation"]) {
+    for (const secret of [...PRIVATE, "userId", "observation"]) {
       expect(answers).not.toContain(secret);
     }
   });
