@@ -8,7 +8,8 @@ import { v } from "convex/values";
 // Variables of the deployment (`convex env set`), read as `env` from `_generated/server`.
 const app = defineApp({
   env: {
-    // Address of the site, where the emailed links land. Unset: the Vite dev server.
+    // Address of the site, without a trailing slash: the emailed links land there. Unset: no email leaves, so
+    // nobody signs up or resets a password. Optional only so that a new backend can start before it is set.
     SITE_URL: v.optional(v.string()),
     // Comma-separated domains whose addresses may hold an account. Unset: nobody signs in.
     ALLOWED_EMAIL_DOMAINS: v.optional(v.string()),

@@ -109,6 +109,18 @@ describe("sign-up", () => {
     expect(await t.run((ctx) => ctx.db.query("users").collect())).toEqual([]);
   });
 
+  it("creates nothing and emails nobody while the address of the site is not set", async () => {
+    const t = browser();
+    vi.stubEnv("SITE_URL", "");
+    const attempt = t.mutation(api.auth.signUpWithEmailPassword, {
+      email: "camille@lycee.example",
+      password: PASSWORD,
+    });
+    await expect(attempt).rejects.toMatchObject({ data: { code: "siteUrlMissing" } });
+    expect(await t.run((ctx) => ctx.db.query("users").collect())).toEqual([]);
+    expect(await sentEmails(t)).toEqual([]);
+  });
+
   it("stores the confirmed address in lowercase", async () => {
     const t = browser();
     const browserSecret = await signUp(t, "Camille.Martin@Lycee.example");

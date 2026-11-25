@@ -10,15 +10,20 @@ function convex(...args: string[]): string {
   }).trim();
 }
 
-function allowedDomains(): string[] {
+/** A variable of the backend, or the empty string when it is not set. */
+function variable(name: string): string {
   try {
-    return convex("env", "get", "ALLOWED_EMAIL_DOMAINS")
-      .split(",")
-      .map((domain) => domain.trim())
-      .filter((domain) => domain !== "");
+    return convex("env", "get", name);
   } catch {
-    return []; // not set yet
+    return "";
   }
+}
+
+function allowedDomains(): string[] {
+  return variable("ALLOWED_EMAIL_DOMAINS")
+    .split(",")
+    .map((domain) => domain.trim())
+    .filter((domain) => domain !== "");
 }
 
 /** Removes the accounts and the far-future days that E2E tests created on this backend. */
@@ -28,10 +33,14 @@ function purgeTestData() {
 
 /**
  * Runs once the backend started by `playwright.config.ts` answers: lets the test domain sign up, on top of whatever
- * the developer allowed on this backend, and clears what an interrupted run left. The function it returns runs
+ * the developer allowed on this backend, gives the backend an address of the site when it has none (the tests read
+ * the code of an emailed link, never its host), and clears what an interrupted run left. The function it returns runs
  * after the last test.
  */
 export default function globalSetup() {
+  if (variable("SITE_URL") === "") {
+    convex("env", "set", "SITE_URL", "http://localhost:5173/reservations-restaurants");
+  }
   const domains = allowedDomains();
   if (!domains.includes(TEST_DOMAIN)) {
     convex("env", "set", "ALLOWED_EMAIL_DOMAINS", [...domains, TEST_DOMAIN].join(","));

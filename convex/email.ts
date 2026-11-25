@@ -1,7 +1,7 @@
 import { ConvexError, v } from "convex/values";
 
 import { components } from "./_generated/api.js";
-import { internalMutation, internalQuery } from "./_generated/server.js";
+import { env, internalMutation, internalQuery } from "./_generated/server.js";
 import { allowedDomains, isAllowedEmail, type DomainError } from "./domains.ts";
 import { frenchEmail } from "./emailCopy.ts";
 
@@ -10,7 +10,8 @@ import { frenchEmail } from "./emailCopy.ts";
  * rewrites the emails of Convex Auth in French, then hands them to Resend. Without a Resend key (a development
  * backend), the email is kept in `devOutbox` instead: read the link there with `convex data devOutbox`.
  *
- * It refuses an address outside the school domains. Convex Auth calls it inside the mutation that asked for the
+ * It refuses to send anything while `SITE_URL` is not set: the links of the emails would lead nowhere. It also
+ * refuses an address outside the school domains. Convex Auth calls it inside the mutation that asked for the
  * email, so the refusal undoes that mutation: a sign-up with another address creates nothing and emails nobody.
  */
 export const deliver = internalMutation({
@@ -38,6 +39,7 @@ export const deliver = internalMutation({
   },
   returns: v.string(),
   handler: async (ctx, args): Promise<string> => {
+    if ((env.SITE_URL ?? "") === "") throw new ConvexError<SiteError>({ code: "siteUrlMissing" });
     const domains = allowedDomains();
     if (!args.to.every((address) => isAllowedEmail(address, domains))) {
       throw new ConvexError<DomainError>({ code: "domainNotAllowed" });
@@ -59,6 +61,9 @@ export const deliver = internalMutation({
     });
   },
 });
+
+/** Data of the `ConvexError` thrown when the deployment does not know the address of the site. */
+export type SiteError = { code: "siteUrlMissing" };
 
 /** The last email kept for `to` on a backend without a Resend key, for the E2E tests: `convex run email:lastKept`. */
 export const lastKept = internalQuery({

@@ -8,8 +8,9 @@ import { env } from "./_generated/server.js";
 // once its owner has opened the link sent to the address. `users.onSignIn` refuses an address outside the school
 // domains.
 
-/** Address of the site, where the emailed links land. */
-const SITE_URL = env.SITE_URL ?? "http://localhost:5173/reservations-restaurants";
+// Address of the site, where the emailed links land. Without it the links below lead nowhere, and `email.deliver`
+// refuses to send them.
+const SITE_URL = env.SITE_URL ?? "";
 
 const SENDER = `${env.SENDER_NAME ?? "Réservations"} <${env.SENDER_EMAIL ?? "reservations@localhost"}>`;
 
