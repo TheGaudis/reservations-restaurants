@@ -71,7 +71,7 @@ Phase 4b, what is left:
       redirect to sign-in can replace them
 - [x] `/me`: profile and past bookings only; upcoming ones live on the home page
 - [x] Home: a short error line with a retry when the bookings fail to load, in place of a missing section
-- [ ] A fresh backend: the first push fails while `SITE_URL` is unset (Convex Auth wants absolute URLs), and
+- [x] A fresh backend: the first push fails while `SITE_URL` is unset (Convex Auth wants absolute URLs), and
       `e2e/global-setup.ts` sets it only after the backend is up. Make `pnpm test:e2e` and CI work from an empty
       `.convex` folder, without bringing back a localhost default on a deployed backend
 - [ ] The two E2E checks and `scripts/ux-walk.ts` (the last two boxes of phase 4b below)
@@ -131,6 +131,11 @@ choices made without Quentin.
 - `enterkeyhint`: « next » on an address followed by a password (Enter there lands on the empty password), « go »
   on sign-in and sign-up, « send » on a password reset request and on the remark of a booking, « done » elsewhere.
   The class field keeps the browser's own suggestions; staff free texts get `autocomplete="off"`.
+- A backend without `SITE_URL` now takes its push: `convex/auth.ts` hands Convex Auth links on
+  `https://site-url-unset.invalid` (absolute, on a host that cannot exist), and `email.deliver` still refuses every
+  email while the variable is unset, so sign-up and password reset are refused there. The cloud deployment no
+  longer fails its push when the variable is missing; it refuses sign-ups instead. Reversible by putting back
+  `env.SITE_URL ?? ""`, at the price of the fresh-backend problem.
 
 ## Needed from Quentin
 
@@ -337,6 +342,15 @@ if possible, two or three students try it.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-26, night: `pnpm test:e2e` works from an empty `.convex` folder. Two causes: Convex Auth refused the
+  relative links built from an unset `SITE_URL` when `auth.ts` loaded, failing the first push; and the backend
+  answers `/version` before `convex dev` has pushed, so the global setup set variables during the push (which
+  restarts it) and ran `testing:purge` before it existed. Playwright now starts a bare `convex dev`, and the global
+  setup retries `seed:demo` until the functions are there, then sets the variables. Checked in a jj workspace with
+  its own backend on ports 3410/3411 (`--local-cloud-port`, `--local-site-port`, hidden flags of `convex dev`):
+  the nine E2E tests passed from empty, emailed links then carried the `SITE_URL` set after the push, and with
+  `SITE_URL` removed a sign-up was refused with `siteUrlMissing`.
 
 - 2026-11-25, night: links preload their page on intent (hover, focus, touch; `defaultPreload` in `router.tsx`). A
   loader therefore runs for anyone who points at a link, signed in or not, and must not throw, redirect or log

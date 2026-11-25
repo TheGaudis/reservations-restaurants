@@ -301,3 +301,18 @@ describe("email.deliver without a Resend key", () => {
     ]);
   });
 });
+
+// A new backend receives its functions before its variables can be set: `convex/auth.ts` must load without them.
+describe("a backend without the address of the site", () => {
+  it("loads the sign-in functions", async () => {
+    vi.stubEnv("SITE_URL", undefined);
+    vi.resetModules();
+    try {
+      await expect(import("./auth.ts")).resolves.toHaveProperty("signUpWithEmailPassword");
+    } finally {
+      // The other tests load the module with the address of `test.setup.ts`.
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
+  });
+});

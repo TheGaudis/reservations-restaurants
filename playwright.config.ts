@@ -22,11 +22,11 @@ export default defineConfig({
     ...(executablePath === undefined ? {} : { launchOptions: { executablePath } }),
   },
   projects: [{ name: "chromium" }],
-  // A local Convex backend with the demo data, then dist/ served as GitHub Pages does: run `pnpm build` first, with
+  // A local Convex backend, which `e2e/global-setup.ts` fills with the demo data, then dist/ served as GitHub Pages does: run `pnpm build` first, with
   // VITE_CONVEX_URL set to the backend below. A server left by another worktree must never answer for this one.
   webServer: [
     {
-      command: "pnpm dev:backend --run seed:demo",
+      command: "pnpm dev:backend",
       env: { CONVEX_AGENT_MODE: "anonymous" },
       url: "http://127.0.0.1:3210/version",
       reuseExistingServer: process.env["CI"] === undefined,

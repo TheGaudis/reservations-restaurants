@@ -57,10 +57,11 @@ A base component that no v2 screen uses goes away with its tests.
   pushes `convex/` to the cloud development deployment whose deploy key is in `.env.cloudflare.local`
   (`CONVEX_DEPLOY_KEY=dev:…`, refused unless it starts with `dev:`), builds against it and uploads `dist/`. It needs
   `pnpm exec wrangler login` once. That deployment has its own variables, set with
-  `pnpm exec convex env set --env-file .env.cloudflare.local`: `SITE_URL` is the address of the Worker, and the push
-  fails while it is unset.
-- `pnpm test:e2e` needs `pnpm build` first; Playwright starts the local backend with the demo data and serves
-  `dist/`.
+  `pnpm exec convex env set --env-file .env.cloudflare.local`: `SITE_URL` is the address of the Worker; while it is
+  unset, every sign-up and password reset is refused.
+- `pnpm test:e2e` needs `pnpm build` first; Playwright starts the local backend (a new one when `.convex/` is
+  empty), `e2e/global-setup.ts` waits for its functions, seeds the demo data and sets the variables the tests need,
+  then `dist/` is served.
 
 ## Hard rules
 

@@ -8,9 +8,13 @@ import { env } from "./_generated/server.js";
 // once its owner has opened the link sent to the address. `users.onSignIn` refuses an address outside the school
 // domains.
 
-// Address of the site, where the emailed links land. Without it the links below lead nowhere, and `email.deliver`
-// refuses to send them.
-const SITE_URL = env.SITE_URL ?? "";
+// Address of the site, where the emailed links land. Unset, `email.deliver` refuses to send any email. Convex Auth
+// wants absolute links as soon as this module loads, so a relative one would fail the first push of a new backend,
+// before the variable can be set: the stand-in is absolute, on a host that cannot exist.
+const SITE_URL =
+  env.SITE_URL === undefined || env.SITE_URL === ""
+    ? "https://site-url-unset.invalid"
+    : env.SITE_URL;
 
 const SENDER = `${env.SENDER_NAME ?? "Réservations"} <${env.SENDER_EMAIL ?? "reservations@localhost"}>`;
 
