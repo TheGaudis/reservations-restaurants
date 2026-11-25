@@ -69,7 +69,7 @@ test("an account signs in from a booking page, books, finds its booking, edits i
   await expect(row.getByText(/^1 couvert — 4,95\s€$/u)).toBeVisible();
   await expect(row.getByText("Confirmée")).toBeVisible();
 
-  await page.getByRole("link", { name: "Réservations des restaurants pédagogiques" }).click();
+  await page.getByRole("link", { name: "Restaurants pédagogiques, accueil" }).click();
   const booked = page.getByRole("article").filter({ hasText: "Vous avez réservé" });
   await expect(booked).toHaveCount(1);
   await expect(booked.getByRole("heading", { level: 2 })).toHaveText(date, { ignoreCase: true });

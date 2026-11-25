@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import type { Service } from "@/features/services/services-query";
 import { TEST_NOW, TODAY } from "@/test/clock";
@@ -19,6 +19,31 @@ afterEach(() => {
 const cancelled = (service: Service): Service => ({ ...service, status: "cancelled" });
 
 describe("home page", () => {
+  it("presents the site to a visitor, above the services", async () => {
+    const { screen } = await renderRoute("/", sessionCache(null));
+    const main = screen.getByRole("main");
+    await expect.element(main.getByRole("img", { name: "Lycée Aristide Briand" })).toBeVisible();
+    await expect.element(main.getByText("Lycée professionnel Aristide Briand")).toBeVisible();
+    await expect.element(main.getByText("Réservations des restaurants pédagogiques")).toBeVisible();
+    await expect
+      .element(
+        main.getByText(
+          "Aristide et Restaurant Pédagogique · Menu servi sur place ou plats à emporter, selon le jour",
+        ),
+      )
+      .toBeVisible();
+  });
+
+  it("does not present the site again to a signed-in account", async () => {
+    const { screen } = await renderRoute("/", sessionCache("user"));
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Réservations" }))
+      .toBeInTheDocument();
+    await expect
+      .element(screen.getByText("Réservations des restaurants pédagogiques"))
+      .not.toBeInTheDocument();
+  });
+
   it("lists the open services with what is served and what is left", async () => {
     const hidden = cancelled(menuService(3, "2026-10-08"));
     const cache = sessionCache(null, [menuService(), aristideService(), hidden]);
@@ -296,21 +321,35 @@ describe("pages reserved to an account or a role", () => {
 });
 
 describe("header", () => {
-  it("shows the logo, the school and the restaurants, and leads back to the home page", async () => {
+  it("names the site on every page, and leads back to the home page", async () => {
     const { screen, router } = await renderRoute("/sign-in", sessionCache(null));
     const header = screen.getByRole("banner");
-    await expect.element(header.getByRole("img", { name: "Lycée Aristide Briand" })).toBeVisible();
-    await expect.element(header.getByText("Lycée professionnel Aristide Briand")).toBeVisible();
-    await expect
-      .element(
-        header.getByText(
-          "Aristide et Restaurant Pédagogique · Menu servi sur place ou plats à emporter, selon le jour",
-        ),
-      )
-      .toBeVisible();
-    await header.getByRole("link", { name: "Réservations des restaurants pédagogiques" }).click();
+    await expect.element(header.getByText("Restaurants pédagogiques")).toBeVisible();
+    await header.getByRole("link", { name: "Restaurants pédagogiques, accueil" }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/");
   });
+
+  it.each([
+    ["staff", 3],
+    [null, 2],
+  ] as const)(
+    "keeps the name of the site and the links of %s on one row of a 390 px phone",
+    async (who, count) => {
+      await page.viewport(390, 844);
+      const { screen } = await renderRoute("/", sessionCache(who));
+      const header = screen.getByRole("banner");
+      await expect.element(header.getByRole("link")).toHaveLength(count);
+      const links = header.getByRole("link").elements();
+      const tops = links.map((link) => link.getBoundingClientRect().top);
+      const bottoms = links.map((link) => link.getBoundingClientRect().bottom);
+      // Every link overlaps every other one vertically, and none leaves the window.
+      expect(Math.max(...tops)).toBeLessThan(Math.min(...bottoms));
+      for (const link of links) {
+        expect(link.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+      }
+      expect(header.element().getBoundingClientRect().height).toBeLessThan(72);
+    },
+  );
 
   it("offers a visitor to sign in, and nothing reserved to an account", async () => {
     const { screen } = await renderRoute("/", sessionCache(null));

@@ -305,7 +305,7 @@
   },
   "home.title": {
     "defaultMessage": "Réservations",
-    "description": "titre de la page d'accueil, lu par les lecteurs d'écran : l'en-tête montre déjà le nom du site"
+    "description": "titre de la page d'accueil, lu par les lecteurs d'écran : la barre du haut montre déjà le nom du site"
   },
   "me.bookings.edit": {
     "defaultMessage": "Modifier",
@@ -665,7 +665,7 @@
   },
   "shell.brand": {
     "defaultMessage": "Réservations des restaurants pédagogiques",
-    "description": "nom du site dans l'en-tête, lien vers l'accueil"
+    "description": "nom du site dans la carte de présentation de l'accueil"
   },
   "shell.documentTitle": {
     "defaultMessage": "{page} · Restaurants pédagogiques",
@@ -695,13 +695,21 @@
     "defaultMessage": "Lycée professionnel Aristide Briand · Restaurants pédagogiques",
     "description": "signature du pied de page, entre deux traits aux trois couleurs du lycée"
   },
+  "shell.home.label": {
+    "defaultMessage": "Restaurants pédagogiques, accueil",
+    "description": "nom accessible du logo et du nom du site dans la barre du haut, lien vers l'accueil"
+  },
   "shell.kicker": {
     "defaultMessage": "Lycée professionnel Aristide Briand",
-    "description": "surtitre de l'en-tête"
+    "description": "surtitre de la carte de présentation"
   },
   "shell.logoAlt": {
     "defaultMessage": "Lycée Aristide Briand",
-    "description": "texte de remplacement du logo de l'en-tête"
+    "description": "texte de remplacement du logo de la carte de présentation"
+  },
+  "shell.name": {
+    "defaultMessage": "Restaurants pédagogiques",
+    "description": "nom court du site dans la barre du haut"
   },
   "shell.nav.label": {
     "defaultMessage": "Navigation principale",
@@ -725,11 +733,7 @@
   },
   "shell.subtitle": {
     "defaultMessage": "{names} · Menu servi sur place ou plats à emporter, selon le jour",
-    "description": "sous-titre de l'en-tête : les noms des restaurants (« Aristide et Restaurant Pédagogique »), puis ce qu'ils servent"
-  },
-  "shell.subtitle.generic": {
-    "defaultMessage": "Menu servi sur place ou plats à emporter, selon le jour",
-    "description": "sous-titre de l'en-tête tant que les noms des restaurants ne sont pas connus"
+    "description": "sous-titre de la carte de présentation : les noms des restaurants (« Aristide et Restaurant Pédagogique »), puis ce qu'ils servent"
   },
   "staff.dashboard.cancelled": {
     "defaultMessage": "Annulé",

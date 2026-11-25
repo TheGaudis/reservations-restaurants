@@ -5,13 +5,12 @@ import { SiteHeader } from "@/features/shell/SiteHeader";
 
 import styles from "@/features/shell/PageFrame.module.css";
 
-/** Frame of every page: the three-colour stripe, then the header, the `<main>` of the route and the foot. */
+/** Frame of every page: the top bar, then the `<main>` of the route and the foot. */
 export function PageFrame({ children }: { children: ReactNode }) {
   return (
     <>
-      <div className={styles["stripe"]} aria-hidden="true" />
+      <SiteHeader />
       <div className={styles["wrap"]}>
-        <SiteHeader />
         {children}
         <SiteFooter />
       </div>

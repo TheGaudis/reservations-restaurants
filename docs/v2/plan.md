@@ -146,7 +146,7 @@ Goal: the screens of phase 4 follow design § 9 as rewritten on 25 November 2026
 `ux/home`, `ux/shell` and `ux/booking` hold earlier variants of the same ideas: read them for layout, do not
 merge them.
 
-- [ ] Shell: slim top bar on every page; the large header card only on the home page of a signed-out visitor
+- [x] Shell: slim top bar on every page; the large header card only on the home page of a signed-out visitor
 - [ ] Home: agenda by day with price, seats left in words, cutoff and a visible action on each card; « Vos
       réservations » above it; a short text per restaurant below; restaurant cards and `/:restaurant` removed with
       the calendar components nothing else uses

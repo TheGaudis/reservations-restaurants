@@ -10,6 +10,9 @@ import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery } from "@/features/restaurants/restaurant-query";
 import { ServiceCard } from "@/features/services/ServiceCard";
 import { servicesFromQuery } from "@/features/services/services-query";
+import { meQuery } from "@/features/session/me";
+import { useSession } from "@/features/session/session-context";
+import { BrandCard } from "@/features/shell/BrandCard";
 import { ColumnsPending } from "@/features/shell/PagePending";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Panel, PanelDescription, PanelTitle } from "@/ui/layout/Panel";
@@ -62,6 +65,8 @@ function HomePage() {
   const search = Route.useSearch();
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: services } = useSuspenseQuery(servicesFromQuery(today));
+  const { data: me } = useSuspenseQuery(meQuery);
+  const session = useSession();
   const { bookings = [] } = useMyBookings();
   const columns = new Map(restaurants.map((restaurant, index) => [restaurant.slug, index + 1]));
   const names = new Map(restaurants.map((restaurant) => [restaurant.slug, restaurant.name]));
@@ -76,9 +81,13 @@ function HomePage() {
         <FormattedMessage
           id="home.title"
           defaultMessage="Réservations"
-          description="titre de la page d'accueil, lu par les lecteurs d'écran : l'en-tête montre déjà le nom du site"
+          description="titre de la page d'accueil, lu par les lecteurs d'écran : la barre du haut montre déjà le nom du site"
         />
       </h1>
+      {/* Not while the stored session is being checked: the card would flash before a signed-in account. */}
+      {me === null && !session.loading ? (
+        <BrandCard restaurantNames={restaurants.map((restaurant) => restaurant.name)} />
+      ) : null}
       <div className={styles["columns"]}>
         {restaurants.map((restaurant) => (
           <Panel key={restaurant.slug} accent={accentOf(restaurant.slug)}>

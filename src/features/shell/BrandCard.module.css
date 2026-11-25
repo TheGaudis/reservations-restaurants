@@ -1,0 +1,85 @@
+.card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  overflow: hidden;
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+
+/* Oblique strokes of the logo, as a watermark. */
+.card::before {
+  content: "";
+  position: absolute;
+  top: var(--header-watermark-top);
+  right: var(--header-watermark-right);
+  width: var(--header-watermark-width);
+  height: var(--header-watermark-height);
+  pointer-events: none;
+  opacity: 0.1;
+  background:
+    linear-gradient(115deg, transparent 46%, var(--ab-green) 46% 54%, transparent 54%),
+    linear-gradient(115deg, transparent 60%, var(--ab-blue) 60% 66%, transparent 66%),
+    linear-gradient(160deg, transparent 58%, var(--ab-magenta) 58% 66%, transparent 66%);
+}
+
+.logo {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  height: var(--logo-height);
+}
+
+.text {
+  position: relative;
+  min-width: 0;
+  padding-left: var(--space-5);
+  border-left: var(--border-width) solid var(--border);
+}
+
+.kicker {
+  margin-bottom: var(--space-1);
+  letter-spacing: var(--tracking-brand);
+}
+
+.title {
+  max-width: var(--measure-title);
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-title);
+  letter-spacing: var(--tracking-title);
+  text-wrap: balance;
+}
+
+.subtitle {
+  max-width: var(--measure-subtitle);
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  .card {
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .logo {
+    height: var(--logo-height-small);
+  }
+
+  .text {
+    padding-left: var(--space-4);
+  }
+
+  .title {
+    font-size: var(--fs-xl);
+  }
+}
