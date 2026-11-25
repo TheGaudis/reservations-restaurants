@@ -5,48 +5,44 @@ import type { Service } from "@/features/services/services-query";
 import type { Role } from "@/features/session/me";
 
 /**
- * What the booking page of a service shows to a signed-in account:
- * `new`, `edit`: the form, empty or filled with the account's booking;
- * `profileIncomplete`: the account has no name yet, which a booking copies;
- * `noService`, `cancelled`, `past`, `closed`, `full`: why nothing can be booked or changed.
+ * What the booking block of a service page shows:
+ * `signIn`: a visitor, on a service that takes bookings, is asked to sign in;
+ * `book`: a signed-in account without a booking books (after its name and tier, when the profile lacks them);
+ * `booked`: the account's booking, which it edits and cancels while `canChangeBooking` allows;
+ * `cancelled`, `past`, `closed`, `full`: why nothing can be booked.
  */
-export type BookingPageState =
-  | "new"
-  | "edit"
-  | "profileIncomplete"
-  | "noService"
+export type BookingBlockState =
+  | "signIn"
+  | "book"
+  | "booked"
   | "cancelled"
   | "past"
   | "closed"
   | "full";
 
-interface BookingPageInput {
-  /** `null`: the restaurant does not open that day. */
-  service: Service | null;
-  /** The account holds an active booking on the service. */
+interface BookingBlockInput {
+  service: Service;
+  /** The signed-in account holds an active booking on the service. */
   booked: boolean;
-  role: Role;
-  /** The account's profile has a name. */
-  named: boolean;
+  /** `null` for a visitor. */
+  role: Role | null;
   today: IsoDate;
   now: number;
 }
 
 /** The booking mutations check all of it again. */
-export function bookingPageState({
+export function bookingBlockState({
   service,
   booked,
   role,
-  named,
   today,
   now,
-}: BookingPageInput): BookingPageState {
-  if (service === null) return "noService";
+}: BookingBlockInput): BookingBlockState {
   const state = bookingState(service, today, now, role);
-  if (state === "cancelled" || state === "past" || state === "closed") return state;
-  if (booked) return "edit";
-  if (state === "full") return "full";
-  return named ? "new" : "profileIncomplete";
+  if (state === "cancelled" || state === "past") return state;
+  if (booked) return "booked";
+  if (state !== "open") return state;
+  return role === null ? "signIn" : "book";
 }
 
 /** State of a booking in the account's list. A booking on a cancelled service stays `active` in the data. */

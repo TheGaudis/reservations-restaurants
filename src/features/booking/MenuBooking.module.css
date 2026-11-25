@@ -1,5 +1,28 @@
-/* Apart from the form, under a thin rule: cancelling is not one of its actions. */
-.cancel {
+/* Under the facts of the service, past a thin rule: what one can do. */
+.block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
   padding-top: var(--space-4);
   border-top: var(--border-width) solid var(--border);
+}
+
+.intro {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-width: 0;
 }

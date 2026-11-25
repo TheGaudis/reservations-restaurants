@@ -84,7 +84,7 @@ function BookingRow({ booking, changeable }: RowProps) {
       </div>
       {changeable ? (
         <ButtonLink
-          to="/$restaurant/$date/book"
+          to="/$restaurant/$date"
           params={params}
           size="small"
           aria-label={intl.formatMessage(editLabel, {
@@ -95,7 +95,7 @@ function BookingRow({ booking, changeable }: RowProps) {
           <FormattedMessage
             id="me.bookings.edit"
             defaultMessage="Modifier"
-            description="lien d'une réservation à venir de la liste du compte vers sa page de réservation"
+            description="lien d'une réservation à venir de la liste du compte vers la page de son service, où elle se modifie"
           />
         </ButtonLink>
       ) : null}

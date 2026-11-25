@@ -38,38 +38,50 @@ describe("a page left open", () => {
 
   it("reads the clock again when the tab comes back: a service that closed meanwhile is closed", async () => {
     const { screen } = await renderRoute("/pedagogique/2026-10-06", serviceCache());
-    await expect.element(screen.getByRole("link", { name: "Réserver" })).toBeVisible();
+    await expect
+      .element(screen.getByRole("link", { name: "Se connecter pour réserver" }))
+      .toBeVisible();
 
     setVisibility("hidden");
     vi.setSystemTime(menu.closesAt);
     // Still the page of the morning while nobody looks at it.
-    await expect.element(screen.getByRole("link", { name: "Réserver" })).toBeVisible();
+    await expect
+      .element(screen.getByRole("link", { name: "Se connecter pour réserver" }))
+      .toBeVisible();
     setVisibility("visible");
     await expect
-      .element(screen.getByText("Les réservations en ligne sont closes pour ce jour."))
+      .element(screen.getByText(/^Les réservations en ligne sont closes pour ce jour\./u))
       .toBeVisible();
-    await expect.element(screen.getByRole("link", { name: "Réserver" })).not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("link", { name: "Se connecter pour réserver" }))
+      .not.toBeInTheDocument();
   });
 
   it("knows that today's service is past on a tab resumed the next morning", async () => {
     const today = { ...menuService(3, TODAY), closesAt: TEST_NOW + 3600 * 1000 };
-    const { screen } = await renderRoute(`/pedagogique/${TODAY}`, sessionCache("staff", [today]));
-    await expect.element(screen.getByRole("link", { name: "Réserver" })).toBeVisible();
+    const { screen } = await renderRoute(`/pedagogique/${TODAY}`, sessionCache(null, [today]));
+    await expect
+      .element(screen.getByRole("link", { name: "Se connecter pour réserver" }))
+      .toBeVisible();
 
     setVisibility("hidden");
     vi.setSystemTime(TEST_NOW + 24 * 3600 * 1000);
     setVisibility("visible");
     await expect.element(screen.getByText("Ce service est passé.")).toBeVisible();
-    await expect.element(screen.getByRole("link", { name: "Réserver" })).not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("link", { name: "Se connecter pour réserver" }))
+      .not.toBeInTheDocument();
   });
 
   it("reads the clock again every minute while it shows", async () => {
     const { screen } = await renderRoute("/pedagogique/2026-10-06", serviceCache());
-    await expect.element(screen.getByRole("link", { name: "Réserver" })).toBeVisible();
+    await expect
+      .element(screen.getByRole("link", { name: "Se connecter pour réserver" }))
+      .toBeVisible();
     vi.setSystemTime(menu.closesAt);
     vi.advanceTimersByTime(60_000);
     await expect
-      .element(screen.getByText("Les réservations en ligne sont closes pour ce jour."))
+      .element(screen.getByText(/^Les réservations en ligne sont closes pour ce jour\./u))
       .toBeVisible();
   });
 });
@@ -98,11 +110,11 @@ describe("announcement of a page", () => {
       "mardi 6 octobre 2026 · Restaurant Pédagogique · Restaurants pédagogiques",
     );
 
-    await screen.getByRole("link", { name: "Réserver" }).click();
-    await expect.element(screen.getByRole("heading", { level: 1, name: "Réserver" })).toHaveFocus();
-    expect(document.title).toBe(
-      "Réserver · Restaurant Pédagogique · mardi 6 octobre 2026 · Restaurants pédagogiques",
-    );
+    await screen.getByRole("link", { name: "Tous les services" }).click();
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Réservations" }))
+      .toHaveFocus();
+    expect(document.title).toMatch(TITLE);
   });
 
   it("leaves the focus on the filter when it changes the agenda of the same page", async () => {
@@ -153,21 +165,21 @@ describe("bookings that cannot be read", () => {
     await expect.element(section.getByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("says so on the booking page instead of a skeleton, and leads back to the service", async () => {
+  it("says so on the service page instead of the booking block, and keeps the rest of the page", async () => {
     const cache = sessionCache("user", [menu]);
-    fillService(cache, "pedagogique", menu.date, menu);
     // No answer for `bookings.mine`: the query fails, as it does when the backend cannot be reached.
     cache.removeQueries({ queryKey: myBookingsQuery.queryKey });
-    const { screen, router } = await renderRoute("/pedagogique/2026-10-06/book", cache);
+    const { screen } = await renderRoute("/pedagogique/2026-10-06", cache);
     await expect
       .element(
         screen.getByRole("alert").getByText(/^Vos réservations n'ont pas pu être chargées\./u),
       )
       .toBeVisible();
     await expect.element(screen.getByRole("button", { name: "Réessayer" })).toBeVisible();
-    await expect.element(screen.getByRole("textbox")).not.toBeInTheDocument();
-    await screen.getByRole("link", { name: "Revenir au service" }).click();
-    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
+    await expect
+      .element(screen.getByRole("button", { name: /^Réserver/u }))
+      .not.toBeInTheDocument();
+    await expect.element(screen.getByText("8 places restantes")).toBeVisible();
   });
 });
 

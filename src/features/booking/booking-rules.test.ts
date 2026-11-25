@@ -38,6 +38,32 @@ it.each([
   );
 });
 
+it("adds the account's own seat to the counters", () => {
+  const own = { students: 0, staff: 1, externals: 0 };
+  expect(guestsOf({ ...EMPTY, staff: 1, externals: 2 }, own)).toStrictEqual({
+    students: 0,
+    staff: 2,
+    externals: 2,
+  });
+});
+
+it.each([
+  ["no guest", EMPTY, 8, undefined],
+  ["guests up to the seats left", { ...EMPTY, externals: 7 }, 8, undefined],
+  [
+    "one guest too many",
+    { ...EMPTY, externals: 8 },
+    8,
+    "8 couverts au maximum (places restantes ce jour-là).",
+  ],
+])("with the account's own seat, %s: the counters say %s", (_, values, max, message) => {
+  const own = { students: 1, staff: 0, externals: 0 };
+  const problems = bookingProblems(intl, values, max, own);
+  expect(problems?.fields).toStrictEqual(
+    message === undefined ? undefined : { students: message, staff: message, externals: message },
+  );
+});
+
 it.each([
   [OBSERVATION_MAX_LENGTH, undefined],
   [OBSERVATION_MAX_LENGTH + 1, "300 caractères au plus."],

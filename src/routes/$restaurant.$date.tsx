@@ -1,29 +1,35 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { FormattedMessage } from "react-intl";
 
+import { isIsoDate } from "@/domain/dates";
 import { parisDate, type IsoDate } from "@/domain/paris";
 import { activeBookingOn, loadMyBookings } from "@/features/booking/bookings-query";
+import { BookingsError } from "@/features/booking/BookingsError";
+import { MenuBooking } from "@/features/booking/MenuBooking";
 import { useMyBookings } from "@/features/booking/use-my-bookings";
 import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restaurant-query";
 import { bookingState } from "@/features/services/service-state";
-import { ServiceBooking } from "@/features/services/ServiceBooking";
 import { ServiceDetails } from "@/features/services/ServiceDetails";
 import { serviceQuery, type Service } from "@/features/services/services-query";
 import { meQuery } from "@/features/session/me";
 import { PagePending } from "@/features/shell/PagePending";
 import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
-import { Note } from "@/ui/feedback/Alert";
+import { Skeleton } from "@/ui/feedback/Skeleton";
 import { ChevronPrevIcon } from "@/ui/icons";
 import { Page } from "@/ui/layout/Page";
 
 import styles from "@/routes/-service.module.css";
 
-// The page of one service: what it serves, its prices, the seats left, until when, and booking. The loader fixes
-// « today » and « now »: rendering never reads the clock.
-export const Route = createFileRoute("/$restaurant/$date/")({
+// The page of one service: what it serves, its prices, the seats left, until when, and booking in `menu` mode,
+// which then shows the booking. The loader fixes « today » and « now »: rendering never reads the clock.
+export const Route = createFileRoute("/$restaurant/$date")({
+  // A segment that is not a calendar day is a 404.
+  beforeLoad: ({ params }) => {
+    if (!isIsoDate(params.date)) throw notFound();
+  },
   loader: async ({ context, params }) => {
     const now = Date.now();
     await Promise.all([
@@ -126,9 +132,7 @@ function NoService({ restaurant, date }: { restaurant: Restaurant; date: IsoDate
 function OneService({ restaurant, service }: { restaurant: Restaurant; service: Service }) {
   const { today, now } = Route.useLoaderData();
   const { data: me } = useSuspenseQuery(meQuery);
-  const { bookings = [] } = useMyBookings();
-  const role = me === null ? null : me.role;
-  const state = bookingState(service, today, now, role);
+  const state = bookingState(service, today, now, me === null ? null : me.role);
   return (
     <Page
       back={<BackHome />}
@@ -141,23 +145,26 @@ function OneService({ restaurant, service }: { restaurant: Restaurant; service: 
         tier={me === null ? null : me.tier}
         showCutoff={state !== "cancelled" && state !== "past" && now < service.closesAt}
       />
-      {state === "past" ? (
-        <Note tone="warning">
-          <FormattedMessage
-            id="service.past"
-            defaultMessage="Ce service est passé."
-            description="page d'un service d'un jour passé"
-          />
-        </Note>
-      ) : (
-        <ServiceBooking
-          service={service}
-          today={today}
-          now={now}
-          role={role}
-          booking={activeBookingOn(bookings, service.id)}
-        />
-      )}
+      <Booking service={service} />
     </Page>
+  );
+}
+
+/** The booking block, once the account's bookings are known: whether it books or shows its booking depends on them. */
+function Booking({ service }: { service: Service }) {
+  const { today, now } = Route.useLoaderData();
+  const { data: me } = useSuspenseQuery(meQuery);
+  const { bookings, failed, retry } = useMyBookings();
+  if (bookings === undefined) {
+    return failed ? <BookingsError onRetry={retry} /> : <Skeleton shape="card" />;
+  }
+  return (
+    <MenuBooking
+      service={service}
+      me={me}
+      booking={activeBookingOn(bookings, service.id)}
+      today={today}
+      now={now}
+    />
   );
 }

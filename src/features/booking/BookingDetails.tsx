@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { FormattedMessage, FormattedNumber } from "react-intl";
 
 import { externalsLabel, staffLabel, studentsLabel } from "@/features/booking/booking-messages";
@@ -21,8 +22,8 @@ function guestLines(booking: MyBooking): SummaryLine[] {
     }));
 }
 
-/** What the account's booking holds, read-only: each kind of people, the observation, the total. */
-export function BookingDetails({ booking }: { booking: MyBooking }) {
+/** What the account's booking holds: each kind of people as stored, the observation, the amount to pay. */
+export function BookingDetails({ booking, foot }: { booking: MyBooking; foot: ReactNode }) {
   const lines = guestLines(booking);
   if (booking.observation !== "") {
     lines.push({
@@ -42,8 +43,8 @@ export function BookingDetails({ booking }: { booking: MyBooking }) {
     label: (
       <FormattedMessage
         id="booking.details.total"
-        defaultMessage="Total"
-        description="ligne du total d'une réservation"
+        defaultMessage="À régler sur place"
+        description="ligne du montant d'une réservation, payé au restaurant"
       />
     ),
     value: formatCents(booking.total),
@@ -54,11 +55,12 @@ export function BookingDetails({ booking }: { booking: MyBooking }) {
       title={
         <FormattedMessage
           id="booking.details.title"
-          defaultMessage="Votre réservation"
-          description="titre du rappel de la réservation du compte sur un service"
+          defaultMessage="Vous avez réservé"
+          description="titre de la réservation du compte, sur la page du service"
         />
       }
       lines={lines}
+      foot={foot}
     />
   );
 }

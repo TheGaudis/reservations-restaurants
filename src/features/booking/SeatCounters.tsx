@@ -1,8 +1,9 @@
-import { defineMessage, FormattedMessage } from "react-intl";
+import type { ReactNode } from "react";
+import { defineMessage } from "react-intl";
 
-import { menuTotal, seatCount, type MenuPrices } from "@/domain/pricing";
+import { menuTotal, seatCount, type Guests, type MenuPrices } from "@/domain/pricing";
 import { externalsLabel, staffLabel, studentsLabel } from "@/features/booking/booking-messages";
-import { guestsOf, type BookingValues } from "@/features/booking/booking-rules";
+import { guestsOf, NOBODY, type BookingValues } from "@/features/booking/booking-rules";
 import { formatCents, liveTotalText } from "@/intl/amounts";
 import { intl } from "@/intl/intl";
 import { withFieldGroup } from "@/ui/form/app-form";
@@ -38,8 +39,12 @@ type SeatValues = Pick<BookingValues, "students" | "staff" | "externals">;
 const seatDefaults: SeatValues = { students: null, staff: null, externals: null };
 
 interface SeatCountersProps {
-  /** Seats this booking may hold: those left that day, plus its own when it is edited. */
+  /** Names the three counters, with `max` when it helps. */
+  legend: ReactNode;
+  /** Most people the counters may hold together. */
   max: number;
+  /** People the booking holds besides the counters (the account's own seat), in the live total. */
+  base: Guests;
   /** Prices of the service, in the labels and the live total. */
   prices: MenuPrices;
   /** Id of the message under the row, unique in the page. */
@@ -47,36 +52,31 @@ interface SeatCountersProps {
 }
 
 const seatProps: SeatCountersProps = {
+  legend: null,
   max: 0,
+  base: NOBODY,
   prices: { student: 0, staff: 0, external: 0 },
   errorId: "",
 };
 
 /** A string, so that the subscription renders only when the text changes. */
-function liveTotal(values: SeatValues, prices: MenuPrices): string {
-  const guests = guestsOf({ ...values, observation: "" });
+function liveTotal(values: SeatValues, base: Guests, prices: MenuPrices): string {
+  const guests = guestsOf({ ...values, observation: "" }, base);
   return liveTotalText(seatCount(guests), menuTotal(guests, prices));
 }
 
 /**
- * « Nombre de personnes ({max} au maximum) »: students, staff and externals, each with its price and −/+ buttons,
- * one message under the row for the three counters, then the live total. Bound to the fields `students`, `staff`
- * and `externals` of the form.
+ * Students, staff and externals under their legend, each with its price and −/+ buttons, one message under the row
+ * for the three counters, then the live total. Bound to the fields `students`, `staff` and `externals` of the
+ * form.
  */
 export const SeatCounters = withFieldGroup({
   defaultValues: seatDefaults,
   props: seatProps,
-  render: ({ group, max, prices, errorId }) => (
+  render: ({ group, legend, max, base, prices, errorId }) => (
     <>
       <fieldset className={styles["group"]}>
-        <legend className={styles["legend"]}>
-          <FormattedMessage
-            id="booking.form.seats.legend"
-            defaultMessage="Nombre de personnes ({max, number} au maximum)"
-            description="légende des compteurs du formulaire de réservation ; {max} : couverts encore libres"
-            values={{ max }}
-          />
-        </legend>
+        <legend className={styles["legend"]}>{legend}</legend>
         <div className={styles["row"]}>
           {COUNTERS.map((counter) => {
             const label = intl.formatMessage(counter.label);
@@ -110,7 +110,7 @@ export const SeatCounters = withFieldGroup({
           }}
         </group.Field>
       </fieldset>
-      <group.Subscribe selector={(state) => liveTotal(state.values, prices)}>
+      <group.Subscribe selector={(state) => liveTotal(state.values, base, prices)}>
         {(total) => (
           <p className={styles["total"]} aria-live="polite">
             {total}

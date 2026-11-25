@@ -1,15 +1,17 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { ConvexReactClient } from "convex/react";
+import { getFunctionName } from "convex/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 
 import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-query";
 import type { Service } from "@/features/services/services-query";
-import { meQuery, type Role } from "@/features/session/me";
+import type { Role } from "@/features/session/me";
 import { myBooking } from "@/test/bookings";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderRoute } from "@/test/render";
 import { aristideService, menuService } from "@/test/services";
-import { fillService, sessionCache } from "@/test/session";
+import { fillService, patchMe, sessionCache } from "@/test/session";
 
 // The loaders read « today » and « now » from the clock.
 beforeEach(() => {
@@ -22,81 +24,167 @@ afterEach(() => {
 
 const cancelled = (service: Service): Service => ({ ...service, status: "cancelled" });
 
-/** A cache for the pages of `service`: who is signed in, the service on its day, and the account's bookings. */
+/** A cache for the page of `service`: who is signed in, the service on its day, and the account's bookings. */
 function cacheFor(who: Role | null, service: Service, bookings: MyBooking[] = []): QueryClient {
-  const cache = sessionCache(who, [service], bookings);
-  fillService(cache, service.restaurant, service.date, service);
-  return cache;
+  return sessionCache(who, [service], bookings);
 }
 
-function withoutName(cache: QueryClient): QueryClient {
-  cache.setQueryData(meQuery.queryKey, (me) => (me ? { ...me, name: "", className: null } : me));
-  return cache;
+/**
+ * Replaces the mutations of the Convex client: each call is recorded by function name, and `answer` runs before
+ * it resolves, as the live queries update before a mutation answers.
+ */
+function mockMutations(answer: (name: string) => void = () => undefined) {
+  const calls: Array<[string, unknown]> = [];
+  vi.spyOn(ConvexReactClient.prototype, "mutation").mockImplementation((...call) => {
+    const name = getFunctionName(call[0]);
+    calls.push([name, call[1]]);
+    answer(name);
+    return Promise.resolve(null);
+  });
+  return calls;
 }
 
-describe("booking page", () => {
+const serviceUrl = "/pedagogique/2026-10-06";
+
+describe("booking on the service page", () => {
   const menu = menuService(22); // Tuesday 6 October 2026: 8 seats left of 30
-  const url = "/pedagogique/2026-10-06/book";
 
   it("asks a visitor to sign in, and the sign-in page knows where to come back", async () => {
-    const { screen, router } = await renderRoute(url, cacheFor(null, menu));
-    await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Connexion requise" }))
-      .toBeVisible();
-    await screen.getByRole("main").getByRole("link", { name: "Se connecter" }).click();
+    const { screen, router } = await renderRoute(serviceUrl, cacheFor(null, menu));
+    await screen.getByRole("link", { name: "Se connecter pour réserver" }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/sign-in");
-    expect(router.state.location.search).toEqual({ redirect: url });
+    expect(router.state.location.search).toEqual({ redirect: serviceUrl });
   });
 
-  it("offers the form of a new booking, in the name of the account", async () => {
-    const { screen, router } = await renderRoute(url, cacheFor("user", menu));
-    await expect.element(screen.getByRole("heading", { level: 1, name: "Réserver" })).toBeVisible();
+  it("books one seat at the account's tier in one tap, then shows the booking", async () => {
+    const cache = patchMe(cacheFor("user", menu), { tier: "staff" });
+    const calls = mockMutations((name) => {
+      if (name !== "bookings:book") return;
+      const guests = { students: 0, staff: 1, externals: 0 };
+      cache.setQueryData(myBookingsQuery.queryKey, [myBooking(menu, { guests })]);
+    });
+    const { screen } = await renderRoute(serviceUrl, cache);
+    await screen.getByRole("button", { name: /^Réserver 1 place · 6,10\s€$/u }).click();
+    await expect.poll(() => calls).toHaveLength(1);
+    expect(calls[0]).toEqual([
+      "bookings:book",
+      {
+        serviceId: menu.id,
+        guests: { students: 0, staff: 1, externals: 0 },
+        observation: "",
+      },
+    ]);
+    await expect.element(screen.getByText("Réservation enregistrée.")).toBeVisible();
+    const view = screen.getByRole("region", { name: "Vous avez réservé" });
+    await expect.element(view.getByText("Personnels")).toBeVisible();
+    await expect.element(view.getByText("Élèves")).not.toBeInTheDocument();
+    await expect.element(view.getByText("À régler sur place")).toBeVisible();
+    await expect.element(view.getByText(/^6,10\s€$/u)).toBeVisible();
+  });
+
+  it("adds guests and a remark on demand, and the button follows", async () => {
+    const calls = mockMutations();
+    const { screen } = await renderRoute(serviceUrl, cacheFor("user", menu));
     await expect
-      .element(screen.getByText("Restaurant Pédagogique · mardi 6 octobre 2026"))
-      .toBeVisible();
-    const identity = screen.getByRole("region", { name: "Réservation au nom de" });
-    await expect.element(identity.getByText("Camille Martin")).toBeVisible();
-    await expect.element(identity.getByText("2 MHR")).toBeVisible();
-    await expect.element(identity.getByText("user@example.test")).toBeVisible();
-    await expect
-      .element(screen.getByRole("group", { name: "Nombre de personnes (8 au maximum)" }))
-      .toBeVisible();
-    await expect.element(screen.getByRole("textbox", { name: "Élèves · 4,95 €" })).toHaveValue("");
-    await expect.element(screen.getByText("0 couvert · Total : 0,00 €")).toBeVisible();
-    await expect
-      .element(screen.getByRole("button", { name: "Confirmer la réservation" }))
-      .toBeVisible();
-    await expect
-      .element(screen.getByRole("button", { name: "Annuler ma réservation" }))
+      .element(screen.getByRole("textbox", { name: /^Extérieurs/u }))
       .not.toBeInTheDocument();
-
-    await identity.getByRole("link", { name: "Modifier mon profil" }).click();
-    await expect.poll(() => router.state.location.pathname).toBe("/me");
+    await screen.getByRole("button", { name: "Ajouter des invités ou une remarque" }).click();
+    await expect
+      .element(screen.getByRole("group", { name: "Invités, en plus de vous (7 au maximum)" }))
+      .toBeVisible();
+    await expect.element(screen.getByText(/^1 couvert · Total : 4,95\s€$/u)).toBeVisible();
+    await screen.getByRole("button", { name: "Augmenter : Extérieurs" }).click();
+    await screen.getByRole("button", { name: "Augmenter : Extérieurs" }).click();
+    await screen.getByRole("textbox", { name: "Remarque (facultatif)" }).fill("Table ronde");
+    await expect.element(screen.getByText(/^3 couverts · Total : 24,75\s€$/u)).toBeVisible();
+    await screen.getByRole("button", { name: /^Réserver 3 places · 24,75\s€$/u }).click();
+    await expect.poll(() => calls).toHaveLength(1);
+    expect(calls[0]?.[1]).toEqual({
+      serviceId: menu.id,
+      guests: { students: 1, staff: 0, externals: 2 },
+      observation: "Table ronde",
+    });
   });
 
-  it("follows the seats left while the form is open", async () => {
+  it("refuses more guests than the seats left, and follows them live", async () => {
     const cache = cacheFor("user", menu);
-    const { screen } = await renderRoute(url, cache);
-    await expect
-      .element(screen.getByRole("group", { name: "Nombre de personnes (8 au maximum)" }))
-      .toBeVisible();
+    const { screen } = await renderRoute(serviceUrl, cache);
+    await screen.getByRole("button", { name: "Ajouter des invités ou une remarque" }).click();
+    await screen.getByRole("textbox", { name: /^Extérieurs/u }).fill("3");
     fillService(cache, "pedagogique", "2026-10-06", menuService(28));
     await expect
-      .element(screen.getByRole("group", { name: "Nombre de personnes (2 au maximum)" }))
+      .element(screen.getByRole("group", { name: "Invités, en plus de vous (1 au maximum)" }))
       .toBeVisible();
-    fillService(cache, "pedagogique", "2026-10-06", menuService(30));
-    await expect.element(screen.getByText("Ce service est complet.")).toBeVisible();
+    await screen.getByRole("button", { name: /^Réserver 4 places/u }).click();
     await expect
-      .element(screen.getByRole("button", { name: "Confirmer la réservation" }))
+      .element(screen.getByText("2 couverts au maximum (places restantes ce jour-là).").first())
+      .toBeVisible();
+  });
+
+  it("asks an account without a name or a tier for them first, and saves them to the profile", async () => {
+    const cache = patchMe(cacheFor("user", menu), { name: "", tier: null });
+    const calls = mockMutations((name) => {
+      if (name === "users:updateProfile") patchMe(cache, { name: "Léa Schmitt", tier: "student" });
+    });
+    const { screen } = await renderRoute(serviceUrl, cache);
+    await expect
+      .element(screen.getByText("Avant votre première réservation, complétez votre profil."))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: /^Réserver/u }))
+      .not.toBeInTheDocument();
+    await screen.getByRole("button", { name: "Continuer" }).click();
+    await expect.element(screen.getByText("Indiquez vos nom et prénom.")).toBeVisible();
+    await expect
+      .element(screen.getByText("Indiquez si vous êtes élève ou personnel."))
+      .toBeVisible();
+    expect(calls).toHaveLength(0);
+
+    await screen.getByRole("textbox", { name: "Nom et prénom" }).fill("Léa Schmitt");
+    await screen.getByRole("radio", { name: "Élève" }).click();
+    await screen.getByRole("button", { name: "Continuer" }).click();
+    await expect.poll(() => calls).toHaveLength(1);
+    expect(calls[0]).toEqual([
+      "users:updateProfile",
+      { name: "Léa Schmitt", className: "2 MHR", tier: "student" },
+    ]);
+    await expect
+      .element(screen.getByRole("button", { name: /^Réserver 1 place · 4,95\s€$/u }))
+      .toBeVisible();
+  });
+
+  it("asks only for the tier when the profile has a name", async () => {
+    const cache = patchMe(cacheFor("user", menu), { tier: null });
+    const { screen } = await renderRoute(serviceUrl, cache);
+    await expect.element(screen.getByRole("radiogroup", { name: "Vous êtes" })).toBeVisible();
+    await expect
+      .element(screen.getByRole("textbox", { name: "Nom et prénom" }))
       .not.toBeInTheDocument();
   });
 
-  it("edits the booking the account already has, and offers to cancel it", async () => {
+  it("shows the booking with until when it can change, edits it in place and cancels it", async () => {
     const booking = myBooking(menu, { observation: "Table ronde" });
-    const { screen, router } = await renderRoute(url, cacheFor("user", menu, [booking]));
+    const cache = cacheFor("user", menu, [booking]);
+    const calls = mockMutations((name) => {
+      if (name === "bookings:cancel") {
+        cache.setQueryData(myBookingsQuery.queryKey, [{ ...booking, status: "cancelled" }]);
+      }
+    });
+    const { screen } = await renderRoute(serviceUrl, cache);
+    const view = screen.getByRole("region", { name: "Vous avez réservé" });
+    await expect.element(view.getByText("Élèves")).toBeVisible();
+    await expect.element(view.getByText("Personnels")).toBeVisible();
+    await expect.element(view.getByText("Extérieurs")).not.toBeInTheDocument();
+    await expect.element(view.getByText("Table ronde")).toBeVisible();
+    await expect.element(view.getByText(/^16,00\s€$/u)).toBeVisible();
     await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Ma réservation" }))
+      .element(view.getByText(/^Modifiable jusqu'au mardi 6 octobre à 10\sh\s00$/u))
       .toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: /^Réserver/u }))
+      .not.toBeInTheDocument();
+
+    await screen.getByRole("button", { name: "Modifier" }).click();
     // Its own 3 seats come on top of the 8 left.
     await expect
       .element(screen.getByRole("group", { name: "Nombre de personnes (11 au maximum)" }))
@@ -106,162 +194,119 @@ describe("booking page", () => {
       .element(screen.getByRole("textbox", { name: "Personnels · 6,10 €" }))
       .toHaveValue("1");
     await expect
-      .element(screen.getByRole("textbox", { name: "Observation (optionnel)" }))
+      .element(screen.getByRole("textbox", { name: "Remarque (facultatif)" }))
       .toHaveValue("Table ronde");
-    await expect.element(screen.getByText("3 couverts · Total : 16,00 €")).toBeVisible();
-    await expect.element(screen.getByRole("button", { name: "Enregistrer" })).toBeVisible();
+    await screen.getByRole("button", { name: "Augmenter : Extérieurs" }).click();
+    await screen.getByRole("button", { name: "Enregistrer" }).click();
+    await expect.poll(() => calls).toHaveLength(1);
+    expect(calls[0]).toEqual([
+      "bookings:update",
+      {
+        serviceId: menu.id,
+        guests: { students: 2, staff: 1, externals: 1 },
+        observation: "Table ronde",
+      },
+    ]);
+    await expect.element(screen.getByText("Réservation modifiée.")).toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: "Enregistrer" }))
+      .not.toBeInTheDocument();
 
     // Two clicks to cancel: the first one only arms the button.
     await screen.getByRole("button", { name: "Annuler ma réservation" }).click();
-    await expect
-      .element(screen.getByRole("button", { name: "Confirmer l'annulation de ma réservation" }))
-      .toBeVisible();
-
-    await screen.getByRole("link", { name: "Revenir au service" }).click();
-    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
-  });
-
-  it("leaves for the service page after a cancellation, without turning into an empty form", async () => {
-    const booking = myBooking(menu);
-    const cache = cacheFor("user", menu, [booking]);
-    let answer = (): void => undefined;
-    const cancel = vi.spyOn(ConvexReactClient.prototype, "mutation").mockImplementation(() => {
-      // As the live query does: the booking is gone before the mutation answers.
-      cache.setQueryData(myBookingsQuery.queryKey, [{ ...booking, status: "cancelled" }]);
-      return new Promise((resolve) => {
-        answer = () => {
-          resolve(null);
-        };
-      });
-    });
-    const { screen, router } = await renderRoute(url, cache);
-    await screen.getByRole("button", { name: "Annuler ma réservation" }).click();
     await screen.getByRole("button", { name: "Confirmer l'annulation de ma réservation" }).click();
-    await expect.poll(() => cancel.mock.calls).toHaveLength(1);
-    await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Ma réservation" }))
-      .toBeVisible();
-    await expect
-      .element(screen.getByRole("button", { name: "Confirmer la réservation" }))
-      .not.toBeInTheDocument();
-    answer();
-    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
+    await expect.poll(() => calls).toHaveLength(2);
+    expect(calls[1]).toEqual(["bookings:cancel", { serviceId: menu.id }]);
     await expect.element(screen.getByText("Réservation annulée.")).toBeVisible();
-  });
-
-  it("edits a booking on a service that is now full", async () => {
-    const full = menuService(30);
-    const { screen } = await renderRoute(url, cacheFor("user", full, [myBooking(full)]));
     await expect
-      .element(screen.getByRole("group", { name: "Nombre de personnes (3 au maximum)" }))
+      .element(screen.getByRole("button", { name: /^Réserver 1 place · 4,95\s€$/u }))
       .toBeVisible();
   });
 
-  it("sends an account without a name to its profile instead of the form", async () => {
-    const { screen, router } = await renderRoute(url, withoutName(cacheFor("user", menu)));
+  it("shows and edits a booking that holds no seat at the account's tier as it is stored", async () => {
+    const guests = { students: 0, staff: 0, externals: 2 };
+    const { screen } = await renderRoute(
+      serviceUrl,
+      cacheFor("user", menu, [myBooking(menu, { guests })]),
+    );
+    const view = screen.getByRole("region", { name: "Vous avez réservé" });
+    await expect.element(view.getByText("Extérieurs")).toBeVisible();
+    await expect.element(view.getByText("Élèves")).not.toBeInTheDocument();
+    await expect.element(view.getByText(/^19,80\s€$/u)).toBeVisible();
+    await screen.getByRole("button", { name: "Modifier" }).click();
+    await expect.element(screen.getByRole("textbox", { name: "Élèves · 4,95 €" })).toHaveValue("");
     await expect
-      .element(
-        screen.getByText(
-          "Indiquez d'abord vos nom et prénom dans votre compte : ils figureront sur la réservation.",
-        ),
-      )
-      .toBeVisible();
-    await expect
-      .element(screen.getByRole("button", { name: "Confirmer la réservation" }))
-      .not.toBeInTheDocument();
-    await screen.getByRole("link", { name: "Compléter mon profil" }).click();
-    await expect.poll(() => router.state.location.pathname).toBe("/me");
+      .element(screen.getByRole("textbox", { name: "Extérieurs · 9,90 €" }))
+      .toHaveValue("2");
+    await expect.element(screen.getByText(/^2 couverts · Total : 19,80\s€$/u)).toBeVisible();
   });
 
   const closed = { ...menuService(22, TODAY), closesAt: TEST_NOW };
 
-  // Every state and who it stops: the tables of `booking-state.test.ts`.
-  it("has no form for a cancelled service, and leads back to it", async () => {
-    const service = cancelled(menu);
-    const { screen, router } = await renderRoute(
-      `/${service.restaurant}/${service.date}/book`,
-      cacheFor("user", service),
-    );
-    await expect.element(screen.getByText("Ce service est annulé.")).toBeVisible();
-    await expect.element(screen.getByRole("textbox")).not.toBeInTheDocument();
-    await expect
-      .element(screen.getByRole("button", { name: /Confirmer|Enregistrer/u }))
-      .not.toBeInTheDocument();
-    await screen.getByRole("link", { name: "Revenir au service" }).click();
-    await expect
-      .poll(() => router.state.location.pathname)
-      .toBe(`/${service.restaurant}/${service.date}`);
-  });
-
-  it("has no form on a day without service", async () => {
-    const cache = cacheFor("user", menu);
-    fillService(cache, "pedagogique", "2026-10-07", null);
-    const { screen } = await renderRoute("/pedagogique/2026-10-07/book", cache);
-    await expect.element(screen.getByText("Le restaurant n'ouvre pas ce jour-là.")).toBeVisible();
-  });
-
-  it("shows the booking that can no longer change after the closing time", async () => {
+  it("shows a booking past the closing time without a way to change it", async () => {
     const { screen } = await renderRoute(
-      `/pedagogique/${TODAY}/book`,
-      cacheFor("user", closed, [myBooking(closed, { observation: "Table ronde" })]),
+      `/pedagogique/${TODAY}`,
+      cacheFor("user", closed, [myBooking(closed)]),
     );
+    const view = screen.getByRole("region", { name: "Vous avez réservé" });
     await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Ma réservation" }))
+      .element(
+        view.getByText(
+          "Ne peut plus être modifiée en ligne · Pour la modifier, adressez-vous à l'équipe du restaurant.",
+        ),
+      )
       .toBeVisible();
-    await expect
-      .element(screen.getByText(/^Les réservations en ligne sont closes pour ce jour\./u))
-      .toBeVisible();
-    const details = screen.getByRole("region", { name: "Votre réservation" });
-    await expect.element(details.getByText("Élèves")).toBeVisible();
-    await expect.element(details.getByText("Personnels")).toBeVisible();
-    await expect.element(details.getByText("Extérieurs")).not.toBeInTheDocument();
-    await expect.element(details.getByText("Table ronde")).toBeVisible();
-    await expect.element(details.getByText("16,00 €")).toBeVisible();
+    await expect.element(screen.getByRole("button", { name: "Modifier" })).not.toBeInTheDocument();
     await expect
       .element(screen.getByRole("button", { name: "Annuler ma réservation" }))
       .not.toBeInTheDocument();
   });
 
-  it("lets staff book after the closing time", async () => {
-    const { screen } = await renderRoute(`/pedagogique/${TODAY}/book`, cacheFor("staff", closed));
+  it("says why nothing can be booked after the closing time, and lets staff book", async () => {
+    const user = await renderRoute(`/pedagogique/${TODAY}`, cacheFor("user", closed));
     await expect
-      .element(screen.getByRole("button", { name: "Confirmer la réservation" }))
+      .element(user.screen.getByText(/^Les réservations en ligne sont closes pour ce jour\./u))
+      .toBeVisible();
+    await expect
+      .element(user.screen.getByRole("button", { name: /^Réserver/u }))
+      .not.toBeInTheDocument();
+    await user.screen.unmount();
+
+    const staff = await renderRoute(`/pedagogique/${TODAY}`, cacheFor("staff", closed));
+    await expect
+      .element(staff.screen.getByRole("button", { name: /^Réserver 1 place/u }))
       .toBeVisible();
   });
-});
 
-describe("service page of an account that booked", () => {
-  const menu = menuService(22);
+  it("says that a full service is full, and still shows a booking on it", async () => {
+    const full = menuService(30);
+    const none = await renderRoute(serviceUrl, cacheFor("user", full));
+    await expect.element(none.screen.getByText("Ce service est complet.")).toBeVisible();
+    await expect
+      .element(none.screen.getByRole("button", { name: /^Réserver/u }))
+      .not.toBeInTheDocument();
+    await none.screen.unmount();
 
-  it("shows the booking and leads to its page instead of « Réserver »", async () => {
-    const cache = cacheFor("user", menu, [myBooking(menu)]);
-    const { screen, router } = await renderRoute("/pedagogique/2026-10-06", cache);
-    const card = screen.getByRole("main");
-    await expect.element(card.getByText("Votre réservation")).toBeVisible();
-    await expect.element(card.getByText("3 couverts — 16,00 €")).toBeVisible();
-    await expect.element(card.getByRole("link", { name: "Réserver" })).not.toBeInTheDocument();
-    await card.getByRole("link", { name: "Modifier ma réservation" }).click();
-    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06/book");
+    const own = await renderRoute(serviceUrl, cacheFor("user", full, [myBooking(full)]));
+    await expect
+      .element(own.screen.getByRole("region", { name: "Vous avez réservé" }))
+      .toBeVisible();
+    await expect.element(own.screen.getByRole("button", { name: "Modifier" })).toBeVisible();
   });
 
   it("ignores a cancelled booking", async () => {
     const cache = cacheFor("user", menu, [myBooking(menu, { status: "cancelled" })]);
-    const { screen } = await renderRoute("/pedagogique/2026-10-06", cache);
-    await expect.element(screen.getByRole("link", { name: "Réserver" })).toBeVisible();
-    await expect.element(screen.getByText("Votre réservation")).not.toBeInTheDocument();
+    const { screen } = await renderRoute(serviceUrl, cache);
+    await expect.element(screen.getByRole("button", { name: /^Réserver 1 place/u })).toBeVisible();
+    await expect.element(screen.getByText("Vous avez réservé")).not.toBeInTheDocument();
   });
 
-  it("shows the booking without a way to change it after the closing time", async () => {
-    const closed = { ...menuService(22, TODAY), closesAt: TEST_NOW };
-    const cache = cacheFor("user", closed, [myBooking(closed)]);
-    const { screen } = await renderRoute(`/pedagogique/${TODAY}`, cache);
-    await expect.element(screen.getByText("3 couverts — 16,00 €")).toBeVisible();
-    await expect
-      .element(screen.getByText("Les réservations en ligne sont closes pour ce jour."))
-      .toBeVisible();
-    await expect
-      .element(screen.getByRole("link", { name: "Modifier ma réservation" }))
-      .not.toBeInTheDocument();
+  it("shows the booking button without scrolling on a 390 × 844 phone", async () => {
+    await page.viewport(390, 844);
+    const { screen } = await renderRoute(serviceUrl, cacheFor("user", menu));
+    const button = screen.getByRole("button", { name: /^Réserver 1 place/u });
+    await expect.element(button).toBeVisible();
+    expect(button.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(844);
   });
 });
 
@@ -331,7 +376,7 @@ describe("bookings of the account page", () => {
         name: "Modifier la réservation du mardi 6 octobre 2026, Restaurant Pédagogique",
       })
       .click();
-    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06/book");
+    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
   });
 });
 
@@ -462,7 +507,7 @@ describe("home page of an account, and its filter", () => {
 
 describe("sign-in page", () => {
   it.each([
-    ["/sign-in?redirect=%2Fpedagogique%2F2026-10-06%2Fbook", "/pedagogique/2026-10-06/book"],
+    ["/sign-in?redirect=%2Fpedagogique%2F2026-10-06", "/pedagogique/2026-10-06"],
     ["/sign-in", "/"],
     ["/sign-in?redirect=%2F%2Fevil.example", "/"],
   ])("%s sends a signed-in account to %s", async (url, expected) => {

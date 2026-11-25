@@ -1,7 +1,7 @@
 {
   "agenda.card.book": {
     "defaultMessage": "Réserver",
-    "description": "lien d'un service de l'agenda vers sa page de réservation"
+    "description": "lien d'un service de l'agenda vers sa page, où l'on réserve"
   },
   "agenda.card.book.label": {
     "defaultMessage": "Réserver le {date}, {restaurant}",
@@ -35,13 +35,13 @@
     "defaultMessage": "Thème : {theme}",
     "description": "ligne d'un service qui a un thème (« Thème : Automne »)"
   },
-  "booking.back": {
-    "defaultMessage": "Revenir au service",
-    "description": "lien de la page de réservation vers la page du service"
+  "booking.book.submit": {
+    "defaultMessage": "Réserver {seats, plural, one {# place} other {# places}} · {total}",
+    "description": "bouton qui réserve sur la page d'un service, avec les places et le montant (« Réserver 1 place · 4,95 € »)"
   },
   "booking.cancel.action": {
     "defaultMessage": "Annuler ma réservation",
-    "description": "bouton d'annulation de sa réservation, sur la page de réservation"
+    "description": "bouton d'annulation de sa réservation, sur la page du service"
   },
   "booking.cancel.confirm": {
     "defaultMessage": "Confirmer l'annulation de ma réservation",
@@ -51,17 +51,37 @@
     "defaultMessage": "Réservation annulée.",
     "description": "confirmation après l'annulation d'une réservation"
   },
+  "booking.change.fixed": {
+    "defaultMessage": "Ne peut plus être modifiée en ligne",
+    "description": "réservation dont l'heure limite est passée"
+  },
+  "booking.change.help": {
+    "defaultMessage": "· Pour la modifier, adressez-vous à l'équipe du restaurant.",
+    "description": "après « Ne peut plus être modifiée en ligne », sur la page du service"
+  },
+  "booking.change.staff": {
+    "defaultMessage": "Encore modifiable",
+    "description": "réservation qu'un compte de l'équipe peut encore modifier après l'heure limite"
+  },
+  "booking.change.until": {
+    "defaultMessage": "Modifiable jusqu'au {cutoff}",
+    "description": "jusqu'à quand une réservation peut être modifiée ou annulée ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)"
+  },
   "booking.details.observation": {
     "defaultMessage": "Observation",
     "description": "ligne de l'observation d'une réservation"
   },
   "booking.details.title": {
-    "defaultMessage": "Votre réservation",
-    "description": "titre du rappel de la réservation du compte sur un service"
+    "defaultMessage": "Vous avez réservé",
+    "description": "titre de la réservation du compte, sur la page du service"
   },
   "booking.details.total": {
-    "defaultMessage": "Total",
-    "description": "ligne du total d'une réservation"
+    "defaultMessage": "À régler sur place",
+    "description": "ligne du montant d'une réservation, payé au restaurant"
+  },
+  "booking.edit": {
+    "defaultMessage": "Modifier",
+    "description": "bouton qui ouvre la modification de sa réservation, sur la page du service"
   },
   "booking.error.alreadyBooked": {
     "defaultMessage": "Vous avez déjà une réservation pour ce service : modifiez-la.",
@@ -107,13 +127,17 @@
     "defaultMessage": "La demande n'a pas abouti. Vérifiez votre connexion, puis réessayez.",
     "description": "réservation, modification ou annulation en échec pour une raison inattendue"
   },
+  "booking.extras.open": {
+    "defaultMessage": "Ajouter des invités ou une remarque",
+    "description": "bouton qui montre les compteurs d'invités et le champ remarque, sous « Réserver »"
+  },
   "booking.form.booked": {
     "defaultMessage": "Réservation enregistrée.",
     "description": "confirmation après une réservation"
   },
   "booking.form.observation.label": {
-    "defaultMessage": "Observation (optionnel)",
-    "description": "libellé du champ observation du formulaire de réservation"
+    "defaultMessage": "Remarque (facultatif)",
+    "description": "libellé du champ observation d'une réservation"
   },
   "booking.form.observation.placeholder": {
     "defaultMessage": "Ex. table partagée, allergie…",
@@ -137,7 +161,7 @@
   },
   "booking.form.seats.legend": {
     "defaultMessage": "Nombre de personnes ({max, number} au maximum)",
-    "description": "légende des compteurs du formulaire de réservation ; {max} : couverts encore libres"
+    "description": "légende des compteurs de la modification d'une réservation ; {max} : places que la réservation peut occuper"
   },
   "booking.form.seats.max": {
     "defaultMessage": "{count, plural, one {# couvert} other {# couverts}} au maximum (places restantes ce jour-là).",
@@ -151,10 +175,6 @@
     "defaultMessage": "{label} · {price}",
     "description": "libellé d'un compteur avec son tarif (« Élèves · 4,95 € »)"
   },
-  "booking.form.submit": {
-    "defaultMessage": "Confirmer la réservation",
-    "description": "bouton d'envoi d'une nouvelle réservation"
-  },
   "booking.form.total": {
     "defaultMessage": "{seats} · Total : {total}",
     "description": "total en direct du formulaire de réservation (« 3 couverts · Total : 16,00 € »)"
@@ -167,6 +187,10 @@
     "defaultMessage": "Extérieurs",
     "description": "personnes d'une réservation au tarif extérieur : compteur du formulaire, ligne d'une réservation"
   },
+  "booking.guests.legend": {
+    "defaultMessage": "Invités, en plus de vous ({max, number} au maximum)",
+    "description": "légende des compteurs d'invités d'une nouvelle réservation ; {max} : places libres en plus de celle du compte"
+  },
   "booking.guests.staff": {
     "defaultMessage": "Personnels",
     "description": "personnes d'une réservation au tarif personnel : compteur du formulaire, ligne d'une réservation"
@@ -174,30 +198,6 @@
   "booking.guests.students": {
     "defaultMessage": "Élèves",
     "description": "personnes d'une réservation au tarif élève : compteur du formulaire, ligne d'une réservation"
-  },
-  "booking.identity.class": {
-    "defaultMessage": "Classe / service",
-    "description": "page de réservation : libellé de la classe ou du service du compte"
-  },
-  "booking.identity.edit": {
-    "defaultMessage": "Modifier mon profil",
-    "description": "page de réservation : lien vers le profil du compte"
-  },
-  "booking.identity.email": {
-    "defaultMessage": "Adresse e-mail",
-    "description": "page de réservation : libellé de l'adresse du compte"
-  },
-  "booking.identity.name": {
-    "defaultMessage": "Nom",
-    "description": "page de réservation : libellé du nom du compte"
-  },
-  "booking.identity.title": {
-    "defaultMessage": "Réservation au nom de",
-    "description": "page de réservation : titre du bloc qui rappelle le nom, la classe et l'adresse du compte"
-  },
-  "booking.kicker": {
-    "defaultMessage": "{restaurant} · {date}",
-    "description": "ligne au-dessus du titre de la page de réservation : restaurant et jour du service"
   },
   "booking.mine.error.lead": {
     "defaultMessage": "Vos réservations n'ont pas pu être chargées.",
@@ -207,41 +207,21 @@
     "defaultMessage": "Vérifiez votre connexion, puis réessayez. Si le problème continue, prévenez l'établissement.",
     "description": "suite du message affiché quand les réservations du compte n'ont pas pu être lues"
   },
-  "booking.title": {
-    "defaultMessage": "Réserver",
-    "description": "titre de la page de réservation"
+  "booking.profile.failed": {
+    "defaultMessage": "Votre profil n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.",
+    "description": "échec de l'enregistrement du nom ou du tarif demandés avant une première réservation"
   },
-  "booking.title.edit": {
-    "defaultMessage": "Ma réservation",
-    "description": "titre de la page de réservation quand le compte a déjà réservé sur ce service"
+  "booking.profile.intro": {
+    "defaultMessage": "Avant votre première réservation, complétez votre profil.",
+    "description": "page d'un service : invitation à donner son nom ou son tarif avant de réserver"
   },
-  "booking.unavailable.cancelled": {
-    "defaultMessage": "Ce service est annulé.",
-    "description": "page de réservation d'un service annulé par l'équipe"
+  "booking.profile.submit": {
+    "defaultMessage": "Continuer",
+    "description": "bouton qui enregistre le nom ou le tarif demandés avant une première réservation"
   },
-  "booking.unavailable.closed": {
-    "defaultMessage": "Les réservations en ligne sont closes pour ce jour. Pour réserver, modifier ou annuler, adressez-vous à l'équipe du restaurant.",
-    "description": "page de réservation d'un service dont l'heure limite est passée"
-  },
-  "booking.unavailable.full": {
-    "defaultMessage": "Ce service est complet.",
-    "description": "page de réservation d'un service sans couvert libre, pour un compte qui n'y a pas réservé"
-  },
-  "booking.unavailable.noService": {
-    "defaultMessage": "Le restaurant n'ouvre pas ce jour-là.",
-    "description": "page de réservation d'un jour sans service"
-  },
-  "booking.unavailable.past": {
-    "defaultMessage": "Ce service est passé.",
-    "description": "page de réservation d'un service d'un jour passé"
-  },
-  "booking.unavailable.profile": {
-    "defaultMessage": "Indiquez d'abord vos nom et prénom dans votre compte : ils figureront sur la réservation.",
-    "description": "page de réservation d'un compte dont le profil n'a pas encore de nom"
-  },
-  "booking.unavailable.profile.action": {
-    "defaultMessage": "Compléter mon profil",
-    "description": "lien de la page de réservation vers le profil du compte, quand il n'a pas de nom"
+  "booking.signIn": {
+    "defaultMessage": "Se connecter pour réserver",
+    "description": "lien d'un visiteur vers la connexion, sur la page d'un service qui prend des réservations"
   },
   "common.action.cancel": {
     "defaultMessage": "Annuler",
@@ -287,18 +267,6 @@
     "defaultMessage": "{seats, plural, one {# place} other {# places}} · {total} à régler sur place",
     "description": "places et montant d'une réservation à venir, sur l'accueil (« 1 place · 4,95 € à régler sur place »)"
   },
-  "home.bookings.changeable": {
-    "defaultMessage": "Encore modifiable",
-    "description": "réservation à venir qu'un compte de l'équipe peut encore modifier après l'heure limite, sur l'accueil"
-  },
-  "home.bookings.changeableUntil": {
-    "defaultMessage": "Modifiable jusqu'au {cutoff}",
-    "description": "jusqu'à quand une réservation à venir peut être modifiée ou annulée ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)"
-  },
-  "home.bookings.fixed": {
-    "defaultMessage": "Ne peut plus être modifiée en ligne",
-    "description": "réservation à venir dont l'heure limite est passée, sur l'accueil"
-  },
   "home.bookings.title": {
     "defaultMessage": "Vos réservations",
     "description": "titre de la section de l'accueil qui liste les réservations à venir du compte"
@@ -329,7 +297,7 @@
   },
   "me.bookings.edit": {
     "defaultMessage": "Modifier",
-    "description": "lien d'une réservation à venir de la liste du compte vers sa page de réservation"
+    "description": "lien d'une réservation à venir de la liste du compte vers la page de son service, où elle se modifie"
   },
   "me.bookings.edit.label": {
     "defaultMessage": "Modifier la réservation du {date}, {restaurant}",
@@ -471,37 +439,25 @@
     "defaultMessage": "Tous les services",
     "description": "lien de la page d'un service vers l'agenda de l'accueil"
   },
-  "service.book": {
-    "defaultMessage": "Réserver",
-    "description": "lien de la fiche d'un service vers le formulaire de réservation"
-  },
   "service.cancelled": {
     "defaultMessage": "Ce service est annulé.",
-    "description": "note de la fiche d'un service annulé par l'équipe"
+    "description": "page d'un service annulé par l'équipe"
   },
   "service.closed": {
-    "defaultMessage": "Les réservations en ligne sont closes pour ce jour.",
-    "description": "note de la fiche d'un service dont l'heure limite de réservation est passée"
-  },
-  "service.editBooking": {
-    "defaultMessage": "Modifier ma réservation",
-    "description": "lien de la fiche d'un service vers la page de réservation, quand le compte a déjà réservé"
+    "defaultMessage": "Les réservations en ligne sont closes pour ce jour. Pour réserver, adressez-vous à l'équipe du restaurant.",
+    "description": "page d'un service dont l'heure limite de réservation est passée"
   },
   "service.empty.home": {
     "defaultMessage": "Voir les prochains services",
     "description": "lien d'une page de service vide (jour sans service, restaurant inconnu) vers l'accueil"
   },
-  "service.full.menu": {
-    "defaultMessage": "Complet.",
-    "description": "phrase de la fiche d'un service à menu complet, à la place de « Réserver »"
+  "service.full": {
+    "defaultMessage": "Ce service est complet.",
+    "description": "page d'un service sans place libre, pour qui n'y a pas réservé"
   },
   "service.none": {
     "defaultMessage": "Le restaurant n'ouvre pas ce jour-là.",
     "description": "page d'un jour où le restaurant n'a pas de service"
-  },
-  "service.ownBooking.label": {
-    "defaultMessage": "Votre réservation",
-    "description": "surtitre du bloc de la fiche d'un service qui rappelle la réservation du compte connecté"
   },
   "service.past": {
     "defaultMessage": "Ce service est passé.",

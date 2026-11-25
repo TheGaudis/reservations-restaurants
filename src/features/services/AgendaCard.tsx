@@ -117,7 +117,7 @@ function AgendaAction({ state, booked, params, names }: AgendaActionProps) {
   if (state === "open") {
     return (
       <ButtonLink
-        to="/$restaurant/$date/book"
+        to="/$restaurant/$date"
         params={params}
         variant="primary"
         aria-label={intl.formatMessage(bookLabel, names)}
@@ -125,7 +125,7 @@ function AgendaAction({ state, booked, params, names }: AgendaActionProps) {
         <FormattedMessage
           id="agenda.card.book"
           defaultMessage="Réserver"
-          description="lien d'un service de l'agenda vers sa page de réservation"
+          description="lien d'un service de l'agenda vers sa page, où l'on réserve"
         />
       </ButtonLink>
     );

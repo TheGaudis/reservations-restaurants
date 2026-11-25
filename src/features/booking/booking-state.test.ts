@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  bookingPageState,
+  bookingBlockState,
   bookingStatus,
   isChangeable,
   splitBookings,
@@ -13,53 +13,47 @@ import { menuService } from "@/test/services";
 
 const cancelled = (service: Service): Service => ({ ...service, status: "cancelled" });
 
-describe("bookingPageState", () => {
+describe("bookingBlockState", () => {
   const menu = menuService(3); // Tuesday 6 October 2026, closes at 10:00 in Paris
   const full = menuService(30);
   const before = { today: TODAY, now: TEST_NOW };
   const atClosing = { today: "2026-10-06", now: menu.closesAt };
   const dayAfter = { today: "2026-10-07", now: menu.closesAt + 24 * 3600 * 1000 };
-  const user = { role: "user", named: true, booked: false } as const;
+  const user = { role: "user", booked: false } as const;
+  const visitor = { role: null, booked: false } as const;
 
   it.each([
-    ["a user on an open service", { service: menu, ...user, ...before }, "new"],
-    ["a user who already booked", { service: menu, ...user, booked: true, ...before }, "edit"],
-    [
-      "a user without a name",
-      { service: menu, ...user, named: false, ...before },
-      "profileIncomplete",
-    ],
-    [
-      "a user without a name who already booked",
-      { service: menu, ...user, named: false, booked: true, ...before },
-      "edit",
-    ],
+    ["a visitor on an open service", { service: menu, ...visitor, ...before }, "signIn"],
+    ["a visitor on a full service", { service: full, ...visitor, ...before }, "full"],
+    ["a visitor at the closing time", { service: menu, ...visitor, ...atClosing }, "closed"],
+    ["a user on an open service", { service: menu, ...user, ...before }, "book"],
+    ["a user who already booked", { service: menu, ...user, booked: true, ...before }, "booked"],
     ["a full service", { service: full, ...user, ...before }, "full"],
-    ["a full service, without a name", { service: full, ...user, named: false, ...before }, "full"],
     [
       "a full service the user booked on",
       { service: full, ...user, booked: true, ...before },
-      "edit",
+      "booked",
     ],
     ["a user at the closing time", { service: menu, ...user, ...atClosing }, "closed"],
     [
       "a user who booked, at the closing time",
       { service: menu, ...user, booked: true, ...atClosing },
-      "closed",
+      "booked",
     ],
-    ["staff at the closing time", { service: menu, ...user, role: "staff", ...atClosing }, "new"],
-
+    ["staff at the closing time", { service: menu, ...user, role: "staff", ...atClosing }, "book"],
     ["a user the day after", { service: menu, ...user, ...dayAfter }, "past"],
-
+    [
+      "a user who booked, the day after",
+      { service: menu, ...user, booked: true, ...dayAfter },
+      "past",
+    ],
     [
       "a cancelled service",
       { service: cancelled(menu), ...user, booked: true, ...before },
       "cancelled",
     ],
-
-    ["a day without service", { service: null, ...user, ...before }, "noService"],
   ] as const)("%s: %s", (_, input, expected) => {
-    expect(bookingPageState(input)).toBe(expected);
+    expect(bookingBlockState(input)).toBe(expected);
   });
 });
 

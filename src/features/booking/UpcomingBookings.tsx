@@ -1,13 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { defineMessage, FormattedMessage, useIntl } from "react-intl";
+import { defineMessage, useIntl } from "react-intl";
 
 import type { IsoDate } from "@/domain/paris";
 import { isChangeable } from "@/features/booking/booking-state";
 import type { MyBooking } from "@/features/booking/bookings-query";
+import { ChangeLine } from "@/features/booking/ChangeLine";
 import { accentOf } from "@/features/restaurants/accent";
 import type { Role } from "@/features/session/me";
 import { formatCents } from "@/intl/amounts";
-import { formatLongDate, formatParisDayTime } from "@/intl/dates";
+import { formatLongDate } from "@/intl/dates";
 
 import styles from "@/features/booking/UpcomingBookings.module.css";
 
@@ -16,13 +17,6 @@ const amountText = defineMessage<{ seats: number; total: string }>({
   defaultMessage: "{seats, plural, one {# place} other {# places}} · {total} à régler sur place",
   description:
     "places et montant d'une réservation à venir, sur l'accueil (« 1 place · 4,95 € à régler sur place »)",
-});
-
-const changeableUntilText = defineMessage<{ cutoff: string }>({
-  id: "home.bookings.changeableUntil",
-  defaultMessage: "Modifiable jusqu'au {cutoff}",
-  description:
-    "jusqu'à quand une réservation à venir peut être modifiée ou annulée ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)",
 });
 
 interface UpcomingBookingsProps {
@@ -84,34 +78,5 @@ function BookingLink({ booking, changeable, beforeCutoff }: BookingLinkProps) {
         />
       </span>
     </Link>
-  );
-}
-
-interface ChangeLineProps {
-  changeable: boolean;
-  beforeCutoff: boolean;
-  closesAt: number;
-}
-
-function ChangeLine({ changeable, beforeCutoff, closesAt }: ChangeLineProps) {
-  const intl = useIntl();
-  if (!changeable) {
-    return (
-      <FormattedMessage
-        id="home.bookings.fixed"
-        defaultMessage="Ne peut plus être modifiée en ligne"
-        description="réservation à venir dont l'heure limite est passée, sur l'accueil"
-      />
-    );
-  }
-  if (beforeCutoff) {
-    return intl.formatMessage(changeableUntilText, { cutoff: formatParisDayTime(closesAt) });
-  }
-  return (
-    <FormattedMessage
-      id="home.bookings.changeable"
-      defaultMessage="Encore modifiable"
-      description="réservation à venir qu'un compte de l'équipe peut encore modifier après l'heure limite, sur l'accueil"
-    />
   );
 }

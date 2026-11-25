@@ -96,7 +96,7 @@ describe("home page", () => {
     await screen
       .getByRole("link", { name: "Réserver le mardi 6 octobre 2026, Restaurant Pédagogique" })
       .click();
-    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06/book");
+    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
   });
 
   it("says that a service is full instead of offering to book it", async () => {
@@ -279,15 +279,7 @@ describe("service page", () => {
       .toBeVisible();
     await expect.element(screen.getByText(/^Réservation jusqu'au/u)).not.toBeInTheDocument();
     await expect.element(screen.getByRole("link", { name: /Réserver/u })).not.toBeInTheDocument();
-  });
-
-  it("leads from an open service to its booking page", async () => {
-    const { screen, router } = await renderRoute(
-      "/pedagogique/2026-10-06",
-      sessionCache("user", [menuService()]),
-    );
-    await screen.getByRole("link", { name: "Réserver" }).click();
-    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06/book");
+    await expect.element(screen.getByRole("button", { name: /Réserver/u })).not.toBeInTheDocument();
   });
 });
 

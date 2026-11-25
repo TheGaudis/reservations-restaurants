@@ -203,8 +203,9 @@ one-time codes, only gets security fixes).
 
 - Sign-up asks for an address and a password, then emails a link. The account can sign in once the link is opened,
   and the link only works in the browser that asked for it. A forgotten password is reset the same way.
-- Name, tier (student or staff) and class are not part of sign-up. Booking asks for the missing ones in place,
-  on the service page, and saves them to the profile; the profile page edits them later.
+- Name, tier (student or staff) and class are not part of sign-up. Booking asks for the missing name and tier in
+  place, on the service page, and saves them to the profile with a button of their own before the booking button
+  shows (one mutation per action); the profile page edits them later.
 - Signing in or up from a service returns to that service, through the emailed link too.
 - Only an address of the school domains can hold an account (§ 3, point 9). The server refuses any other address
   where the emails leave (`email.deliver`), which undoes the sign-up, and again each time a session opens. The form

@@ -22,9 +22,3 @@ export const externalsLabel = defineMessage({
   description:
     "personnes d'une réservation au tarif extérieur : compteur du formulaire, ligne d'une réservation",
 });
-
-export const backToService = defineMessage({
-  id: "booking.back",
-  defaultMessage: "Revenir au service",
-  description: "lien de la page de réservation vers la page du service",
-});

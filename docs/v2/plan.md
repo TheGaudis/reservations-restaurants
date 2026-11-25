@@ -153,9 +153,9 @@ merge them.
       page stands on its own: next step)
 - [x] Service page on its own, without the calendar; a day with no service gets a real empty state
 - [x] `tier` on `users` (student or staff), chosen on `/me`
-- [ ] Booking on the service page: one seat at one's tier in one tap, guests on demand, name and tier asked in
+- [x] Booking on the service page: one seat at one's tier in one tap, guests on demand, name and tier asked in
       place when missing; `/:restaurant/:date/book` removed for `menu` mode
-- [ ] The booked state of the service page: seats, amount to pay on site, cutoff, edit, cancel
+- [x] The booked state of the service page: seats, amount to pay on site, cutoff, edit, cancel
 - [ ] Sign-in and sign-up return to the service they came from, through the emailed link too; the « Connexion
       requise » page goes away where a redirect can replace it
 - [ ] `/me`: profile and past bookings; upcoming ones live on the home page
@@ -237,6 +237,12 @@ if possible, two or three students try it.
 
 Newest first. Date, what, why.
 
+- 2026-11-25: phase 4b, booking on the service page (`MenuBooking`, states from `bookingBlockState`). A profile
+  without a name or a tier first gets a small form with its own « Continuer » (`users.updateProfile`), then the
+  booking button: one mutation per action. The guests counters count people besides the account's own seat; the
+  edit form shows the three counters as stored, since an older booking may hold no seat at the account's tier.
+  `/:restaurant/:date/book` is gone; `items` mode will bring a `book` page back. The service route is now one
+  file, `$restaurant.$date.tsx`, which the generator handles: the trap below is for a layout with children.
 - 2026-11-25: phase 4b, service page. `/:restaurant` and the diner calendar are gone (`ui/calendar` stays for the
   staff date picker). The layout of `/:restaurant/:date` is `$restaurant.$date.route.tsx`: named
   `$restaurant.$date.tsx` without a `$restaurant.tsx` beside it, the router generator wires it to a parent that
