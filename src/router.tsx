@@ -19,6 +19,9 @@ export function createAppRouter({ convex, queryClient }: Clients, Session: Sessi
     routeTree,
     basepath: import.meta.env.BASE_URL, // `base` of vite.config.ts
     context: { queryClient },
+    // Hovering, focusing or touching a link runs the loaders of its page, so a loader must accept any visitor; the
+    // navigation runs them again, with a fresh « now ».
+    defaultPreload: "intent",
     defaultPreloadStaleTime: 0, // the query cache owns freshness
     scrollRestoration: true,
     defaultPendingComponent: PagePending,

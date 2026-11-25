@@ -338,6 +338,11 @@ if possible, two or three students try it.
 
 Newest first. Date, what, why.
 
+- 2026-11-25, night: links preload their page on intent (hover, focus, touch; `defaultPreload` in `router.tsx`). A
+  loader therefore runs for anyone who points at a link, signed in or not, and must not throw, redirect or log
+  for a visitor: only queries a visitor may read, guards in the component (`RequireRole`), errors left to the
+  component's suspense query. The navigation runs the loader again, so « now » stays that of the click.
+
 - 2026-11-25, night: errors show on blur. Trap 1: a blur that shows an error moves the submit button between the
   press and the release, and the click is lost; `SubmitButton` keeps the focus in the field on a press. Trap 2:
   TanStack Form clears the refusals of the backend on any validation that finds nothing, a blur included, so after

@@ -1,8 +1,9 @@
 import { ConvexReactClient } from "convex/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
+import type { Locator } from "vitest/browser";
 
-import type { Service } from "@/features/services/services-query";
+import { serviceQuery, type Service } from "@/features/services/services-query";
 import { meQuery } from "@/features/session/me";
 import { myBooking } from "@/test/bookings";
 import { TEST_NOW, TODAY } from "@/test/clock";
@@ -88,6 +89,24 @@ describe("home page", () => {
     const { screen, router } = await renderRoute("/", cache);
     await screen.getByRole("link", { name: "mardi 6 octobre 2026", exact: true }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
+  });
+
+  // The page of a service starts loading before the click: its query is in the cache, the page has not changed.
+  it.each([
+    ["hovered", (link: Locator) => link.hover()],
+    ["focused", (link: Locator) => link.element().focus()],
+  ])("preloads the page of a service whose link is %s", async (_, intent) => {
+    const service = menuService();
+    const cache = sessionCache(null, [service]);
+    const { queryKey } = serviceQuery("pedagogique", "2026-10-06");
+    cache.removeQueries({ queryKey, exact: true });
+    cache.setQueryDefaults(queryKey, { queryFn: () => service });
+    const { screen, router } = await renderRoute("/", cache);
+    expect(cache.getQueryData(queryKey)).toBeUndefined();
+
+    await intent(screen.getByRole("link", { name: "mardi 6 octobre 2026", exact: true }));
+    await expect.poll(() => cache.getQueryData(queryKey)).toStrictEqual(service);
+    expect(router.state.location.pathname).toBe("/");
   });
 
   it("offers to book a service that takes bookings", async () => {
