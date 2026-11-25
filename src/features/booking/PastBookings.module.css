@@ -5,23 +5,15 @@
 }
 
 .row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
   padding: var(--space-2) 0;
   font-size: var(--fs-sm);
   color: var(--text-muted);
+  overflow-wrap: anywhere;
   border-bottom: var(--border-width) dashed var(--border);
 }
 
 .row:last-child {
   border-bottom: none;
-}
-
-.line {
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .what,
@@ -32,9 +24,9 @@
   margin: 0;
 }
 
+/* History: the name keeps the muted colour of the row, the contrast stays. */
 .name {
   font-weight: var(--fw-semibold);
-  color: var(--text);
 }
 
 /* Dates come lowercase from Intl; `::first-letter` needs a block. */
@@ -64,25 +56,8 @@
   color: color-mix(in srgb, var(--warning) var(--note-ink), var(--text));
 }
 
-.subtitle {
-  margin: var(--space-2) 0 0;
-}
-
 .empty {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  font-size: var(--fs-md);
-  color: var(--text-muted);
-}
-
-.empty p {
   margin: 0;
-}
-
-/* Past and cancelled: the name loses its stronger colour, the contrast stays. */
-.list[data-past] .name {
+  font-size: var(--fs-md);
   color: var(--text-muted);
 }

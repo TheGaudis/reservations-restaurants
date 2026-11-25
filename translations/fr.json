@@ -295,22 +295,6 @@
     "defaultMessage": "Réservations",
     "description": "titre de la page d'accueil, lu par les lecteurs d'écran : la barre du haut montre déjà le nom du site"
   },
-  "me.bookings.edit": {
-    "defaultMessage": "Modifier",
-    "description": "lien d'une réservation à venir de la liste du compte vers la page de son service, où elle se modifie"
-  },
-  "me.bookings.edit.label": {
-    "defaultMessage": "Modifier la réservation du {date}, {restaurant}",
-    "description": "nom accessible du lien « Modifier » d'une réservation de la liste du compte"
-  },
-  "me.bookings.empty": {
-    "defaultMessage": "Vous n'avez aucune réservation à venir.",
-    "description": "liste des réservations du compte quand aucune n'est à venir"
-  },
-  "me.bookings.empty.link": {
-    "defaultMessage": "Voir les prochains services",
-    "description": "lien de la liste vide des réservations du compte vers l'accueil"
-  },
   "me.bookings.others": {
     "defaultMessage": "Passées et annulées",
     "description": "titre de la liste des réservations passées ou annulées du compte"
@@ -330,6 +314,18 @@
   "me.bookings.title": {
     "defaultMessage": "Mes réservations",
     "description": "titre de la partie réservations de la page du compte"
+  },
+  "me.bookings.upcoming": {
+    "defaultMessage": "Vos réservations à venir sont sur la page d'accueil.",
+    "description": "phrase de la page du compte qui dit où se trouvent les réservations à venir"
+  },
+  "me.bookings.upcoming.link": {
+    "defaultMessage": "Voir mes réservations à venir",
+    "description": "lien de la page du compte vers l'accueil, qui liste les réservations à venir"
+  },
+  "me.past.empty": {
+    "defaultMessage": "Aucune réservation passée ou annulée.",
+    "description": "liste des réservations passées ou annulées du compte, quand il n'y en a aucune"
   },
   "me.profile.class.help": {
     "defaultMessage": "Facultatif. Repris sur vos réservations.",

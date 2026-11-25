@@ -13,7 +13,7 @@ test("a visitor signs in from a service page, books one seat, edits the booking 
   const email = `lea.${randomUUID()}@e2e.example`;
 
   await createAccount(page, email);
-  await expect(page.getByText("Vous n'avez aucune réservation à venir.")).toBeVisible();
+  await expect(page.getByText("Aucune réservation passée ou annulée.")).toBeVisible();
 
   // The demo services are dated from the day the backend was first seeded and close at 10:00 on their day: on an
   // old backend a `user` is past the closing time. Staff book after it, so the flow never depends on the hour.
@@ -81,6 +81,5 @@ test("a visitor signs in from a service page, books one seat, edits the booking 
   const bookings = page.getByRole("region", { name: "Mes réservations" });
   const row = bookings.getByRole("listitem").filter({ hasText: date });
   await expect(row.getByText("Annulée")).toBeVisible();
-  await expect(bookings.getByText("Vous n'avez aucune réservation à venir.")).toBeVisible();
   await expect(page.getByRole("radio", { name: "Élève" })).toBeChecked();
 });

@@ -145,9 +145,9 @@ describe("bookings that cannot be read", () => {
     // The rest of the page still works.
     await expect.element(screen.getByRole("textbox", { name: "Nom et prénom" })).toBeVisible();
 
-    answer = () => [myBooking(menu)];
+    answer = () => [myBooking(menuService(3, "2026-09-29"))];
     await section.getByRole("button", { name: "Réessayer" }).click();
-    await expect.element(section.getByText("mardi 6 octobre 2026")).toBeVisible();
+    await expect.element(section.getByText("mardi 29 septembre 2026")).toBeVisible();
     await expect.element(section.getByRole("alert")).not.toBeInTheDocument();
   });
 

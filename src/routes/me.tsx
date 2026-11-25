@@ -7,25 +7,26 @@ import { FormattedMessage } from "react-intl";
 import { parisDate } from "@/domain/paris";
 import { loadMyBookings } from "@/features/booking/bookings-query";
 import { BookingsError } from "@/features/booking/BookingsError";
-import { MyBookings } from "@/features/booking/MyBookings";
+import { PastBookings } from "@/features/booking/PastBookings";
 import { useMyBookings } from "@/features/booking/use-my-bookings";
 import type { Me } from "@/features/session/me";
 import { ProfileForm } from "@/features/session/ProfileForm";
 import { RequireRole } from "@/features/session/RequireRole";
 import { useSession } from "@/features/session/session-context";
 import { Button } from "@/ui/button/Button";
+import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
 import { Skeleton } from "@/ui/feedback/Skeleton";
 import { Page } from "@/ui/layout/Page";
 
 import styles from "@/routes/-me.module.css";
 
-// The loader fixes « today » and « now »: which bookings are still to come, and which can still change.
+// The loader fixes « today »: which bookings are past. Those to come are on the home page.
 export const Route = createFileRoute("/me")({
   loader: async ({ context }) => {
-    const now = Date.now();
+    const today = parisDate(Date.now());
     await loadMyBookings(context.queryClient);
-    return { today: parisDate(now), now };
+    return { today };
   },
   component: AccountPage,
 });
@@ -36,7 +37,7 @@ function AccountPage() {
 
 function Account({ me }: { me: Me }) {
   const session = useSession();
-  const { today, now } = Route.useLoaderData();
+  const { today } = Route.useLoaderData();
   const { bookings, failed, retry } = useMyBookings();
   const updateProfile = useMutation({ mutationFn: useConvexMutation(api.users.updateProfile) });
   const navigate = Route.useNavigate();
@@ -63,6 +64,29 @@ function Account({ me }: { me: Me }) {
             description="titre de la partie réservations de la page du compte"
           />
         </h2>
+        <div className={styles["upcoming"]}>
+          <p>
+            <FormattedMessage
+              id="me.bookings.upcoming"
+              defaultMessage="Vos réservations à venir sont sur la page d'accueil."
+              description="phrase de la page du compte qui dit où se trouvent les réservations à venir"
+            />
+          </p>
+          <ButtonLink to="/" size="small">
+            <FormattedMessage
+              id="me.bookings.upcoming.link"
+              defaultMessage="Voir mes réservations à venir"
+              description="lien de la page du compte vers l'accueil, qui liste les réservations à venir"
+            />
+          </ButtonLink>
+        </div>
+        <h3 className={`kicker ${styles["subtitle"]}`}>
+          <FormattedMessage
+            id="me.bookings.others"
+            defaultMessage="Passées et annulées"
+            description="titre de la liste des réservations passées ou annulées du compte"
+          />
+        </h3>
         {bookings === undefined ? (
           failed ? (
             <BookingsError onRetry={retry} />
@@ -70,7 +94,7 @@ function Account({ me }: { me: Me }) {
             <Skeleton width="60%" />
           )
         ) : (
-          <MyBookings bookings={bookings} role={me.role} today={today} now={now} />
+          <PastBookings bookings={bookings} today={today} />
         )}
       </section>
       <section className={styles["section"]} aria-labelledby="profile-title">

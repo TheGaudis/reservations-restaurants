@@ -316,17 +316,18 @@ describe("bookings of the account page", () => {
   const last = menuService(3, "2026-09-29");
   const called = cancelled(menuService(3, "2026-10-09"));
 
-  it("says so when the account has no booking to come", async () => {
+  it("leads to the home page for the bookings to come", async () => {
     const { screen, router } = await renderRoute("/me", sessionCache("user"));
     const section = screen.getByRole("region", { name: "Mes réservations" });
     await expect
-      .element(section.getByText("Vous n'avez aucune réservation à venir."))
+      .element(section.getByText("Vos réservations à venir sont sur la page d'accueil."))
       .toBeVisible();
-    await section.getByRole("link", { name: "Voir les prochains services" }).click();
+    await expect.element(section.getByText("Aucune réservation passée ou annulée.")).toBeVisible();
+    await section.getByRole("link", { name: "Voir mes réservations à venir" }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/");
   });
 
-  it("lists the bookings to come, then the past and cancelled ones", async () => {
+  it("lists the past and cancelled bookings only, the most recent first", async () => {
     const bookings = [
       myBooking(called),
       myBooking(soon),
@@ -335,48 +336,27 @@ describe("bookings of the account page", () => {
       myBooking(menuService(3, "2026-10-08"), { status: "cancelled" }),
     ];
     const cache = sessionCache("user", [], bookings);
-    fillService(cache, "pedagogique", soon.date, soon);
+    fillService(cache, "pedagogique", last.date, last);
     const { screen, router } = await renderRoute("/me", cache);
     const section = screen.getByRole("region", { name: "Mes réservations" });
-    const lists = section.getByRole("list");
-    await expect.element(lists).toHaveLength(2);
-
-    const upcoming = lists.nth(0).getByRole("listitem");
-    await expect.element(upcoming).toHaveLength(2);
-    await expect.element(upcoming.nth(0).getByText("lundi 5 octobre 2026")).toBeVisible();
-    await expect.element(upcoming.nth(0).getByText("1 couvert — 4,95 €")).toBeVisible();
-    await expect.element(upcoming.nth(0).getByText("Confirmée")).toBeVisible();
-    // Past its closing time: it can no longer change.
-    await expect
-      .element(upcoming.nth(0).getByRole("link", { name: /Modifier/u }))
-      .not.toBeInTheDocument();
-    await expect.element(upcoming.nth(1).getByText("Restaurant Pédagogique")).toBeVisible();
-    await expect.element(upcoming.nth(1).getByText("mardi 6 octobre 2026")).toBeVisible();
-    await expect.element(upcoming.nth(1).getByText("3 couverts — 16,00 €")).toBeVisible();
-
     await expect
       .element(section.getByRole("heading", { name: "Passées et annulées" }))
       .toBeVisible();
-    const others = lists.nth(1).getByRole("listitem");
-    await expect.element(others).toHaveLength(3);
-    await expect.element(others.nth(0).getByText("vendredi 9 octobre 2026")).toBeVisible();
-    await expect.element(others.nth(0).getByText("Service annulé")).toBeVisible();
-    await expect.element(others.nth(1).getByText("jeudi 8 octobre 2026")).toBeVisible();
-    await expect.element(others.nth(1).getByText("Annulée")).toBeVisible();
-    await expect.element(others.nth(2).getByText("mardi 29 septembre 2026")).toBeVisible();
-    await expect.element(others.nth(2).getByText("3 couverts — 16,00 €")).toBeVisible();
-    await expect.element(others.nth(2).getByText("Confirmée")).toBeVisible();
-    await expect
-      .element(lists.nth(1).getByRole("link", { name: /Modifier/u }))
-      .not.toBeInTheDocument();
+    const rows = section.getByRole("listitem");
+    await expect.element(rows).toHaveLength(3);
+    await expect.element(rows.nth(0).getByText("vendredi 9 octobre 2026")).toBeVisible();
+    await expect.element(rows.nth(0).getByText("Service annulé")).toBeVisible();
+    await expect.element(rows.nth(1).getByText("jeudi 8 octobre 2026")).toBeVisible();
+    await expect.element(rows.nth(1).getByText("Annulée")).toBeVisible();
+    await expect.element(rows.nth(2).getByText("mardi 29 septembre 2026")).toBeVisible();
+    await expect.element(rows.nth(2).getByText("3 couverts — 16,00 €")).toBeVisible();
+    await expect.element(rows.nth(2).getByText("Confirmée")).toBeVisible();
+    await expect.element(section.getByText("lundi 5 octobre 2026")).not.toBeInTheDocument();
+    await expect.element(section.getByText("mardi 6 octobre 2026")).not.toBeInTheDocument();
+    await expect.element(section.getByRole("link", { name: /Modifier/u })).not.toBeInTheDocument();
 
-    await upcoming
-      .nth(1)
-      .getByRole("link", {
-        name: "Modifier la réservation du mardi 6 octobre 2026, Restaurant Pédagogique",
-      })
-      .click();
-    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
+    await rows.nth(2).getByRole("link", { name: "mardi 29 septembre 2026" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-09-29");
   });
 });
 

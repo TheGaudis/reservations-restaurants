@@ -69,7 +69,7 @@ Phase 4b, what is left:
 - [x] Sign-up returns to the service it came from, through the emailed link too (the link only works in the
       browser that asked, so the browser can remember the target). « Connexion requise » pages go away where a
       redirect to sign-in can replace them
-- [ ] `/me`: profile and past bookings only; upcoming ones live on the home page
+- [x] `/me`: profile and past bookings only; upcoming ones live on the home page
 - [ ] Home: a short error line with a retry when the bookings fail to load, in place of a missing section
 - [ ] A fresh backend: the first push fails while `SITE_URL` is unset (Convex Auth wants absolute URLs), and
       `e2e/global-setup.ts` sets it only after the backend is up. Make `pnpm test:e2e` and CI work from an empty
@@ -251,7 +251,7 @@ merge them.
 - [x] The booked state of the service page: seats, amount to pay on site, cutoff, edit, cancel
 - [x] Sign-in and sign-up return to the service they came from, through the emailed link too; the « Connexion
       requise » page goes away where a redirect can replace it
-- [ ] `/me`: profile and past bookings; upcoming ones live on the home page
+- [x] `/me`: profile and past bookings; upcoming ones live on the home page
 - [ ] E2E: a first booking from a signed-out visit ends on the booked service page in at most six screens; on a
       390 × 844 screen the first bookable service of the home page is visible without scrolling
 - [ ] `scripts/ux-walk.ts`: walks every screen as a visitor, a user and staff against the local backend and saves
