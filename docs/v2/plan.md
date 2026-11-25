@@ -186,6 +186,14 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-25: three UX explorations, each one commit on a bookmark beside the main stack, with three alternatives
+  switchable by a search parameter: `ux/home` (`/?variant=`: agenda by day, week strip, restaurant columns),
+  `ux/shell` (`?shell=`: big card on home only, slim bar with bottom tabs on phones, collapsing card),
+  `ux/booking` (`?flow=`: one tap for oneself, inline in the card, page with a confirmation screen). They pass
+  `tsc`, lint and the unit tests and have no tests of their own. A comparison page with screenshots is in the
+  untracked `ux-report/index.html`. Picks to discuss: agenda with a « Vos réservations » block; bottom tabs on
+  phones (`/me` then splits in two); one-tap booking, which needs a « élève / personnel » field on the profile.
+  Work in parallel now happens in separate jj workspaces (`jj workspace list`), one writer per checkout.
 - 2026-11-25: phase 4 screens, built by two agents in parallel (user side, staff side) and committed together: they
   share the form kit, the translations and the route tree. The booking page names the account it books for and does
   not ask for a name; an account without a name is sent to its profile first. Sign-in returns to the page that asked
