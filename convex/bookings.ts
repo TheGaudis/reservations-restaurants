@@ -2,6 +2,7 @@ import { ConvexError, v, type Infer } from "convex/values";
 
 import type { Doc, Id } from "./_generated/dataModel.js";
 import type { MutationCtx } from "./_generated/server.js";
+import { isStaff } from "./access.ts";
 import { userMutation, userQuery } from "./functions.ts";
 import { guests, prices } from "./schema.ts";
 import { seatsBooked } from "./seats.ts";
@@ -58,7 +59,7 @@ async function writableService(ctx: Ctx, serviceId: Id<"services">): Promise<Doc
   const service = await ctx.db.get("services", serviceId);
   if (service === null) refuse({ code: "serviceNotFound" });
   if (service.status === "cancelled") refuse({ code: "serviceCancelled" });
-  if (ctx.user.role === "user" && Date.now() >= service.closesAt) refuse({ code: "tooLate" });
+  if (!isStaff(ctx.user) && Date.now() >= service.closesAt) refuse({ code: "tooLate" });
   return service;
 }
 

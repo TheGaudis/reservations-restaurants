@@ -25,9 +25,14 @@ export async function requireUser(ctx: Ctx): Promise<Doc<"users">> {
   return user;
 }
 
+/** Whether the account runs the restaurants. It names the roles that do: a role added later is not staff by default. */
+export function isStaff(user: Doc<"users">): boolean {
+  return user.role === "staff" || user.role === "admin";
+}
+
 export async function requireStaff(ctx: Ctx): Promise<Doc<"users">> {
   const user = await requireUser(ctx);
-  if (user.role === "user") throw accessError("forbidden");
+  if (!isStaff(user)) throw accessError("forbidden");
   return user;
 }
 
