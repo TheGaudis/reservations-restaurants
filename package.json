@@ -8,6 +8,7 @@
     "dev:backend": "convex dev",
     "build": "vite build && node scripts/post-build.ts",
     "serve": "node scripts/serve-pages.ts --root dist --port 4311 --port-env E2E_REACT_PORT",
+    "deploy:cloudflare": "node scripts/deploy-cloudflare.ts && wrangler deploy",
     "typecheck": "tsc && tsc -p convex",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix && oxfmt",
@@ -72,7 +73,8 @@
     "typescript": "7.0.2",
     "vite": "8.3.8",
     "vitest": "5.1.0",
-    "vitest-browser-react": "2.3.0"
+    "vitest-browser-react": "2.3.0",
+    "wrangler": "4.168.0"
   },
   "devEngines": {
     "runtime": {

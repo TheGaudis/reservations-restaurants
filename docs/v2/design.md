@@ -14,7 +14,8 @@ Both restaurants share one model. A **service** is one restaurant open on one da
 The restaurant pédagogique only opens in `menu` mode. The other restaurant opens in either mode.
 
 Backend: Convex (transactional mutations, live queries). Check that the deployment can run in the EU region.
-Hosting: GitHub Pages, unchanged.
+Hosting: GitHub Pages, unchanged. While v2 is being built, a development site runs on Cloudflare Workers (static
+files, deployed by hand) against a Convex development deployment.
 
 ## 2. Schema
 

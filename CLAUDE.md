@@ -53,6 +53,12 @@ A base component that no v2 screen uses goes away with its tests.
   `devOutbox` table: `pnpm exec convex data devOutbox` shows the link of a sign-up.
 - `pnpm exec convex run seed:demo` fills an empty development backend: the two restaurants and sample services.
   `seed:restaurants` creates the restaurants alone.
+- `pnpm deploy:cloudflare`: the development site of v2 on Cloudflare Workers (`wrangler.jsonc`, served at `/`). It
+  pushes `convex/` to the cloud development deployment whose deploy key is in `.env.cloudflare.local`
+  (`CONVEX_DEPLOY_KEY=dev:…`, refused unless it starts with `dev:`), builds against it and uploads `dist/`. It needs
+  `pnpm exec wrangler login` once. That deployment has its own variables, set with
+  `pnpm exec convex env set --env-file .env.cloudflare.local`: `SITE_URL` is the address of the Worker, and the push
+  fails while it is unset.
 - `pnpm test:e2e` needs `pnpm build` first; Playwright starts the local backend with the demo data and serves
   `dist/`.
 

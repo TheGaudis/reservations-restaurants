@@ -1,0 +1,12 @@
+// Development site of version 2 on Cloudflare Workers: static files only, no Worker script.
+// Deployed by hand with `pnpm deploy:cloudflare`. Production stays on GitHub Pages.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "reservations-restaurants",
+  "compatibility_date": "2026-11-25",
+  "assets": {
+    "directory": "./dist",
+    // Deep links get index.html: the router answers them.
+    "not_found_handling": "single-page-application",
+  },
+}

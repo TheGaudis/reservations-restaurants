@@ -7,6 +7,7 @@ strictDepBuilds: true
 allowBuilds:
   esbuild: false
   lefthook: false
+  workerd: false
 strictPeerDependencies: true
 peerDependencyRules:
   allowedVersions: { vite: "8", typescript: "7" }
