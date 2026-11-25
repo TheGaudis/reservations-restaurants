@@ -80,7 +80,11 @@ function focusIsInGrid(button: HTMLButtonElement): boolean {
   return button.closest("table")?.contains(active) === true;
 }
 
-/** « L M M J V S D », hidden from assistive technologies. */
+/**
+ * « L M M J V S D », hidden from assistive technologies. The APG grid exposes its column headers because its
+ * cells hold a bare number; here each day is named in full (« lundi 5 octobre 2026, complet »), and a header
+ * would add a lone letter to it.
+ */
 function WeekdayHeader() {
   return (
     <thead aria-hidden="true">

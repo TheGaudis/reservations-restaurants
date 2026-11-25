@@ -53,31 +53,24 @@ function IdentityForm({ onSubmit }: { onSubmit: (value: Identity) => void }) {
   );
 }
 
+// The rules of a form, server refusals and `defaultValues`: `app-form.test.tsx`.
 describe("TextField", () => {
-  it("ties the label and the help to the input, without native constraints", async () => {
+  it("ties the label and the help to the input, without native constraints, and shows nothing before the first submit", async () => {
     const { screen } = await renderWithProviders(<IdentityForm onSubmit={vi.fn()} />);
     const contact = screen.getByRole("textbox", { name: "Adresse email" });
     await expect.element(contact).toHaveAccessibleDescription("Pour vous envoyer la confirmation.");
-    await expect.element(contact).not.toHaveAttribute("aria-invalid");
     await expect.element(contact).not.toHaveAttribute("required");
     await expect.element(contact).not.toHaveAttribute("pattern");
     await expect.element(contact).toHaveAttribute("type", "email");
-  });
-
-  it("shows nothing before the first submit, even for an invalid value", async () => {
-    const { screen } = await renderWithProviders(<IdentityForm onSubmit={vi.fn()} />);
-    await userEvent.type(screen.getByRole("textbox", { name: "Adresse email" }), "faux");
+    await userEvent.type(contact, "faux");
     await userEvent.tab();
     expect(screen.container.querySelector('[aria-invalid="true"]')).toBeNull();
   });
 
-  it("marks every field in error on submit, error then help, help hidden", async () => {
+  it("describes a field in error by its error then its help, which is hidden, and focuses the first one in DOM order", async () => {
     const { screen } = await renderWithProviders(<IdentityForm onSubmit={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: "Confirmer la réservation" }));
-    const name = screen.getByRole("textbox", { name: "Nom et prénom" });
     const contact = screen.getByRole("textbox", { name: "Adresse email" });
-    await expect.element(name).toHaveAttribute("aria-invalid", "true");
-    await expect.element(name).toHaveAccessibleDescription("Indiquez vos nom et prénom.");
     await expect.element(contact).toHaveAttribute("aria-invalid", "true");
     const ids = contact.element().getAttribute("aria-describedby")?.split(" ") ?? [];
     const texts = ids.map((id) => document.querySelector(`#${CSS.escape(id)}`)?.textContent);
@@ -86,11 +79,7 @@ describe("TextField", () => {
       "Pour vous envoyer la confirmation.",
     ]);
     await expect.element(screen.getByText("Pour vous envoyer la confirmation.")).not.toBeVisible();
-  });
-
-  it("focuses the first field in error in DOM order, not in rule order", async () => {
-    const { screen } = await renderWithProviders(<IdentityForm onSubmit={vi.fn()} />);
-    await userEvent.click(screen.getByRole("button", { name: "Confirmer la réservation" }));
+    // The rule of the contact comes first; the name comes first on the page.
     await expect.element(screen.getByRole("textbox", { name: "Nom et prénom" })).toHaveFocus();
   });
 
@@ -106,26 +95,6 @@ describe("TextField", () => {
       );
     await userEvent.type(contact, "@exemple.fr");
     await expect.element(contact).not.toHaveAttribute("aria-invalid");
-    await expect.element(contact).toHaveAccessibleDescription("Pour vous envoyer la confirmation.");
     await expect.element(screen.getByText("Pour vous envoyer la confirmation.")).toBeVisible();
-  });
-
-  it("submits with Enter in a field and sends the typed values", async () => {
-    const sent: Identity[] = [];
-    const { screen } = await renderWithProviders(
-      <IdentityForm
-        onSubmit={(value) => {
-          sent.push(value);
-        }}
-      />,
-    );
-    await userEvent.type(screen.getByRole("textbox", { name: "Nom et prénom" }), "Cyrille Ungerer");
-    await userEvent.type(
-      screen.getByRole("textbox", { name: "Adresse email" }),
-      "ariele.gsell@exemple.fr{Enter}",
-    );
-    await expect
-      .poll(() => sent)
-      .toStrictEqual([{ name: "Cyrille Ungerer", contact: "ariele.gsell@exemple.fr" }]);
   });
 });

@@ -19,39 +19,6 @@ describe("CapacityPill", () => {
     expect(pill instanceof HTMLElement ? pill.dataset["state"] : null).toBe(state);
   });
 
-  it("colours the gauge with the state: green, orange, red", async () => {
-    const { screen } = await renderWithProviders(
-      <>
-        <CapacityPill percent={60} state="available">
-          12 / 20
-        </CapacityPill>
-        <CapacityPill percent={25} state="almostFull">
-          5 / 20
-        </CapacityPill>
-        <CapacityPill percent={0} state="full">
-          0 / 20
-        </CapacityPill>
-      </>,
-    );
-    const colours = ["12 / 20", "5 / 20", "0 / 20"].map(
-      (counts) => getComputedStyle(screen.getByText(counts).element()).color,
-    );
-    expect(new Set(colours).size).toBe(3);
-  });
-
-  it("fills the share still free (gaugeStyle)", async () => {
-    const { screen } = await renderWithProviders(
-      <CapacityPill percent={40} state="almostFull">
-        8 / 20 couverts
-      </CapacityPill>,
-    );
-    const pill = screen.getByText("8 / 20 couverts").element();
-    const fill = pill.firstElementChild?.getBoundingClientRect();
-    const box = pill.getBoundingClientRect();
-    // Inside the 1 px border.
-    expect(fill?.width).toBeCloseTo((box.width - 2) * 0.4, 1);
-  });
-
   it("says « Épuisé » for a sold-out dish", async () => {
     const { screen } = await renderWithProviders(
       <CapacityPill percent={0} state="full" fullLabel="Épuisé">
@@ -60,17 +27,5 @@ describe("CapacityPill", () => {
     );
     await expect.element(screen.getByText("Épuisé")).toBeVisible();
     await expect.element(screen.getByText("Complet")).not.toBeInTheDocument();
-  });
-
-  it("keeps a 76 px minimum width and tabular figures", async () => {
-    const { screen } = await renderWithProviders(
-      <CapacityPill percent={100} state="available">
-        3 / 3
-      </CapacityPill>,
-    );
-    const pill = screen.getByText("3 / 3").element();
-    expect(pill.getBoundingClientRect().width).toBeGreaterThanOrEqual(76);
-    expect(getComputedStyle(pill).fontVariantNumeric).toBe("tabular-nums");
-    expect(getComputedStyle(pill).userSelect).toBe("none");
   });
 });

@@ -14,7 +14,7 @@ export interface CalendarCell {
   iso: IsoDate;
   /** Day of the month, shown in the square. */
   day: number;
-  /** False for the days of the neighbouring months in the month view (`.cal-dim`). */
+  /** False for the days of the neighbouring months in the month view, which the grid dims. */
   inMonth: boolean;
 }
 
@@ -90,7 +90,7 @@ export function monthCells(anchor: IsoDate): CalendarCell[] {
 /**
  * Day reached by a key from `iso`, shared by the calendar and the date picker:
  * ← → one day, ↑ ↓ one week, Home / End Monday / Sunday, Page ↑ / ↓ same day of the previous or next month,
- * clamped to its last day (a-23). Null for any other key.
+ * clamped to its last day. Null for any other key.
  */
 export function keyTargetIso(key: string, iso: IsoDate): IsoDate | null {
   switch (key) {

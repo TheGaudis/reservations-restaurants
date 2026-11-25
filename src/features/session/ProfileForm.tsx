@@ -1,9 +1,10 @@
 import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
 import type { Me } from "@/features/session/me";
+import { refusalData } from "@/refusal";
 import { showToast } from "@/ui/feedback/toast";
 import { useAppForm } from "@/ui/form/app-form";
-import { setFormError } from "@/ui/form/errors";
+import { setFormError, setServerErrors } from "@/ui/form/errors";
 import { Form } from "@/ui/form/Form";
 
 import styles from "@/features/session/AuthForm.module.css";
@@ -25,6 +26,16 @@ const saved = defineMessage({
   id: "me.profile.saved",
   defaultMessage: "Profil enregistré.",
   description: "confirmation après l'enregistrement du profil",
+});
+const nameRefused = defineMessage<{ max: number }>({
+  id: "me.profile.name.refused",
+  defaultMessage: "Indiquez vos nom et prénom, en {max, number} caractères au plus.",
+  description: "profil refusé par le serveur : nom vide ou trop long",
+});
+const signedOut = defineMessage({
+  id: "me.profile.unauthenticated",
+  defaultMessage: "Votre session a expiré. Reconnectez-vous, puis réessayez.",
+  description: "profil refusé par le serveur : plus personne n'est connecté",
 });
 const failed = defineMessage({
   id: "me.profile.failed",
@@ -60,8 +71,22 @@ export function ProfileForm({ me, onSubmit }: ProfileFormProps) {
       try {
         await onSubmit({ name: value.name.trim(), className: value.className.trim() });
         showToast(intl.formatMessage(saved));
-      } catch {
-        setFormError(formApi, intl.formatMessage(failed));
+      } catch (error) {
+        const refusal = refusalData(error);
+        if (refusal?.["code"] === "invalidProfile" && refusal["field"] === "name") {
+          setServerErrors(formApi, {
+            name: intl.formatMessage(nameRefused, { max: NAME_MAX_LENGTH }),
+          });
+        } else if (refusal?.["code"] === "invalidProfile" && refusal["field"] === "className") {
+          setServerErrors(formApi, {
+            className: intl.formatMessage(tooLong, { max: CLASS_MAX_LENGTH }),
+          });
+        } else {
+          setFormError(
+            formApi,
+            intl.formatMessage(refusal?.["code"] === "unauthenticated" ? signedOut : failed),
+          );
+        }
       }
     },
   });

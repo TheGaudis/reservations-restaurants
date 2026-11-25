@@ -227,13 +227,10 @@ describe("staff page of a day", () => {
       .not.toBeInTheDocument();
   });
 
-  it.each(["/staff/aristide/2026-02-31", "/staff/nowhere/2026-10-06"])(
-    "%s is not found",
-    async (url) => {
-      const { screen } = await renderRoute(url, sessionCache("staff"));
-      await expect
-        .element(screen.getByRole("heading", { level: 1, name: "Page introuvable" }))
-        .toBeVisible();
-    },
-  );
+  it("is not found for an unknown restaurant", async () => {
+    const { screen } = await renderRoute("/staff/nowhere/2026-10-06", sessionCache("staff"));
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Page introuvable" }))
+      .toBeVisible();
+  });
 });

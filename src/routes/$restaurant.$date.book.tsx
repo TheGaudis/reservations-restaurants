@@ -1,13 +1,14 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, getRouteApi } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { FormattedMessage } from "react-intl";
 
 import { parisDate } from "@/domain/paris";
 import { backToService } from "@/features/booking/booking-messages";
 import { bookingPageState, type BookingPageState } from "@/features/booking/booking-state";
 import { BookingDetails } from "@/features/booking/BookingDetails";
-import { activeBookingOn, loadMyBookings } from "@/features/booking/bookings-query";
+import { activeBookingOn, loadMyBookings, type MyBooking } from "@/features/booking/bookings-query";
+import { BookingsError } from "@/features/booking/BookingsError";
 import { MenuBooking } from "@/features/booking/MenuBooking";
 import { useMyBookings } from "@/features/booking/use-my-bookings";
 import { accentOf } from "@/features/restaurants/accent";
@@ -112,15 +113,49 @@ function Reason({ state }: { state: BookingPageState }): ReactNode {
   }
 }
 
+function BookingTitle() {
+  return (
+    <FormattedMessage
+      id="booking.title"
+      defaultMessage="Réserver"
+      description="titre de la page de réservation"
+    />
+  );
+}
+
 function Booking({ me }: { me: Me }) {
   const { restaurant } = restaurantRoute.useLoaderData();
   const { date } = Route.useParams();
   const { today, now } = Route.useLoaderData();
   const { data: service } = useSuspenseQuery(serviceQuery(restaurant.slug, date));
-  const bookings = useMyBookings();
+  const { bookings, failed, retry } = useMyBookings();
+  // The booking whose cancellation is on its way: the page shows it until the navigation leaves.
+  const [cancelling, setCancelling] = useState<MyBooking | null>(null);
   // Whether the page books or edits is not known yet.
-  if (bookings === undefined) return <PagePending />;
-  const booking = service === null ? undefined : activeBookingOn(bookings, service.id);
+  if (bookings === undefined && !failed) return <PagePending />;
+  const params = { restaurant: restaurant.slug, date };
+  const kicker = (
+    <FormattedMessage
+      id="booking.kicker"
+      defaultMessage="{restaurant} · {date}"
+      description="ligne au-dessus du titre de la page de réservation : restaurant et jour du service"
+      values={{ restaurant: restaurant.name, date: formatLongDate(date) }}
+    />
+  );
+  if (bookings === undefined) {
+    return (
+      <Page accent={accentOf(restaurant.slug)} kicker={kicker} title={<BookingTitle />}>
+        <BookingsError onRetry={retry} />
+        <div>
+          <ButtonLink to="/$restaurant/$date" params={params}>
+            <FormattedMessage {...backToService} />
+          </ButtonLink>
+        </div>
+      </Page>
+    );
+  }
+  const booking =
+    cancelling ?? (service === null ? undefined : activeBookingOn(bookings, service.id));
   const state = bookingPageState({
     service,
     booked: booking !== undefined,
@@ -129,25 +164,13 @@ function Booking({ me }: { me: Me }) {
     today,
     now,
   });
-  const params = { restaurant: restaurant.slug, date };
   return (
     <Page
       accent={accentOf(restaurant.slug)}
-      kicker={
-        <FormattedMessage
-          id="booking.kicker"
-          defaultMessage="{restaurant} · {date}"
-          description="ligne au-dessus du titre de la page de réservation : restaurant et jour du service"
-          values={{ restaurant: restaurant.name, date: formatLongDate(date) }}
-        />
-      }
+      kicker={kicker}
       title={
         booking === undefined ? (
-          <FormattedMessage
-            id="booking.title"
-            defaultMessage="Réserver"
-            description="titre de la page de réservation"
-          />
+          <BookingTitle />
         ) : (
           <FormattedMessage
             id="booking.title.edit"
@@ -160,7 +183,15 @@ function Booking({ me }: { me: Me }) {
       {service !== null &&
       service.detail.mode === "menu" &&
       (state === "new" || state === "edit") ? (
-        <MenuBooking service={service} detail={service.detail} booking={booking} me={me} />
+        <MenuBooking
+          service={service}
+          detail={service.detail}
+          booking={booking}
+          me={me}
+          onCancelling={(sent) => {
+            setCancelling(sent ? (booking ?? null) : null);
+          }}
+        />
       ) : (
         <>
           <Alert

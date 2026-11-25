@@ -3,8 +3,10 @@ import type { OpenServiceError } from "@convex/services";
 import { ConvexError } from "convex/values";
 import { defineMessage, type IntlShape, type MessageDescriptor } from "react-intl";
 
+import { CUTOFF_MAX_ADVANCE_DAYS } from "@/domain/cutoff";
 import {
   alreadyOpen,
+  CAPACITY_MAX,
   menuRequired,
   pastDate,
   type OpenDayField,
@@ -36,15 +38,15 @@ const textTooLong = defineMessage({
   defaultMessage: "Le menu, le thème ou la note est trop long. Raccourcissez le texte.",
   description: "ouverture d'un jour refusée : un des textes dépasse la longueur admise",
 });
-const invalidCapacity = defineMessage({
+const invalidCapacity = defineMessage<{ max: number }>({
   id: "staff.open.error.invalidCapacity",
-  defaultMessage: "Indiquez un nombre de couverts entre 1 et 500.",
+  defaultMessage: "Indiquez un nombre de couverts entre 1 et {max, number}.",
   description: "ouverture d'un jour refusée : capacité hors limites",
 });
-const invalidCutoff = defineMessage({
+const invalidCutoff = defineMessage<{ days: number }>({
   id: "staff.open.error.invalidCutoff",
   defaultMessage:
-    "Cette fin des réservations n'est pas acceptée. Choisissez le jour du service ou l'un des 60 jours qui le précèdent.",
+    "Cette fin des réservations n'est pas acceptée. Choisissez le jour du service ou l'un des {days, number} jours qui le précèdent.",
   description: "ouverture d'un jour refusée : fin des réservations hors limites",
 });
 const unauthenticated = defineMessage({
@@ -65,6 +67,8 @@ const unexpected = defineMessage({
 
 interface Refusal {
   message: MessageDescriptor;
+  /** The limit the sentence names. */
+  values?: Record<string, number>;
   /** Field the sentence goes under; `null`: the alert of the form. */
   field: OpenDayField | null;
 }
@@ -78,8 +82,12 @@ const REFUSALS: Record<OpenDayRefusal, Refusal> = {
   alreadyOpen: { message: alreadyOpen, field: "date" },
   menuRequired: { message: menuRequired, field: "menu" },
   textTooLong: { message: textTooLong, field: null },
-  invalidCapacity: { message: invalidCapacity, field: "capacity" },
-  invalidCutoff: { message: invalidCutoff, field: "cutoffDate" },
+  invalidCapacity: { message: invalidCapacity, values: { max: CAPACITY_MAX }, field: "capacity" },
+  invalidCutoff: {
+    message: invalidCutoff,
+    values: { days: CUTOFF_MAX_ADVANCE_DAYS },
+    field: "cutoffDate",
+  },
   unauthenticated: { message: unauthenticated, field: null },
   forbidden: { message: forbidden, field: null },
   unexpected: { message: unexpected, field: null },
@@ -99,7 +107,8 @@ export function openDayRefusal(error: unknown): OpenDayRefusal {
 
 /** The sentence to show for a refusal. */
 export function openDayRefusalMessage(intl: IntlShape, refusal: OpenDayRefusal): string {
-  return intl.formatMessage(REFUSALS[refusal].message);
+  const { message, values } = REFUSALS[refusal];
+  return intl.formatMessage(message, values);
 }
 
 /** The field of the form a refusal is about, when it is about one. */

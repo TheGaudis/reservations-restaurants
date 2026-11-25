@@ -12,6 +12,7 @@ import {
 } from "@/features/staff/open-day-errors";
 import {
   openDayInput,
+  CAPACITY_MAX,
   openDayProblems,
   type OpenDayInput,
   type OpenDayValues,
@@ -184,7 +185,7 @@ export function OpenMenuForm({
         {(field) => (
           <field.NumberField
             min={1}
-            max={500}
+            max={CAPACITY_MAX}
             decrementLabel={intl.formatMessage(capacityDecrement)}
             incrementLabel={intl.formatMessage(capacityIncrement)}
             label={

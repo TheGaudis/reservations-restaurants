@@ -11,9 +11,6 @@ import { Panel, PanelTitle } from "@/ui/layout/Panel";
 
 import styles from "@/features/staff/StaffDashboard.module.css";
 
-// Drawn in a disc before « Ouvrir un jour »; the link is named by its text alone.
-const PLUS = "+";
-
 function ServiceState({ service }: { service: Service }) {
   if (service.status === "cancelled") {
     return (
@@ -59,9 +56,7 @@ function RestaurantColumn({ restaurant, services }: RestaurantColumnProps) {
         params={{ restaurant: restaurant.slug }}
         className={styles["open"]}
       >
-        <span className={styles["plus"]} aria-hidden="true">
-          {PLUS}
-        </span>
+        <span className={styles["plus"]} aria-hidden="true" />
         <FormattedMessage
           id="staff.dashboard.open"
           defaultMessage="Ouvrir un jour"

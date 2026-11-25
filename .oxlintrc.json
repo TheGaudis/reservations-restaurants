@@ -98,8 +98,9 @@
       "rules": { "no-restricted-imports": "off" }
     },
     {
-      // The backend shares the pure helpers of `src/domain/`; Convex resolves no `@/` alias.
-      "files": ["convex/**"],
+      // The backend shares the pure helpers of `src/domain/`, and the build script reads `translations/`: neither
+      // resolves an alias.
+      "files": ["convex/**", "scripts/**"],
       "rules": { "import/no-relative-parent-imports": "off" }
     },
     {

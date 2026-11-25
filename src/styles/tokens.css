@@ -142,6 +142,7 @@
   --skeleton-card: 120px;
   --dur-toast-enter: 0.3s; /* entry of a toast */
   --dur-shimmer: 1.3s; /* loop of the skeleton gradient */
+  --delay-slow-notice: 8s; /* a pending page then says the connection is slow */
 
   /* Page layout */
   --page-max-width: 1040px;

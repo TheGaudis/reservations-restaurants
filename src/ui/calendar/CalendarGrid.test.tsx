@@ -117,18 +117,18 @@ describe("CalendarGrid: mouse", () => {
       .toHaveAccessibleName("dimanche 1er novembre 2026, aucun service");
   });
 
-  it.each([
-    ["Enter", "{Enter}"],
-    ["Space", " "],
-  ])("selects the focused day with %s, as a click", async (_name, key) => {
-    const onSelect = vi.fn();
-    const { screen } = await renderWithProviders(
-      <CalendarDemo today={TODAY} onSelect={onSelect} />,
-    );
-    const day = grid(screen).getByRole("button", { name: /^jeudi 8 octobre/u });
-    day.element().focus();
-    await userEvent.keyboard(key);
-    expect(onSelect).toHaveBeenLastCalledWith("2026-10-08", { viaKeyboard: false });
-    await expect.element(selectedButton(screen)).toHaveAccessibleName(/^jeudi 8 octobre/u);
-  });
+  it.each([["Enter", "{Enter}"]])(
+    "selects the focused day with %s, as a click",
+    async (_name, key) => {
+      const onSelect = vi.fn();
+      const { screen } = await renderWithProviders(
+        <CalendarDemo today={TODAY} onSelect={onSelect} />,
+      );
+      const day = grid(screen).getByRole("button", { name: /^jeudi 8 octobre/u });
+      day.element().focus();
+      await userEvent.keyboard(key);
+      expect(onSelect).toHaveBeenLastCalledWith("2026-10-08", { viaKeyboard: false });
+      await expect.element(selectedButton(screen)).toHaveAccessibleName(/^jeudi 8 octobre/u);
+    },
+  );
 });

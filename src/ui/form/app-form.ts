@@ -27,9 +27,9 @@ import { TextField } from "@/ui/form/TextField";
  * first submit; after it, each change checks again and a message stays until the value is valid. A
  * submit with errors still runs the validators (`canSubmitWhenInvalid`), so the untouched fields
  * get their message too. `onSubmit` awaits the mutation inside `try/catch` (`handleSubmit`
- * rethrows) and reports a refusal of the script under its field with `setServerErrors`
+ * rethrows) and reports a refusal of the backend under its field with `setServerErrors`
  * (`ui/form/errors.ts`), cleared by the next valid change. Until the user changes a field, the form
- * follows new `defaultValues` (data refreshed every 3 min); after that it keeps what was typed. A
+ * follows new `defaultValues` (data pushed by the backend); after that it keeps what was typed. A
  * form that must start again (another day, another opening) is mounted with a `key`.
  */
 const { useAppForm: useBaseAppForm, withFieldGroup } = createFormHook({
@@ -54,5 +54,5 @@ const validationLogic = revalidateLogic({ mode: "submit", modeAfterSubmission: "
 export const useAppForm: typeof useBaseAppForm = (options) =>
   useBaseAppForm({ validationLogic, canSubmitWhenInvalid: true, ...options });
 
-/** Group of fields shared by several forms (`IdentityFields`: name, class, contact, observation). */
+/** Group of fields shared by several forms. */
 export { withFieldGroup };

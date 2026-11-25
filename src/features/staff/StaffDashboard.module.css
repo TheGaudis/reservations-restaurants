@@ -30,18 +30,28 @@
   }
 }
 
+/* A plus in a disc, drawn here: the link is named by its text alone. */
 .plus {
-  display: inline-flex;
+  position: relative;
   flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
   width: var(--icon-size);
   height: var(--icon-size);
-  font-size: var(--fs-xl);
-  line-height: 1;
-  color: var(--text-on-accent);
   background: var(--accent);
   border-radius: var(--radius-full);
+}
+
+.plus::before,
+.plus::after {
+  content: "";
+  position: absolute;
+  inset: 50% 25% auto;
+  height: calc(var(--border-width) * 2);
+  background: var(--text-on-accent);
+  transform: translateY(-50%);
+}
+
+.plus::after {
+  transform: translateY(-50%) rotate(90deg);
 }
 
 .list {

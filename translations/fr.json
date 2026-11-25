@@ -175,6 +175,14 @@
     "defaultMessage": "{restaurant} · {date}",
     "description": "ligne au-dessus du titre de la page de réservation : restaurant et jour du service"
   },
+  "booking.mine.error.lead": {
+    "defaultMessage": "Vos réservations n'ont pas pu être chargées.",
+    "description": "début en gras du message affiché quand les réservations du compte n'ont pas pu être lues"
+  },
+  "booking.mine.error.text": {
+    "defaultMessage": "Vérifiez votre connexion, puis réessayez. Si le problème continue, prévenez l'établissement.",
+    "description": "suite du message affiché quand les réservations du compte n'ont pas pu être lues"
+  },
   "booking.title": {
     "defaultMessage": "Réserver",
     "description": "titre de la page de réservation"
@@ -215,6 +223,34 @@
     "defaultMessage": "Compléter mon profil",
     "description": "lien de la page de réservation vers le profil du compte, quand il n'a pas de nom"
   },
+  "calendar.day.almostFull": {
+    "defaultMessage": "bientôt complet",
+    "description": "état d'un jour dans l'aria-label d'une case du calendrier"
+  },
+  "calendar.day.available": {
+    "defaultMessage": "places disponibles",
+    "description": "état d'un jour dans l'aria-label d'une case du calendrier"
+  },
+  "calendar.day.closed": {
+    "defaultMessage": "réservations closes",
+    "description": "suffixe de l'aria-label d'un jour dont l'heure limite de réservation est passée"
+  },
+  "calendar.day.full": {
+    "defaultMessage": "complet",
+    "description": "état d'un jour dans l'aria-label d'une case du calendrier"
+  },
+  "calendar.day.noService": {
+    "defaultMessage": "aucun service",
+    "description": "jour sans service dans l'aria-label d'une case du calendrier"
+  },
+  "calendar.day.part": {
+    "defaultMessage": "{text}, {part}",
+    "description": "une partie de l'aria-label d'une case ajoutée après une virgule (« {date}, {état}[, passé] »)"
+  },
+  "calendar.day.past": {
+    "defaultMessage": "passé",
+    "description": "suffixe de l'aria-label d'un jour passé"
+  },
   "calendar.today": {
     "defaultMessage": "Aujourd'hui",
     "description": "lien d'un calendrier qui revient à aujourd'hui"
@@ -234,6 +270,10 @@
   "common.action.cancel": {
     "defaultMessage": "Annuler",
     "description": "bouton de fermeture d'un formulaire"
+  },
+  "common.action.retry": {
+    "defaultMessage": "Réessayer",
+    "description": "bouton qui relance un chargement en échec"
   },
   "common.amount.seats": {
     "defaultMessage": "{count, plural, one {# couvert} other {# couverts}}",
@@ -339,6 +379,10 @@
     "defaultMessage": "Nom et prénom",
     "description": "profil : libellé du champ nom"
   },
+  "me.profile.name.refused": {
+    "defaultMessage": "Indiquez vos nom et prénom, en {max, number} caractères au plus.",
+    "description": "profil refusé par le serveur : nom vide ou trop long"
+  },
   "me.profile.name.required": {
     "defaultMessage": "Indiquez vos nom et prénom.",
     "description": "profil : champ nom laissé vide"
@@ -358,6 +402,10 @@
   "me.profile.tooLong": {
     "defaultMessage": "{max, number} caractères au plus.",
     "description": "profil : nom ou classe trop long"
+  },
+  "me.profile.unauthenticated": {
+    "defaultMessage": "Votre session a expiré. Reconnectez-vous, puis réessayez.",
+    "description": "profil refusé par le serveur : plus personne n'est connecté"
   },
   "me.session.email": {
     "defaultMessage": "Connecté avec {email}.",
@@ -386,34 +434,6 @@
   "notFound.title": {
     "defaultMessage": "Page introuvable",
     "description": "titre de la page affichée pour une adresse inconnue"
-  },
-  "public.calendar.day.almostFull": {
-    "defaultMessage": "bientôt complet",
-    "description": "état d'un jour dans l'aria-label d'une case du calendrier (CAL_STATUS_WORD)"
-  },
-  "public.calendar.day.available": {
-    "defaultMessage": "places disponibles",
-    "description": "état d'un jour dans l'aria-label d'une case du calendrier (CAL_STATUS_WORD)"
-  },
-  "public.calendar.day.closed": {
-    "defaultMessage": "réservations closes",
-    "description": "suffixe de l'aria-label d'un jour dont l'heure limite de réservation est passée"
-  },
-  "public.calendar.day.full": {
-    "defaultMessage": "complet",
-    "description": "état d'un jour dans l'aria-label d'une case du calendrier (CAL_STATUS_WORD)"
-  },
-  "public.calendar.day.noService": {
-    "defaultMessage": "aucun service",
-    "description": "jour sans service dans l'aria-label d'une case du calendrier"
-  },
-  "public.calendar.day.part": {
-    "defaultMessage": "{text}, {part}",
-    "description": "une partie de l'aria-label d'une case ajoutée après une virgule (« {date}, {état}[, passé] »)"
-  },
-  "public.calendar.day.past": {
-    "defaultMessage": "passé",
-    "description": "suffixe de l'aria-label d'un jour passé"
   },
   "public.dayCard.status.almostFull": {
     "defaultMessage": "Bientôt complet",
@@ -466,6 +486,10 @@
   "service.item.withVoucher": {
     "defaultMessage": "{name} — prix d'un ticket restaurant",
     "description": "nom d'un plat payé avec un ticket restaurant"
+  },
+  "service.items.soon": {
+    "defaultMessage": "La commande en ligne arrive bientôt.",
+    "description": "phrase de la fiche d'un service de plats à emporter, pas encore commandable en ligne, à la place de « Réserver »"
   },
   "service.menu.label": {
     "defaultMessage": "Menu du jour",
@@ -683,13 +707,17 @@
     "defaultMessage": "Réservations des restaurants pédagogiques",
     "description": "nom du site dans l'en-tête, lien vers l'accueil"
   },
+  "shell.documentTitle": {
+    "defaultMessage": "{page} · Restaurants pédagogiques",
+    "description": "titre de l'onglet du navigateur ; {page} : le titre de la page affichée"
+  },
+  "shell.documentTitle.context": {
+    "defaultMessage": "{page} · {context} · Restaurants pédagogiques",
+    "description": "titre de l'onglet du navigateur d'une page qui a un surtitre ; {page} : son titre, {context} : son surtitre (restaurant, jour)"
+  },
   "shell.error.lead": {
     "defaultMessage": "Le service de réservation ne répond pas.",
     "description": "début en gras du message affiché quand le chargement d'une page a échoué"
-  },
-  "shell.error.retry": {
-    "defaultMessage": "Réessayer",
-    "description": "bouton qui relance le chargement d'une page en échec"
   },
   "shell.error.text": {
     "defaultMessage": "Vérifiez votre connexion, puis réessayez. Si le problème continue, prévenez l'établissement.",
@@ -730,6 +758,10 @@
   "shell.nav.staff": {
     "defaultMessage": "Équipe",
     "description": "lien de l'en-tête vers l'espace de l'équipe, affiché aux comptes de l'équipe"
+  },
+  "shell.pending.slow": {
+    "defaultMessage": "La connexion est lente. Vérifiez votre réseau : la page s'affichera dès que le service répondra.",
+    "description": "message qui apparaît après quelques secondes sous une page qui n'arrive pas à charger"
   },
   "shell.subtitle": {
     "defaultMessage": "{names} · Menu servi sur place ou plats à emporter, selon le jour",
@@ -852,11 +884,11 @@
     "description": "ouverture d'un jour refusée : le compte n'est plus de l'équipe"
   },
   "staff.open.error.invalidCapacity": {
-    "defaultMessage": "Indiquez un nombre de couverts entre 1 et 500.",
+    "defaultMessage": "Indiquez un nombre de couverts entre 1 et {max, number}.",
     "description": "ouverture d'un jour refusée : capacité hors limites"
   },
   "staff.open.error.invalidCutoff": {
-    "defaultMessage": "Cette fin des réservations n'est pas acceptée. Choisissez le jour du service ou l'un des 60 jours qui le précèdent.",
+    "defaultMessage": "Cette fin des réservations n'est pas acceptée. Choisissez le jour du service ou l'un des {days, number} jours qui le précèdent.",
     "description": "ouverture d'un jour refusée : fin des réservations hors limites"
   },
   "staff.open.error.invalidDate": {

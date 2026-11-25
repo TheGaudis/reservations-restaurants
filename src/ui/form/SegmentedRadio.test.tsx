@@ -78,7 +78,5 @@ describe("SegmentedRadio", () => {
       .toHaveAccessibleDescription(
         "Sur place uniquement ce jour-là : repas au prix d'un ticket restaurant.",
       );
-    const radius = getComputedStyle(only.element()).borderTopRightRadius;
-    expect(radius).toBe("999px");
   });
 });

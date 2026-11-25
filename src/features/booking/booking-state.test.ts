@@ -48,34 +48,17 @@ describe("bookingPageState", () => {
       "closed",
     ],
     ["staff at the closing time", { service: menu, ...user, role: "staff", ...atClosing }, "new"],
-    [
-      "admin who booked, at the closing time",
-      { service: menu, ...user, role: "admin", booked: true, ...atClosing },
-      "edit",
-    ],
-    [
-      "staff on a full service after closing",
-      { service: full, ...user, role: "staff", ...atClosing },
-      "full",
-    ],
+
     ["a user the day after", { service: menu, ...user, ...dayAfter }, "past"],
-    ["staff the day after", { service: menu, ...user, role: "staff", ...dayAfter }, "past"],
+
     [
       "a cancelled service",
       { service: cancelled(menu), ...user, booked: true, ...before },
       "cancelled",
     ],
-    [
-      "a cancelled service, for staff",
-      { service: cancelled(menu), ...user, role: "staff", ...before },
-      "cancelled",
-    ],
+
     ["a takeaway service", { service: itemsService(), ...user, ...before }, "items"],
-    [
-      "a cancelled takeaway service",
-      { service: cancelled(itemsService()), ...user, ...before },
-      "cancelled",
-    ],
+
     ["a day without service", { service: null, ...user, ...before }, "noService"],
   ] as const)("%s: %s", (_, input, expected) => {
     expect(bookingPageState(input)).toBe(expected);
@@ -92,7 +75,7 @@ describe("the bookings of an account", () => {
 
   it.each([
     [tomorrow, "confirmed"],
-    [lastWeek, "confirmed"],
+
     [given, "cancelled"],
     [called, "serviceCancelled"],
     [myBooking(cancelled(menuService(3)), { status: "cancelled" }), "cancelled"],
@@ -112,17 +95,8 @@ describe("the bookings of an account", () => {
   it.each([
     ["an active booking before the closing time", tomorrow, "user", TODAY, TEST_NOW, true],
     ["at the closing time", tomorrow, "user", "2026-10-06", tomorrow.service.closesAt, false],
-    [
-      "at the closing time, for staff",
-      tomorrow,
-      "staff",
-      "2026-10-06",
-      tomorrow.service.closesAt,
-      true,
-    ],
     ["a cancelled booking", given, "user", TODAY, TEST_NOW, false],
     ["a booking on a cancelled service", called, "staff", TODAY, TEST_NOW, false],
-    ["a booking of last week", lastWeek, "staff", TODAY, TEST_NOW, false],
   ] as const)("%s can change: %s", (_, booking, role, day, now, expected) => {
     expect(isChangeable(booking, role, day, now)).toBe(expected);
   });

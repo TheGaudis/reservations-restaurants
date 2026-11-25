@@ -1,3 +1,5 @@
+import { FormattedMessage } from "react-intl";
+
 import { Skeleton } from "@/ui/feedback/Skeleton";
 import { Panel } from "@/ui/layout/Panel";
 
@@ -15,7 +17,23 @@ function HeadSkeleton() {
   );
 }
 
-/** What a route shows while its loader waits for the backend: a column without text, never a « Chargement ». */
+/**
+ * Appears after a few seconds of waiting, by a CSS delay: a visitor who is offline, or whose connection to the
+ * backend never opens, would otherwise watch the skeleton forever. An `<output>` is a `status` region.
+ */
+function SlowNotice() {
+  return (
+    <output className={styles["slow"]}>
+      <FormattedMessage
+        id="shell.pending.slow"
+        defaultMessage="La connexion est lente. Vérifiez votre réseau : la page s'affichera dès que le service répondra."
+        description="message qui apparaît après quelques secondes sous une page qui n'arrive pas à charger"
+      />
+    </output>
+  );
+}
+
+/** What a route shows while its loader waits for the backend: a column without text until the wait is long. */
 export function PagePending() {
   return (
     <main className={styles["column"]} aria-busy="true">
@@ -23,6 +41,7 @@ export function PagePending() {
         <HeadSkeleton />
         <Skeleton shape="card" />
       </Panel>
+      <SlowNotice />
     </main>
   );
 }
@@ -45,6 +64,7 @@ export function CalendarPending() {
         </div>
         <Skeleton shape="card" />
       </Panel>
+      <SlowNotice />
     </main>
   );
 }
@@ -61,6 +81,7 @@ export function ColumnsPending() {
         <HeadSkeleton />
         <Skeleton shape="card" />
       </Panel>
+      <SlowNotice />
     </main>
   );
 }

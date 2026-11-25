@@ -9,3 +9,9 @@ export const cancelAction = defineMessage({
   defaultMessage: "Annuler",
   description: "bouton de fermeture d'un formulaire",
 });
+
+export const retryAction = defineMessage({
+  id: "common.action.retry",
+  defaultMessage: "Réessayer",
+  description: "bouton qui relance un chargement en échec",
+});

@@ -5,7 +5,7 @@ import { Panel, PanelDescription, PanelTitle, type PanelAccent } from "@/ui/layo
 import styles from "@/ui/layout/Page.module.css";
 
 export interface PageProps {
-  /** Small line above the title (the restaurant of a staff page). */
+  /** Small line above the title (the restaurant of a staff page); the title of the browser tab takes it too. */
   kicker?: ReactNode;
   title: ReactNode;
   /** Muted line under the title (what the restaurant serves). */
@@ -21,7 +21,11 @@ export function Page({ kicker, title, description, accent, busy = false, childre
   return (
     <main className={styles["main"]} aria-busy={busy || undefined}>
       <Panel accent={accent}>
-        {kicker === undefined ? null : <p className={`kicker ${styles["kicker"]}`}>{kicker}</p>}
+        {kicker === undefined ? null : (
+          <p className={`kicker ${styles["kicker"]}`} data-page-context>
+            {kicker}
+          </p>
+        )}
         <PanelTitle level={1}>{title}</PanelTitle>
         {description === undefined ? null : <PanelDescription>{description}</PanelDescription>}
         <div className={styles["content"]}>{children}</div>

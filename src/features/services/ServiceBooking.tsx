@@ -101,7 +101,7 @@ function Unavailable({ service, state }: { service: Service; state: BookingState
 /**
  * Foot of a service card: « Réserver » while the service takes bookings, otherwise why it does not. An account
  * that already booked sees its booking, and « Modifier ma réservation » while it can still change. The booking
- * mutations check all of it again.
+ * mutations check all of it again. A takeaway service has no link: its booking page cannot order yet.
  */
 export function ServiceBooking({ service, today, now, role, booking }: ServiceBookingProps) {
   const params = { restaurant: service.restaurant, date: service.date };
@@ -110,7 +110,7 @@ export function ServiceBooking({ service, today, now, role, booking }: ServiceBo
     return (
       <>
         <OwnBooking booking={booking} />
-        {canChangeBooking(service, role, today, now) ? (
+        {service.detail.mode === "menu" && canChangeBooking(service, role, today, now) ? (
           <ServiceActions>
             <ButtonLink to="/$restaurant/$date/book" params={params} variant="primary">
               <FormattedMessage
@@ -127,6 +127,17 @@ export function ServiceBooking({ service, today, now, role, booking }: ServiceBo
     );
   }
   if (state !== "open") return <Unavailable service={service} state={state} />;
+  if (service.detail.mode === "items") {
+    return (
+      <ServiceRemark>
+        <FormattedMessage
+          id="service.items.soon"
+          defaultMessage="La commande en ligne arrive bientôt."
+          description="phrase de la fiche d'un service de plats à emporter, pas encore commandable en ligne, à la place de « Réserver »"
+        />
+      </ServiceRemark>
+    );
+  }
   return (
     <ServiceActions>
       <ButtonLink to="/$restaurant/$date/book" params={params} variant="primary">

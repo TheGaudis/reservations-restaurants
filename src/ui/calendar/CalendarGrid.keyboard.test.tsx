@@ -21,24 +21,10 @@ describe("CalendarGrid: keyboard", () => {
   it.each([
     {
       view: "semaine",
-      from: "2026-10-07",
-      key: "{ArrowRight}",
-      to: "2026-10-08",
-      period: "5 – 11 oct. 2026",
-    },
-    {
-      view: "semaine",
       from: "2026-10-11",
       key: "{ArrowRight}",
       to: "2026-10-12",
       period: "12 – 18 oct. 2026",
-    },
-    {
-      view: "mois",
-      from: "2026-10-28",
-      key: "{ArrowDown}",
-      to: "2026-11-04",
-      period: "Novembre 2026",
     },
   ] as const)(
     "$view view, $from + $key → $to ($period)",

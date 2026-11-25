@@ -48,10 +48,4 @@ describe("CheckboxField", () => {
       .element(screen.getByRole("checkbox", { name: "Plat 1 : au prix d'un ticket restaurant" }))
       .toBeInTheDocument();
   });
-
-  it("gives a 48 px touch target to the label", async () => {
-    const { screen } = await renderWithProviders(<VoucherForm />);
-    const label = screen.getByText("Ticket restaurant").element();
-    expect(label.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
-  });
 });

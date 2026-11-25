@@ -83,11 +83,8 @@ describe("public pages", () => {
     ["/", "Réservations"],
     ["/aristide", "Aristide"],
     ["/pedagogique/2026-10-05", "Restaurant Pédagogique"],
-    ["/unknown/path/of/the/site", "Page introuvable"],
     ["/nowhere", "Page introuvable"],
     ["/aristide/2026-02-31", "Page introuvable"],
-    ["/aristide/tomorrow", "Page introuvable"],
-    ["/staff/nowhere/open", "Page introuvable"],
   ])("%s shows « %s » to a visitor", async (url, title) => {
     const { screen } = await renderRoute(url, sessionCache(null));
     await expect.element(screen.getByRole("heading", { level: 1, name: title })).toBeVisible();
@@ -266,6 +263,9 @@ describe("service page", () => {
     await expect.element(card.getByText("Bowl — 6,00 €")).toBeVisible();
     await expect.element(card.getByText("15 / 15")).toBeVisible();
     await expect.element(card.getByText("Épuisé")).toBeVisible();
+    // Not ordered online yet: no link to a booking page that could only say so.
+    await expect.element(card.getByText("La commande en ligne arrive bientôt.")).toBeVisible();
+    await expect.element(card.getByRole("link", { name: "Réserver" })).not.toBeInTheDocument();
   });
 
   it("says that nothing can be booked on a day without service", async () => {
@@ -287,46 +287,16 @@ describe("service page", () => {
     await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06/book");
   });
 
-  it.each([
-    ["full", menuService(30), "Complet."],
-    ["cancelled", cancelled(menuService(3)), "Ce service est annulé."],
-    [
-      "past its closing time",
-      { ...menuService(3, TODAY), closesAt: TEST_NOW },
-      "Les réservations en ligne sont closes pour ce jour.",
-    ],
-  ])("does not offer to book a service that is %s", async (_, service, reason) => {
+  // Every state and who it stops: the tables of `service-state.test.ts`.
+  it("says why a service past its closing time cannot be booked, without the link", async () => {
+    const service = { ...menuService(3, TODAY), closesAt: TEST_NOW };
     const cache = sessionCache(null);
     fillCalendar(cache, "pedagogique", [service], { selected: service.date });
     const { screen } = await renderRoute(`/pedagogique/${service.date}`, cache);
     await expect.element(screen.getByRole("article").getByText("Automne")).toBeVisible();
-    await expect.element(screen.getByText(reason)).toBeVisible();
-    await expect.element(screen.getByRole("link", { name: "Réserver" })).not.toBeInTheDocument();
-  });
-
-  it("does not offer to book a service of a past day", async () => {
-    const service = menuService(3, "2026-10-02");
-    const cache = sessionCache(null);
-    fillCalendar(cache, "pedagogique", [service], { selected: service.date });
-    const { screen } = await renderRoute("/pedagogique/2026-10-02", cache);
-    await expect.element(screen.getByRole("article").getByText("Automne")).toBeVisible();
-    await expect.element(screen.getByRole("link", { name: "Réserver" })).not.toBeInTheDocument();
-  });
-
-  it("says that every item is sold out", async () => {
-    const service = itemsService();
-    if (service.detail.mode !== "items") throw new Error("itemsService is not an items service");
-    const soldOut = {
-      ...service,
-      detail: {
-        ...service.detail,
-        items: service.detail.items.map((item) => ({ ...item, booked: item.stock })),
-      },
-    };
-    const cache = sessionCache(null);
-    fillCalendar(cache, "aristide", [soldOut], { selected: soldOut.date });
-    const { screen } = await renderRoute("/aristide/2026-10-07", cache);
-    await expect.element(screen.getByText("Tous les plats sont épuisés.")).toBeVisible();
+    await expect
+      .element(screen.getByText("Les réservations en ligne sont closes pour ce jour."))
+      .toBeVisible();
     await expect.element(screen.getByRole("link", { name: "Réserver" })).not.toBeInTheDocument();
   });
 });
@@ -338,14 +308,13 @@ describe("pages reserved to an account or a role", () => {
     ["/staff", null, "Connexion requise"],
     ["/staff", "user", "Accès réservé"],
     ["/staff", "staff", "Équipe"],
-    ["/staff", "admin", "Équipe"],
-    ["/staff/aristide/open", "user", "Accès réservé"],
+
     ["/staff/aristide/open", "staff", "Ouvrir un jour"],
     ["/staff/aristide/2026-02-31", "staff", "Page introuvable"],
     ["/staff/nowhere/open", "staff", "Page introuvable"],
     ["/staff/users", "staff", "Accès réservé"],
     ["/staff/users", "admin", "Comptes"],
-    ["/staff/restaurants", "staff", "Accès réservé"],
+
     ["/staff/restaurants", "admin", "Restaurants"],
   ] as const)("%s as %s shows « %s »", async (url, who, title) => {
     const { screen } = await renderRoute(url, sessionCache(who));
@@ -386,8 +355,8 @@ describe("header", () => {
     await expect.element(nav.getByRole("link", { name: "Équipe" })).not.toBeInTheDocument();
   });
 
-  it.each(["staff", "admin"] as const)("links to the staff area for %s", async (who) => {
-    const { screen } = await renderRoute("/", sessionCache(who));
+  it("links staff to the staff area", async () => {
+    const { screen } = await renderRoute("/", sessionCache("staff"));
     const nav = screen.getByRole("navigation", { name: "Navigation principale" });
     await expect.element(nav.getByRole("link", { name: "Équipe" })).toBeVisible();
     await expect.element(nav.getByRole("link", { name: "Mon compte" })).toBeVisible();

@@ -1,0 +1,216 @@
+import { ConvexReactClient } from "convex/react";
+import { ConvexError } from "convex/values";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-query";
+import { meQuery } from "@/features/session/me";
+import { myBooking } from "@/test/bookings";
+import { TEST_NOW } from "@/test/clock";
+import { renderRoute } from "@/test/render";
+import { menuService } from "@/test/services";
+import { fillCalendar, sessionCache } from "@/test/session";
+
+// The loaders read « today » and « now » from the clock; the test of the minute tick moves the intervals too.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"], now: TEST_NOW });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  Reflect.deleteProperty(document, "visibilityState");
+});
+
+/** The tab goes to the background, or comes back. */
+function setVisibility(state: DocumentVisibilityState) {
+  Object.defineProperty(document, "visibilityState", { value: state, configurable: true });
+  document.dispatchEvent(new Event("visibilitychange"));
+}
+
+describe("a page left open", () => {
+  // Tuesday 6 October 2026, bookings closing at 10:00 in Paris.
+  const menu = menuService(3);
+
+  function serviceCache() {
+    const cache = sessionCache(null, [menu]);
+    fillCalendar(cache, "pedagogique", [menu], { selected: menu.date });
+    return cache;
+  }
+
+  it("reads the clock again when the tab comes back: a service that closed meanwhile is closed", async () => {
+    const { screen } = await renderRoute("/pedagogique/2026-10-06", serviceCache());
+    await expect.element(screen.getByRole("link", { name: "Réserver" })).toBeVisible();
+
+    setVisibility("hidden");
+    vi.setSystemTime(menu.closesAt);
+    // Still the page of the morning while nobody looks at it.
+    await expect.element(screen.getByRole("link", { name: "Réserver" })).toBeVisible();
+    setVisibility("visible");
+    await expect
+      .element(screen.getByText("Les réservations en ligne sont closes pour ce jour."))
+      .toBeVisible();
+    await expect.element(screen.getByRole("link", { name: "Réserver" })).not.toBeInTheDocument();
+  });
+
+  it("shows the new day as today on a tab resumed the next morning", async () => {
+    const cache = sessionCache(null, [menu]);
+    fillCalendar(cache, "pedagogique", [menu], { selected: "2026-10-06" });
+    const { screen } = await renderRoute("/pedagogique", cache);
+    const day = (name: RegExp) => screen.getByRole("grid").getByRole("button", { name });
+    await expect.element(day(/^lundi 5 octobre/u)).toHaveAttribute("aria-current", "date");
+
+    setVisibility("hidden");
+    vi.setSystemTime(TEST_NOW + 24 * 3600 * 1000);
+    setVisibility("visible");
+    await expect.element(day(/^mardi 6 octobre/u)).toHaveAttribute("aria-current", "date");
+    await expect.element(day(/^lundi 5 octobre/u)).not.toHaveAttribute("aria-current");
+    await expect
+      .element(screen.getByRole("gridcell", { selected: true }).getByRole("button"))
+      .toHaveAttribute("data-iso", "2026-10-06");
+  });
+
+  it("reads the clock again every minute while it shows", async () => {
+    const { screen } = await renderRoute("/pedagogique/2026-10-06", serviceCache());
+    await expect.element(screen.getByRole("link", { name: "Réserver" })).toBeVisible();
+    vi.setSystemTime(menu.closesAt);
+    vi.advanceTimersByTime(60_000);
+    await expect
+      .element(screen.getByText("Les réservations en ligne sont closes pour ce jour."))
+      .toBeVisible();
+  });
+});
+
+describe("announcement of a page", () => {
+  const menu = menuService(22);
+  const TITLE = /^Réservations · Restaurants pédagogiques$/u;
+
+  it("titles the tab after the first page and leaves the focus alone", async () => {
+    const { screen } = await renderRoute("/", sessionCache(null));
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Réservations" }))
+      .toBeInTheDocument();
+    await expect.poll(() => document.title).toMatch(TITLE);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("titles the tab after each page and moves the focus to its heading", async () => {
+    const cache = sessionCache("user", [menu]);
+    fillCalendar(cache, "pedagogique", [menu], { selected: menu.date });
+    const { screen } = await renderRoute("/", cache);
+    await screen.getByRole("link", { name: "mardi 6 octobre 2026" }).click();
+    const restaurant = screen.getByRole("heading", { level: 1, name: "Restaurant Pédagogique" });
+    await expect.element(restaurant).toHaveFocus();
+    expect(document.title).toBe("Restaurant Pédagogique · Restaurants pédagogiques");
+
+    await screen.getByRole("link", { name: "Réserver" }).click();
+    await expect.element(screen.getByRole("heading", { level: 1, name: "Réserver" })).toHaveFocus();
+    expect(document.title).toBe(
+      "Réserver · Restaurant Pédagogique · mardi 6 octobre 2026 · Restaurants pédagogiques",
+    );
+  });
+
+  it("leaves the focus on the calendar when it moves to another day of the same page", async () => {
+    const cache = sessionCache(null, [menu]);
+    fillCalendar(cache, "pedagogique", [menu], { selected: menu.date });
+    const { screen, router } = await renderRoute("/pedagogique", cache);
+    await screen
+      .getByRole("grid")
+      .getByRole("button", { name: /^mardi 6 octobre 2026/u })
+      .click();
+    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
+    await expect
+      .element(screen.getByRole("gridcell", { selected: true }).getByRole("button"))
+      .toHaveFocus();
+  });
+
+  it("announces the sign-in wall that replaces the account page after a sign-out", async () => {
+    const cache = sessionCache("user");
+    const { screen } = await renderRoute("/me", cache);
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Mon compte" }))
+      .toBeVisible();
+    cache.setQueryData(meQuery.queryKey, null);
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Connexion requise" }))
+      .toHaveFocus();
+    expect(document.title).toBe("Connexion requise · Restaurants pédagogiques");
+  });
+});
+
+describe("bookings that cannot be read", () => {
+  const menu = menuService(22);
+
+  it("says so on the account page, and reads them again on « Réessayer »", async () => {
+    const cache = sessionCache("user");
+    let answer = (): MyBooking[] => {
+      throw new Error("network");
+    };
+    cache.removeQueries({ queryKey: myBookingsQuery.queryKey });
+    cache.setQueryDefaults(myBookingsQuery.queryKey, { queryFn: () => answer() });
+    const { screen } = await renderRoute("/me", cache);
+    const section = screen.getByRole("region", { name: "Mes réservations" });
+    await expect
+      .element(
+        section.getByRole("alert").getByText(/^Vos réservations n'ont pas pu être chargées\./u),
+      )
+      .toBeVisible();
+    // The rest of the page still works.
+    await expect.element(screen.getByRole("textbox", { name: "Nom et prénom" })).toBeVisible();
+
+    answer = () => [myBooking(menu)];
+    await section.getByRole("button", { name: "Réessayer" }).click();
+    await expect.element(section.getByText("mardi 6 octobre 2026")).toBeVisible();
+    await expect.element(section.getByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("says so on the booking page instead of a skeleton, and leads back to the service", async () => {
+    const cache = sessionCache("user", [menu]);
+    fillCalendar(cache, "pedagogique", [menu], { selected: menu.date });
+    // No answer for `bookings.mine`: the query fails, as it does when the backend cannot be reached.
+    cache.removeQueries({ queryKey: myBookingsQuery.queryKey });
+    const { screen, router } = await renderRoute("/pedagogique/2026-10-06/book", cache);
+    await expect
+      .element(
+        screen.getByRole("alert").getByText(/^Vos réservations n'ont pas pu être chargées\./u),
+      )
+      .toBeVisible();
+    await expect.element(screen.getByRole("button", { name: "Réessayer" })).toBeVisible();
+    await expect.element(screen.getByRole("textbox")).not.toBeInTheDocument();
+    await screen.getByRole("link", { name: "Revenir au service" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
+  });
+});
+
+describe("profile the backend refuses", () => {
+  async function save(error: unknown) {
+    vi.spyOn(ConvexReactClient.prototype, "mutation").mockRejectedValue(error);
+    const { screen } = await renderRoute("/me", sessionCache("user"));
+    await screen.getByRole("button", { name: "Enregistrer" }).click();
+    return screen;
+  }
+
+  it.each([
+    ["name", "Nom et prénom", "Indiquez vos nom et prénom, en 80 caractères au plus."],
+    ["className", "Classe ou service", "40 caractères au plus."],
+  ])("shows a refusal about %s under its field", async (field, label, message) => {
+    const screen = await save(new ConvexError({ code: "invalidProfile", field }));
+    const input = screen.getByRole("textbox", { name: label });
+    await expect.element(input).toHaveAttribute("aria-invalid", "true");
+    await expect.element(input).toHaveAccessibleDescription(new RegExp(`^${message}`, "u"));
+  });
+
+  it.each([
+    [
+      "an expired session",
+      new ConvexError({ code: "unauthenticated" }),
+      "Votre session a expiré. Reconnectez-vous, puis réessayez.",
+    ],
+    [
+      "a network failure",
+      new Error("network"),
+      "Le profil n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.",
+    ],
+  ])("says so for %s", async (_, error, message) => {
+    const screen = await save(error);
+    await expect.element(screen.getByText(message)).toBeVisible();
+  });
+});

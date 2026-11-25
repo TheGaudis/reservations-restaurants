@@ -36,7 +36,7 @@ export function RestaurantDay({ date, today, now }: RestaurantDayProps) {
   );
   const { data: service } = useSuspenseQuery(serviceQuery(restaurant.slug, selected));
   const { data: me } = useSuspenseQuery(meQuery);
-  const bookings = useMyBookings();
+  const { bookings = [] } = useMyBookings();
   const past = selected < today;
   return (
     <Page
@@ -61,7 +61,7 @@ export function RestaurantDay({ date, today, now }: RestaurantDayProps) {
             today={today}
             now={now}
             role={me?.role ?? null}
-            booking={activeBookingOn(bookings ?? [], service.id)}
+            booking={activeBookingOn(bookings, service.id)}
           />
         </ServiceCard>
       )}

@@ -10,42 +10,42 @@ import { intl } from "@/intl/intl";
 /** Gauge state of a day. */
 const statusMessages: Record<CapacityClass, MessageDescriptor> = {
   available: defineMessage({
-    id: "public.calendar.day.available",
+    id: "calendar.day.available",
     defaultMessage: "places disponibles",
-    description: "état d'un jour dans l'aria-label d'une case du calendrier (CAL_STATUS_WORD)",
+    description: "état d'un jour dans l'aria-label d'une case du calendrier",
   }),
   almostFull: defineMessage({
-    id: "public.calendar.day.almostFull",
+    id: "calendar.day.almostFull",
     defaultMessage: "bientôt complet",
-    description: "état d'un jour dans l'aria-label d'une case du calendrier (CAL_STATUS_WORD)",
+    description: "état d'un jour dans l'aria-label d'une case du calendrier",
   }),
   full: defineMessage({
-    id: "public.calendar.day.full",
+    id: "calendar.day.full",
     defaultMessage: "complet",
-    description: "état d'un jour dans l'aria-label d'une case du calendrier (CAL_STATUS_WORD)",
+    description: "état d'un jour dans l'aria-label d'une case du calendrier",
   }),
 };
 
 const noServiceText = defineMessage({
-  id: "public.calendar.day.noService",
+  id: "calendar.day.noService",
   defaultMessage: "aucun service",
   description: "jour sans service dans l'aria-label d'une case du calendrier",
 });
 
 const pastText = defineMessage({
-  id: "public.calendar.day.past",
+  id: "calendar.day.past",
   defaultMessage: "passé",
   description: "suffixe de l'aria-label d'un jour passé",
 });
 
 const ordersClosedText = defineMessage({
-  id: "public.calendar.day.closed",
+  id: "calendar.day.closed",
   defaultMessage: "réservations closes",
   description: "suffixe de l'aria-label d'un jour dont l'heure limite de réservation est passée",
 });
 
 const partText = defineMessage<{ text: string; part: string }>({
-  id: "public.calendar.day.part",
+  id: "calendar.day.part",
   defaultMessage: "{text}, {part}",
   description:
     "une partie de l'aria-label d'une case ajoutée après une virgule (« {date}, {état}[, passé] »)",

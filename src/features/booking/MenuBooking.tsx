@@ -36,13 +36,18 @@ interface MenuBookingProps {
   /** The account's active booking on the service, which the form then edits. */
   booking: MyBooking | undefined;
   me: Me;
+  /**
+   * Told `true` when a cancellation is sent and `false` if it is refused. The live query drops the booking a
+   * moment before the navigation lands: the page keeps showing it meanwhile.
+   */
+  onCancelling: (cancelling: boolean) => void;
 }
 
 /**
  * Books on a `menu` service, or edits and cancels the account's booking on it, then goes back to the service page.
  * The service is live: the seats the form allows follow the bookings of others.
  */
-export function MenuBooking({ service, detail, booking, me }: MenuBookingProps) {
+export function MenuBooking({ service, detail, booking, me, onCancelling }: MenuBookingProps) {
   const intl = useIntl();
   const navigate = useNavigate();
   const params = { restaurant: service.restaurant, date: service.date };
@@ -62,6 +67,7 @@ export function MenuBooking({ service, detail, booking, me }: MenuBookingProps) 
       return toService();
     },
     onError: (error) => {
+      onCancelling(false);
       showToast(bookingErrorMessage(intl, error), "error");
     },
   });
@@ -100,6 +106,7 @@ export function MenuBooking({ service, detail, booking, me }: MenuBookingProps) 
             detail={intl.formatMessage(cancelDetail)}
             busy={cancel.isPending}
             onConfirm={() => {
+              onCancelling(true);
               cancel.mutate({ serviceId: service.id });
             }}
           >

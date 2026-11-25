@@ -186,6 +186,17 @@ Goal: the restaurant pédagogique works for a user and, minimally, for staff.
 
 Newest first. Date, what, why.
 
+- 2026-11-25: app-side review by a separate agent, fixes applied. No « Réserver » on a takeaway day until phase 6.
+  The loaders run again when a tab becomes visible and every minute while it is (`use-fresh-loaders.ts`), so
+  « today » and the cutoff follow the clock. One hook derives the document title from the page's `<h1>` and moves
+  the focus there after a navigation (`use-page-announcement.ts`); no title per route. `pnpm build` now fails on a
+  message that is not precompiled. The skeleton says the connection is slow after 8 s. Tests went from 1055 to 922:
+  pixel and colour assertions, rows restating an exhaustive type and cases tested at several levels are gone; a
+  resumed tab, a failed bookings list and the password reset flow are covered. Known and left: an instant of « Ma
+  réservation » on the booking page after a successful booking, before the navigation; one full Vitest run died
+  with « Browser connection was closed » and passed on rerun. E2E sign-ups share one client address: Convex Auth
+  allows 20 emails per address of origin and refills one every 3 minutes, so many local runs in an hour end in
+  « Trop de tentatives » (seen tonight with several agents; the fix agent's own run passed 8 of 8).
 - 2026-11-25: three UX explorations, each one commit on a bookmark beside the main stack, with three alternatives
   switchable by a search parameter: `ux/home` (`/?variant=`: agenda by day, week strip, restaurant columns),
   `ux/shell` (`?shell=`: big card on home only, slim bar with bottom tabs on phones, collapsing card),

@@ -37,3 +37,25 @@
   gap: var(--space-1);
   margin: var(--space-6) 0 var(--space-4);
 }
+
+/* Shown once the wait is long. A delay with no movement: it also runs under reduced motion, which base.css would
+   otherwise turn off, leaving the message hidden for good. */
+.slow {
+  display: block;
+  margin: var(--space-4) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  visibility: hidden;
+  animation: reveal 0s linear var(--delay-slow-notice) forwards !important;
+}
+
+.columns > .slow {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+@keyframes reveal {
+  to {
+    visibility: visible;
+  }
+}

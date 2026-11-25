@@ -9,14 +9,11 @@ import styles from "@/ui/toggle/ViewToggle.module.css";
 interface ViewToggleItem<V extends string> {
   value: V;
   label: ReactNode;
-  /** « Collègue » opens the login panel: it names that panel and says whether it is open. */
-  "aria-controls"?: string | undefined;
-  "aria-expanded"?: boolean | undefined;
 }
 
 export interface ViewToggleProps<V extends string> {
   /**
-   * Name of the group (« Mode d'accès », « Affichage du calendrier »), already formatted by `intl`.
+   * Name of the group (« Affichage du calendrier »), already formatted by `intl`.
    */
   "aria-label": string;
   items: ReadonlyArray<ViewToggleItem<V>>;
@@ -27,7 +24,7 @@ export interface ViewToggleProps<V extends string> {
   size?: "default" | "small" | undefined;
   /** Takes the width of its container. */
   fullWidth?: boolean | undefined;
-  /** Layout from the parent, and `--segment-min-width` (108 px segments of the header). */
+  /** Layout from the parent, and `--segment-min-width`. */
   className?: string | undefined;
 }
 
@@ -64,8 +61,7 @@ export function ViewToggle<V extends string>({
             setPopped(item.value);
             onValueChange(item.value);
           }}
-          aria-controls={item["aria-controls"]}
-          aria-expanded={item["aria-expanded"]}
+
           data-pop={popped === item.value || undefined}
           className={styles["segment"]}
         >

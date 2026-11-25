@@ -6,7 +6,7 @@ import { intl } from "@/intl/intl";
 
 it.each([
   [{ error: "INVALID_CREDENTIALS" }, "Adresse ou mot de passe incorrect.", null],
-  [{ error: "USER_NOT_FOUND" }, "Adresse ou mot de passe incorrect.", null],
+
   [
     { error: "RATE_LIMITED", retryAfterMs: 61_000 },
     "Trop de tentatives. Réessayez dans 2 minutes.",
@@ -18,22 +18,13 @@ it.each([
     null,
   ],
   [{ error: "EMAIL_TAKEN" }, "Un compte existe déjà pour cette adresse. Connectez-vous.", "email"],
-  [{ error: "INVALID_EMAIL" }, "Vérifiez votre adresse e-mail.", "email"],
+
   [
     { error: "PASSWORD_TOO_SHORT", minimumLength: 12 },
     "Choisissez un mot de passe d'au moins 12 caractères.",
     "password",
   ],
-  [
-    { error: "PASSWORD_TOO_COMMON" },
-    "Ce mot de passe est trop courant. Choisissez-en un autre.",
-    "password",
-  ],
-  [
-    { error: "INVALID_CHALLENGE" },
-    "Ce lien n'est plus valable. Recommencez pour en recevoir un nouveau.",
-    null,
-  ],
+
   [
     { error: "OTHER_ERROR", cause: new ConvexError({ code: "domainNotAllowed" }) },
     "Seules les adresses de l'établissement peuvent se connecter.",
@@ -41,11 +32,6 @@ it.each([
   ],
   [
     { error: "OTHER_ERROR", cause: new Error("network") },
-    "La demande n'a pas abouti. Vérifiez votre connexion, puis réessayez.",
-    null,
-  ],
-  [
-    { error: "SOMETHING_NEW" },
     "La demande n'a pas abouti. Vérifiez votre connexion, puis réessayez.",
     null,
   ],

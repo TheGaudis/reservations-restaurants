@@ -62,7 +62,7 @@ function HomePage() {
   const search = Route.useSearch();
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: services } = useSuspenseQuery(servicesFromQuery(today));
-  const bookings = useMyBookings() ?? [];
+  const { bookings = [] } = useMyBookings();
   const columns = new Map(restaurants.map((restaurant, index) => [restaurant.slug, index + 1]));
   const names = new Map(restaurants.map((restaurant) => [restaurant.slug, restaurant.name]));
   const only =

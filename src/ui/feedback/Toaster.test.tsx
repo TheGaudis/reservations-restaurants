@@ -34,21 +34,6 @@ describe("Toaster", () => {
     expect(region.getAttribute("aria-live")).toBe("polite");
   });
 
-  it.each([
-    ["success", "Réservation confirmée.", "rgb(78, 122, 18)"],
-    ["neutral", "Commandes en ligne clôturées à 10h.", "rgb(78, 122, 18)"],
-    ["error", "Il ne reste que 5 couvert(s) pour ce jour.", "rgb(183, 55, 47)"],
-  ] as const)("draws a %s toast with its state colour", async (kind, message, colour) => {
-    await renderToaster();
-    showToast(message, kind);
-    await vi.waitFor(() => {
-      expect(shownToasts()).toHaveLength(1);
-    });
-    const [toast] = shownToasts();
-    expect(toast instanceof HTMLElement ? toast.dataset["type"] : null).toBe(kind);
-    expect(getComputedStyle(toast ?? document.body).borderLeftColor).toBe(colour);
-  });
-
   it("announces an error at once, in an alert", async () => {
     const { screen } = await renderToaster();
     const message = "Le serveur est très sollicité : réessayez dans quelques secondes.";

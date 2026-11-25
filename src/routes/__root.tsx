@@ -7,6 +7,8 @@ import { useRef } from "react";
 import { meQuery } from "@/features/session/me";
 import { NotFound } from "@/features/shell/NotFound";
 import { PageFrame } from "@/features/shell/PageFrame";
+import { useFreshLoaders } from "@/features/shell/use-fresh-loaders";
+import { usePageAnnouncement } from "@/features/shell/use-page-announcement";
 import { Toaster } from "@/ui/feedback/Toaster";
 
 interface RouterContext {
@@ -24,6 +26,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 // in an element of their own after it, inside the container of a route test.
 function AppRoot() {
   const toasts = useRef<HTMLDivElement>(null);
+  useFreshLoaders();
+  usePageAnnouncement();
   return (
     <>
       <div className="app-root">

@@ -1,31 +1,10 @@
-import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 
+import { convexRun, createAccount, PASSWORD, signIn } from "./backend";
 import { expect, test } from "./fixtures";
 
 // Sessions are checked against the real clock of the backend, and so is the closing time of a service.
 test.use({ fixedTime: null });
-
-const PASSWORD = "correct horse battery staple";
-
-function convexRun(name: string, args: Record<string, unknown>): string {
-  return execFileSync("pnpm", ["exec", "convex", "run", name, JSON.stringify(args)], {
-    encoding: "utf8",
-    env: { ...process.env, CONVEX_AGENT_MODE: "anonymous" },
-  });
-}
-
-/** The `code` of the link in the last email the backend kept for `to` (it has no Resend key and sends nothing). */
-function emailedCode(to: string): string {
-  const email: unknown = JSON.parse(convexRun("email:lastKept", { to }));
-  if (typeof email !== "object" || email === null || !("text" in email)) {
-    throw new Error(`No email was kept for ${to}`);
-  }
-  const link = /^https?:\/\/\S+$/mu.exec(String(email.text))?.[0];
-  const code = link === undefined ? null : new URL(link).searchParams.get("code");
-  if (code === null) throw new Error(`The email kept for ${to} has no link`);
-  return code;
-}
 
 test("an account signs in from a booking page, books, finds its booking, edits it and cancels it", async ({
   page,
@@ -33,13 +12,7 @@ test("an account signs in from a booking page, books, finds its booking, edits i
   // The backend keeps its data between runs: a new account each time, one seat, cancelled at the end.
   const email = `lea.${randomUUID()}@e2e.example`;
 
-  await page.goto("./sign-up");
-  await page.getByRole("textbox", { name: "Adresse e-mail" }).fill(email);
-  await page.getByRole("textbox", { name: "Mot de passe" }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await expect(page.getByText("Vérifiez votre boîte de réception.")).toBeVisible();
-  await page.goto(`./sign-up/confirm?code=${emailedCode(email)}`);
-  await expect(page.getByRole("heading", { level: 1, name: "Mon compte" })).toBeVisible();
+  await createAccount(page, email);
   await expect(page.getByText("Vous n'avez aucune réservation à venir.")).toBeVisible();
 
   // The demo services are dated from the day the backend was first seeded and close at 10:00 on their day: on an
@@ -63,9 +36,7 @@ test("an account signs in from a booking page, books, finds its booking, edits i
   // A visitor is asked to sign in, and comes back to the booking page.
   await expect(page.getByRole("heading", { level: 1, name: "Connexion requise" })).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: "Se connecter" }).click();
-  await page.getByRole("textbox", { name: "Adresse e-mail" }).fill(email);
-  await page.getByRole("textbox", { name: "Mot de passe" }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Se connecter" }).click();
+  await signIn(page, email, PASSWORD);
 
   // The profile has no name yet: the page sends to the account instead of showing the form.
   await expect(page.getByRole("heading", { level: 1, name: "Réserver" })).toBeVisible();

@@ -7,7 +7,7 @@ import type { IsoDate } from "@/domain/paris";
 // The limits of `services.openMenu`: a value the form lets through is one the server accepts.
 const MENU_MAX_LENGTH = 600;
 const SHORT_TEXT_MAX_LENGTH = 200;
-const CAPACITY_MAX = 500;
+export const CAPACITY_MAX = 500;
 
 /** What the form « Ouvrir un jour » holds for a day in `menu` mode. */
 export interface OpenDayValues {

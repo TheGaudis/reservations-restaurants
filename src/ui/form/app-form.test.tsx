@@ -12,7 +12,7 @@ interface Person {
   className: string;
 }
 
-// A group of fields shared by two forms, like `IdentityFields`.
+// A group of fields shared by two forms, like the identity of a booking.
 const PersonFields = withFieldGroup({
   defaultValues: { name: "", className: "" } satisfies Person,
   render: ({ group }) => (
@@ -48,7 +48,7 @@ function bookingRules({ value }: { value: BookingValues }) {
 }
 
 interface BookingFormProps {
-  /** Stands for `mutateAsync`: rejects with the message of the script. */
+  /** Stands for `mutateAsync`: rejects with the message of the backend. */
   send: (value: BookingValues) => Promise<void>;
   initialName?: string;
 }
@@ -66,7 +66,7 @@ function BookingForm({ send, initialName = "" }: BookingFormProps) {
       try {
         await send(value);
       } catch (error) {
-        // The refusal of the script goes under the row of counters.
+        // The refusal of the backend goes under the row of counters.
         setServerErrors(formApi, { students: error instanceof Error ? error.message : "Erreur" });
       }
     },
@@ -145,7 +145,7 @@ describe("useAppForm", () => {
     await expect.element(students).not.toHaveAttribute("aria-invalid");
   });
 
-  it("shows a refusal of the script under its field, focused, until the next change", async () => {
+  it("shows a refusal of the backend under its field, focused, until the next change", async () => {
     const refuse = vi
       .fn<(value: BookingValues) => Promise<void>>()
       .mockRejectedValue(new Error("Il ne reste que 2 couvert(s) pour ce jour."));

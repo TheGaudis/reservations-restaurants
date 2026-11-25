@@ -38,28 +38,6 @@ export const Chosen = meta.story({
   },
 });
 
-/** « Mode d'accès » of the header: blue, « Collègue » controls the login panel. */
-export const AccessMode = meta.story({
-  render: () => (
-    <ViewToggle
-      aria-label="Mode d'accès"
-      items={[
-        { value: "client", label: "Client" },
-        {
-          value: "staff",
-          label: "Collègue",
-          "aria-controls": "staff-login",
-          "aria-expanded": false,
-        },
-      ]}
-      value="client"
-      onValueChange={() => {
-        // Static story.
-      }}
-    />
-  ),
-});
-
 export const FullWidth = meta.story({
   render: () => (
     <ViewToggle

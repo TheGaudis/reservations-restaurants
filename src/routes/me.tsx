@@ -6,6 +6,7 @@ import { FormattedMessage } from "react-intl";
 
 import { parisDate } from "@/domain/paris";
 import { loadMyBookings } from "@/features/booking/bookings-query";
+import { BookingsError } from "@/features/booking/BookingsError";
 import { MyBookings } from "@/features/booking/MyBookings";
 import { useMyBookings } from "@/features/booking/use-my-bookings";
 import type { Me } from "@/features/session/me";
@@ -36,7 +37,7 @@ function AccountPage() {
 function Account({ me }: { me: Me }) {
   const session = useSession();
   const { today, now } = Route.useLoaderData();
-  const bookings = useMyBookings();
+  const { bookings, failed, retry } = useMyBookings();
   const updateProfile = useMutation({ mutationFn: useConvexMutation(api.users.updateProfile) });
   const signOut = useMutation({ mutationFn: session.signOut });
   return (
@@ -58,7 +59,11 @@ function Account({ me }: { me: Me }) {
           />
         </h2>
         {bookings === undefined ? (
-          <Skeleton width="60%" />
+          failed ? (
+            <BookingsError onRetry={retry} />
+          ) : (
+            <Skeleton width="60%" />
+          )
         ) : (
           <MyBookings bookings={bookings} role={me.role} today={today} now={now} />
         )}

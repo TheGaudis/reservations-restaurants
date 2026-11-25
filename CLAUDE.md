@@ -109,6 +109,10 @@ Lint enforces the first two. The rest is checked in review: when in doubt, write
   several files is exported alone from `intl/common-messages.ts` or next to its feature.
   `defineMessages` is not used. A descriptor stored without `defineMessage` is not precompiled and shows raw ICU in
   production.
+- `pnpm build` fails if a message of `translations/fr.json` is not precompiled in `dist/` (`scripts/post-build.ts`).
+  React Compiler can move the props of a `<FormattedMessage>` out of reach of the precompiler, and tests do not see
+  it: a message that takes `values`, or sits in a component with an early return, is safer as a module-level
+  `defineMessage` passed to `intl.formatMessage`.
 - Explicit English ids by area (`booking.form.name.label`, `staff.service.open`, `common.action.cancel`).
 - Plurals and ordinals in ICU; amounts with the `euro` format; dates through `intl/dates.ts`; no hard-coded space
   around an amount.

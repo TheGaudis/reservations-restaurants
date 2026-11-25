@@ -1,34 +1,13 @@
-import { execFileSync } from "node:child_process";
 import { randomInt, randomUUID } from "node:crypto";
 
 import { addDays } from "@/domain/dates";
 import { formatLongDate } from "@/intl/dates";
 
+import { convexRun, createAccount } from "./backend";
 import { expect, test } from "./fixtures";
 
 // Sessions are checked against the real clock of the backend.
 test.use({ fixedTime: null });
-
-const PASSWORD = "correct horse battery staple";
-
-function convexRun(name: string, args: Record<string, string>): string {
-  return execFileSync("pnpm", ["exec", "convex", "run", name, JSON.stringify(args)], {
-    encoding: "utf8",
-    env: { ...process.env, CONVEX_AGENT_MODE: "anonymous" },
-  });
-}
-
-/** The `code` of the link in the last email the backend kept for `to` (it has no Resend key and sends nothing). */
-function emailedCode(to: string): string {
-  const email: unknown = JSON.parse(convexRun("email:lastKept", { to }));
-  if (typeof email !== "object" || email === null || !("text" in email)) {
-    throw new Error(`No email was kept for ${to}`);
-  }
-  const link = /^https?:\/\/\S+$/mu.exec(String(email.text))?.[0];
-  const code = link === undefined ? null : new URL(link).searchParams.get("code");
-  if (code === null) throw new Error(`The email kept for ${to} has no link`);
-  return code;
-}
 
 // The backend keeps its data between runs and a restaurant opens once a day: each run takes a day of its own, far
 // enough ahead to stay out of the screens people look at.
@@ -43,13 +22,7 @@ test("a staff member opens a day, lands on its staff page, and the day shows on 
   const day = unusedDay();
   const longDay = formatLongDate(day);
 
-  await page.goto("./sign-up");
-  await page.getByRole("textbox", { name: "Adresse e-mail" }).fill(email);
-  await page.getByRole("textbox", { name: "Mot de passe" }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await expect(page.getByText("Vérifiez votre boîte de réception.")).toBeVisible();
-  await page.goto(`./sign-up/confirm?code=${emailedCode(email)}`);
-  await expect(page.getByRole("heading", { level: 1, name: "Mon compte" })).toBeVisible();
+  await createAccount(page, email);
 
   // A new account is a user: the staff area stays closed until an admin names it.
   const header = page.getByRole("navigation", { name: "Navigation principale" });

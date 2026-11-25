@@ -2,6 +2,7 @@ import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 import { useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { FormattedMessage } from "react-intl";
 
+import { retryAction } from "@/intl/common-messages";
 import { Button } from "@/ui/button/Button";
 import { Alert } from "@/ui/feedback/Alert";
 import { Page } from "@/ui/layout/Page";
@@ -31,11 +32,7 @@ export function PageError({ reset }: ErrorComponentProps) {
               void router.invalidate();
             }}
           >
-            <FormattedMessage
-              id="shell.error.retry"
-              defaultMessage="Réessayer"
-              description="bouton qui relance le chargement d'une page en échec"
-            />
+            <FormattedMessage {...retryAction} />
           </Button>
         }
       >

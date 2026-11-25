@@ -1,5 +1,5 @@
 /* Segmented buttons of segmented.module.css: exclusive choice between views, state from Base UI's
-   data-pressed. --segment-min-width: set by the parent (« Client / Collègue » of the header). */
+   data-pressed. --segment-min-width: set by the parent. */
 .group {
   composes: group from "../segmented.module.css";
   display: inline-flex;
