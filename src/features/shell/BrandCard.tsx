@@ -1,6 +1,6 @@
 import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
-import logoUrl from "@/features/shell/logo.png";
+import logoUrl from "@/features/shell/logo.svg";
 
 import styles from "@/features/shell/BrandCard.module.css";
 
@@ -28,8 +28,8 @@ export function BrandCard({ restaurantNames }: { restaurantNames: readonly strin
       <img
         className={styles["logo"]}
         src={logoUrl}
-        width={161}
-        height={144}
+        width={396}
+        height={276}
         alt={intl.formatMessage(logoAlt)}
       />
       <div className={styles["text"]}>

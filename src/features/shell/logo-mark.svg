@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="142 78.5 172 172" role="img" aria-label="Lycée Aristide Briand">
+  <!-- Mark of the Aristide Briand logo, alone; same coordinates as logo.svg -->
+  <!-- Mark: three oblique strokes, painted back to front. Gaps between strokes are left transparent. -->
+  <g id="mark">
+    <!-- Green bar, lower end: emerges below the magenta band and ends in a point on the grey box -->
+    <polygon fill="#b2c806" points="258.1,201.9 277.4,190.1 294,215.2 287.1,244.6"/>
+    <!-- Magenta band: bent at the step, with the white slot under the blue blade cut out as a notch -->
+    <polygon fill="#a4037c" points="143.7,222.8 164.2,244.5 312.6,176.8 295,145 217.7,184.8 216.7,185 208,211.5 167.2,230.8 159.6,222.5 164.3,212.2"/>
+    <!-- Blue blade, lower part: its point rests in the magenta notch -->
+    <polygon fill="#014397" points="201.1,133.8 217,156.8 201,201.6 159.3,221.9"/>
+    <!-- Blue blade, upper tip: its third vertex is hidden under the green bar -->
+    <polygon fill="#014397" points="242.8,84.6 230.1,120.1 214.4,102.3"/>
+    <!-- Green bar, upper part: passes over the blue tip -->
+    <polygon fill="#b2c806" points="207.3,84.6 191,103.6 234.8,167.9 255.6,157.2"/>
+  </g>
+</svg>

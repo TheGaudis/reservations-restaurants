@@ -4,7 +4,7 @@ import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
 import { hasRole, meQuery } from "@/features/session/me";
 import { useSession } from "@/features/session/session-context";
-import logoUrl from "@/features/shell/logo.png";
+import markUrl from "@/features/shell/logo-mark.svg";
 
 import styles from "@/features/shell/SiteHeader.module.css";
 
@@ -72,7 +72,7 @@ export function SiteHeader() {
       <div className={styles["stripe"]} aria-hidden="true" />
       <div className={styles["bar"]}>
         <Link to="/" className={styles["brand"]} aria-label={intl.formatMessage(homeLabel)}>
-          <img className={styles["logo"]} src={logoUrl} width={161} height={144} alt="" />
+          <img className={styles["logo"]} src={markUrl} width={172} height={172} alt="" />
           <span className={styles["name"]}>
             <FormattedMessage
               id="shell.name"
