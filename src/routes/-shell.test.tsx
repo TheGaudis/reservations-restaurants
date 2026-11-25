@@ -151,6 +151,31 @@ describe("bookings that cannot be read", () => {
     await expect.element(section.getByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("says so in one line on the home page, keeps the agenda, and reads them again on « Réessayer »", async () => {
+    const cache = sessionCache("user", [menu]);
+    let answer = (): MyBooking[] => {
+      throw new Error("network");
+    };
+    cache.removeQueries({ queryKey: myBookingsQuery.queryKey });
+    cache.setQueryDefaults(myBookingsQuery.queryKey, { queryFn: () => answer() });
+    const { screen } = await renderRoute("/", cache);
+    const alert = screen.getByRole("alert");
+    await expect.element(alert).toHaveTextContent("Vos réservations n'ont pas pu être chargées.");
+    await expect
+      .element(screen.getByRole("region", { name: "Vos réservations" }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("region", { name: "Prochains services" }).getByRole("article"))
+      .toBeVisible();
+
+    answer = () => [myBooking(menu)];
+    await screen.getByRole("button", { name: "Réessayer" }).click();
+    await expect
+      .element(screen.getByRole("region", { name: "Vos réservations" }).getByRole("listitem"))
+      .toBeVisible();
+    await expect.element(screen.getByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("says so on the service page instead of the booking block, and keeps the rest of the page", async () => {
     const cache = sessionCache("user", [menu]);
     // No answer for `bookings.mine`: the query fails, as it does when the backend cannot be reached.

@@ -6,6 +6,7 @@ import * as v from "valibot";
 import { parisDate } from "@/domain/paris";
 import { splitBookings } from "@/features/booking/booking-state";
 import { activeBookingOn, loadMyBookings } from "@/features/booking/bookings-query";
+import { BookingsErrorLine } from "@/features/booking/BookingsError";
 import { UpcomingBookings } from "@/features/booking/UpcomingBookings";
 import { useMyBookings } from "@/features/booking/use-my-bookings";
 import { accentOf } from "@/features/restaurants/accent";
@@ -69,7 +70,7 @@ function HomePage() {
   const { data: services } = useSuspenseQuery(servicesFromQuery(today));
   const { data: me } = useSuspenseQuery(meQuery);
   const session = useSession();
-  const { bookings = [] } = useMyBookings();
+  const { bookings = [], failed, retry } = useMyBookings();
   const { upcoming } = splitBookings(bookings, today);
   const names = new Map(restaurants.map((restaurant) => [restaurant.slug, restaurant.name]));
   const only =
@@ -90,6 +91,7 @@ function HomePage() {
       {me === null && !session.loading ? (
         <BrandCard restaurantNames={restaurants.map((restaurant) => restaurant.name)} />
       ) : null}
+      {failed ? <BookingsErrorLine onRetry={retry} /> : null}
       {me === null || upcoming.length === 0 ? null : (
         <section className={styles["section"]} aria-labelledby="home-bookings">
           <h2 id="home-bookings" className={styles["title"]}>

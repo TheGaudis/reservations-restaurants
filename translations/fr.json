@@ -201,7 +201,7 @@
   },
   "booking.mine.error.lead": {
     "defaultMessage": "Vos réservations n'ont pas pu être chargées.",
-    "description": "début en gras du message affiché quand les réservations du compte n'ont pas pu être lues"
+    "description": "message affiché quand les réservations du compte n'ont pas pu être lues (seul sur l'accueil, en gras ailleurs)"
   },
   "booking.mine.error.text": {
     "defaultMessage": "Vérifiez votre connexion, puis réessayez. Si le problème continue, prévenez l'établissement.",

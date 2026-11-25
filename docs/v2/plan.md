@@ -70,7 +70,7 @@ Phase 4b, what is left:
       browser that asked, so the browser can remember the target). « Connexion requise » pages go away where a
       redirect to sign-in can replace them
 - [x] `/me`: profile and past bookings only; upcoming ones live on the home page
-- [ ] Home: a short error line with a retry when the bookings fail to load, in place of a missing section
+- [x] Home: a short error line with a retry when the bookings fail to load, in place of a missing section
 - [ ] A fresh backend: the first push fails while `SITE_URL` is unset (Convex Auth wants absolute URLs), and
       `e2e/global-setup.ts` sets it only after the backend is up. Make `pnpm test:e2e` and CI work from an empty
       `.convex` folder, without bringing back a localhost default on a deployed backend
