@@ -10,7 +10,8 @@ Starting a session with no context:
 2. Find the first unchecked step. Check the log at the bottom for anything left half-done.
 3. Do the steps in order. One step is one commit on top of `v2`; tick its box in the same commit.
 4. At a **Checkpoint**, stop. Tell Quentin what to try and how, and wait for his go-ahead before the next phase.
-   Once he approves, move the `v2` bookmark to the last commit he reviewed.
+   Once he approves, move the `v2` bookmark to the last commit he reviewed. An « Unattended run » section below,
+   when there is one, replaces this rule and gives the order of the work.
 5. A step that turns out wrong or too big: fix the plan in the same commit and say so. A decision that changes the
    design goes into `design.md` too.
 6. Add a line to the log when something would surprise the next session: a deviation, a blocker, a version pinned
@@ -30,6 +31,97 @@ Short, before the first screen of a phase is built:
 4. Put the choices to Quentin in one batch, write his picks into `design.md`, adjust the steps of the phase.
 
 `pnpm check:fast` passes before every commit, `pnpm check` before every checkpoint.
+
+## Unattended run: night of 25 to 26 November 2026
+
+Quentin is away and answers nothing until the morning. A session that starts with no context reads `CLAUDE.md`,
+`design.md` and this file, then works down the list below from the first unticked box. Delete this section once
+Quentin has read the report.
+
+### Rules of the run
+
+- Do not stop at a checkpoint and do not ask a question. Where a choice is Quentin's, take the option that is
+  cheapest to reverse, write it under « Choices made without Quentin » below, and go on.
+- Never: move the `v2` bookmark, push, touch a production deployment, add a package (skip the step that needs
+  one and say so), modify `.claude/`, delete a row of `users` on the cloud deployment.
+- One writer per checkout. The main session orchestrates and reviews; it gives each step to one subagent at a
+  time in this checkout, with a `model`: `opus` for implementation, `sonnet` for research, screenshots and
+  mechanical edits. Two steps at once only in separate jj workspaces.
+- One step is one commit. `pnpm check` passes before it
+  (`PLAYWRIGHT_CHROMIUM_EXECUTABLE=/run/current-system/sw/bin/google-chrome pnpm check`), and the main session
+  looks at screenshots at 390 × 844 and 1280 × 900 before accepting a screen. A step that fails twice is left
+  unticked with a line in the report, and the run moves to the next step that does not depend on it.
+- The local backend: Quentin's `pnpm dev:backend` may no longer be running. After a change in `convex/`, run
+  `CONVEX_AGENT_MODE=anonymous pnpm dev:backend --once`, or keep one `pnpm dev:backend` in the background. It
+  needs `SITE_URL` and `ALLOWED_EMAIL_DOMAINS` (both are set on the existing local backend).
+- After each commit that changes what the site shows or how the backend behaves: `pnpm deploy:cloudflare`
+  (https://reservations-restaurants.sandhose.workers.dev, Convex cloud deployment `dev/cloudflare`, key in the
+  git-ignored `.env.cloudflare.local`). That deployment holds Quentin's admin account and sends real emails.
+  A schema change must accept the rows already there: add fields as optional. If the push is refused, do not
+  empty a table: stop deploying, say so in the report, and keep working locally.
+- New screens keep the look of the existing ones and follow design § 9. No stories were written for
+  `AgendaCard`, `UpcomingBookings` and `MenuBooking`: a step below adds them, and new components get theirs.
+
+### Order
+
+Phase 4b, what is left:
+
+- [ ] Sign-up returns to the service it came from, through the emailed link too (the link only works in the
+      browser that asked, so the browser can remember the target). « Connexion requise » pages go away where a
+      redirect to sign-in can replace them
+- [ ] `/me`: profile and past bookings only; upcoming ones live on the home page
+- [ ] Home: a short error line with a retry when the bookings fail to load, in place of a missing section
+- [ ] A fresh backend: the first push fails while `SITE_URL` is unset (Convex Auth wants absolute URLs), and
+      `e2e/global-setup.ts` sets it only after the backend is up. Make `pnpm test:e2e` and CI work from an empty
+      `.convex` folder, without bringing back a localhost default on a deployed backend
+- [ ] The two E2E checks and `scripts/ux-walk.ts` (the last two boxes of phase 4b below)
+- [ ] Stories for `AgendaCard`, `UpcomingBookings`, `MenuBooking` (one rendered state each)
+- [ ] Phase 3 leftover: `autocomplete`, `inputmode`, `enterkeyhint` on the field components, errors on blur
+
+Phase 5, staff area. The UX pass is done here, from the research of 25 November, so no question is needed:
+
+- The landing page `/staff` is the next service, both restaurants mixed, soonest first: totals at the top
+  (seats booked out of capacity, by tier, number of observations), then the bookings with their observations
+  inline, then « Ajouter une réservation » and « Imprimer » on that same screen. The other upcoming days are a
+  strip above. Reservation tools open on the day's list, not on a menu of sections.
+- No mode switch. Staff book for themselves through the public pages; a public service page shows them a
+  « Gérer » link to `/staff/:restaurant/:date`.
+- Opening a day: capacity, prices and cutoff prefilled from the restaurant; « Reprendre un jour précédent »
+  copies the menu fields of a past service; the date and the menu stay empty by default.
+- Print: a print stylesheet, two sheets. Dining room: names in alphabetical order, seats, tier, observation, a
+  box to tick. Kitchen: totals by tier and the observations gathered. Both carry the service, the totals and
+  « imprimé le … à … ».
+- Cancelling a service: a confirmation that states how many bookings it cancels, buttons named after the outcome
+  (« Annuler le service » / « Garder le service »). Cancelling one booking: a light confirmation naming the
+  person.
+- A booking typed by staff for someone without an account: `userId` becomes optional and the booking carries a
+  typed `name` (design § 2). One or the other, never both.
+- Material to read, not to merge: bookmarks `draft/backends-5-9` (backend of phases 5 to 9) and
+  `draft/phase5-staff` (screens). Both predate three decisions: seats are computed (`convex/seats.ts`), a booking
+  does not copy the identity of its account, staff are an allowlist (`isStaff`).
+
+Then the boxes of « Phase 5 » below, in order, skipping its UX pass box (tick it with this section as its
+record).
+
+Phase 7, admin: the two boxes below. Material: bookmark `draft/phase7-admin`.
+
+Phase 8, emails only: booking confirmed, booking changed or cancelled by staff, service cancelled, reminder the
+evening before at 17:00 (provisional). No push and no installable site: their packages are not approved.
+
+Phase 6, `items` mode: only if everything above is done. Its UX pass cannot ask Quentin either: decide from
+design § 3 points 3 to 6 as they stand, and list the choices.
+
+Not tonight: the import (no export of the Sheets data yet), phase 10, the `v2` bookmark.
+
+### Report
+
+Before stopping, write « Report of the night » here, under this heading, and commit it: what is live on the
+hosted site and what to try there, each step done with its commit, each step skipped or failed and why, and the
+choices made without Quentin.
+
+#### Choices made without Quentin
+
+(none yet)
 
 ## Needed from Quentin
 
@@ -236,6 +328,15 @@ if possible, two or three students try it.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-25, evening: state before the unattended run. Phase 4b is built up to booking on the service page and
+  deployed on the hosted development site; the Cloudflare commit is on the main stack (bookmark
+  `draft/cloudflare`). The logo is now an SVG redrawn from a 447 px image (`src/features/shell/logo.svg`,
+  `logo-mark.svg`), with free fonts standing in for the commercial ones: the school's brand guide forbids
+  redrawing the logo, so Florian should see it before launch. Quentin reviewed the backend (checkpoint 1) and
+  has not reviewed the screens; `v2` has not moved. The audit and the two candidate structures behind design § 9
+  are private pages: https://claude.ai/artifact/PAdqDzhSuTTKD37r9v6GCn and
+  https://claude.ai/artifact/X5QVfsMASxArBQe9SQhp8E.
 
 - 2026-11-25: phase 4b, booking on the service page (`MenuBooking`, states from `bookingBlockState`). A profile
   without a name or a tier first gets a small form with its own « Continuer » (`users.updateProfile`), then the
