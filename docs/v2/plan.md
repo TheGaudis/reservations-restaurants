@@ -66,7 +66,7 @@ Quentin has read the report.
 
 Phase 4b, what is left:
 
-- [ ] Sign-up returns to the service it came from, through the emailed link too (the link only works in the
+- [x] Sign-up returns to the service it came from, through the emailed link too (the link only works in the
       browser that asked, so the browser can remember the target). « Connexion requise » pages go away where a
       redirect to sign-in can replace them
 - [ ] `/me`: profile and past bookings only; upcoming ones live on the home page
@@ -121,7 +121,8 @@ choices made without Quentin.
 
 #### Choices made without Quentin
 
-(none yet)
+- Sign-up without a page to come back to still lands on `/me`; a password reset without one on the home page.
+- « Se déconnecter » on `/me` leads to the home page, not to the sign-in page the guard would send to.
 
 ## Needed from Quentin
 
@@ -248,7 +249,7 @@ merge them.
 - [x] Booking on the service page: one seat at one's tier in one tap, guests on demand, name and tier asked in
       place when missing; `/:restaurant/:date/book` removed for `menu` mode
 - [x] The booked state of the service page: seats, amount to pay on site, cutoff, edit, cancel
-- [ ] Sign-in and sign-up return to the service they came from, through the emailed link too; the « Connexion
+- [x] Sign-in and sign-up return to the service they came from, through the emailed link too; the « Connexion
       requise » page goes away where a redirect can replace it
 - [ ] `/me`: profile and past bookings; upcoming ones live on the home page
 - [ ] E2E: a first booking from a signed-out visit ends on the booked service page in at most six screens; on a
@@ -328,6 +329,13 @@ if possible, two or three students try it.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-25, night: sign-up and password reset return to the page that asked, through the emailed link too: the
+  target is kept in `localStorage` (`features/session/return-target.ts`), since the link opens in a new tab. A
+  signed-out visitor on `/me` or `/staff…` is sent to `/sign-in?redirect=` with `<Navigate>`; « Connexion requise »
+  is gone, « Accès réservé » stays. Trap: while the router leaves a guarded page, React renders it once more with
+  the next location, so `RequireRole` redirects only while the location is still its own; without that a sign-out
+  ended on `/sign-in?redirect=/` and a route test nested `redirect` forever. Sign-out now lands on the home page.
 
 - 2026-11-25, evening: state before the unattended run. Phase 4b is built up to booking on the service page and
   deployed on the hosted development site; the Cloudflare commit is on the main stack (bookmark

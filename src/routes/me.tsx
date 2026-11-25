@@ -39,7 +39,12 @@ function Account({ me }: { me: Me }) {
   const { today, now } = Route.useLoaderData();
   const { bookings, failed, retry } = useMyBookings();
   const updateProfile = useMutation({ mutationFn: useConvexMutation(api.users.updateProfile) });
-  const signOut = useMutation({ mutationFn: session.signOut });
+  const navigate = Route.useNavigate();
+  // To the home page: left on this page, the guard would send the visitor to sign in again.
+  const signOut = useMutation({
+    mutationFn: session.signOut,
+    onSuccess: () => navigate({ to: "/" }),
+  });
   return (
     <Page
       title={

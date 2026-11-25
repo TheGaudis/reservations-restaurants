@@ -1,6 +1,14 @@
 import { randomUUID } from "node:crypto";
 
-import { createAccount, emailedCode, PASSWORD, signIn, submitSignUp } from "./backend";
+import {
+  createAccount,
+  emailedCode,
+  PASSWORD,
+  requestSignUp,
+  signIn,
+  signUpLink,
+  submitSignUp,
+} from "./backend";
 import { expect, test } from "./fixtures";
 
 // Sessions are checked against the real clock of the backend.
@@ -26,7 +34,7 @@ test("someone creates an account, confirms it, fills their profile, signs out an
   await expect(page.getByText("Profil enregistré.")).toBeVisible();
 
   await page.getByRole("button", { name: "Se déconnecter" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Connexion requise" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
 
   await page.getByRole("navigation").getByRole("link", { name: "Se connecter" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Connexion" })).toBeVisible();
@@ -40,6 +48,31 @@ test("someone creates an account, confirms it, fills their profile, signs out an
   await expect(page.getByRole("radio", { name: "Élève" })).toBeChecked();
 });
 
+test("someone who signs up from a service page comes back to it from the emailed link, opened in a new tab", async ({
+  page,
+}) => {
+  const email = `noa.${randomUUID()}@e2e.example`;
+
+  await page.goto("./?restaurant=pedagogique");
+  const service = page.getByRole("article").filter({ hasNotText: "Complet" }).last();
+  const date = (await service.getByRole("heading", { level: 3 }).textContent()) ?? "";
+  await service.getByRole("link", { name: /^Réserver le/u }).click();
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: date })).toBeVisible();
+  const serviceUrl = page.url();
+
+  await main.getByRole("link", { name: "Se connecter pour réserver" }).click();
+  await page.getByRole("link", { name: "Créer un compte" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Créer un compte" })).toBeVisible();
+  await requestSignUp(page, email);
+
+  const tab = await page.context().newPage();
+  await tab.goto(await signUpLink(email));
+  await expect(tab).toHaveURL(serviceUrl);
+  await expect(tab.getByRole("heading", { level: 1, name: date })).toBeVisible();
+  await expect(tab.getByRole("link", { name: "Mon compte" })).toBeVisible();
+});
+
 test("the sign-up form refuses an address outside the school domains", async ({ page }) => {
   await page.goto("./sign-up");
   await page.getByRole("textbox", { name: "Adresse e-mail" }).fill("visitor@elsewhere.example");
@@ -48,16 +81,18 @@ test("the sign-up form refuses an address outside the school domains", async ({ 
   await expect(page.getByText(/Utilisez votre adresse de l'établissement/u)).toBeVisible();
 });
 
-test("someone who forgot their password asks for a link, sets a new one and signs in with it", async ({
+test("someone who forgot their password asks for a link, sets a new one and lands back where they were", async ({
   page,
 }) => {
   const email = `sacha.${randomUUID()}@e2e.example`;
   const newPassword = "another horse battery staple";
   await createAccount(page, email);
   await page.getByRole("button", { name: "Se déconnecter" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Connexion requise" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
 
-  await page.getByRole("main").getByRole("link", { name: "Se connecter" }).click();
+  // A page that needs an account sends the visitor to sign in, and back.
+  await page.goto("./me");
+  await expect(page.getByRole("heading", { level: 1, name: "Connexion" })).toBeVisible();
   await page.getByRole("link", { name: "Mot de passe oublié" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Mot de passe oublié" })).toBeVisible();
   await page.getByRole("textbox", { name: "Adresse e-mail" }).fill(email);
@@ -68,15 +103,13 @@ test("someone who forgot their password asks for a link, sets a new one and sign
   await expect(page.getByRole("heading", { level: 1, name: "Nouveau mot de passe" })).toBeVisible();
   await page.getByRole("textbox", { name: "Nouveau mot de passe" }).fill(newPassword);
   await page.getByRole("button", { name: "Enregistrer et me connecter" }).click();
-  // Signed in with the new password, on the home page.
-  await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
-  await page.getByRole("link", { name: "Mon compte" }).click();
+  // Signed in with the new password, on the page that asked for it.
   await expect(page.getByText(`Connecté avec ${email}.`)).toBeVisible();
 
   await page.getByRole("button", { name: "Se déconnecter" }).click();
-  await page.getByRole("main").getByRole("link", { name: "Se connecter" }).click();
+  await page.getByRole("navigation").getByRole("link", { name: "Se connecter" }).click();
   await signIn(page, email, PASSWORD);
   await expect(page.getByText("Adresse ou mot de passe incorrect.")).toBeVisible();
   await signIn(page, email, newPassword);
-  await expect(page.getByRole("heading", { level: 1, name: "Mon compte" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
 });

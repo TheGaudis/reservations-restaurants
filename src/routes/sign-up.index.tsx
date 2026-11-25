@@ -6,6 +6,8 @@ import { useState } from "react";
 import { FormattedMessage } from "react-intl";
 
 import { meQuery } from "@/features/session/me";
+import { RedirectSearch } from "@/features/session/redirect";
+import { rememberReturnTarget } from "@/features/session/return-target";
 import { SignUpForm } from "@/features/session/SignUpForm";
 import { liveQuery } from "@/live-query";
 import { Alert } from "@/ui/feedback/Alert";
@@ -14,6 +16,7 @@ import { Page } from "@/ui/layout/Page";
 const domainsQuery = liveQuery(api.users.signUpDomains, {});
 
 export const Route = createFileRoute("/sign-up/")({
+  validateSearch: RedirectSearch,
   loader: ({ context }) => context.queryClient.ensureQueryData(domainsQuery),
   component: SignUpPage,
 });
@@ -21,10 +24,12 @@ export const Route = createFileRoute("/sign-up/")({
 function SignUpPage() {
   const { data: me } = useSuspenseQuery(meQuery);
   const { data: domains } = useSuspenseQuery(domainsQuery);
+  const { redirect } = Route.useSearch();
   const { signUp } = useSignUpWithEmailPassword(api.auth);
   // The address the link was sent to: the page then shows what to do next instead of the form.
   const [sentTo, setSentTo] = useState<string | null>(null);
-  if (me !== null) return <Navigate to="/" />;
+  if (me !== null)
+    return <Navigate to="/" {...(redirect === undefined ? {} : { href: redirect })} />;
   return (
     <Page
       title={
@@ -37,8 +42,11 @@ function SignUpPage() {
     >
       {sentTo === null ? (
         <SignUpForm
+          redirect={redirect}
           domains={domains}
           onSubmit={async (credentials) => {
+            // The emailed link opens a page of its own: it finds the target in this browser.
+            rememberReturnTarget("signUp", redirect);
             const result = await signUp(credentials);
             if (!result.success) return result.userError;
             setSentTo(credentials.email);

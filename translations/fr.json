@@ -639,18 +639,6 @@
     "defaultMessage": "Créer un compte",
     "description": "lien de la connexion vers la création de compte"
   },
-  "session.signInRequired.action": {
-    "defaultMessage": "Se connecter",
-    "description": "lien vers la connexion, sur une page réservée aux comptes"
-  },
-  "session.signInRequired.text": {
-    "defaultMessage": "Connectez-vous pour accéder à cette page.",
-    "description": "message affiché à un visiteur non connecté sur une page réservée aux comptes"
-  },
-  "session.signInRequired.title": {
-    "defaultMessage": "Connexion requise",
-    "description": "titre de la page affichée à un visiteur non connecté sur une page réservée aux comptes"
-  },
   "session.signUp.confirm.failed": {
     "defaultMessage": "Le compte n'a pas pu être activé",
     "description": "titre de la page d'activation du compte quand le lien est refusé"

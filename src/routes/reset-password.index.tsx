@@ -4,15 +4,19 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { FormattedMessage } from "react-intl";
 
+import { RedirectSearch } from "@/features/session/redirect";
 import { ResetRequestForm } from "@/features/session/ResetRequestForm";
+import { rememberReturnTarget } from "@/features/session/return-target";
 import { Alert } from "@/ui/feedback/Alert";
 import { Page } from "@/ui/layout/Page";
 
 export const Route = createFileRoute("/reset-password/")({
+  validateSearch: RedirectSearch,
   component: ResetPasswordPage,
 });
 
 function ResetPasswordPage() {
+  const { redirect } = Route.useSearch();
   const { startPasswordRecovery } = useStartPasswordRecovery(api.auth);
   const [sent, setSent] = useState(false);
   return (
@@ -42,7 +46,10 @@ function ResetPasswordPage() {
         </Alert>
       ) : (
         <ResetRequestForm
+          redirect={redirect}
           onSubmit={async (email) => {
+            // The emailed link opens a page of its own: it finds the target in this browser.
+            rememberReturnTarget("passwordRecovery", redirect);
             const result = await startPasswordRecovery({ email });
             if (!result.success) return result.userError;
             setSent(true);

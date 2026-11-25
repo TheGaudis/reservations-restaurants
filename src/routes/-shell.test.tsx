@@ -3,7 +3,6 @@ import { ConvexError } from "convex/values";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-query";
-import { meQuery } from "@/features/session/me";
 import { myBooking } from "@/test/bookings";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderRoute } from "@/test/render";
@@ -123,19 +122,6 @@ describe("announcement of a page", () => {
     await aristide.click();
     await expect.poll(() => router.state.location.searchStr).toBe("?restaurant=aristide");
     await expect.element(aristide).toHaveFocus();
-  });
-
-  it("announces the sign-in wall that replaces the account page after a sign-out", async () => {
-    const cache = sessionCache("user");
-    const { screen } = await renderRoute("/me", cache);
-    await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Mon compte" }))
-      .toBeVisible();
-    cache.setQueryData(meQuery.queryKey, null);
-    await expect
-      .element(screen.getByRole("heading", { level: 1, name: "Connexion requise" }))
-      .toHaveFocus();
-    expect(document.title).toBe("Connexion requise · Restaurants pédagogiques");
   });
 });
 

@@ -11,13 +11,15 @@ import { Form } from "@/ui/form/Form";
 import styles from "@/features/session/AuthForm.module.css";
 
 interface SignUpFormProps {
+  /** The page to come back to once signed in, carried over by the links to the other account pages. */
+  redirect: string | undefined;
   /** Domains whose addresses may hold an account; empty: the form does not check. */
   domains: readonly string[];
   /** Creates the account; resolves to the refusal, or to `null` once the email is on its way. */
   onSubmit: (credentials: { email: string; password: string }) => Promise<AuthError | null>;
 }
 
-export function SignUpForm({ domains, onSubmit }: SignUpFormProps) {
+export function SignUpForm({ redirect, domains, onSubmit }: SignUpFormProps) {
   const intl = useIntl();
   const form = useAppForm({
     defaultValues: { email: "", password: "" },
@@ -95,7 +97,7 @@ export function SignUpForm({ domains, onSubmit }: SignUpFormProps) {
         />
       </form.SubmitButton>
       <p className={styles["links"]}>
-        <Link to="/sign-in">
+        <Link to="/sign-in" search={{ redirect }}>
           <FormattedMessage
             id="session.signUp.toSignIn"
             defaultMessage="J'ai déjà un compte"

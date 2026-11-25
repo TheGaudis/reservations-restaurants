@@ -28,9 +28,10 @@ test("the home page lists the seeded services, and one leads to its page", async
   await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
 });
 
-test("a deep link to a page reserved to staff asks a visitor to sign in", async ({ page }) => {
+test("a deep link to a page reserved to staff sends a visitor to sign in", async ({ page }) => {
   await page.goto("./staff");
-  await expect(page.getByRole("heading", { level: 1, name: "Connexion requise" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Connexion" })).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in\?redirect=%2Fstaff$/u);
 });
 
 test("a deep link to an unknown path shows the not-found page", async ({ page }) => {

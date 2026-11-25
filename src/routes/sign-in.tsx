@@ -5,12 +5,12 @@ import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { FormattedMessage } from "react-intl";
 
 import { meQuery } from "@/features/session/me";
-import { SignInSearch } from "@/features/session/redirect";
+import { RedirectSearch } from "@/features/session/redirect";
 import { SignInForm } from "@/features/session/SignInForm";
 import { Page } from "@/ui/layout/Page";
 
 export const Route = createFileRoute("/sign-in")({
-  validateSearch: SignInSearch,
+  validateSearch: RedirectSearch,
   component: SignInPage,
 });
 
@@ -21,10 +21,10 @@ function SignInPage() {
   // asked to sign in, which `href` names and which wins over `to`, or to the home page.
   if (me !== null)
     return <Navigate to="/" {...(redirect === undefined ? {} : { href: redirect })} />;
-  return <SignIn />;
+  return <SignIn redirect={redirect} />;
 }
 
-function SignIn() {
+function SignIn({ redirect }: { redirect: string | undefined }) {
   const { signIn } = useSignInWithEmailPassword(api.auth);
   return (
     <Page
@@ -37,6 +37,7 @@ function SignIn() {
       }
     >
       <SignInForm
+        redirect={redirect}
         onSubmit={async (credentials) => {
           const result = await signIn(credentials);
           return result.status === "error" ? result.userError : null;

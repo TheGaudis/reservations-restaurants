@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import type { Service } from "@/features/services/services-query";
+import { meQuery } from "@/features/session/me";
 import { myBooking } from "@/test/bookings";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderRoute } from "@/test/render";
@@ -285,9 +286,7 @@ describe("service page", () => {
 
 describe("pages reserved to an account or a role", () => {
   it.each([
-    ["/me", null, "Connexion requise"],
     ["/me", "user", "Mon compte"],
-    ["/staff", null, "Connexion requise"],
     ["/staff", "user", "Accès réservé"],
     ["/staff", "staff", "Équipe"],
 
@@ -302,6 +301,17 @@ describe("pages reserved to an account or a role", () => {
     const { screen } = await renderRoute(url, sessionCache(who));
     await expect.element(screen.getByRole("heading", { level: 1, name: title })).toBeVisible();
   });
+
+  it.each(["/me", "/staff", "/staff/aristide/open", "/staff/users"])(
+    "sends a visitor on %s to sign in, to come back to it",
+    async (url) => {
+      const { router } = await renderRoute(url, sessionCache(null));
+      await expect.poll(() => router.state.location.pathname).toBe("/sign-in");
+      expect(router.state.location.search).toEqual({ redirect: url });
+      // The guarded page is replaced: « back » does not lead to it again.
+      expect(router.history.length).toBe(1);
+    },
+  );
 });
 
 describe("header", () => {
@@ -404,9 +414,35 @@ describe("account page", () => {
     });
   });
 
-  it("sends a visitor to the sign-in page", async () => {
-    const { screen, router } = await renderRoute("/me", sessionCache(null));
-    await screen.getByRole("link", { name: "Se connecter" }).last().click();
+  it("signs out to the home page", async () => {
+    const { screen, router } = await renderRoute("/me", sessionCache("user"));
+    await screen.getByRole("button", { name: "Se déconnecter" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe("/");
+  });
+
+  it("leaves the account page for the home page when the account goes on the way", async () => {
+    const cache = sessionCache("user");
+    const { screen, router } = await renderRoute("/me", cache);
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Mon compte" }))
+      .toBeVisible();
+    // What a sign-out does: the router leaves the page while the live query answers that nobody is signed in.
+    void router.navigate({ to: "/" });
+    cache.setQueryData(meQuery.queryKey, null);
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Réservations" }))
+      .toBeVisible();
+    expect(router.state.location.href).toBe("/");
+  });
+
+  it("sends the visitor to sign in when the session ends elsewhere", async () => {
+    const cache = sessionCache("user");
+    const { screen, router } = await renderRoute("/me", cache);
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Mon compte" }))
+      .toBeVisible();
+    cache.setQueryData(meQuery.queryKey, null);
     await expect.poll(() => router.state.location.pathname).toBe("/sign-in");
+    expect(router.state.location.search).toEqual({ redirect: "/me" });
   });
 });

@@ -44,21 +44,31 @@ export async function emailedCode(to: string, page: "sign-up" | "reset-password"
   return code;
 }
 
-/** From the sign-up page: creates the account of `email`, opens the emailed link, and lands on « Mon compte ». */
-export async function submitSignUp(page: Page, email: string): Promise<void> {
+/** From the sign-up page: creates the account of `email`; the backend emails the link that confirms it. */
+export async function requestSignUp(page: Page, email: string): Promise<void> {
   await page.getByRole("textbox", { name: "Adresse e-mail" }).fill(email);
   await page.getByRole("textbox", { name: "Mot de passe" }).fill(PASSWORD);
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page.getByText("Vérifiez votre boîte de réception.")).toBeVisible();
+}
+
+/** The page of the link emailed to `email` to confirm its account. */
+export async function signUpLink(email: string): Promise<string> {
+  return `./sign-up/confirm?code=${await emailedCode(email, "sign-up")}`;
+}
+
+/** From the sign-up page: creates the account of `email` and opens the emailed link, which signs it in. */
+export async function submitSignUp(page: Page, email: string): Promise<void> {
+  await requestSignUp(page, email);
   // The link of the email, opened in the browser that asked for it.
-  await page.goto(`./sign-up/confirm?code=${await emailedCode(email, "sign-up")}`);
-  await expect(page.getByRole("heading", { level: 1, name: "Mon compte" })).toBeVisible();
+  await page.goto(await signUpLink(email));
 }
 
 /** A new signed-in account for `email`, on its account page. */
 export async function createAccount(page: Page, email: string): Promise<void> {
   await page.goto("./sign-up");
   await submitSignUp(page, email);
+  await expect(page.getByRole("heading", { level: 1, name: "Mon compte" })).toBeVisible();
 }
 
 /** From the sign-in page. */

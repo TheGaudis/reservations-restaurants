@@ -20,7 +20,7 @@ test("a visitor signs in from a service page, books one seat, edits the booking 
   convexRun("users:setRole", { email, role: "staff" });
   await expect(page.getByRole("link", { name: "Équipe" })).toBeVisible();
   await page.getByRole("button", { name: "Se déconnecter" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Connexion requise" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
 
   // The last menu service of the Restaurant Pédagogique that still has a seat, booked from its card.
   await page.goto("./?restaurant=pedagogique");

@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import { expect, it } from "vitest";
 
-import { isInAppPath, SignInSearch } from "@/features/session/redirect";
+import { isInAppPath, RedirectSearch } from "@/features/session/redirect";
 
 it.each([
   ["/", true],
@@ -25,6 +25,6 @@ it.each([
   [{ redirect: "//evil.example" }, undefined],
   [{ redirect: 12 }, undefined],
   [{}, undefined],
-])("the sign-in search %j comes back to %s", (search, redirect) => {
-  expect(v.parse(SignInSearch, search).redirect).toBe(redirect);
+])("the search %j comes back to %s", (search, redirect) => {
+  expect(v.parse(RedirectSearch, search).redirect).toBe(redirect);
 });

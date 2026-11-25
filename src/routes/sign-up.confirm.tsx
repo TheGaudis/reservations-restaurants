@@ -5,6 +5,7 @@ import { FormattedMessage, useIntl } from "react-intl";
 import * as v from "valibot";
 
 import { authErrorMessage } from "@/features/session/auth-errors";
+import { useReturnTarget } from "@/features/session/use-return-target";
 import { PagePending } from "@/features/shell/PagePending";
 import { Alert } from "@/ui/feedback/Alert";
 import { Page } from "@/ui/layout/Page";
@@ -19,9 +20,11 @@ function ConfirmSignUpPage() {
   const intl = useIntl();
   const { code } = Route.useSearch();
   const state = useCompleteSignUpWithEmailPassword(api.auth, { emailCode: code });
+  const target = useReturnTarget("signUp", state.status === "complete");
   if (state.status === "loading") return <PagePending />;
-  // Signed in: the profile is the next thing to fill.
-  if (state.status === "complete") return <Navigate to="/me" />;
+  // Signed in: back to the page that asked for an account, or to the profile, the next thing to fill.
+  if (state.status === "complete")
+    return <Navigate to="/me" replace {...(target === undefined ? {} : { href: target })} />;
   return (
     <Page
       title={
@@ -34,7 +37,7 @@ function ConfirmSignUpPage() {
     >
       <Alert live="alert">{authErrorMessage(intl, state.userError)}</Alert>
       <p>
-        <Link to="/sign-up">
+        <Link to="/sign-up" search={{ redirect: target }}>
           <FormattedMessage
             id="session.signUp.confirm.restart"
             defaultMessage="Recommencer la création du compte"

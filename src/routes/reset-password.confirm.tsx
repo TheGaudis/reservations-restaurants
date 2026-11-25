@@ -6,6 +6,7 @@ import * as v from "valibot";
 
 import { authErrorMessage } from "@/features/session/auth-errors";
 import { NewPasswordForm } from "@/features/session/NewPasswordForm";
+import { useReturnTarget } from "@/features/session/use-return-target";
 import { PagePending } from "@/features/shell/PagePending";
 import { Alert } from "@/ui/feedback/Alert";
 import { Page } from "@/ui/layout/Page";
@@ -20,8 +21,10 @@ function ConfirmResetPage() {
   const intl = useIntl();
   const { code } = Route.useSearch();
   const state = useCompletePasswordRecovery(api.auth, { emailCode: code });
+  const target = useReturnTarget("passwordRecovery", state.status === "complete");
   if (state.status === "loading") return <PagePending />;
-  if (state.status === "complete") return <Navigate to="/" />;
+  if (state.status === "complete")
+    return <Navigate to="/" replace {...(target === undefined ? {} : { href: target })} />;
   return (
     <Page
       title={
@@ -43,7 +46,7 @@ function ConfirmResetPage() {
         <>
           <Alert live="alert">{authErrorMessage(intl, state.userError)}</Alert>
           <p>
-            <Link to="/reset-password">
+            <Link to="/reset-password" search={{ redirect: target }}>
               <FormattedMessage
                 id="session.reset.confirm.restart"
                 defaultMessage="Demander un nouveau lien"

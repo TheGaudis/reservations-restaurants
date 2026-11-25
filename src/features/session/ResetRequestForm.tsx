@@ -10,12 +10,14 @@ import { Form } from "@/ui/form/Form";
 import styles from "@/features/session/AuthForm.module.css";
 
 interface ResetRequestFormProps {
+  /** The page to come back to once signed in, carried over by the links to the other account pages. */
+  redirect: string | undefined;
   /** Asks for the link; resolves to the refusal, or to `null` once the request is taken. */
   onSubmit: (email: string) => Promise<AuthError | null>;
 }
 
 /** First step of a password reset: the address the link goes to. */
-export function ResetRequestForm({ onSubmit }: ResetRequestFormProps) {
+export function ResetRequestForm({ redirect, onSubmit }: ResetRequestFormProps) {
   const intl = useIntl();
   const form = useAppForm({
     defaultValues: { email: "" },
@@ -58,7 +60,7 @@ export function ResetRequestForm({ onSubmit }: ResetRequestFormProps) {
         />
       </form.SubmitButton>
       <p className={styles["links"]}>
-        <Link to="/sign-in">
+        <Link to="/sign-in" search={{ redirect }}>
           <FormattedMessage
             id="session.reset.toSignIn"
             defaultMessage="Revenir à la connexion"

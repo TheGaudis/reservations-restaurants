@@ -10,11 +10,13 @@ import { Form } from "@/ui/form/Form";
 import styles from "@/features/session/AuthForm.module.css";
 
 interface SignInFormProps {
+  /** The page to come back to once signed in, carried over by the links to the other account pages. */
+  redirect: string | undefined;
   /** Signs in; resolves to the refusal, or to `null` once the session is open. */
   onSubmit: (credentials: { email: string; password: string }) => Promise<AuthError | null>;
 }
 
-export function SignInForm({ onSubmit }: SignInFormProps) {
+export function SignInForm({ redirect, onSubmit }: SignInFormProps) {
   const intl = useIntl();
   const form = useAppForm({
     defaultValues: { email: "", password: "" },
@@ -81,14 +83,14 @@ export function SignInForm({ onSubmit }: SignInFormProps) {
         />
       </form.SubmitButton>
       <p className={styles["links"]}>
-        <Link to="/reset-password">
+        <Link to="/reset-password" search={{ redirect }}>
           <FormattedMessage
             id="session.signIn.forgot"
             defaultMessage="Mot de passe oublié"
             description="lien de la connexion vers la demande de nouveau mot de passe"
           />
         </Link>
-        <Link to="/sign-up">
+        <Link to="/sign-up" search={{ redirect }}>
           <FormattedMessage
             id="session.signIn.toSignUp"
             defaultMessage="Créer un compte"

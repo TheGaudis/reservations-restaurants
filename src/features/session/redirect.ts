@@ -13,9 +13,9 @@ export function isInAppPath(text: string): boolean {
 }
 
 /**
- * Search params of the sign-in page. `redirect`: the page the visitor wanted, where a sign-in sends them back.
- * Anything that is not an in-app path is dropped: the link could come from anywhere.
+ * Search params of the sign-in, sign-up and password reset pages. `redirect`: the page the visitor wanted, where
+ * they land once signed in. Anything that is not an in-app path is dropped: the link could come from anywhere.
  */
-export const SignInSearch = v.object({
+export const RedirectSearch = v.object({
   redirect: v.fallback(v.optional(v.pipe(v.string(), v.check(isInAppPath))), undefined),
 });

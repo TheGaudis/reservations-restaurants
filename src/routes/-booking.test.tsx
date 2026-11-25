@@ -505,6 +505,8 @@ describe("home page of an account, and its filter", () => {
   });
 });
 
+// The sign-in and sign-up forms need Convex Auth, which route tests do not run: `e2e/account.spec.ts` walks them
+// with a page to come back to.
 describe("sign-in page", () => {
   it.each([
     ["/sign-in?redirect=%2Fpedagogique%2F2026-10-06", "/pedagogique/2026-10-06"],
