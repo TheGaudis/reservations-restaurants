@@ -1,11 +1,12 @@
 import { v } from "convex/values";
 
+import { parisInstant } from "../src/domain/paris.ts";
 import { internalMutation } from "./_generated/server.js";
 import { removeAccount } from "./users.ts";
 
-// Cleans up after the E2E tests, which run against a developer's local backend and would otherwise fill it. It
-// only ever touches what is recognisably test data: accounts of the test domain and services dated in a far
-// century. Internal: run from the CLI by `e2e/global-setup.ts`.
+// Test data of the E2E tests and of `pnpm ux:walk`, which run against a developer's local backend, and its
+// cleaning. Only ever touches what is recognisably test data: accounts of the test domain and services dated in a
+// far century. Internal: run from the CLI.
 
 /** Domain of the addresses the E2E tests sign up with. */
 const TEST_DOMAIN = "@e2e.example";
@@ -43,5 +44,45 @@ export const purge = internalMutation({
       await removeAccount(ctx, user._id);
     }
     return { users: users.length, services: services.length, bookings };
+  },
+});
+
+/**
+ * Opens a day of `restaurant` for a test, with the restaurant's prices and bookings closing at 10:00 on the day.
+ * Only in the far century that `purge` clears, so it never adds to real data; a day already open stays as it is.
+ */
+export const openDay = internalMutation({
+  args: { restaurant: v.string(), date: v.string() },
+  returns: v.id("services"),
+  handler: async (ctx, args) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/u.test(args.date) || args.date < TEST_YEAR) {
+      throw new Error(`A test day is on or after ${TEST_YEAR}-01-01: ${args.date}`);
+    }
+    const restaurant = await ctx.db
+      .query("restaurants")
+      .withIndex("by_slug", (q) => q.eq("slug", args.restaurant))
+      .unique();
+    if (restaurant === null) throw new Error(`No restaurant ${args.restaurant}`);
+    const existing = await ctx.db
+      .query("services")
+      .withIndex("by_restaurant_date", (q) =>
+        q.eq("restaurantId", restaurant._id).eq("date", args.date),
+      )
+      .unique();
+    if (existing !== null) return existing._id;
+    return await ctx.db.insert("services", {
+      restaurantId: restaurant._id,
+      date: args.date,
+      theme: "",
+      note: "",
+      closesAt: parisInstant(args.date, 10),
+      status: "open",
+      detail: {
+        mode: "menu",
+        menu: "Velouté de potimarron, suprême de volaille, tarte fine aux pommes",
+        capacity: 20,
+        prices: restaurant.defaultPrices,
+      },
+    });
   },
 });

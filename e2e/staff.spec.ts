@@ -1,19 +1,12 @@
-import { randomInt, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 
-import { addDays } from "@/domain/dates";
 import { formatLongDate } from "@/intl/dates";
 
-import { convexRun, createAccount } from "./backend";
+import { convexRun, createAccount, unusedDay } from "./backend";
 import { expect, test } from "./fixtures";
 
 // Sessions are checked against the real clock of the backend.
 test.use({ fixedTime: null });
-
-// The backend keeps its data between runs and a restaurant opens once a day: each run takes a day of its own, far
-// enough ahead to stay out of the screens people look at.
-function unusedDay(): string {
-  return addDays("3000-01-01", randomInt(2_000_000));
-}
 
 test("a staff member opens a day, lands on its staff page, and the day shows on the public page", async ({
   page,

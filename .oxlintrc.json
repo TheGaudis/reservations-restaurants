@@ -201,6 +201,7 @@
     "storybook-static/**",
     "playwright-report/**",
     "test-results/**",
+    "ux-walk/**",
     ".vitest/**"
   ]
 }

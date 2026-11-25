@@ -43,3 +43,23 @@ it("removes the test accounts, the far-future services and their bookings, and n
   const users = await t.run((ctx) => ctx.db.query("users").collect());
   expect(users.map((user) => user.name).toSorted()).toEqual(["Camille Martin", "Florian Durand"]);
 });
+
+it("opens a test day only in the far century that the purge clears, once", async () => {
+  const t = backend();
+  await t.mutation(internal.seed.restaurants);
+  await expect(
+    t.mutation(internal.testing.openDay, { restaurant: "pedagogique", date: "2026-10-06" }),
+  ).rejects.toThrow(/2900-01-01/u);
+
+  const day = { restaurant: "pedagogique", date: "3021-05-04" };
+  const opened = await t.mutation(internal.testing.openDay, day);
+  expect(await t.mutation(internal.testing.openDay, day)).toBe(opened);
+  expect(await t.query(api.services.get, day)).toMatchObject({
+    id: opened,
+    closesAt: Date.parse("3021-05-04T08:00:00.000Z"),
+    status: "open",
+    detail: { capacity: 20, seatsBooked: 0, prices: { student: 495, staff: 610, external: 990 } },
+  });
+
+  expect(await t.mutation(internal.testing.purge)).toEqual({ users: 0, services: 1, bookings: 0 });
+});

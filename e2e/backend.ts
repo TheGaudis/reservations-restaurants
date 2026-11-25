@@ -1,6 +1,10 @@
 import { execFileSync } from "node:child_process";
+import { randomInt } from "node:crypto";
 
 import type { Page } from "@playwright/test";
+
+import { addDays } from "@/domain/dates";
+import type { IsoDate } from "@/domain/paris";
 
 import { expect } from "./fixtures";
 
@@ -13,6 +17,20 @@ export function convexRun(name: string, args: Record<string, unknown>): string {
     encoding: "utf8",
     env: { ...process.env, CONVEX_AGENT_MODE: "anonymous" },
   });
+}
+
+/**
+ * A day no other test uses. The backend keeps its data between runs, tests run in parallel and a restaurant opens
+ * once a day: each test takes a day of its own, far enough ahead to stay out of the screens people look at, and in
+ * the century that `testing:purge` clears.
+ */
+export function unusedDay(): IsoDate {
+  return addDays("3000-01-01", randomInt(2_000_000));
+}
+
+/** Opens `date` at `restaurant` (a menu, 20 seats, bookings closing at 10:00 on the day), without a staff account. */
+export function openTestDay(restaurant: string, date: IsoDate): void {
+  convexRun("testing:openDay", { restaurant, date });
 }
 
 /** The link of the last email the backend kept for `to` (it has no Resend key and sends nothing), if any. */

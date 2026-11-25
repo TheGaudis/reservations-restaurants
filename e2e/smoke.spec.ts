@@ -28,6 +28,22 @@ test("the home page lists the seeded services, and one leads to its page", async
   await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
 });
 
+test.describe("on a 390 × 844 phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("a visitor sees the first bookable service of the home page without scrolling", async ({
+    page,
+  }) => {
+    await page.goto("./");
+    const book = page
+      .getByRole("article")
+      .getByRole("link", { name: /^Réserver le/u })
+      .first();
+    // Its action is the last line of its card: the whole card shows.
+    await expect(book).toBeInViewport({ ratio: 1 });
+  });
+});
+
 test("a deep link to a page reserved to staff sends a visitor to sign in", async ({ page }) => {
   await page.goto("./staff");
   await expect(page.getByRole("heading", { level: 1, name: "Connexion" })).toBeVisible();

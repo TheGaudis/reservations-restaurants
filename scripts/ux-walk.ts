@@ -1,0 +1,240 @@
+/// <reference types="node" />
+// Walks every screen of the site as a visitor, a user and a staff member, at phone and desktop width, against the
+// local backend, and saves into ux-walk/ a screenshot of each and the list of its actions (links and buttons, by
+// accessible name): what a UX pass reads before deciding. Serves dist/ as GitHub Pages does: run `pnpm build` first.
+//
+// The two accounts are kept from a walk to the next (the E2E purge removes them); each walk opens a day of its own
+// in a far century, so the user sees a service before and after booking it.
+import { execFileSync, spawn } from "node:child_process";
+import { randomInt } from "node:crypto";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+
+import { chromium } from "playwright";
+import type { Browser, Page } from "playwright";
+
+import { addDays } from "../src/domain/dates.ts";
+
+const OUT_DIR = "ux-walk";
+const PORT = Number(process.env["UX_WALK_PORT"] ?? 4312);
+const BASE_URL = `http://127.0.0.1:${PORT}/reservations-restaurants/`;
+const PASSWORD = "correct horse battery staple";
+/** The E2E tests let this domain sign up, and remove its accounts after their run. */
+const TEST_DOMAIN = "e2e.example";
+
+const WIDTHS = [
+  { name: "phone", width: 390, height: 844 },
+  { name: "desktop", width: 1280, height: 900 },
+] as const;
+
+type Persona = "visitor" | "user" | "staff";
+
+interface Screen {
+  persona: Persona;
+  name: string;
+  url: string;
+  actions: string[];
+  files: string[];
+}
+
+const screens: Screen[] = [];
+
+function convex(...args: string[]): string {
+  return execFileSync("pnpm", ["exec", "convex", ...args], {
+    encoding: "utf8",
+    env: { ...process.env, CONVEX_AGENT_MODE: "anonymous" },
+    stdio: ["ignore", "pipe", "pipe"],
+  }).trim();
+}
+
+function allowTestDomain(): void {
+  let domains: string[] = [];
+  try {
+    domains = convex("env", "get", "ALLOWED_EMAIL_DOMAINS")
+      .split(",")
+      .map((domain) => domain.trim())
+      .filter((domain) => domain !== "");
+  } catch {
+    // Unset: only the test domain.
+  }
+  if (!domains.includes(TEST_DOMAIN)) {
+    convex("env", "set", "ALLOWED_EMAIL_DOMAINS", [...domains, TEST_DOMAIN].join(","));
+  }
+}
+
+/** The links and buttons of the page, by accessible name, in document order. */
+async function actionsOf(page: Page): Promise<string[]> {
+  const snapshot = await page.locator("body").ariaSnapshot();
+  const actions: string[] = [];
+  for (const line of snapshot.split("\n")) {
+    const match = /^\s*- (link|button)(?: "((?:[^"\\]|\\.)*)")?/u.exec(line);
+    if (match !== null) actions.push(`${match[1]} « ${match[2] ?? ""} »`);
+  }
+  return actions;
+}
+
+/** Saves the page as it is now at both widths, under `persona/NN-name`. */
+async function capture(page: Page, persona: Persona, name: string): Promise<void> {
+  const index = String(screens.filter((screen) => screen.persona === persona).length + 1).padStart(
+    2,
+    "0",
+  );
+  const files: string[] = [];
+  let actions: string[] = [];
+  for (const size of WIDTHS) {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await page.waitForLoadState("networkidle");
+    const file = join(persona, `${index}-${name}-${size.name}.png`);
+    await page.screenshot({ path: join(OUT_DIR, file), fullPage: true, animations: "disabled" });
+    files.push(file);
+    // The phone layout names its actions as a phone shows them.
+    if (size.name === "phone") actions = await actionsOf(page);
+  }
+  screens.push({ persona, name, url: new URL(page.url()).pathname, actions, files });
+  console.log(`${persona} ${index} ${name}`);
+}
+
+async function visit(page: Page, persona: Persona, name: string, path: string): Promise<void> {
+  await page.goto(new URL(path, BASE_URL).href);
+  await page.getByRole("heading", { level: 1 }).first().waitFor();
+  await capture(page, persona, name);
+}
+
+/** The code of the last sign-up link the backend kept for `email`. */
+async function signUpCode(email: string): Promise<string> {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const kept: unknown = JSON.parse(
+      convex("run", "email:lastKept", JSON.stringify({ to: email })),
+    );
+    if (typeof kept === "object" && kept !== null && "text" in kept) {
+      const link = /^https?:\/\/\S+$/mu.exec(String(kept.text))?.[0];
+      if (link !== undefined && link.includes("/sign-up/")) {
+        const code = new URL(link).searchParams.get("code");
+        if (code !== null) return code;
+      }
+    }
+    await sleep(500);
+  }
+  throw new Error(`No sign-up email was kept for ${email}`);
+}
+
+/** Signs `email` in, creating its account first if the backend does not know it. */
+async function signInOrUp(page: Page, email: string): Promise<void> {
+  await page.goto(new URL("sign-in", BASE_URL).href);
+  await page.getByRole("textbox", { name: "Adresse e-mail" }).fill(email);
+  await page.getByRole("textbox", { name: "Mot de passe" }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  const signedIn = page.getByRole("link", { name: "Mon compte" });
+  const refused = page.getByText("Adresse ou mot de passe incorrect.");
+  await signedIn.or(refused).first().waitFor();
+  if (await signedIn.isVisible()) return;
+
+  await page.goto(new URL("sign-up", BASE_URL).href);
+  await page.getByRole("textbox", { name: "Adresse e-mail" }).fill(email);
+  await page.getByRole("textbox", { name: "Mot de passe" }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await page.getByText("Vérifiez votre boîte de réception.").waitFor();
+  await page.goto(new URL(`sign-up/confirm?code=${await signUpCode(email)}`, BASE_URL).href);
+  await signedIn.waitFor();
+}
+
+async function walkVisitor(browser: Browser, day: string): Promise<void> {
+  const page = await browser.newPage();
+  await visit(page, "visitor", "home", "./");
+  await visit(page, "visitor", "service", `./pedagogique/${day}`);
+  await visit(page, "visitor", "day-without-service", `./aristide/${day}`);
+  await visit(page, "visitor", "sign-in", "./sign-in");
+  await visit(page, "visitor", "sign-up", "./sign-up");
+  await visit(page, "visitor", "reset-password", "./reset-password");
+  await visit(page, "visitor", "account-asks-sign-in", "./me");
+  await visit(page, "visitor", "staff-asks-sign-in", "./staff");
+  await visit(page, "visitor", "not-found", "./unknown/path");
+  await page.close();
+}
+
+async function walkUser(browser: Browser, day: string): Promise<void> {
+  const page = await browser.newPage();
+  await signInOrUp(page, `ux-walk.user@${TEST_DOMAIN}`);
+  await visit(page, "user", "home", "./");
+  await visit(page, "user", "service", `./pedagogique/${day}`);
+  const main = page.getByRole("main");
+  // A first booking asks for the profile in place.
+  if (await main.getByRole("button", { name: "Continuer" }).isVisible()) {
+    await main.getByRole("textbox", { name: "Nom et prénom" }).fill("Camille Martin");
+    await main.getByRole("radio", { name: "Élève" }).click();
+    await main.getByRole("button", { name: "Continuer" }).click();
+    await capture(page, "user", "service-profile-filled");
+  }
+  await main.getByRole("button", { name: /^Réserver 1 place/u }).click();
+  await main.getByRole("region", { name: "Vous avez réservé" }).waitFor();
+  await capture(page, "user", "service-booked");
+  await main.getByRole("button", { name: "Modifier" }).click();
+  await capture(page, "user", "service-booking-edit");
+  await visit(page, "user", "home-with-booking", "./");
+  await visit(page, "user", "account", "./me");
+  await visit(page, "user", "staff-refused", "./staff");
+  await page.close();
+}
+
+async function walkStaff(browser: Browser, day: string): Promise<void> {
+  const page = await browser.newPage();
+  const email = `ux-walk.staff@${TEST_DOMAIN}`;
+  await signInOrUp(page, email);
+  convex("run", "users:setRole", JSON.stringify({ email, role: "staff" }));
+  await visit(page, "staff", "dashboard", "./staff");
+  await visit(page, "staff", "open-day", "./staff/pedagogique/open");
+  await visit(page, "staff", "service", `./staff/pedagogique/${day}`);
+  await visit(page, "staff", "public-service", `./pedagogique/${day}`);
+  await visit(page, "staff", "users", "./staff/users");
+  await visit(page, "staff", "restaurants", "./staff/restaurants");
+  await page.close();
+}
+
+function writeIndex(): void {
+  const lines = ["# UX walk", ""];
+  for (const screen of screens) {
+    lines.push(`## ${screen.persona}: ${screen.name}`, "", `\`${screen.url}\``, "");
+    for (const file of screen.files) lines.push(`- ${file}`);
+    lines.push("", ...screen.actions.map((action) => `- ${action}`), "");
+  }
+  writeFileSync(join(OUT_DIR, "index.md"), lines.join("\n"));
+}
+
+async function waitForSite(): Promise<void> {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    try {
+      if ((await fetch(BASE_URL)).ok) return;
+    } catch {
+      // Not listening yet.
+    }
+    await sleep(100);
+  }
+  throw new Error(`Nothing answers at ${BASE_URL}`);
+}
+
+rmSync(OUT_DIR, { recursive: true, force: true });
+for (const persona of ["visitor", "user", "staff"])
+  mkdirSync(join(OUT_DIR, persona), { recursive: true });
+
+allowTestDomain();
+// A day of its own, in the century that the E2E purge clears.
+const day = addDays("2900-01-01", randomInt(36_000));
+convex("run", "testing:openDay", JSON.stringify({ restaurant: "pedagogique", date: day }));
+
+const server = spawn("node", ["scripts/serve-pages.ts", "--root", "dist", "--port", String(PORT)], {
+  stdio: "ignore",
+});
+const executablePath = process.env["PLAYWRIGHT_CHROMIUM_EXECUTABLE"];
+const browser = await chromium.launch(executablePath === undefined ? {} : { executablePath });
+try {
+  await waitForSite();
+  await walkVisitor(browser, day);
+  await walkUser(browser, day);
+  await walkStaff(browser, day);
+  writeIndex();
+  console.log(`${screens.length} screens in ${OUT_DIR}/, listed in ${OUT_DIR}/index.md`);
+} finally {
+  await browser.close();
+  server.kill();
+}

@@ -74,7 +74,7 @@ Phase 4b, what is left:
 - [x] A fresh backend: the first push fails while `SITE_URL` is unset (Convex Auth wants absolute URLs), and
       `e2e/global-setup.ts` sets it only after the backend is up. Make `pnpm test:e2e` and CI work from an empty
       `.convex` folder, without bringing back a localhost default on a deployed backend
-- [ ] The two E2E checks and `scripts/ux-walk.ts` (the last two boxes of phase 4b below)
+- [x] The two E2E checks and `scripts/ux-walk.ts` (the last two boxes of phase 4b below)
 - [x] Stories for `AgendaCard`, `UpcomingBookings`, `MenuBooking` (one rendered state each)
 - [x] Phase 3 leftover: `autocomplete`, `inputmode`, `enterkeyhint` on the field components, errors on blur
 
@@ -136,6 +136,13 @@ choices made without Quentin.
   email while the variable is unset, so sign-up and password reset are refused there. The cloud deployment no
   longer fails its push when the variable is missing; it refuses sign-ups instead. Reversible by putting back
   `env.SITE_URL ?? ""`, at the price of the fresh-backend problem.
+- Counting screens: each change of path in a tab is a screen, a redirect included; a change of search or of what a
+  page shows in place is not; the page the emailed link opens counts, the mailbox does not. A first booking
+  measures six: home, service, sign-in, sign-up, the emailed link's page, the service again. Exactly at the limit.
+- `pnpm ux:walk` serves the built `dist/` (port 4312, `UX_WALK_PORT`), not the dev server, whose devtools buttons
+  would show in the screenshots and the action lists. Its staff account has the `staff` role, so the admin pages
+  show « Accès réservé ». Its accounts are on the E2E domain: the E2E purge removes them, the next walk signs up
+  again (two sign-ups).
 
 ## Needed from Quentin
 
@@ -265,9 +272,9 @@ merge them.
 - [x] Sign-in and sign-up return to the service they came from, through the emailed link too; the « Connexion
       requise » page goes away where a redirect can replace it
 - [x] `/me`: profile and past bookings; upcoming ones live on the home page
-- [ ] E2E: a first booking from a signed-out visit ends on the booked service page in at most six screens; on a
+- [x] E2E: a first booking from a signed-out visit ends on the booked service page in at most six screens; on a
       390 × 844 screen the first bookable service of the home page is visible without scrolling
-- [ ] `scripts/ux-walk.ts`: walks every screen as a visitor, a user and staff against the local backend and saves
+- [x] `scripts/ux-walk.ts`: walks every screen as a visitor, a user and staff against the local backend and saves
       a screenshot and the list of actions of each, at phone and desktop width
 
 **Checkpoint 4b.** Quentin books a first seat from a signed-out phone and counts the screens. Then Florian and,
@@ -342,6 +349,14 @@ if possible, two or three students try it.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-26, night: E2E checks of phase 4b. A first booking from a signed-out visit counts six screens
+  (`e2e/first-booking.spec.ts`, the rule is in its comment; the path is an annotation of the test), and on a
+  390 × 844 phone the first bookable card of the home page shows whole without scrolling, below the large header
+  card of a visitor. Both pass with no change to the app. The race of `account.spec.ts` is gone: each test that
+  books opens a day of its own through `testing:openDay` (internal, refuses a day before 2900, so only the purge's
+  century); `booking.spec.ts` no longer promotes its account to staff to book past a closing time. `pnpm ux:walk`
+  (`scripts/ux-walk.ts`) walks 23 screens.
 
 - 2026-11-26, night: `pnpm test:e2e` works from an empty `.convex` folder. Two causes: Convex Auth refused the
   relative links built from an unset `SITE_URL` when `auth.ts` loaded, failing the first push; and the backend

@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 
-import { convexRun, createAccount, PASSWORD, signIn } from "./backend";
+import { formatLongDate } from "@/intl/dates";
+
+import { createAccount, openTestDay, PASSWORD, signIn, unusedDay } from "./backend";
 import { expect, test } from "./fixtures";
 
 // Sessions are checked against the real clock of the backend, and so is the closing time of a service.
@@ -14,18 +16,17 @@ test("a visitor signs in from a service page, books one seat, edits the booking 
 
   await createAccount(page, email);
   await expect(page.getByText("Aucune réservation passée ou annulée.")).toBeVisible();
-
-  // The demo services are dated from the day the backend was first seeded and close at 10:00 on their day: on an
-  // old backend a `user` is past the closing time. Staff book after it, so the flow never depends on the hour.
-  convexRun("users:setRole", { email, role: "staff" });
-  await expect(page.getByRole("link", { name: "Équipe" })).toBeVisible();
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
 
-  // The last menu service of the Restaurant Pédagogique that still has a seat, booked from its card.
+  // A day of the Restaurant Pédagogique that no other test books, booked from its card.
+  const day = unusedDay();
+  openTestDay("pedagogique", day);
+  const date = formatLongDate(day);
   await page.goto("./?restaurant=pedagogique");
-  const service = page.getByRole("article").filter({ hasNotText: "Complet" }).last();
-  const date = (await service.getByRole("heading", { level: 3 }).textContent()) ?? "";
+  const service = page
+    .getByRole("article")
+    .filter({ has: page.getByRole("heading", { level: 3, name: date }) });
   await service.getByRole("link", { name: /^Réserver le/u }).click();
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1, name: date })).toBeVisible();

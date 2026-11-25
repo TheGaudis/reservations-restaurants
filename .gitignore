@@ -5,6 +5,7 @@ coverage
 .tanstack
 playwright-report
 test-results
+ux-walk
 storybook-static
 .vitest
 *.local

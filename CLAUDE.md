@@ -62,6 +62,8 @@ A base component that no v2 screen uses goes away with its tests.
 - `pnpm test:e2e` needs `pnpm build` first; Playwright starts the local backend (a new one when `.convex/` is
   empty), `e2e/global-setup.ts` waits for its functions, seeds the demo data and sets the variables the tests need,
   then `dist/` is served.
+- `pnpm ux:walk`, after `pnpm build` and with the local backend running: every screen as a visitor, a user and
+  staff, at 390 × 844 and 1280 × 900, screenshots and the actions of each in the git-ignored `ux-walk/` (`index.md`).
 
 ## Hard rules
 

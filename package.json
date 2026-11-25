@@ -20,6 +20,7 @@
     "test:backend": "vitest run --project convex",
     "test:browser": "vitest run --project browser",
     "test:e2e": "playwright test",
+    "ux:walk": "node scripts/ux-walk.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "knip": "knip",

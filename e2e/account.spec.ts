@@ -1,13 +1,17 @@
 import { randomUUID } from "node:crypto";
 
+import { formatLongDate } from "@/intl/dates";
+
 import {
   createAccount,
   emailedCode,
+  openTestDay,
   PASSWORD,
   requestSignUp,
   signIn,
   signUpLink,
   submitSignUp,
+  unusedDay,
 } from "./backend";
 import { expect, test } from "./fixtures";
 
@@ -53,9 +57,13 @@ test("someone who signs up from a service page comes back to it from the emailed
 }) => {
   const email = `noa.${randomUUID()}@e2e.example`;
 
+  const day = unusedDay();
+  openTestDay("pedagogique", day);
+  const date = formatLongDate(day);
   await page.goto("./?restaurant=pedagogique");
-  const service = page.getByRole("article").filter({ hasNotText: "Complet" }).last();
-  const date = (await service.getByRole("heading", { level: 3 }).textContent()) ?? "";
+  const service = page
+    .getByRole("article")
+    .filter({ has: page.getByRole("heading", { level: 3, name: date }) });
   await service.getByRole("link", { name: /^Réserver le/u }).click();
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1, name: date })).toBeVisible();
