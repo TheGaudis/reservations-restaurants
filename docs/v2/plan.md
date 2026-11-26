@@ -520,6 +520,29 @@ if possible, two or three students try it.
 - [x] Cancel a service with confirmation and count of affected bookings
 - [x] Print layout for `menu` mode; PDF test (v1: `src/features/print/`, `src/domain/print.ts`, `e2e/print-pdf.spec.ts`)
 
+- [ ] Print sheets on par with version 1 (recorded on 26 November 2026, not scheduled: Quentin wants it noted, not
+      fixed now). The v2 sheets are a first draft, well short of what v1 printed. Reference:
+      `jj file show -r v1-react docs/spec/07-impression.md` and `src/features/print/` at that tag. Missing:
+  - Frame: v1 was A4 landscape with the three-colour bar, the logo, the school's two lines, the restaurant's
+    accent colour, an information block (theme, menu or note, « Ouvert par », seats) and a total line. v2 is A4
+    portrait, black on white, with no logo and no colour.
+  - Menu day: no amount anywhere, per booking or in total (v1: a « Prix » column and the sum in the total line);
+    no column for the class (it sits under the name), no contact, no « N° table » and « Chef de rang » columns to
+    fill in by hand with rows tall enough to write in, no group headers, no theme.
+  - Takeaway day: no class, no contact, no sort by class then name; the per-item recap has no unit price and no
+    amount; no total of the day in euros; no theme or note.
+  - Both: no « Nom du responsable » and « Signature » block; no « Ouvert par » (the schema does not record who
+    opened a day).
+  - No summary of tomorrow: v1 had a panel « Résumé pour demain » for both restaurants and a printed version
+    of each, with the names per item on the takeaway one.
+  - The PDF is named after the page's `<h1>` (« Imprimer les feuilles du service »), not « {restaurant} —
+    {date} ».
+  - One button prints both sheets; neither can be printed alone.
+  - Never tried on Safari for iPad, where named pages and margin boxes are ignored.
+  - Worth keeping from v2: the box to tick, the alphabetical order, the kitchen sheet with its large numbers
+    and the tallies per option, the time of printing.
+  - Still Florian's to say: which columns the dining room really fills in by hand, portrait or landscape.
+
 **Checkpoint 5.** Quentin runs a full day as staff. Second moment to show Florian.
 
 ## Phase 6: `items` mode
