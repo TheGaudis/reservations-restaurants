@@ -346,6 +346,15 @@ To know before trusting it:
   « Choisissez au moins un plat. » without calling the backend.
 - Phase 6: a card of the agenda whose items are all sold out reads « Épuisé » in place of « Commander »; a day
   without items yet has no action.
+- Phase 6, staff: the page of a takeaway day keeps its items first (« 8 / 12 commandés », and once something is
+  ordered each option reads its tallies, « Garniture : 5 Frites et 3 Salade verte »), then « Commandes » by name
+  (lines with their choices, remark, amount, « Modifier » and the two-tap « Annuler »), with « Ajouter une
+  commande » and « Imprimer », then the day itself. The pages to add and change a booking take an order on a
+  takeaway day (titles « Ajouter une commande », « Modifier une commande »), with the person picker of `menu` mode
+  and the order lines of the diner's form; its wording (« Réserver pour le compte de … ») is kept.
+- Phase 6, print: « Retrait » lists the active orders by name, each with a box to tick, its lines and choices, its
+  remark and the amount to pay; « Cuisine » shows per item the portions ordered (large) out of the stock and the
+  tallies of each choice, then the remarks. Both carry the day, « N commandes · N plats » and « Imprimé le … ».
 
 ## Needed from Quentin
 
@@ -504,7 +513,7 @@ if possible, two or three students try it.
 - [x] Service page for items with remaining stock (v1: `src/features/r2/`, `src/domain/dishes.ts`)
 - [x] Booking mutation for lines and selections: stock per item in the same transaction, unit price copied; tests
 - [x] Booking page for items with options; edit, cancel
-- [ ] Staff bookings list, by-hand entry and print layout for `items` mode (per item totals for the kitchen)
+- [x] Staff bookings list, by-hand entry and print layout for `items` mode (per item totals for the kitchen)
 
 **Checkpoint 6.** Quentin orders several items with options and prints the list.
 
@@ -553,6 +562,13 @@ if possible, two or three students try it.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-26, night: staff orders. `staffOrders.add` and `staffOrders.update` (staff mutations, same person rules
+  as `staffBookings`; the stock applies, the cutoff does not); staff cancel an order with `staffBookings.cancel`.
+  The person picker is now `PersonFields` (a field group shared by the booking and order forms). `notForTakeaway`
+  and its « Pas encore disponible » are gone. `e2e/staff.spec.ts` runs a takeaway day at its end, with the same
+  staff account (no extra sign-up), and checks its PDF. `src/test/mutations.ts` holds the mutation mock of route
+  tests.
 
 - 2026-11-26, night: order page `/:restaurant/:date/book` is `$restaurant.$date_.book.tsx`: the trailing `_`
   keeps it off the service page, which has no `<Outlet>` (the generator would nest it there otherwise).

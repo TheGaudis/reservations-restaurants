@@ -10,13 +10,14 @@ import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaur
 import { PagePending } from "@/features/shell/PagePending";
 import { staffBookingRefusal } from "@/features/staff/staff-booking-errors";
 import { bookingOf, personOf } from "@/features/staff/staff-booking-rules";
-import { dayKicker, noService, notForTakeaway } from "@/features/staff/staff-messages";
+import { dayKicker, noService } from "@/features/staff/staff-messages";
 import {
   isMenuStaffService,
   loadStaffService,
   staffServiceQuery,
 } from "@/features/staff/staff-service-query";
 import { StaffBookingForm } from "@/features/staff/StaffBookingForm";
+import { StaffOrderForm } from "@/features/staff/StaffOrderForm";
 import { cancelAction } from "@/intl/common-messages";
 import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
@@ -26,7 +27,7 @@ import { Page } from "@/ui/layout/Page";
 
 import styles from "@/features/staff/StaffDay.module.css";
 
-// A booking typed by staff for someone else, in the dining room or on the phone. The staff page of the day is the
+// A booking, or on a takeaway day an order, typed by staff for someone else, in the dining room or on the phone. The staff page of the day is the
 // way here and back.
 export const Route = createFileRoute("/staff/$restaurant/$date/add")({
   beforeLoad: ({ params }) => {
@@ -52,6 +53,21 @@ const submit = defineMessage({
   defaultMessage: "Ajouter la réservation",
   description: "bouton d'envoi d'une réservation saisie par l'équipe",
 });
+const orderTitle = defineMessage({
+  id: "staff.addOrder.title",
+  defaultMessage: "Ajouter une commande",
+  description: "titre de la page où l'équipe saisit une commande à emporter pour quelqu'un",
+});
+const orderSubmit = defineMessage<{ total: string }>({
+  id: "staff.addOrder.submit",
+  defaultMessage: "Ajouter la commande · {total}",
+  description: "bouton d'envoi d'une commande saisie par l'équipe, avec son montant",
+});
+const orderAdded = defineMessage<{ name: string }>({
+  id: "staff.addOrder.success",
+  defaultMessage: "Commande ajoutée pour {name}.",
+  description: "confirmation après une commande saisie par l'équipe",
+});
 const added = defineMessage<{ name: string }>({
   id: "staff.addBooking.success",
   defaultMessage: "Réservation ajoutée pour {name}.",
@@ -70,6 +86,11 @@ function AddBookingPage() {
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: service } = useSuspenseQuery(staffServiceQuery(slug, date));
   const add = useMutation({ mutationFn: useConvexMutation(api.staffBookings.add) });
+  const addOrder = useMutation({ mutationFn: useConvexMutation(api.staffOrders.add) });
+  const done = (name: string, message: typeof added) => {
+    showToast(intl.formatMessage(message, { name }));
+    void navigate({ to: "/staff/$restaurant/$date", params: { restaurant: slug, date } });
+  };
   const restaurant = restaurants.find((candidate) => candidate.slug === slug);
   const back = (
     <div className={styles["actions"]}>
@@ -85,18 +106,24 @@ function AddBookingPage() {
         restaurant: restaurant === undefined ? slug : restaurant.name,
         date: formatLongDate(date),
       })}
-      title={intl.formatMessage(title)}
+      title={intl.formatMessage(
+        service !== null && !isMenuStaffService(service) ? orderTitle : title,
+      )}
     >
-      {service === null || service.status === "cancelled" || !isMenuStaffService(service) ? (
+      {service === null || service.status === "cancelled" ? (
         <Note tone="warning">
-          {intl.formatMessage(
-            service === null
-              ? noService
-              : service.status === "cancelled"
-                ? cancelledService
-                : notForTakeaway,
-          )}
+          {intl.formatMessage(service === null ? noService : cancelledService)}
         </Note>
+      ) : !isMenuStaffService(service) ? (
+        <StaffOrderForm
+          service={service}
+          order={null}
+          submitText={orderSubmit}
+          onSubmit={async (values, input) => {
+            await addOrder.mutateAsync({ serviceId: service.id, for: personOf(values), ...input });
+            done(values.account === null ? values.name.trim() : values.account.name, orderAdded);
+          }}
+        />
       ) : (
         <StaffBookingForm
           service={service}
@@ -112,9 +139,7 @@ function AddBookingPage() {
             } catch (error) {
               return staffBookingRefusal(intl, error);
             }
-            const name = values.account === null ? values.name.trim() : values.account.name;
-            showToast(intl.formatMessage(added, { name }));
-            void navigate({ to: "/staff/$restaurant/$date", params: { restaurant: slug, date } });
+            done(values.account === null ? values.name.trim() : values.account.name, added);
             return null;
           }}
         />

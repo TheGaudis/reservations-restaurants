@@ -678,7 +678,7 @@ describe("a takeaway day as staff", () => {
     await expect.element(main.getByText("4 commandes en cours.")).toBeInTheDocument();
     const lasagne = main.getByRole("listitem").filter({ hasText: "Lasagnes" });
     await expect.element(lasagne.getByText("7 / 10 commandés")).toBeInTheDocument();
-    await expect.element(lasagne.getByText("Garniture : Frites et Salade")).toBeInTheDocument();
+    await expect.element(lasagne.getByText("Garniture : 5 Frites et 2 Salade")).toBeInTheDocument();
     await expect
       .element(
         main
@@ -718,13 +718,6 @@ describe("a takeaway day as staff", () => {
     const { screen } = await renderRoute(`${day}/items/item-Cookie`, withItems());
     await expect
       .element(screen.getByRole("button", { name: "Retirer ce plat" }))
-      .toBeInTheDocument();
-  });
-
-  it.each(["add", "print"])("says that %s is not there yet for a takeaway day", async (page) => {
-    const { screen } = await renderRoute(`${day}/${page}`, withItems());
-    await expect
-      .element(screen.getByText("Pas encore disponible pour un jour de plats à emporter."))
       .toBeInTheDocument();
   });
 });

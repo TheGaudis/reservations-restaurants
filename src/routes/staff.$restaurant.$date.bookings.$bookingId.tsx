@@ -2,7 +2,7 @@ import { useConvexMutation } from "@convex-dev/react-query";
 import { api } from "@convex/_generated/api";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { defineMessage, useIntl } from "react-intl";
+import { defineMessage, useIntl, type MessageDescriptor } from "react-intl";
 
 import { isIsoDate } from "@/domain/dates";
 import { accentOf } from "@/features/restaurants/accent";
@@ -10,13 +10,14 @@ import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaur
 import { PagePending } from "@/features/shell/PagePending";
 import { staffBookingRefusal } from "@/features/staff/staff-booking-errors";
 import { bookingOf } from "@/features/staff/staff-booking-rules";
-import { dayKicker, noService, notForTakeaway } from "@/features/staff/staff-messages";
+import { dayKicker, noService } from "@/features/staff/staff-messages";
 import {
   isMenuStaffService,
   loadStaffService,
   staffServiceQuery,
 } from "@/features/staff/staff-service-query";
 import { StaffBookingForm } from "@/features/staff/StaffBookingForm";
+import { StaffOrderForm } from "@/features/staff/StaffOrderForm";
 import { cancelAction } from "@/intl/common-messages";
 import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
@@ -26,7 +27,7 @@ import { Page } from "@/ui/layout/Page";
 
 import styles from "@/features/staff/StaffDay.module.css";
 
-// Changes anyone's booking, after the cutoff too. Its row on the staff page of the day is the way here and back.
+// Changes anyone's booking, or order on a takeaway day, after the cutoff too. Its row on the staff page of the day is the way here and back.
 export const Route = createFileRoute("/staff/$restaurant/$date/bookings/$bookingId")({
   beforeLoad: ({ params }) => {
     if (!isIsoDate(params.date)) throw notFound();
@@ -51,6 +52,26 @@ const submit = defineMessage({
   defaultMessage: "Enregistrer",
   description: "bouton d'envoi de la modification d'une réservation par l'équipe",
 });
+const orderTitle = defineMessage({
+  id: "staff.editOrder.title",
+  defaultMessage: "Modifier une commande",
+  description: "titre de la page où l'équipe modifie la commande à emporter de quelqu'un",
+});
+const orderSubmit = defineMessage<{ total: string }>({
+  id: "staff.editOrder.submit",
+  defaultMessage: "Enregistrer · {total}",
+  description: "bouton d'envoi de la modification d'une commande par l'équipe, avec son montant",
+});
+const orderSaved = defineMessage({
+  id: "staff.editOrder.success",
+  defaultMessage: "Commande modifiée.",
+  description: "confirmation après la modification d'une commande par l'équipe",
+});
+const orderGone = defineMessage({
+  id: "staff.editOrder.gone",
+  defaultMessage: "Cette commande n'existe plus ou a été annulée.",
+  description: "modifier une commande : elle n'est pas, ou plus, active ce jour-là",
+});
 const saved = defineMessage({
   id: "staff.editBooking.success",
   defaultMessage: "Réservation modifiée.",
@@ -74,13 +95,18 @@ function EditBookingPage() {
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: service } = useSuspenseQuery(staffServiceQuery(slug, date));
   const update = useMutation({ mutationFn: useConvexMutation(api.staffBookings.update) });
+  const updateOrder = useMutation({ mutationFn: useConvexMutation(api.staffOrders.update) });
   const restaurant = restaurants.find((candidate) => candidate.slug === slug);
+  const isActive = (candidate: { id: string; status: string }) =>
+    candidate.id === bookingId && candidate.status === "active";
   const booking =
-    service === null || !isMenuStaffService(service)
-      ? undefined
-      : service.bookings.find(
-          (candidate) => candidate.id === bookingId && candidate.status === "active",
-        );
+    service === null || !isMenuStaffService(service) ? undefined : service.bookings.find(isActive);
+  const order =
+    service === null || isMenuStaffService(service) ? undefined : service.bookings.find(isActive);
+  const done = (message: MessageDescriptor) => {
+    showToast(intl.formatMessage(message));
+    void navigate({ to: "/staff/$restaurant/$date", params: { restaurant: slug, date } });
+  };
   const back = (
     <div className={styles["actions"]}>
       <ButtonLink to="/staff/$restaurant/$date" params={{ restaurant: slug, date }}>
@@ -95,23 +121,36 @@ function EditBookingPage() {
         restaurant: restaurant === undefined ? slug : restaurant.name,
         date: formatLongDate(date),
       })}
-      title={intl.formatMessage(title)}
+      title={intl.formatMessage(
+        service !== null && !isMenuStaffService(service) ? orderTitle : title,
+      )}
     >
-      {service === null ||
-      service.status === "cancelled" ||
-      !isMenuStaffService(service) ||
-      booking === undefined ? (
+      {service === null || service.status === "cancelled" ? (
         <Note tone="warning">
-          {intl.formatMessage(
-            service === null
-              ? noService
-              : service.status === "cancelled"
-                ? cancelledService
-                : isMenuStaffService(service)
-                  ? gone
-                  : notForTakeaway,
-          )}
+          {intl.formatMessage(service === null ? noService : cancelledService)}
         </Note>
+      ) : !isMenuStaffService(service) ? (
+        order === undefined ? (
+          <Note tone="warning">{intl.formatMessage(orderGone)}</Note>
+        ) : (
+          <StaffOrderForm
+            service={service}
+            order={order}
+            submitText={orderSubmit}
+            onSubmit={async (values, input) => {
+              await updateOrder.mutateAsync({
+                bookingId: order.id,
+                ...input,
+                ...(order.accountId === null
+                  ? { typed: { name: values.name.trim(), className: values.className.trim() } }
+                  : {}),
+              });
+              done(orderSaved);
+            }}
+          />
+        )
+      ) : booking === undefined ? (
+        <Note tone="warning">{intl.formatMessage(gone)}</Note>
       ) : (
         <StaffBookingForm
           service={service}
@@ -129,8 +168,7 @@ function EditBookingPage() {
             } catch (error) {
               return staffBookingRefusal(intl, error);
             }
-            showToast(intl.formatMessage(saved));
-            void navigate({ to: "/staff/$restaurant/$date", params: { restaurant: slug, date } });
+            done(saved);
             return null;
           }}
         />

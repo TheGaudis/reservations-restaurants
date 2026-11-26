@@ -86,3 +86,20 @@ export function staffBookingRefusal(intl: IntlShape, error: unknown): StaffBooki
   }
   return { message: intl.formatMessage(MESSAGES[code]), field: PERSON_FIELDS[code] };
 }
+
+/**
+ * The refusal about the person of a booking or an order staff write (`nameRequired`, `accountAlreadyBooked`…), with
+ * the field it goes under; `null` for any other refusal.
+ */
+export function staffPersonRefusal(
+  intl: IntlShape,
+  error: unknown,
+): { message: string; field: "name" | "className" | null } | null {
+  const code = personCodeOf(error);
+  if (code === null) return null;
+  const field = PERSON_FIELDS[code];
+  return {
+    message: intl.formatMessage(MESSAGES[code]),
+    field: field === "name" || field === "className" ? field : null,
+  };
+}

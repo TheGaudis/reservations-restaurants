@@ -50,3 +50,6 @@ export async function loadStaffService(
 export function accountSearchQuery(text: string) {
   return liveQuery(api.staffBookings.searchAccounts, { text });
 }
+
+/** An order of a takeaway day as staff see it: its person, lines with their choices, remark and amount. */
+export type StaffOrder = ItemsStaffService["bookings"][number];

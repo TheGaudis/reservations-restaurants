@@ -1,6 +1,11 @@
 import { defineMessage, FormattedMessage, useIntl, type IntlShape } from "react-intl";
 
 import type { IsoDate } from "@/domain/paris";
+import {
+  cancelRowAction,
+  editRowAction,
+  removedAccountText,
+} from "@/features/staff/staff-messages";
 import type { StaffBooking } from "@/features/staff/staff-service-query";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { ConfirmButton } from "@/ui/button/ConfirmButton";
@@ -44,12 +49,6 @@ const editLabel = defineMessage<{ name: string }>({
   description:
     "liste des réservations côté équipe : nom accessible du lien « Modifier » d'une ligne",
 });
-const removedAccount = defineMessage({
-  id: "staff.bookings.removedAccount",
-  defaultMessage: "Compte supprimé",
-  description:
-    "liste des réservations côté équipe : à la place du nom, quand le compte n'existe plus",
-});
 
 /** « 2 élèves · 1 personnel »: the tiers that hold seats. */
 function guestsText(intl: IntlShape, guests: StaffBooking["guests"]): string {
@@ -79,7 +78,7 @@ interface BookingRowProps {
 
 function BookingRow({ booking, actions }: BookingRowProps) {
   const intl = useIntl();
-  const name = booking.name ?? intl.formatMessage(removedAccount);
+  const name = booking.name ?? intl.formatMessage(removedAccountText);
   return (
     <li className={styles["row"]}>
       <div className={styles["who"]}>
@@ -107,11 +106,7 @@ function BookingRow({ booking, actions }: BookingRowProps) {
             size="small"
             aria-label={intl.formatMessage(editLabel, { name })}
           >
-            <FormattedMessage
-              id="staff.bookings.edit"
-              defaultMessage="Modifier"
-              description="liste des réservations côté équipe : lien vers la modification d'une réservation"
-            />
+            <FormattedMessage {...editRowAction} />
           </ButtonLink>
           <ConfirmButton
             size="small"
@@ -122,11 +117,7 @@ function BookingRow({ booking, actions }: BookingRowProps) {
               actions.onCancel(booking, name);
             }}
           >
-            <FormattedMessage
-              id="staff.bookings.cancel"
-              defaultMessage="Annuler"
-              description="liste des réservations côté équipe : bouton qui annule une réservation, à confirmer d'un second appui"
-            />
+            <FormattedMessage {...cancelRowAction} />
           </ConfirmButton>
         </div>
       )}

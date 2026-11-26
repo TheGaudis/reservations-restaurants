@@ -34,7 +34,7 @@ function refuseOrder(error: OrderError): never {
 }
 
 /** A line as the order form sends it. */
-const lineInput = v.object({
+export const lineInput = v.object({
   itemId: v.id("items"),
   quantity: v.number(),
   selections: v.array(selection),
@@ -80,7 +80,7 @@ export function checkedSelections(
 }
 
 /** A takeaway day the caller may still order on: open, before its cutoff unless staff, and selling items. */
-async function writableItemsService(ctx: Ctx, serviceId: Id<"services">) {
+export async function writableItemsService(ctx: Ctx, serviceId: Id<"services">) {
   const service = await writableService(ctx, serviceId);
   if (service.detail.mode !== "items") refuse({ code: "wrongMode" });
   return service;
@@ -91,7 +91,7 @@ async function writableItemsService(ctx: Ctx, serviceId: Id<"services">) {
  * of another day, or takes more portions than its item has left. `own`: the order being changed, whose portions
  * come back to the stock.
  */
-async function writtenLines(
+export async function writtenLines(
   ctx: Ctx,
   service: Doc<"services">,
   lines: readonly LineInput[],

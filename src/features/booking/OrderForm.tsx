@@ -19,12 +19,12 @@ import { Form } from "@/ui/form/Form";
 
 import styles from "@/features/booking/OrderForm.module.css";
 
-const observationLabel = defineMessage({
+export const observationLabel = defineMessage({
   id: "order.form.observation.label",
   defaultMessage: "Remarque (facultatif)",
   description: "libellé du champ remarque d'une commande à emporter",
 });
-const observationPlaceholder = defineMessage({
+export const observationPlaceholder = defineMessage({
   id: "order.form.observation.placeholder",
   defaultMessage: "Ex. allergie, heure de passage…",
   description: "exemple du champ remarque d'une commande à emporter",
@@ -40,7 +40,7 @@ export const updateSubmit = defineMessage<{ total: string }>({
   defaultMessage: "Enregistrer · {total}",
   description: "bouton qui enregistre la modification d'une commande, avec son montant",
 });
-const nothingOrdered = defineMessage({
+export const nothingOrdered = defineMessage({
   id: "order.form.empty",
   defaultMessage: "Choisissez au moins un plat.",
   description: "formulaire de commande envoyé sans aucune portion",
@@ -67,7 +67,7 @@ interface HeldOrder {
  * Shows a refusal of the backend: a sold-out item under the quantities of its lines, a remark too long under it,
  * anything else above the button. The form keeps what was chosen.
  */
-function reportOrderRefusal(
+export function reportOrderRefusal(
   intl: IntlShape,
   formApi: AnyFormApi,
   error: unknown,

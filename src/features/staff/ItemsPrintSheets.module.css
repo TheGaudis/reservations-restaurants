@@ -1,0 +1,84 @@
+/* What only the sheets of a takeaway day hold: the lines of each order on the pick-up sheet, the items with their
+   choices on the kitchen sheet. The rest comes from PrintSheets.module.css. */
+.lines {
+  display: grid;
+  gap: var(--print-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lines li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--print-space-2);
+}
+
+.remark {
+  margin: var(--print-space-1) 0 0;
+  font-style: italic;
+}
+
+.items {
+  display: grid;
+  gap: var(--print-space-3);
+  margin: 0 0 var(--print-space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  padding: var(--print-space-3);
+  border: var(--print-rule) solid var(--border-strong);
+  border-radius: var(--print-radius);
+  break-inside: avoid;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--print-space-3);
+  margin: 0;
+}
+
+.number {
+  min-width: var(--print-col-count);
+  font-size: var(--print-fs-big);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.name {
+  flex: 1 1 auto;
+  font-size: var(--print-fs-subtitle);
+  font-weight: var(--fw-semibold);
+}
+
+.stock {
+  font-size: var(--print-fs-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--print-space-1) var(--print-space-4);
+  margin: var(--print-space-2) 0 0;
+  font-size: var(--print-fs-body);
+}
+
+.label {
+  font-size: var(--print-fs-caps);
+  font-weight: var(--fw-semibold);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.tally {
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}

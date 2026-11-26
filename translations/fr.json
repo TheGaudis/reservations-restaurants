@@ -1023,6 +1023,18 @@
     "defaultMessage": "Ajouter une réservation",
     "description": "titre de la page où l'équipe saisit une réservation pour quelqu'un"
   },
+  "staff.addOrder.submit": {
+    "defaultMessage": "Ajouter la commande · {total}",
+    "description": "bouton d'envoi d'une commande saisie par l'équipe, avec son montant"
+  },
+  "staff.addOrder.success": {
+    "defaultMessage": "Commande ajoutée pour {name}.",
+    "description": "confirmation après une commande saisie par l'équipe"
+  },
+  "staff.addOrder.title": {
+    "defaultMessage": "Ajouter une commande",
+    "description": "titre de la page où l'équipe saisit une commande à emporter pour quelqu'un"
+  },
   "staff.admin.error.accountNotFound": {
     "defaultMessage": "Ce compte n'existe plus.",
     "description": "changement de rôle refusé : le compte a été supprimé"
@@ -1319,6 +1331,22 @@
     "defaultMessage": "Modifier une réservation",
     "description": "titre de la page où l'équipe modifie la réservation de quelqu'un"
   },
+  "staff.editOrder.gone": {
+    "defaultMessage": "Cette commande n'existe plus ou a été annulée.",
+    "description": "modifier une commande : elle n'est pas, ou plus, active ce jour-là"
+  },
+  "staff.editOrder.submit": {
+    "defaultMessage": "Enregistrer · {total}",
+    "description": "bouton d'envoi de la modification d'une commande par l'équipe, avec son montant"
+  },
+  "staff.editOrder.success": {
+    "defaultMessage": "Commande modifiée.",
+    "description": "confirmation après la modification d'une commande par l'équipe"
+  },
+  "staff.editOrder.title": {
+    "defaultMessage": "Modifier une commande",
+    "description": "titre de la page où l'équipe modifie la commande à emporter de quelqu'un"
+  },
   "staff.item.cancelled": {
     "defaultMessage": "Ce service est annulé : ses plats ne changent plus.",
     "description": "page d'un plat côté équipe : le jour a été annulé"
@@ -1595,6 +1623,10 @@
     "defaultMessage": "{orders, plural, =0 {Aucune commande pour le moment.} one {# commande en cours.} other {# commandes en cours.}}",
     "description": "page d'un jour de plats à emporter côté équipe : nombre de commandes actives"
   },
+  "staff.items.tally": {
+    "defaultMessage": "{count, number} {choice}",
+    "description": "un choix d'une option d'un plat côté équipe, avec les portions commandées qui l'ont pris (« 5 Frites »)"
+  },
   "staff.items.title": {
     "defaultMessage": "Plats à emporter",
     "description": "page d'un jour de plats à emporter côté équipe : titre de la liste des plats"
@@ -1867,6 +1899,42 @@
     "defaultMessage": "{max, number} caractères au plus.",
     "description": "ouvrir un jour : menu, thème ou note trop long"
   },
+  "staff.orders.add": {
+    "defaultMessage": "Ajouter une commande",
+    "description": "page d'un jour de plats à emporter côté équipe : lien vers la saisie d'une commande pour quelqu'un"
+  },
+  "staff.orders.cancel.confirm": {
+    "defaultMessage": "Annuler la commande de {name} ?",
+    "description": "liste des commandes côté équipe : ce que confirme le second appui sur « Annuler », avec le nom de la personne"
+  },
+  "staff.orders.cancel.done": {
+    "defaultMessage": "Commande de {name} annulée.",
+    "description": "liste des commandes côté équipe : confirmation après l'annulation d'une commande"
+  },
+  "staff.orders.cancelled": {
+    "defaultMessage": "{count, plural, one {# commande annulée} other {# commandes annulées}}",
+    "description": "liste des commandes côté équipe : titre repliable des commandes annulées"
+  },
+  "staff.orders.edit.label": {
+    "defaultMessage": "Modifier la commande de {name}",
+    "description": "liste des commandes côté équipe : nom accessible du lien « Modifier » d'une ligne"
+  },
+  "staff.orders.empty": {
+    "defaultMessage": "Aucune commande pour l'instant.",
+    "description": "liste des commandes côté équipe : aucune commande active"
+  },
+  "staff.orders.line": {
+    "defaultMessage": "{quantity, number} × {name}",
+    "description": "liste des commandes côté équipe : une ligne d'une commande (« 2 × Lasagnes »)"
+  },
+  "staff.orders.removedItem": {
+    "defaultMessage": "Plat retiré",
+    "description": "liste des commandes côté équipe : à la place du nom d'un plat retiré depuis"
+  },
+  "staff.orders.title": {
+    "defaultMessage": "Commandes",
+    "description": "page d'un jour de plats à emporter côté équipe : titre de la liste des commandes"
+  },
   "staff.prices.external": {
     "defaultMessage": "Extérieur",
     "description": "tarif d'un menu pour une personne extérieure, côté équipe"
@@ -1895,6 +1963,10 @@
     "defaultMessage": "Deux feuilles, chacune sur sa page : la liste de la salle, puis les totaux et les observations pour la cuisine.",
     "description": "page d'impression d'un service : ce qui sera imprimé"
   },
+  "staff.print.hint.items": {
+    "defaultMessage": "Deux feuilles, chacune sur sa page : les commandes à remettre, par nom, puis les plats et leurs choix à préparer pour la cuisine.",
+    "description": "page d'impression d'un jour de plats à emporter : ce qui sera imprimé"
+  },
   "staff.print.kicker": {
     "defaultMessage": "{sheet} · {restaurant}",
     "description": "feuilles imprimées : surtitre (« Salle · Restaurant Pédagogique »)"
@@ -1907,6 +1979,10 @@
     "defaultMessage": "Aucune observation.",
     "description": "feuille de la cuisine : aucune réservation ne porte d'observation"
   },
+  "staff.print.kitchen.noRemark": {
+    "defaultMessage": "Aucune remarque.",
+    "description": "feuille de la cuisine d'un jour de plats à emporter : aucune commande ne porte de remarque"
+  },
   "staff.print.kitchen.observationSeats": {
     "defaultMessage": "{seats, plural, one {# couvert} other {# couverts}}",
     "description": "feuille de la cuisine : couverts de la réservation qui porte une observation"
@@ -1914,6 +1990,14 @@
   "staff.print.kitchen.observations": {
     "defaultMessage": "Observations ({count, number})",
     "description": "feuille de la cuisine : titre des observations des réservations"
+  },
+  "staff.print.kitchen.ordered": {
+    "defaultMessage": "{ordered, number} / {stock, number}",
+    "description": "feuille de la cuisine : portions commandées d'un plat sur la quantité préparée"
+  },
+  "staff.print.kitchen.remarks": {
+    "defaultMessage": "Remarques ({count, number})",
+    "description": "feuille de la cuisine d'un jour de plats à emporter : titre des remarques des commandes"
   },
   "staff.print.kitchen.seats": {
     "defaultMessage": "{count, plural, one {couvert} other {couverts}}",
@@ -1927,9 +2011,49 @@
     "defaultMessage": "{count, plural, one {élève} other {élèves}}",
     "description": "feuille de la cuisine : sous le nombre de couverts au tarif élève"
   },
+  "staff.print.kitchen.tally": {
+    "defaultMessage": "{count, number} {choice}",
+    "description": "feuille de la cuisine : portions qui ont pris un choix d'une option (« 5 Frites »)"
+  },
   "staff.print.kitchen.title": {
     "defaultMessage": "Cuisine",
     "description": "feuille imprimée pour la cuisine : son nom, en tête de la feuille"
+  },
+  "staff.print.orders": {
+    "defaultMessage": "{orders, plural, one {# commande} other {# commandes}} · {portions, plural, one {# plat} other {# plats}}",
+    "description": "feuilles imprimées d'un jour de plats à emporter : nombre de commandes et de plats"
+  },
+  "staff.print.pickUp.column.handedOut": {
+    "defaultMessage": "Remis",
+    "description": "feuille de retrait : colonne des cases à cocher quand la commande est remise"
+  },
+  "staff.print.pickUp.column.name": {
+    "defaultMessage": "Nom",
+    "description": "feuille de retrait : colonne"
+  },
+  "staff.print.pickUp.column.order": {
+    "defaultMessage": "Commande",
+    "description": "feuille de retrait : colonne des plats de chaque commande"
+  },
+  "staff.print.pickUp.column.total": {
+    "defaultMessage": "À régler",
+    "description": "feuille de retrait : colonne du montant de chaque commande"
+  },
+  "staff.print.pickUp.empty": {
+    "defaultMessage": "Aucune commande.",
+    "description": "feuille de retrait : aucune commande active"
+  },
+  "staff.print.pickUp.line": {
+    "defaultMessage": "{quantity, number} × {name}",
+    "description": "feuille de retrait : une ligne d'une commande (« 2 × Lasagnes »)"
+  },
+  "staff.print.pickUp.title": {
+    "defaultMessage": "Retrait",
+    "description": "feuille imprimée pour le retrait des commandes à emporter : son nom, en tête"
+  },
+  "staff.print.pickUp.toTick": {
+    "defaultMessage": "À cocher",
+    "description": "feuille de retrait : texte masqué de la case à cocher de chaque commande"
   },
   "staff.print.printedAt": {
     "defaultMessage": "Imprimé le {when}",
@@ -1938,6 +2062,10 @@
   "staff.print.removedAccount": {
     "defaultMessage": "Compte supprimé",
     "description": "feuilles imprimées : à la place du nom, quand le compte n'existe plus"
+  },
+  "staff.print.removedItem": {
+    "defaultMessage": "Plat retiré",
+    "description": "feuilles imprimées : à la place du nom d'un plat retiré depuis"
   },
   "staff.print.room.column.arrived": {
     "defaultMessage": "Arrivé",
@@ -2154,10 +2282,6 @@
   "staff.strip.label": {
     "defaultMessage": "Jours à venir",
     "description": "nom accessible de la bande des prochains services, en haut de l'espace de l'équipe"
-  },
-  "staff.takeaway.notYet": {
-    "defaultMessage": "Pas encore disponible pour un jour de plats à emporter.",
-    "description": "page d'un jour côté équipe (ajouter ou modifier une réservation, imprimer) ouverte sur un jour de plats à emporter, qu'elle ne gère pas encore"
   },
   "staff.totals.externals": {
     "defaultMessage": "Extérieurs",

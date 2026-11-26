@@ -8,7 +8,14 @@ import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
 import { itemRefusalMessage } from "@/features/staff/item-errors";
-import type { ItemsStaffService, StaffItem } from "@/features/staff/staff-service-query";
+import { choiceTallies } from "@/features/staff/order-tallies";
+import { staffBookingRefusal } from "@/features/staff/staff-booking-errors";
+import type {
+  ItemsStaffService,
+  StaffItem,
+  StaffOrder,
+} from "@/features/staff/staff-service-query";
+import { StaffOrderList } from "@/features/staff/StaffOrderList";
 import { StaffServiceSummary } from "@/features/staff/StaffServiceSummary";
 import { formatCents } from "@/intl/amounts";
 import { formatLongDate } from "@/intl/dates";
@@ -34,6 +41,17 @@ const ordersText = defineMessage<{ orders: number }>({
   defaultMessage:
     "{orders, plural, =0 {Aucune commande pour le moment.} one {# commande en cours.} other {# commandes en cours.}}",
   description: "page d'un jour de plats à emporter côté équipe : nombre de commandes actives",
+});
+const tallyText = defineMessage<{ count: number; choice: string }>({
+  id: "staff.items.tally",
+  defaultMessage: "{count, number} {choice}",
+  description:
+    "un choix d'une option d'un plat côté équipe, avec les portions commandées qui l'ont pris (« 5 Frites »)",
+});
+const orderCancelled = defineMessage<{ name: string }>({
+  id: "staff.orders.cancel.done",
+  defaultMessage: "Commande de {name} annulée.",
+  description: "liste des commandes côté équipe : confirmation après l'annulation d'une commande",
 });
 const groupText = defineMessage<{ label: string; choices: string }>({
   id: "staff.items.group",
@@ -89,6 +107,12 @@ interface ItemsStaffDayProps {
  */
 export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaffDayProps) {
   const intl = useIntl();
+  const cancel = useMutation({
+    mutationFn: useConvexMutation(api.staffBookings.cancel),
+    onError: (error) => {
+      showToast(staffBookingRefusal(intl, error).message, "error");
+    },
+  });
   const move = useMutation({
     mutationFn: useConvexMutation(api.items.move),
     onError: (error) => {
@@ -133,7 +157,7 @@ export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaff
           <ol className={styles["list"]}>
             {items.map((item, index) => (
               <li key={item.id} className={styles["row"]}>
-                <ItemSummary item={item} />
+                <ItemSummary item={item} orders={service.bookings} />
                 {open ? (
                   <div className={styles["tools"]}>
                     <IconButton
@@ -187,6 +211,56 @@ export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaff
       <Section
         title={
           <FormattedMessage
+            id="staff.orders.title"
+            defaultMessage="Commandes"
+            description="page d'un jour de plats à emporter côté équipe : titre de la liste des commandes"
+          />
+        }
+      >
+        <StaffOrderList
+          orders={service.bookings}
+          actions={
+            open
+              ? {
+                  restaurant: restaurant.slug,
+                  date: service.date,
+                  cancelling: cancel.isPending ? cancel.variables.bookingId : null,
+                  onCancel: (order, name) => {
+                    cancel.mutate(
+                      { bookingId: order.id },
+                      {
+                        onSuccess: () => {
+                          showToast(intl.formatMessage(orderCancelled, { name }));
+                        },
+                      },
+                    );
+                  },
+                }
+              : null
+          }
+        />
+        {open ? (
+          <div className={dayStyles["actions"]}>
+            <ButtonLink to="/staff/$restaurant/$date/add" params={params} variant="primary">
+              <FormattedMessage
+                id="staff.orders.add"
+                defaultMessage="Ajouter une commande"
+                description="page d'un jour de plats à emporter côté équipe : lien vers la saisie d'une commande pour quelqu'un"
+              />
+            </ButtonLink>
+            <ButtonLink to="/staff/$restaurant/$date/print" params={params}>
+              <FormattedMessage
+                id="staff.service.print"
+                defaultMessage="Imprimer"
+                description="page d'un service côté équipe : lien vers les feuilles à imprimer pour la salle et la cuisine"
+              />
+            </ButtonLink>
+          </div>
+        ) : null}
+      </Section>
+      <Section
+        title={
+          <FormattedMessage
             id="staff.service.details"
             defaultMessage="Le service"
             description="page d'un service côté équipe : titre de ce que le service propose (menu, fin des réservations, tarifs)"
@@ -226,8 +300,11 @@ export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaff
   );
 }
 
-/** An item as the list shows it: name and price, portions ordered out of the stock, its options. */
-function ItemSummary({ item }: { item: StaffItem }) {
+/**
+ * An item as the list shows it: name and price, portions ordered out of the stock, its options with how many
+ * portions took each choice once some are ordered: what the kitchen prepares.
+ */
+function ItemSummary({ item, orders }: { item: StaffItem; orders: readonly StaffOrder[] }) {
   const intl = useIntl();
   return (
     <div className={styles["item"]}>
@@ -241,11 +318,17 @@ function ItemSummary({ item }: { item: StaffItem }) {
       >
         {intl.formatMessage(orderedText, { ordered: item.ordered, stock: item.stock })}
       </p>
-      {item.optionGroups.map((group) => (
+      {choiceTallies(item, orders).map((group) => (
         <p key={group.id} className={styles["group"]}>
           {intl.formatMessage(groupText, {
             label: group.label,
-            choices: intl.formatList(group.choices.map((choice) => choice.label)),
+            choices: intl.formatList(
+              group.choices.map((choice) =>
+                item.ordered === 0
+                  ? choice.label
+                  : intl.formatMessage(tallyText, { count: choice.count, choice: choice.label }),
+              ),
+            ),
           })}
         </p>
       ))}

@@ -61,7 +61,9 @@ test("an account orders two items with options, finds the order on the day and t
   // Change it: a cookie more.
   await main.getByRole("link", { name: "Modifier la commande" }).click();
   await expect(main.getByRole("heading", { level: 1, name: "Modifier ma commande" })).toBeVisible();
-  await expect(main.getByRole("textbox", { name: "Quantité : Lasagnes maison" })).toHaveValue("2");
+  await expect(
+    main.getByRole("textbox", { name: "Quantité : Lasagnes maison", exact: true }),
+  ).toHaveValue("2");
   await expect(main.getByRole("checkbox", { name: "Oignons" })).toBeChecked();
   await main.getByRole("button", { name: "Ajouter une portion : Cookie aux noix" }).click();
   await main.getByRole("button", { name: /^Enregistrer · 16,00\s€$/u }).click();

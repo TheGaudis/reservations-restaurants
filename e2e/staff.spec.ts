@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 
 import { formatLongDate } from "@/intl/dates";
 
-import { convexRun, createAccount, unusedDay } from "./backend";
+import { convexRun, createAccount, openTestDay, unusedDay } from "./backend";
 import { expect, test } from "./fixtures";
 
 // A4 portrait in PDF points (1/72 in): 210 × 297 mm.
@@ -22,7 +22,7 @@ async function pdfPages(page: Page): Promise<{ width: number; height: number }[]
 // Sessions are checked against the real clock of the backend.
 test.use({ fixedTime: null });
 
-test("a staff member opens a day, books on it from the public page, finds the booking on the staff page, edits the day, books for others, prints the sheets and cancels the day", async ({
+test("a staff member opens a day, books on it from the public page, finds the booking on the staff page, edits the day, books for others, prints the sheets and cancels the day, then runs a takeaway day", async ({
   page,
   consoleLog,
 }) => {
@@ -204,4 +204,55 @@ test("a staff member opens a day, books on it from the public page, finds the bo
   await expect(main.getByText("Ce service est annulé.")).toBeVisible();
   await page.goto("./me");
   await expect(main.getByText("Service annulé")).toBeVisible();
+  // A takeaway day of Aristide, the same day: an order typed by hand, changed, printed, then cancelled.
+  openTestDay("aristide", day, "items");
+  await page.goto(`./staff/aristide/${day}`);
+  const orders = main.getByRole("region", { name: "Commandes" });
+  await expect(orders.getByText("Commande de démonstration")).toBeVisible();
+  await main.getByRole("link", { name: "Ajouter une commande" }).click();
+  await expect(main.getByRole("heading", { level: 1, name: "Ajouter une commande" })).toBeVisible();
+  await main.getByRole("textbox", { name: "Nom et prénom" }).fill("Zoé Petit");
+  const more = main.getByRole("button", { name: "Ajouter une portion : Lasagnes maison" });
+  await more.click();
+  await more.click();
+  await main.getByRole("radio", { name: "Frites" }).click();
+  await main
+    .getByRole("button", { name: "Ajouter des Lasagnes maison avec d'autres choix" })
+    .click();
+  await main.getByRole("radio", { name: "Salade verte" }).nth(1).click();
+  await main.getByRole("textbox", { name: "Remarque (facultatif)" }).fill("Sans gluten");
+  await main.getByRole("button", { name: /^Ajouter la commande · 13,50\s€$/u }).click();
+  await expect(page.getByText("Commande ajoutée pour Zoé Petit.")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/staff/aristide/${day}$`, "u"));
+  const lasagne = main.getByRole("listitem").filter({ hasText: "Lasagnes maison" }).first();
+  await expect(lasagne.getByText("3 / 12 commandés")).toBeVisible();
+  await expect(lasagne.getByText("Garniture : 2 Frites et 1 Salade verte")).toBeVisible();
+
+  await main.getByRole("link", { name: "Modifier la commande de Zoé Petit" }).click();
+  await expect(
+    main.getByRole("textbox", { name: "Quantité : Lasagnes maison", exact: true }),
+  ).toHaveValue("2");
+  await main.getByRole("button", { name: "Ajouter une portion : Cookie aux noix" }).click();
+  await main.getByRole("button", { name: /^Enregistrer · 15,00\s€$/u }).click();
+  await expect(page.getByText("Commande modifiée.")).toBeVisible();
+
+  await main.getByRole("link", { name: "Imprimer" }).click();
+  const pickUp = main.getByRole("region", { name: "Retrait · Aristide" });
+  const pickUpRows = pickUp.getByRole("row");
+  await expect(pickUpRows).toHaveCount(3);
+  await expect(pickUpRows.nth(2)).toContainText("Zoé Petit");
+  await expect(pickUpRows.nth(2)).toContainText("1 × Cookie aux noix");
+  const takeawayKitchen = main.getByRole("region", { name: "Cuisine · Aristide" });
+  await expect(takeawayKitchen.getByText("2 Frites")).toBeVisible();
+  await expect(takeawayKitchen.getByText("Sans gluten")).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(pickUp).toBeVisible();
+  expect(await pdfPages(page)).toStrictEqual([A4_PORTRAIT, A4_PORTRAIT]);
+  await page.emulateMedia({ media: null });
+  await main.getByRole("link", { name: "Retour au service" }).click();
+  const zoeOrder = orders.getByRole("listitem").filter({ hasText: "Zoé Petit" }).first();
+  await zoeOrder.getByRole("button", { name: "Annuler" }).click();
+  await zoeOrder.getByRole("button", { name: "Annuler la commande de Zoé Petit ?" }).click();
+  await expect(page.getByText("Commande de Zoé Petit annulée.")).toBeVisible();
+  await expect(orders.getByText("1 commande annulée")).toBeVisible();
 });

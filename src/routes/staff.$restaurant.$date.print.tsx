@@ -6,8 +6,9 @@ import { isIsoDate } from "@/domain/dates";
 import { accentOf } from "@/features/restaurants/accent";
 import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaurant-query";
 import { PagePending } from "@/features/shell/PagePending";
+import { ItemsPrintSheets } from "@/features/staff/ItemsPrintSheets";
 import { PrintSheets } from "@/features/staff/PrintSheets";
-import { dayKicker, noService, notForTakeaway } from "@/features/staff/staff-messages";
+import { dayKicker, noService } from "@/features/staff/staff-messages";
 import {
   isMenuStaffService,
   loadStaffService,
@@ -21,7 +22,7 @@ import { Panel, PanelTitle } from "@/ui/layout/Panel";
 
 import styles from "@/features/staff/PrintPage.module.css";
 
-// The two sheets of a service to print, previewed on screen. Printing shows the sheets alone (`styles/print.css`).
+// The two sheets of a service to print (dining room and kitchen; for a takeaway day, pick-up and kitchen), previewed on screen. Printing shows the sheets alone (`styles/print.css`).
 // The staff page of the day is the way here and back.
 export const Route = createFileRoute("/staff/$restaurant/$date/print")({
   beforeLoad: ({ params }) => {
@@ -56,8 +57,7 @@ function PrintPage() {
   const { restaurant: slug, date } = Route.useParams();
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: found } = useSuspenseQuery(staffServiceQuery(slug, date));
-  const takeaway = found !== null && !isMenuStaffService(found);
-  const service = found !== null && isMenuStaffService(found) ? found : null;
+  const service = found;
   const restaurant = restaurants.find((candidate) => candidate.slug === slug);
   const restaurantName = restaurant === undefined ? slug : restaurant.name;
   return (
@@ -74,17 +74,23 @@ function PrintPage() {
           <div className={styles["content"]}>
             {service === null || service.status === "cancelled" ? (
               <Note tone="warning">
-                {intl.formatMessage(
-                  takeaway ? notForTakeaway : service === null ? noService : cancelledService,
-                )}
+                {intl.formatMessage(service === null ? noService : cancelledService)}
               </Note>
             ) : (
               <p className={styles["hint"]}>
-                <FormattedMessage
-                  id="staff.print.hint"
-                  defaultMessage="Deux feuilles, chacune sur sa page : la liste de la salle, puis les totaux et les observations pour la cuisine."
-                  description="page d'impression d'un service : ce qui sera imprimé"
-                />
+                {isMenuStaffService(service) ? (
+                  <FormattedMessage
+                    id="staff.print.hint"
+                    defaultMessage="Deux feuilles, chacune sur sa page : la liste de la salle, puis les totaux et les observations pour la cuisine."
+                    description="page d'impression d'un service : ce qui sera imprimé"
+                  />
+                ) : (
+                  <FormattedMessage
+                    id="staff.print.hint.items"
+                    defaultMessage="Deux feuilles, chacune sur sa page : les commandes à remettre, par nom, puis les plats et leurs choix à préparer pour la cuisine."
+                    description="page d'impression d'un jour de plats à emporter : ce qui sera imprimé"
+                  />
+                )}
               </p>
             )}
             <div className={styles["actions"]}>
@@ -113,8 +119,10 @@ function PrintPage() {
           </div>
         </Panel>
       </div>
-      {service === null || service.status === "cancelled" ? null : (
+      {service === null || service.status === "cancelled" ? null : isMenuStaffService(service) ? (
         <PrintSheets restaurantName={restaurantName} service={service} printedAt={printedAt} />
+      ) : (
+        <ItemsPrintSheets restaurantName={restaurantName} service={service} printedAt={printedAt} />
       )}
     </main>
   );

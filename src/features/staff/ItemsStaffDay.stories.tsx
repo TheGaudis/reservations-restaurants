@@ -24,4 +24,4 @@ const meta = preview.meta({
 export const WithItems = meta.story();
 
 /** A day just opened: no item yet, the way to add the first one. */
-export const NoItem = meta.story({ args: { service: itemsStaffService(itemsService(), [], 0) } });
+export const NoItem = meta.story({ args: { service: itemsStaffService(itemsService(), [], []) } });

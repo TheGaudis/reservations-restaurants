@@ -134,7 +134,7 @@ export const OrderLines = withFieldGroup({
                                 incrementLabel={intl.formatMessage(incrementLabel, {
                                   name: item.name,
                                 })}
-                                max={max - (taken - (line.quantity ?? 0))}
+                                max={Math.max(0, max - (taken - (line.quantity ?? 0)))}
                               />
                             )}
                           </group.AppField>

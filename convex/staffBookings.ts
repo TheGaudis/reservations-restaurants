@@ -35,31 +35,31 @@ export type StaffBookingError =
         | "identityFromAccount";
     };
 
-function refuse(error: StaffBookingError): never {
+export function refuseStaff(error: StaffBookingError): never {
   throw new ConvexError<StaffBookingError>(error);
 }
 
 /** Who a booking is for when it has no account: what staff typed. */
-const typedPerson = v.object({ name: v.string(), className: v.string() });
+export const typedPerson = v.object({ name: v.string(), className: v.string() });
 
 /** The trimmed name and class staff typed; an empty class is left out. */
-function typedIdentity(person: { name: string; className: string }): {
+export function typedIdentity(person: { name: string; className: string }): {
   name: string;
   className?: string;
 } {
   const name = person.name.trim();
   const className = person.className.trim();
-  if (name === "") refuse({ code: "nameRequired" });
-  if (name.length > NAME_MAX_LENGTH) refuse({ code: "nameTooLong" });
-  if (className.length > CLASS_MAX_LENGTH) refuse({ code: "classTooLong" });
+  if (name === "") refuseStaff({ code: "nameRequired" });
+  if (name.length > NAME_MAX_LENGTH) refuseStaff({ code: "nameTooLong" });
+  if (className.length > CLASS_MAX_LENGTH) refuseStaff({ code: "classTooLong" });
   return className === "" ? { name } : { name, className };
 }
 
 /** An account a booking can be attached to: one that signed in once and has a name, so staff can read it. */
-async function bookableAccount(ctx: Ctx, userId: Id<"users">): Promise<Doc<"users">> {
+export async function bookableAccount(ctx: Ctx, userId: Id<"users">): Promise<Doc<"users">> {
   const account = await ctx.db.get("users", userId);
   if (account === null || account.email === "" || account.name === "") {
-    refuse({ code: "accountNotFound" });
+    refuseStaff({ code: "accountNotFound" });
   }
   return account;
 }
@@ -84,7 +84,7 @@ export const add = staffMutation({
     if ("account" in args.for) {
       const account = await bookableAccount(ctx, args.for.account);
       if ((await activeBookingOf(ctx, service._id, account._id)) !== null) {
-        refuse({ code: "accountAlreadyBooked" });
+        refuseStaff({ code: "accountAlreadyBooked" });
       }
       person = { userId: account._id };
     } else {
@@ -110,14 +110,14 @@ export const add = staffMutation({
  * Whether a booking belongs to an account other than the caller's: only then is its account emailed about what
  * staff did. Staff who book, change or cancel for themselves through these pages know it already.
  */
-function byOther(ctx: Ctx, booking: { userId?: Id<"users"> | undefined }): boolean {
+export function byOther(ctx: Ctx, booking: { userId?: Id<"users"> | undefined }): boolean {
   return booking.userId !== undefined && booking.userId !== ctx.user._id;
 }
 
 /** An active booking, and its service still open: what staff may change or cancel. */
-async function changeableBooking(ctx: Ctx, bookingId: Id<"bookings">) {
+export async function changeableBooking(ctx: Ctx, bookingId: Id<"bookings">) {
   const booking = await ctx.db.get("bookings", bookingId);
-  if (booking === null || booking.status !== "active") refuse({ code: "bookingNotFound" });
+  if (booking === null || booking.status !== "active") refuseStaff({ code: "bookingNotFound" });
   const service = await writableService(ctx, booking.serviceId);
   return { booking, service };
 }
@@ -139,10 +139,10 @@ export const update = staffMutation({
     const observation = observationOf(args.observation);
     const { booking, service } = await changeableBooking(ctx, args.bookingId);
     const menu = menuOf(service);
-    if (menu === null) refuse({ code: "wrongMode" });
+    if (menu === null) refuseStaff({ code: "wrongMode" });
     let identity: { name: string; className: string | undefined } | null = null;
     if (args.typed !== undefined) {
-      if (booking.userId !== undefined) refuse({ code: "identityFromAccount" });
+      if (booking.userId !== undefined) refuseStaff({ code: "identityFromAccount" });
       const typed = typedIdentity(args.typed);
       // An emptied class removes the field.
       identity = { name: typed.name, className: typed.className };

@@ -43,6 +43,29 @@ export function typesName(kind: PersonKind, values: Pick<StaffBookingValues, "ac
   return kind === "typed" || (kind === "new" && values.account === null);
 }
 
+/** Who a booking or an order staff write is for: a typed name and class, or a picked account. */
+export type PersonValues = Pick<StaffBookingValues, "name" | "className" | "account">;
+
+/** Messages of the typed name and class, when the booking carries them. The backend checks again. */
+export function personProblems(
+  intl: IntlShape,
+  values: PersonValues,
+  kind: PersonKind,
+): Partial<Record<"name" | "className", string>> {
+  const fields: Partial<Record<"name" | "className", string>> = {};
+  if (typesName(kind, values)) {
+    const name = values.name.trim();
+    if (name === "") fields.name = intl.formatMessage(nameRequired);
+    else if (name.length > NAME_MAX_LENGTH) {
+      fields.name = intl.formatMessage(tooLong, { max: NAME_MAX_LENGTH });
+    }
+    if (values.className.trim().length > CLASS_MAX_LENGTH) {
+      fields.className = intl.formatMessage(tooLong, { max: CLASS_MAX_LENGTH });
+    }
+  }
+  return fields;
+}
+
 /**
  * Messages of the form, for its `onDynamic` validator: those of any booking (at most `max` seats), then the typed
  * name and class when the booking carries them. The backend checks again.
@@ -55,24 +78,15 @@ export function staffBookingProblems(
 ): { fields: Partial<Record<keyof StaffBookingValues, string>> } | undefined {
   const fields: Partial<Record<keyof StaffBookingValues, string>> = {
     ...bookingProblems(intl, values, max)?.fields,
+    ...personProblems(intl, values, kind),
   };
-  if (typesName(kind, values)) {
-    const name = values.name.trim();
-    if (name === "") fields.name = intl.formatMessage(nameRequired);
-    else if (name.length > NAME_MAX_LENGTH) {
-      fields.name = intl.formatMessage(tooLong, { max: NAME_MAX_LENGTH });
-    }
-    if (values.className.trim().length > CLASS_MAX_LENGTH) {
-      fields.className = intl.formatMessage(tooLong, { max: CLASS_MAX_LENGTH });
-    }
-  }
   return Object.keys(fields).length === 0 ? undefined : { fields };
 }
 
 type AddArgs = FunctionArgs<typeof api.staffBookings.add>;
 
 /** Who a new booking is for: the picked account, or the trimmed name and class. */
-export function personOf(values: StaffBookingValues): AddArgs["for"] {
+export function personOf(values: PersonValues): AddArgs["for"] {
   return values.account === null
     ? { name: values.name.trim(), className: values.className.trim() }
     : { account: values.account.id };

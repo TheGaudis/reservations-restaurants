@@ -27,6 +27,7 @@ import type * as seats from "../seats.js";
 import type * as seed from "../seed.js";
 import type * as services from "../services.js";
 import type * as staffBookings from "../staffBookings.js";
+import type * as staffOrders from "../staffOrders.js";
 import type * as testing from "../testing.js";
 import type * as users from "../users.js";
 
@@ -56,6 +57,7 @@ declare const fullApi: ApiFromModules<{
   seed: typeof seed;
   services: typeof services;
   staffBookings: typeof staffBookings;
+  staffOrders: typeof staffOrders;
   testing: typeof testing;
   users: typeof users;
 }>;

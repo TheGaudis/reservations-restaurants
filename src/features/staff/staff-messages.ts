@@ -16,9 +16,23 @@ export const noService = defineMessage({
 });
 
 /** On a page of the staff area that `items` mode does not have yet. */
-export const notForTakeaway = defineMessage({
-  id: "staff.takeaway.notYet",
-  defaultMessage: "Pas encore disponible pour un jour de plats à emporter.",
+
+export const removedAccountText = defineMessage({
+  id: "staff.bookings.removedAccount",
+  defaultMessage: "Compte supprimé",
   description:
-    "page d'un jour côté équipe (ajouter ou modifier une réservation, imprimer) ouverte sur un jour de plats à emporter, qu'elle ne gère pas encore",
+    "liste des réservations côté équipe : à la place du nom, quand le compte n'existe plus",
+});
+
+export const editRowAction = defineMessage({
+  id: "staff.bookings.edit",
+  defaultMessage: "Modifier",
+  description: "liste des réservations côté équipe : lien vers la modification d'une réservation",
+});
+
+export const cancelRowAction = defineMessage({
+  id: "staff.bookings.cancel",
+  defaultMessage: "Annuler",
+  description:
+    "liste des réservations côté équipe : bouton qui annule une réservation, à confirmer d'un second appui",
 });

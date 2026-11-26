@@ -358,8 +358,41 @@ async function openTakeawayDay(page: Page, day: string): Promise<void> {
   await main.getByRole("link", { name: "Modifier Lasagnes maison" }).click();
   await main.getByRole("heading", { level: 1, name: "Modifier un plat" }).waitFor();
   await capture(page, "staff", "edit-item");
+  await addOrder(page, day);
   await visit(page, "staff", "edit-takeaway-day", `./staff/aristide/${day}/edit`);
   await visit(page, "staff", "public-takeaway-day", `./aristide/${day}`);
+}
+
+/** Adds an order by hand on the takeaway day, opens it to change it, and prints the two sheets. */
+async function addOrder(page: Page, day: string): Promise<void> {
+  const main = page.getByRole("main");
+  await page.goto(new URL(`staff/aristide/${day}`, BASE_URL).href);
+  await main.getByRole("link", { name: "Ajouter une commande" }).click();
+  await main.getByRole("heading", { level: 1, name: "Ajouter une commande" }).waitFor();
+  await main.getByRole("textbox", { name: "Nom et prénom" }).fill("Zoé Petit");
+  const more = main.getByRole("button", { name: "Ajouter une portion : Lasagnes maison" });
+  await more.click();
+  await more.click();
+  await main.getByRole("radio", { name: "Frites" }).click();
+  await main.getByRole("button", { name: "Ajouter une portion : Cookie aux noix" }).click();
+  await main.getByRole("textbox", { name: "Remarque (facultatif)" }).fill("Sans gluten");
+  await capture(page, "staff", "add-order");
+  await main.getByRole("button", { name: /^Ajouter la commande/u }).click();
+  await page.waitForURL(new RegExp(`/staff/aristide/${day}$`, "u"));
+  await main.getByText("Zoé Petit").first().waitFor();
+  await capture(page, "staff", "takeaway-day-with-orders");
+  await main.getByRole("link", { name: "Modifier la commande de Zoé Petit" }).click();
+  await main.getByRole("heading", { level: 1, name: "Modifier une commande" }).waitFor();
+  await capture(page, "staff", "edit-order");
+  await visit(page, "staff", "print-takeaway", `./staff/aristide/${day}/print`);
+  await page.emulateMedia({ media: "print" });
+  await page.pdf({ path: join(OUT_DIR, "staff", "print-takeaway.pdf"), preferCSSPageSize: true });
+  await page.setViewportSize({ width: 794, height: 1123 });
+  await page.screenshot({
+    path: join(OUT_DIR, "staff", "print-takeaway-media.png"),
+    fullPage: true,
+  });
+  await page.emulateMedia({ media: null });
 }
 
 function writeIndex(): void {

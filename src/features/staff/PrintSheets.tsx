@@ -12,12 +12,12 @@ const diningRoom = defineMessage({
   defaultMessage: "Salle",
   description: "feuille imprimée pour la salle : son nom, en tête de la feuille",
 });
-const kitchen = defineMessage({
+export const kitchen = defineMessage({
   id: "staff.print.kitchen.title",
   defaultMessage: "Cuisine",
   description: "feuille imprimée pour la cuisine : son nom, en tête de la feuille",
 });
-const sheetKicker = defineMessage<{ sheet: string; restaurant: string }>({
+export const sheetKicker = defineMessage<{ sheet: string; restaurant: string }>({
   id: "staff.print.kicker",
   defaultMessage: "{sheet} · {restaurant}",
   description: "feuilles imprimées : surtitre (« Salle · Restaurant Pédagogique »)",
@@ -36,7 +36,7 @@ const tiers = defineMessage<{ students: number; staff: number; externals: number
   description:
     "feuilles imprimées : couverts par tarif (« 12 élèves · 6 personnels · 4 extérieurs »)",
 });
-const printedAtText = defineMessage<{ when: string }>({
+export const printedAtText = defineMessage<{ when: string }>({
   id: "staff.print.printedAt",
   defaultMessage: "Imprimé le {when}",
   description:

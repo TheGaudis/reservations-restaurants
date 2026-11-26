@@ -5,6 +5,7 @@ import type {
   MenuStaffService,
   StaffBooking,
   StaffItem,
+  StaffOrder,
 } from "@/features/staff/staff-service-query";
 import { FILLING } from "@/test/services";
 
@@ -133,9 +134,81 @@ export function staffItem(
   return { id: `item-${name}` as StaffItem["id"], name, price, stock, ordered, optionGroups };
 }
 
+type OrderLine = StaffOrder["lines"][number];
+
+/** A line of an order: `quantity` of the item `name` at 4,50 €, with the filling `fries` or `salad` if given. */
+function orderLine(
+  name: string,
+  quantity: number,
+  filling?: "fries" | "salad",
+  unitPrice = 450,
+): OrderLine {
+  return {
+    itemId: `item-${name}` as StaffItem["id"],
+    name,
+    quantity,
+    unitPrice,
+    choices: filling === undefined ? [] : [filling === "fries" ? "Frites" : "Salade"],
+    selections: filling === undefined ? [] : [{ groupId: "filling", choiceIds: [filling] }],
+  };
+}
+
+interface OrderOptions {
+  accountId?: string | null;
+  className?: string | null;
+  observation?: string;
+  status?: StaffOrder["status"];
+}
+
+/** An order as `services.forStaff` lists it, its total from its lines. */
+function staffOrder(
+  name: string | null,
+  lines: OrderLine[],
+  {
+    accountId: account = null,
+    className = null,
+    observation = "",
+    status = "active",
+  }: OrderOptions = {},
+): StaffOrder {
+  return {
+    id: bookingId(`order-${name ?? "removed"}-${status}`),
+    status,
+    accountId: account === null ? null : accountId(account),
+    name,
+    className,
+    observation,
+    total: lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0),
+    lines,
+  };
+}
+
+/** The orders of `itemsStaffService`: 7 lasagne (5 with fries, 2 with salad) and 6 bowls, and one cancelled. */
+export const SAMPLE_ORDERS: StaffOrder[] = [
+  staffOrder(
+    "Ana Petit",
+    [orderLine("Lasagnes", 1, "salad"), orderLine("Bowl végétarien", 3, undefined, 550)],
+    {
+      accountId: "account-Ana Petit",
+      className: "2 MHR",
+    },
+  ),
+  staffOrder("Bo Roux", [orderLine("Bowl végétarien", 3, undefined, 550)], {
+    accountId: "account-Bo Roux",
+  }),
+  staffOrder("Léo Martin", [orderLine("Lasagnes", 3, "fries")], {
+    accountId: "account-Léo Martin",
+  }),
+  staffOrder("Zoé Petit", [orderLine("Lasagnes", 2, "fries"), orderLine("Lasagnes", 1, "salad")], {
+    className: "1 CAP",
+    observation: "Sans gluten",
+  }),
+  staffOrder("Tom Blanc", [orderLine("Cookie", 2, undefined, 150)], { status: "cancelled" }),
+];
+
 /**
  * What `services.forStaff` answers for a takeaway day (`itemsService` of `@/test/services`): its items with what is
- * ordered, and no order listed.
+ * ordered, and the orders that make it (`SAMPLE_ORDERS` by default).
  */
 export function itemsStaffService(
   service: ItemsService,
@@ -144,8 +217,9 @@ export function itemsStaffService(
     staffItem("Bowl végétarien", { price: 550, stock: 6, ordered: 6 }),
     staffItem("Cookie", { price: 150, stock: 20 }),
   ],
-  orders = 4,
+  orders: StaffOrder[] = SAMPLE_ORDERS,
 ): ItemsStaffService {
+  const active = orders.filter((order) => order.status === "active");
   return {
     id: service.id,
     restaurant: service.restaurant,
@@ -155,7 +229,10 @@ export function itemsStaffService(
     closesAt: service.closesAt,
     status: service.status,
     detail: { mode: "items", items },
-    totals: { bookings: orders, observations: 0 },
-    bookings: [],
+    totals: {
+      bookings: active.length,
+      observations: active.filter((order) => order.observation !== "").length,
+    },
+    bookings: orders,
   };
 }
