@@ -1,4 +1,4 @@
-import type { ItemsService, MenuService } from "@/features/services/services-query";
+import type { ItemsService, MenuService, Service } from "@/features/services/services-query";
 import type { Account } from "@/features/staff/staff-booking-rules";
 import type {
   ItemsStaffService,
@@ -26,6 +26,9 @@ interface BookingOptions {
   observation?: string;
   status?: StaffBooking["status"];
 }
+
+/** A day nobody opened through the site and nobody follows, as the seed writes them. */
+const NOBODY_FOLLOWS = { openerName: null, followers: [], following: false };
 
 /** A booking as `services.forStaff` lists it: one student unless said otherwise. */
 export function staffBooking(
@@ -89,6 +92,7 @@ export function staffService(
     closesAt: service.closesAt,
     status: service.status,
     missing: [],
+    ...NOBODY_FOLLOWS,
     detail: {
       mode: "menu",
       menu: service.detail.menu,
@@ -233,6 +237,7 @@ export function itemsStaffService(
     closesAt: service.closesAt,
     status: service.status,
     missing: [],
+    ...NOBODY_FOLLOWS,
     detail: { mode: "items", items },
     totals: {
       bookings: active.length,
@@ -273,7 +278,7 @@ export function itemsDraft(items: StaffItem[] = []): ItemsStaffService {
 
 /** A service as the staff list of days shows it, from what `services.forStaff` answers. */
 export function listed(service: StaffService): StaffListDay {
-  const { id, restaurant, date, theme, note, closesAt, status } = service;
+  const { id, restaurant, date, theme, note, closesAt, status, openerName, following } = service;
   const detail: StaffListDay["detail"] =
     service.detail.mode === "menu"
       ? { ...service.detail, seatsBooked: 0 }
@@ -287,5 +292,16 @@ export function listed(service: StaffService): StaffListDay {
             optionGroups: item.optionGroups,
           })),
         };
-  return { id, restaurant, date, theme, note, closesAt, status, detail };
+  return { id, restaurant, date, theme, note, closesAt, status, detail, openerName, following };
+}
+
+/** A public service (`@/test/services`) as the staff list of days shows it: nobody opened it through the site. */
+export function staffDay(
+  service: Service,
+  {
+    following = false,
+    openerName = null,
+  }: Partial<Pick<StaffListDay, "following" | "openerName">> = {},
+): StaffListDay {
+  return { ...service, following, openerName };
 }

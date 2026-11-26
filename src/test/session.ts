@@ -16,6 +16,7 @@ import { account } from "@/test/accounts";
 import { TODAY } from "@/test/clock";
 import { testQueryClient } from "@/test/render";
 import { RESTAURANTS } from "@/test/restaurants";
+import { staffDay } from "@/test/staff-services";
 
 /** Fills what the page of a service preloads: `service`, or `null` for a day without one. */
 export function fillService(
@@ -44,7 +45,10 @@ export function sessionCache(
   const coming = services.filter((service) => service.date >= TODAY);
   queryClient.setQueryData(servicesFromQuery(TODAY).queryKey, coming);
   if (who === "staff" || who === "admin") {
-    queryClient.setQueryData(staffDaysQuery(TODAY).queryKey, coming);
+    queryClient.setQueryData(
+      staffDaysQuery(TODAY).queryKey,
+      coming.map((service) => staffDay(service)),
+    );
   }
   // The year before today, whose menus a draft can take again.
   queryClient.setQueryData(

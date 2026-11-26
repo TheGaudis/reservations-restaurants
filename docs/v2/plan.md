@@ -557,8 +557,8 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
       accept an empty menu on a draft; the day page of a draft carries the banner, « Publier » with what is
       missing, « Supprimer le brouillon »; a published day without active booking offers « Repasser en
       brouillon »; drafts are marked in the strip. `pnpm ux:walk` and the E2E flows follow
-- [ ] Followed days, backend: `openedBy` and `followers` on `services` (optional: the cloud rows have neither);
-      `services.follow`, `unfollow`, `setFollowers`; `forStaff` and a staff list of days return the opener's name,
+- [x] Followed days, backend: `openedBy` and `followers` on `services` (optional: the cloud rows have neither);
+      `services.follow`, `unfollow` (oneself or a colleague), `staffAccounts`; `forStaff` and a staff list of days return the opener's name,
       the followers and whether the caller follows; none of it in a public answer
 - [ ] Followed days, screens: « Ouvert par … » and the followers on the day page, with « Suivre » and a picker of
       staff accounts; followed days marked; « Mes jours » and restaurant filters in the URL; `/staff` opens on the
@@ -629,6 +629,13 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-26: followed days, backend. `services.follow` and `services.unfollow` take `{ serviceId, accountId }`
+  for oneself or a colleague, on a day of any status, past ones included; no `setFollowers`, the picker adds or
+  removes one account at a time. `services.staffAccounts` lists who can be added (staff and admin, confirmed, with
+  a name; the address tells namesakes apart). `forStaff` gains `openerName`, `followers` and `following`;
+  `staffList` gains `openerName` and `following`. Fixtures of the staff list are built with `staffDay` of
+  `src/test/staff-services.ts`, since a public service no longer fits `StaffListDay`.
 
 - 2026-11-26: drafts, screens. `/staff/open` (« Nouveau jour ») only creates the draft; the menu, seats, prices and
   « Reprendre un jour précédent » live on the edit page, which accepts an empty menu and 0 seats on a draft.

@@ -96,6 +96,14 @@ export default defineSchema({
     /** When the reminders of its bookings were sent, the evening before (`reminders.ts`). Absent until then. */
     remindedAt: v.optional(v.number()),
     detail: v.union(menuServiceDetail, itemsServiceDetail),
+    // Both absent on the days created before they existed, and on those the seed writes: no opener, no follower.
+    /** The staff account that created the day. */
+    openedBy: v.optional(v.id("users")),
+    /**
+     * Staff accounts that count the day as theirs, the creator first. It gives no right: every staff member still
+     * changes every day.
+     */
+    followers: v.optional(v.array(v.id("users"))),
   }).index("by_restaurant_date", ["restaurantId", "date"]),
 
   // What a takeaway day sells. Removed only while no active order holds it.

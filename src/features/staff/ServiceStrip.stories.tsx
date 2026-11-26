@@ -2,16 +2,17 @@ import { ServiceStrip } from "@/features/staff/ServiceStrip";
 import type { StaffListDay } from "@/features/staff/staff-service-query";
 import { RESTAURANTS } from "@/test/restaurants";
 import { aristideService, itemsService, menuService } from "@/test/services";
+import { staffDay } from "@/test/staff-services";
 
 import preview from "../../../.storybook/preview";
 
-const cancelled: StaffListDay = { ...menuService(3, "2026-10-05"), status: "cancelled" };
-const draft: StaffListDay = { ...itemsService("2026-10-09", []), status: "draft" };
+const cancelled: StaffListDay = { ...staffDay(menuService(3, "2026-10-05")), status: "cancelled" };
+const draft: StaffListDay = { ...staffDay(itemsService("2026-10-09", [])), status: "draft" };
 const services = [
   cancelled,
-  menuService(22, "2026-10-06"),
-  aristideService(),
-  menuService(30, "2026-10-08"),
+  staffDay(menuService(22, "2026-10-06")),
+  staffDay(aristideService()),
+  staffDay(menuService(30, "2026-10-08")),
   draft,
 ];
 

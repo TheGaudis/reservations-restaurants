@@ -3,6 +3,7 @@ import { ConvexError, v, type Infer } from "convex/values";
 import { parisDate, parisInstant } from "../src/domain/paris.ts";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server.js";
+import { isStaff } from "./access.ts";
 import { publicQuery, staffMutation, staffQuery } from "./functions.ts";
 import { notifyBooking } from "./notifications.ts";
 import { mayOpenItems } from "./restaurants.ts";
@@ -63,8 +64,14 @@ const publicService = v.object({
   status: v.union(v.literal("open"), v.literal("cancelled")),
 });
 
-/** A day of the staff list: what the public reads of it, and drafts too. */
-const staffListDay = v.object({ ...dayFields, status: serviceStatus });
+/** A day of the staff list: what the public reads of it, drafts too, who opened it and whether the caller follows it. */
+const staffListDay = v.object({
+  ...dayFields,
+  status: serviceStatus,
+  /** The name of the account that created the day; `null` when unknown or removed since. */
+  openerName: v.union(v.string(), v.null()),
+  following: v.boolean(),
+});
 
 /** The items of a takeaway day with the portions each has left, in the order of its list. */
 async function itemsLeft(
@@ -179,16 +186,45 @@ export const list = publicQuery({
   },
 });
 
-/** The days staff browse: `list`, drafts included. */
+// Who opened a day and who follows it: staff alone read them. Following gives no right; it only says which days
+// are « mine ».
+
+/** What staff read of a colleague: their name, or their address until they give one. */
+function shownName(account: Doc<"users">): string {
+  return account.name === "" ? account.email : account.name;
+}
+
+/** The name of the account `openedBy`; `null` when the day has no opener, or the account was removed since. */
+async function nameOf(ctx: QueryCtx, openedBy: Id<"users"> | undefined): Promise<string | null> {
+  if (openedBy === undefined) return null;
+  const account = await ctx.db.get("users", openedBy);
+  return account === null ? null : shownName(account);
+}
+
+function isFollowedBy(service: Doc<"services">, userId: Id<"users">): boolean {
+  return (service.followers ?? []).includes(userId);
+}
+
+/** The days staff browse: `list`, drafts included, each with its opener's name and whether the caller follows it. */
 export const staffList = staffQuery({
   args: listArgs,
   returns: v.array(staffListDay),
   handler: async (ctx, args) => {
     const found = await servicesBetween(ctx, args);
+    // A few staff accounts open every day: each is read once.
+    const openers = new Map<Id<"users">, Promise<string | null>>();
+    const openerName = (openedBy: Id<"users"> | undefined) => {
+      if (openedBy === undefined) return null;
+      const known = openers.get(openedBy) ?? nameOf(ctx, openedBy);
+      openers.set(openedBy, known);
+      return known;
+    };
     const views = await Promise.all(
       found.map(async ({ restaurant, service }) => ({
         ...(await dayView(ctx, restaurant, service)),
         status: service.status,
+        openerName: await openerName(service.openedBy),
+        following: isFollowedBy(service, ctx.user._id),
       })),
     );
     return views.toSorted(byDay);
@@ -258,6 +294,12 @@ const serviceFields = {
   status: serviceStatus,
   /** What a draft still lacks to be published; empty once it has all it needs, and on a published day. */
   missing: v.array(missingPart),
+  /** The name of the account that created the day; `null` when unknown or removed since. */
+  openerName: v.union(v.string(), v.null()),
+  /** Staff accounts following the day, by name. */
+  followers: v.array(v.object({ id: v.id("users"), name: v.string() })),
+  /** Whether the caller follows the day. */
+  following: v.boolean(),
 };
 
 const staffService = v.union(
@@ -333,6 +375,24 @@ const byName = (a: { name: string | null }, b: { name: string | null }) =>
   (a.name ?? "").localeCompare(b.name ?? "", "fr");
 
 /**
+ * The accounts following a day, by name; an account without a name yet by its address. One removed, or no longer
+ * staff, is left out.
+ */
+async function followersOf(
+  ctx: QueryCtx,
+  service: Doc<"services">,
+): Promise<{ id: Id<"users">; name: string }[]> {
+  const accounts = await Promise.all(
+    (service.followers ?? []).map((userId) => ctx.db.get("users", userId)),
+  );
+  return accounts
+    .flatMap((account) =>
+      account !== null && isStaff(account) ? [{ id: account._id, name: shownName(account) }] : [],
+    )
+    .toSorted(byName);
+}
+
+/**
  * The service of a restaurant on a day as staff see it, or `null` when the restaurant does not exist or is not
  * open that day.
  */
@@ -357,6 +417,9 @@ export const forStaff = staffQuery({
       closesAt: service.closesAt,
       status: service.status,
       missing: service.status === "draft" ? await missingParts(ctx, service) : [],
+      openerName: await nameOf(ctx, service.openedBy),
+      followers: await followersOf(ctx, service),
+      following: isFollowedBy(service, ctx.user._id),
     };
     const observations = active.filter((booking) => booking.observation !== "").length;
     const personFields = async (booking: Doc<"bookings">) => ({
@@ -591,6 +654,8 @@ export const createDraft = staffMutation({
       closesAt: parisInstant(args.date, DEFAULT_CUTOFF_HOUR),
       status: "draft",
       detail,
+      openedBy: ctx.user._id,
+      followers: [ctx.user._id],
     });
   },
 });
@@ -761,5 +826,77 @@ export const cancel = staffMutation({
     // Every account with a booking hears of it, the caller's own included.
     for (const booking of active) await notifyBooking(ctx, booking, service, "serviceCancelled");
     return active.length;
+  },
+});
+
+/** Data of the `ConvexError` a refused follow or unfollow throws. */
+export type FollowError = {
+  code:
+    | "serviceNotFound"
+    /** No confirmed account of that id. */
+    | "accountNotFound"
+    /** The account is neither staff nor admin. */
+    | "notStaff";
+};
+
+function refuseFollow(code: FollowError["code"]): never {
+  throw new ConvexError<FollowError>({ code });
+}
+
+const followArgs = { serviceId: v.id("services"), accountId: v.id("users") };
+
+/**
+ * Adds a staff account, the caller's or a colleague's, to the followers of a day of any status, past ones included.
+ * Adding an account that already follows changes nothing.
+ */
+export const follow = staffMutation({
+  args: followArgs,
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const service = await ctx.db.get("services", args.serviceId);
+    if (service === null) refuseFollow("serviceNotFound");
+    const account = await ctx.db.get("users", args.accountId);
+    if (account === null || account.email === "") refuseFollow("accountNotFound");
+    if (!isStaff(account)) refuseFollow("notStaff");
+    const followers = service.followers ?? [];
+    if (followers.includes(account._id)) return null;
+    await ctx.db.patch("services", service._id, { followers: [...followers, account._id] });
+    return null;
+  },
+});
+
+/**
+ * Removes an account from the followers of a day, whoever it is: one no longer staff can be taken off too. Removing
+ * one that does not follow changes nothing.
+ */
+export const unfollow = staffMutation({
+  args: followArgs,
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const service = await ctx.db.get("services", args.serviceId);
+    if (service === null) refuseFollow("serviceNotFound");
+    const followers = service.followers ?? [];
+    if (!followers.includes(args.accountId)) return null;
+    await ctx.db.patch("services", service._id, {
+      followers: followers.filter((userId) => userId !== args.accountId),
+    });
+    return null;
+  },
+});
+
+/**
+ * The confirmed staff and admin accounts, by name, for the picker that adds a follower to a day. The address tells
+ * namesakes apart; an account that has not given its name yet is left out, as in the booking picker.
+ */
+export const staffAccounts = staffQuery({
+  args: {},
+  returns: v.array(v.object({ id: v.id("users"), name: v.string(), email: v.string() })),
+  handler: async (ctx) => {
+    // A school's worth of accounts, and no index on the role: a scan.
+    const users = await ctx.db.query("users").collect();
+    return users
+      .filter((user) => user.email !== "" && user.name !== "" && isStaff(user))
+      .toSorted((a, b) => a.name.localeCompare(b.name, "fr") || a.email.localeCompare(b.email))
+      .map((user) => ({ id: user._id, name: user.name, email: user.email }));
   },
 });
