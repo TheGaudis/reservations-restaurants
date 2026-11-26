@@ -129,6 +129,40 @@ changement, adressez-vous au restaurant. » No email when the account changes or
 Phase 6, `items` mode: only if everything above is done. Its UX pass cannot ask Quentin either: decide from
 design § 3 points 3 to 6 as they stand, and list the choices.
 
+Phase 6, `items` mode. The UX pass is done here, from design § 3 points 3 to 6 as they stand (no dine-in or
+takeaway choice, no voucher dish, no limit beyond each item's stock, options carried by the item with no effect on
+price, no options in `menu` mode) and from the walk of 26 November at 03:49 (`ux-walk/`, the app as it stood):
+
+- Tasks. A diner, on a phone, a few times a week: sees which takeaway days are open, what each sells at what
+  price and what is left, orders before the cutoff, changes or cancels. Staff, on a phone or the kitchen's
+  computer, once per takeaway day: open the day, enter the items with their stock, price and options, see what is
+  ordered per item, and move an item, change its stock or close it. Each needs to see the items, their price and
+  « N restants » before deciding, and the cutoff.
+- The agenda. A takeaway day is the same card as a menu day: day, restaurant, theme, then the items, one per line,
+  « Lasagnes · 4,50 € » with « 3 restants » or « Épuisé » at the end of the line, stressed when few remain. No tier
+  prices (an item costs the same for everyone) and no « N places restantes ». The cutoff reads « Commande jusqu'au
+  … ». The footer says « À emporter » and the action is « Commander », a link to `/:restaurant/:date/book`; booked,
+  « Voir ma commande » to the service page; every item sold out, « Épuisé » and no action. Until the order page
+  exists the card has no action, and its date leads to the service page.
+- No one-tap booking: an order needs a choice of items. « Commander » on the card and on the service page leads to
+  the order page; a visitor gets « Se connecter pour commander », which returns to the service page.
+- The order page (`/:restaurant/:date/book`, built after the backend): one block per item with its name, price,
+  « N restants » and a quantity stepper capped by what is left; once its quantity is above zero, the item's option
+  groups open under it, as radios for a group of one choice (« Garniture, 1 au choix ») and checkboxes otherwise.
+  The choices apply to every portion of the line; another set of choices for the same item is another line (the
+  server accepts several lines of one item and checks the stock of their sum). A remark, then a button that states
+  the amount (« Commander · 9,00 € »). The same page edits the order.
+- The booked state of the service page: « Vous avez commandé », one line per order line (« 2 × Lasagnes », the
+  choices under it), the remark, « À régler sur place » with the total, until when it can change, « Modifier la
+  commande » (to the order page) and the cancel button of `menu` mode.
+- Staff. « Ouvrir un jour » shows a mode choice, « Menu sur place » or « Plats à emporter », only for a restaurant
+  that may open in `items` mode; a takeaway day takes a theme, a note and a cutoff, and opens without items. The
+  staff page of a takeaway day lists the items with « 4 / 10 commandés », their price, buttons to move each up or
+  down and a « Modifier » link, then « Ajouter un plat ». An item is a page of its own (name, price, stock, option
+  groups); an option group is a label, its choices, and one of three rules: « Un choix obligatoire » (1 and 1), « Un
+  choix facultatif » (0 and 1), « Plusieurs choix possibles » (0 and the number of choices). The server takes any
+  `min` and `max`.
+
 Not tonight: the import (no export of the Sheets data yet), phase 10, the `v2` bookmark.
 
 ### Report
@@ -286,6 +320,18 @@ To know before trusting it:
   one that falls on 17:00 in Paris acts. A service is marked `remindedAt` (optional field) once reminded, so a
   late or repeated run sends nothing twice. A run that is missed is not caught up, and nothing older than tomorrow
   is ever reminded. A booking made after 17:00 for tomorrow gets its confirmation and no reminder.
+- Phase 6: the decisions of « Phase 6, `items` mode » above (agenda card, « Commander » to a page, the order page,
+  the booked state, the staff pages, three presets for an option group's rule).
+- Phase 6: the restaurant pédagogique stays in `menu` mode by a rule in code, `ITEMS_RESTAURANTS` in
+  `convex/restaurants.ts` (the slugs that may open in `items` mode), not by a field on `restaurants`: the cloud rows
+  would need a backfill, and nothing may run at deploy. Reversible by a field once an admin should change it.
+- Phase 6: an order line reads its item's name and option labels from the item, as a booking reads its person
+  from the account; only the unit price is copied. An item or an option choice that an active order holds cannot be
+  removed; a cancelled order whose item was removed since reads « Plat retiré ».
+- Phase 6: a takeaway day opens without items; the stock of an item cannot go below the portions ordered; an
+  item's price can change at any time, since each line copied its own.
+- Phase 6: a line holds 1 to 20 portions, an order at most 20 lines (typo guards); several lines may hold the same
+  item with different choices.
 
 ## Needed from Quentin
 
@@ -438,8 +484,8 @@ if possible, two or three students try it.
 
 ## Phase 6: `items` mode
 
-- [ ] UX pass (see « UX pass » below): a takeaway day in the agenda beside menu days, the order form with options on a phone, what
-      replaces one-tap booking
+- [x] UX pass (see « UX pass » below): a takeaway day in the agenda beside menu days, the order form with options on a phone, what
+      replaces one-tap booking. Its record is « Phase 6, `items` mode » of the unattended run
 - [ ] Staff: open a day in `items` mode; manage items (name, price, stock, order) and their option groups
 - [ ] Service page for items with remaining stock (v1: `src/features/r2/`, `src/domain/dishes.ts`)
 - [ ] Booking mutation for lines and selections: stock per item in the same transaction, unit price copied; tests

@@ -11,7 +11,8 @@ Both restaurants share one model. A **service** is one restaurant open on one da
 - `menu`: a single menu, eaten on site. A booking counts people, at canteen prices (student, staff, external).
 - `items`: several takeaway items. Each item has its own price, the same for everyone, and its own stock.
 
-The restaurant pédagogique only opens in `menu` mode. The other restaurant opens in either mode.
+The restaurant pédagogique only opens in `menu` mode. The other restaurant opens in either mode. The server holds
+the rule as a list of the slugs that may open in `items` mode (`convex/restaurants.ts`), not as a field.
 
 Backend: Convex (transactional mutations, live queries). Check that the deployment can run in the EU region.
 Hosting: GitHub Pages, unchanged. While v2 is being built, a development site runs on Cloudflare Workers (static
@@ -52,7 +53,6 @@ export default defineSchema({
     slug: v.string(),
     name: v.string(),
     description: v.string(),
-    allowedModes: v.array(v.union(v.literal("menu"), v.literal("items"))),
     defaultPrices: prices,
   }).index("by_slug", ["slug"]),
 
@@ -152,6 +152,9 @@ export default defineSchema({
 - Staff add a booking for a typed name or for an account, never both (the mutation's arguments are one or the
   other). A typed name may come twice on a service; an account keeps one active booking per service, whoever
   wrote it. Staff change and cancel any booking after the cutoff too; the capacity holds for them.
+- An order line copies the unit price of its item, not its name nor its option labels: they are read from the item.
+  An item's stock never goes below the portions its active lines hold, and an item or an option choice that an
+  active order holds cannot be removed. An item's price may change at any time: each line keeps its own.
 - Convex has no unique constraints: the open-a-day mutation checks the `by_restaurant_date` index, and the booking
   mutation checks that the user has no active booking on the service.
 
@@ -317,7 +320,9 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 - A booking has no page of its own: the service page of a booked day is the confirmation, the view and the target
   of notifications. It states the seats, the amount to pay on site and until when the booking can change.
 - The order form of `items` mode is a page, not a dialog: it works with the back button and leaves room for item
-  options on a phone.
+  options on a phone. A takeaway day in the agenda lists its items with their price and « N restants » or
+  « Épuisé », no tier prices, and « Commander » leads to that page; the service page of an order shows its lines,
+  their choices and the total to pay on site (decided without Quentin on 26 November 2026, plan « Phase 6 »).
 - Staff pages are a separate area because they show other people's bookings; public pages are the same for
   every role except the link to the staff page.
 - Not kept: `/:restaurant` and its calendar. A short text about each restaurant sits below the agenda.
