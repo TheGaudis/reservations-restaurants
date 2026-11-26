@@ -8,7 +8,7 @@ import { expect, test } from "./fixtures";
 // Sessions are checked against the real clock of the backend.
 test.use({ fixedTime: null });
 
-test("a staff member opens a day, books on it from the public page, finds the booking on the staff page, edits the day and books for others", async ({
+test("a staff member opens a day, books on it from the public page, finds the booking on the staff page, edits the day, books for others and cancels the day", async ({
   page,
   consoleLog,
 }) => {
@@ -149,4 +149,23 @@ test("a staff member opens a day, books on it from the public page, finds the bo
   await expect(page.getByText("Réservation de Zoé Petit annulée.")).toBeVisible();
   await expect(main.getByText("1 / 30 réservé")).toBeVisible();
   await expect(bookings.getByText("1 réservation annulée")).toBeVisible();
+
+  // Cancelling the day takes the staff member's own booking with it, after a confirmation that counts it.
+  await main.getByRole("link", { name: "Annuler le service" }).click();
+  await expect(main.getByRole("heading", { level: 1, name: "Annuler le service ?" })).toBeVisible();
+  await expect(
+    main.getByText("Annuler ce service annule aussi sa réservation en cours (1 couvert)."),
+  ).toBeVisible();
+  await main.getByRole("button", { name: "Annuler le service" }).click();
+  await expect(page.getByText("Service annulé, avec sa réservation.")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}$`, "u"));
+  await expect(main.getByText("Ce service est annulé.")).toBeVisible();
+  await expect(main.getByText("0 / 30 réservé")).toBeVisible();
+  await expect(bookings.getByText("2 réservations annulées")).toBeVisible();
+  await expect(main.getByRole("link", { name: "Ajouter une réservation" })).toHaveCount(0);
+
+  await page.goto(`./pedagogique/${day}`);
+  await expect(main.getByText("Ce service est annulé.")).toBeVisible();
+  await page.goto("./me");
+  await expect(main.getByText("Service annulé")).toBeVisible();
 });

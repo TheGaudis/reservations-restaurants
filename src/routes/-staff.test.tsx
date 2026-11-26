@@ -492,6 +492,76 @@ describe("bookings by hand", () => {
   );
 });
 
+describe("cancelling a service", () => {
+  const day = "/staff/pedagogique/2026-10-06";
+
+  it("says how many bookings it cancels, with buttons named after the outcome", async () => {
+    const { screen, router } = await renderRoute(
+      day,
+      withStaffView(
+        sessionCache("staff", [menuService()]),
+        "pedagogique",
+        "2026-10-06",
+        menuService(),
+      ),
+    );
+    await screen.getByRole("link", { name: "Annuler le service" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe(`${day}/cancel`);
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Annuler le service ?" }))
+      .toBeVisible();
+    // Sample bookings: three active ones, six seats.
+    await expect
+      .element(
+        screen.getByText(
+          "Annuler ce service annule aussi ses 3 réservations en cours (6 couverts).",
+        ),
+      )
+      .toBeVisible();
+    await expect
+      .element(screen.getByText(/^Les personnes ne sont pas prévenues automatiquement/u))
+      .toBeVisible();
+    await expect.element(screen.getByRole("button", { name: "Annuler le service" })).toBeVisible();
+    await screen.getByRole("link", { name: "Garder le service" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe(day);
+  });
+
+  it("says when nobody booked", async () => {
+    const cache = sessionCache("staff", [menuService(0)]);
+    cache.setQueryData(
+      staffServiceQuery("pedagogique", "2026-10-06").queryKey,
+      staffService(menuService(0), []),
+    );
+    const { screen } = await renderRoute(`${day}/cancel`, cache);
+    await expect.element(screen.getByText("Personne n'a réservé ce service.")).toBeVisible();
+    await expect
+      .element(screen.getByText(/^Les personnes ne sont pas prévenues/u))
+      .not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["a cancelled service", cancelled(menuService()), "Ce service est déjà annulé."],
+    ["a past service", menuService(3, "2026-10-02"), "Ce service est passé : il ne s'annule plus."],
+  ])("offers nothing for %s", async (_, service, message) => {
+    const cache = withStaffView(
+      sessionCache("staff", [service]),
+      "pedagogique",
+      service.date,
+      service,
+    );
+    const { screen } = await renderRoute(`/staff/pedagogique/${service.date}`, cache);
+    await expect.element(screen.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
+    await expect
+      .element(screen.getByRole("link", { name: "Annuler le service" }))
+      .not.toBeInTheDocument();
+    const page = await renderRoute(`/staff/pedagogique/${service.date}/cancel`, cache);
+    await expect.element(page.screen.getByText(message)).toBeVisible();
+    await expect
+      .element(page.screen.getByRole("button", { name: "Annuler le service" }))
+      .not.toBeInTheDocument();
+  });
+});
+
 describe("public page of a service", () => {
   it("links staff to the staff page of the day", async () => {
     const { screen, router } = await renderRoute(

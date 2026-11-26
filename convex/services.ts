@@ -412,3 +412,25 @@ export const updateMenu = staffMutation({
     return null;
   },
 });
+
+/**
+ * Cancels a service and, in the same transaction, each of its active bookings: nothing is deleted, the seats are
+ * freed and the day cannot be opened again. A past day stays as it was served. Returns how many bookings it
+ * cancelled.
+ */
+export const cancel = staffMutation({
+  args: { serviceId: v.id("services") },
+  returns: v.number(),
+  handler: async (ctx, args) => {
+    const service = await ctx.db.get("services", args.serviceId);
+    if (service === null) refuseOpening("serviceNotFound");
+    if (service.status === "cancelled") refuseOpening("serviceCancelled");
+    if (service.date < parisDate(Date.now())) refuseOpening("pastDate");
+    const active = await activeBookings(ctx, service._id);
+    for (const booking of active) {
+      await ctx.db.patch("bookings", booking._id, { status: "cancelled" });
+    }
+    await ctx.db.patch("services", service._id, { status: "cancelled" });
+    return active.length;
+  },
+});

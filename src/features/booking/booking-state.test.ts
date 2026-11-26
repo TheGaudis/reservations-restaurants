@@ -70,7 +70,7 @@ describe("the bookings of an account", () => {
 
     [given, "cancelled"],
     [called, "serviceCancelled"],
-    [myBooking(cancelled(menuService(3)), { status: "cancelled" }), "cancelled"],
+    [myBooking(cancelled(menuService(3)), { status: "cancelled" }), "serviceCancelled"],
   ])("the state of %o is %s", (booking, expected) => {
     expect(bookingStatus(booking)).toBe(expected);
   });

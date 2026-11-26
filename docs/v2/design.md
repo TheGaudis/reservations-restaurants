@@ -144,7 +144,8 @@ export default defineSchema({
   cheapest to reverse: loosening it later breaks nothing).
 - A service's capacity never goes below the seats its active bookings hold: the mutation that changes it reads that
   sum in the same transaction.
-- Cancelling sets `status` and frees the seats; it deletes nothing.
+- Cancelling sets `status` and frees the seats; it deletes nothing. Cancelling a service sets its active bookings
+  to `cancelled` in the same transaction; a past service is not cancelled.
 - A booking of an account does not copy the person's name, class or address (decided 25 November 2026): they are
   read from the account, so a corrected name shows everywhere and personal data lives in one place. A past booking
   shows the current name and class. Only a booking without an account carries a typed name.
@@ -294,6 +295,8 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 /staff                         the next service: totals, bookings, add by hand, print; the other days as a strip
 /staff/:restaurant/:date       the same view for any day; edit or cancel the service
 /staff/:restaurant/:date/edit  edit the service
+/staff/:restaurant/:date/cancel
+                               cancel the service, after a confirmation that counts its bookings
 /staff/:restaurant/:date/add   add a booking by hand: a typed name, or an account found by that name
 /staff/:restaurant/:date/bookings/:id
                                change anyone's booking

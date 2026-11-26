@@ -45,12 +45,15 @@ export function bookingBlockState({
   return role === null ? "signIn" : "book";
 }
 
-/** State of a booking in the account's list. A booking on a cancelled service stays `active` in the data. */
+/**
+ * State of a booking in the account's list. Cancelling a service cancels its bookings too: on a cancelled service, a
+ * booking reads as cancelled with it, whoever cancelled it first.
+ */
 export type BookingStatus = "confirmed" | "cancelled" | "serviceCancelled";
 
 export function bookingStatus(booking: MyBooking): BookingStatus {
-  if (booking.status === "cancelled") return "cancelled";
-  return booking.service.status === "cancelled" ? "serviceCancelled" : "confirmed";
+  if (booking.service.status === "cancelled") return "serviceCancelled";
+  return booking.status === "cancelled" ? "cancelled" : "confirmed";
 }
 
 interface SplitBookings {

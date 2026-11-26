@@ -75,6 +75,7 @@ export function StaffDayScreen({ today, restaurant: slug, date, context }: Staff
         <StaffDay
           restaurant={restaurant}
           service={service}
+          today={today}
           kicker={
             context === "next"
               ? intl.formatMessage(nextKicker, { restaurant: restaurant.name })

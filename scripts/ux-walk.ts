@@ -200,6 +200,22 @@ async function walkStaff(browser: Browser, day: string): Promise<void> {
   await visit(page, "staff", "public-service", `./pedagogique/${day}`);
   await visit(page, "staff", "users", "./staff/users");
   await visit(page, "staff", "restaurants", "./staff/restaurants");
+  // Last: the day of the walk is cancelled.
+  await visit(page, "staff", "cancel-service", `./staff/pedagogique/${day}/cancel`);
+  await page.getByRole("main").getByRole("button", { name: "Annuler le service" }).click();
+  await page.waitForURL(new RegExp(`/staff/pedagogique/${day}$`, "u"));
+  await page.getByText("Ce service est annulé.").waitFor();
+  await capture(page, "staff", "service-cancelled");
+  await visit(page, "staff", "public-service-cancelled", `./pedagogique/${day}`);
+  await page.close();
+}
+
+/** The user again, once staff cancelled the day they booked. */
+async function walkUserAfterCancel(browser: Browser, day: string): Promise<void> {
+  const page = await browser.newPage();
+  await signInOrUp(page, `ux-walk.user@${TEST_DOMAIN}`);
+  await visit(page, "user", "service-cancelled", `./pedagogique/${day}`);
+  await visit(page, "user", "account-service-cancelled", "./me");
   await page.close();
 }
 
@@ -287,6 +303,7 @@ try {
   await walkVisitor(browser, day);
   await walkUser(browser, day);
   await walkStaff(browser, day);
+  await walkUserAfterCancel(browser, day);
   writeIndex();
   console.log(`${screens.length} screens in ${OUT_DIR}/, listed in ${OUT_DIR}/index.md`);
 } finally {

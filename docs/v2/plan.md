@@ -177,6 +177,11 @@ choices made without Quentin.
   past service too, as they edit a past service.
 - Cancelling one booking is the two-tap button of the row: the first tap turns it into « Confirmer ? » with
   « Annuler la réservation de … ? » under it, for 4 seconds.
+- Cancelling a service is a page, `/staff/:restaurant/:date/cancel`, reached by « Annuler le service » beside
+  « Modifier le service », for an open service of today or later: a past one is refused (`pastDate`). The page
+  counts the active bookings and their seats, says that nothing is deleted and the day cannot be opened again,
+  and, until the emails of phase 8, that nobody is told: staff tell the people themselves.
+- On `/me`, a booking of a cancelled service reads « Service annulé », even one its person had cancelled before.
 
 ## Needed from Quentin
 
@@ -322,7 +327,7 @@ if possible, two or three students try it.
       restaurant as a field; `/staff/:restaurant` removed; public service pages link staff to the staff page
 - [x] Service screen: totals per tier, bookings list with observations, edit the service, change the cutoff
 - [x] Add a booking by hand (free text or an account), edit and cancel any booking, after the cutoff too
-- [ ] Cancel a service with confirmation and count of affected bookings
+- [x] Cancel a service with confirmation and count of affected bookings
 - [ ] Print layout for `menu` mode; PDF test (v1: `src/features/print/`, `src/domain/print.ts`, `e2e/print-pdf.spec.ts`)
 
 **Checkpoint 5.** Quentin runs a full day as staff. Second moment to show Florian.

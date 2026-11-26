@@ -4,6 +4,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useId, type ReactNode } from "react";
 import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
+import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
 import { ServiceTotals } from "@/features/staff/ServiceTotals";
@@ -47,10 +48,12 @@ interface StaffDayProps {
   service: StaffService;
   /** The line above the date: the restaurant, and on `/staff` that this is the next service. */
   kicker: ReactNode;
+  /** Today in Paris: a past service is not cancelled. */
+  today: IsoDate;
 }
 
 /** The staff page of a service: totals first, then the bookings, then what the service was opened with. */
-export function StaffDay({ restaurant, service, kicker }: StaffDayProps) {
+export function StaffDay({ restaurant, service, kicker, today }: StaffDayProps) {
   const intl = useIntl();
   const cancel = useMutation({
     mutationFn: useConvexMutation(api.staffBookings.cancel),
@@ -152,6 +155,19 @@ export function StaffDay({ restaurant, service, kicker }: StaffDayProps) {
               description="page d'un jour côté équipe : lien vers la page du jour que voient les usagers"
             />
           </ButtonLink>
+          {open && service.date >= today ? (
+            <ButtonLink
+              to="/staff/$restaurant/$date/cancel"
+              params={{ restaurant: restaurant.slug, date: service.date }}
+              variant="danger"
+            >
+              <FormattedMessage
+                id="staff.service.cancel"
+                defaultMessage="Annuler le service"
+                description="page d'un jour côté équipe : lien vers la confirmation de l'annulation du service"
+              />
+            </ButtonLink>
+          ) : null}
         </div>
       </Section>
     </Page>

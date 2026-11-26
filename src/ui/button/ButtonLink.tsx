@@ -6,7 +6,7 @@ import type { ButtonSize } from "@/ui/button/Button";
 import styles from "@/ui/button/Button.module.css";
 
 interface ButtonAnchorProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children"> {
-  variant?: "neutral" | "primary" | "ghost" | undefined;
+  variant?: "neutral" | "primary" | "ghost" | "danger" | undefined;
   size?: ButtonSize | undefined;
   children: ReactNode;
 }

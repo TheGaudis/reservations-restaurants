@@ -887,6 +887,42 @@
     "defaultMessage": "{count, plural, one {# élève} other {# élèves}}",
     "description": "liste des réservations côté équipe : couverts au tarif élève d'une réservation"
   },
+  "staff.cancel.already": {
+    "defaultMessage": "Ce service est déjà annulé.",
+    "description": "annuler un service : il l'est déjà"
+  },
+  "staff.cancel.confirm": {
+    "defaultMessage": "Annuler le service",
+    "description": "bouton qui annule un service et ses réservations"
+  },
+  "staff.cancel.consequence": {
+    "defaultMessage": "{bookings, plural, =0 {Personne n'a réservé ce service.} one {Annuler ce service annule aussi sa réservation en cours ({seats, plural, one {# couvert} other {# couverts}}).} other {Annuler ce service annule aussi ses # réservations en cours ({seats, plural, one {# couvert} other {# couverts}}).}}",
+    "description": "confirmation de l'annulation d'un service : combien de réservations elle annule ; {bookings} : réservations actives, {seats} : leurs couverts"
+  },
+  "staff.cancel.done": {
+    "defaultMessage": "{bookings, plural, =0 {Service annulé.} one {Service annulé, avec sa réservation.} other {Service annulé, avec ses # réservations.}}",
+    "description": "confirmation après l'annulation d'un service ; {bookings} : réservations annulées avec lui"
+  },
+  "staff.cancel.keep": {
+    "defaultMessage": "Garder le service",
+    "description": "lien qui renonce à annuler un service et revient à sa page"
+  },
+  "staff.cancel.lasting": {
+    "defaultMessage": "Le service et ses réservations restent visibles, marqués annulés. Ce jour ne pourra pas être rouvert.",
+    "description": "confirmation de l'annulation d'un service : ce qui reste après"
+  },
+  "staff.cancel.past": {
+    "defaultMessage": "Ce service est passé : il ne s'annule plus.",
+    "description": "annuler un service : son jour est passé"
+  },
+  "staff.cancel.title": {
+    "defaultMessage": "Annuler le service ?",
+    "description": "titre de la page qui confirme l'annulation d'un service"
+  },
+  "staff.cancel.unnotified": {
+    "defaultMessage": "Les personnes ne sont pas prévenues automatiquement pour l'instant : prévenez-les vous-même.",
+    "description": "confirmation de l'annulation d'un service qui a des réservations : aucun message n'est envoyé"
+  },
   "staff.edit.cancelled": {
     "defaultMessage": "Ce service est annulé : il ne peut plus être modifié.",
     "description": "modifier un service : le service est annulé"
@@ -1246,6 +1282,10 @@
   "staff.service.bookings": {
     "defaultMessage": "Réservations",
     "description": "page d'un service côté équipe : titre de la liste des réservations"
+  },
+  "staff.service.cancel": {
+    "defaultMessage": "Annuler le service",
+    "description": "page d'un jour côté équipe : lien vers la confirmation de l'annulation du service"
   },
   "staff.service.cancelled": {
     "defaultMessage": "Ce service est annulé.",

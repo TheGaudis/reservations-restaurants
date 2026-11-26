@@ -1,5 +1,6 @@
 import type { Service } from "@/features/services/services-query";
 import { StaffDay } from "@/features/staff/StaffDay";
+import { TODAY } from "@/test/clock";
 import { RESTAURANTS } from "@/test/restaurants";
 import { menuService } from "@/test/services";
 import { staffService } from "@/test/staff-services";
@@ -17,6 +18,7 @@ const meta = preview.meta({
     restaurant: pedagogique,
     service: staffService(menuService()),
     kicker: "Prochain service · Restaurant Pédagogique",
+    today: TODAY,
   },
 });
 
