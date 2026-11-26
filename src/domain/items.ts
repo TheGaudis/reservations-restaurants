@@ -32,3 +32,12 @@ export function boundsOf(rule: OptionRule, choices: number): Bounds {
     }
   }
 }
+
+/** Below this many portions left, an item says so with stress. */
+const FEW_PORTIONS = 3;
+
+/** How an item's portions left read: `full` sold out, `almostFull` few left, `available` otherwise. */
+export function portionsState(left: number): "available" | "almostFull" | "full" {
+  if (left <= 0) return "full";
+  return left <= FEW_PORTIONS ? "almostFull" : "available";
+}

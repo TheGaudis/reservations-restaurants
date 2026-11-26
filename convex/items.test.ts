@@ -361,6 +361,32 @@ describe("items", () => {
   });
 });
 
+describe("the public view of a takeaway day", () => {
+  it("gives each item its name, price, options and portions left, and nothing of the orders", async () => {
+    const { t, staff, serviceId } = await withDay();
+    const itemId = await staff.as.mutation(api.items.add, { serviceId, ...LASAGNE });
+    await order(t, serviceId, itemId, 3);
+    await order(t, serviceId, itemId, 5, "cancelled");
+    const expected = {
+      id: serviceId,
+      restaurant: "aristide",
+      date: DAY.date,
+      theme: "",
+      note: "",
+      closesAt: Date.parse("2026-10-06T08:00:00.000Z"),
+      status: "open",
+      detail: {
+        mode: "items",
+        items: [{ id: itemId, name: "Lasagnes", price: 450, left: 7, optionGroups: [FILLING] }],
+      },
+    };
+    expect(
+      await t.query(api.services.get, { restaurant: "aristide", date: DAY.date }),
+    ).toStrictEqual(expected);
+    expect(await t.query(api.services.list, { from: DAY.date })).toStrictEqual([expected]);
+  });
+});
+
 describe("services.forStaff on a takeaway day", () => {
   it("lists the orders with their lines read from the items, and counts the active ones", async () => {
     const { t, staff, serviceId } = await withDay();

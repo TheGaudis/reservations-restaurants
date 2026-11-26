@@ -1,0 +1,81 @@
+/* The items of a takeaway day, one per row: the name and its price, the portions left at the end of the row. */
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  padding: var(--space-1) 0;
+}
+
+.list[data-detail="full"] .item {
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-width) dashed var(--border);
+}
+
+.list[data-detail="full"] .item:last-child {
+  border-bottom: 0;
+}
+
+.what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+}
+
+.list[data-detail="full"] .name {
+  font-size: var(--fs-lg);
+}
+
+.price {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.item[data-sold-out] .name {
+  color: var(--text-muted);
+}
+
+.options {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.left {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Stressed only when few portions remain, or none: always in words. */
+.left[data-state="almostFull"] {
+  font-weight: var(--fw-semibold);
+  color: color-mix(in srgb, var(--warning) var(--note-ink), var(--text));
+}
+
+.left[data-state="full"] {
+  font-weight: var(--fw-semibold);
+  color: color-mix(in srgb, var(--danger) var(--note-ink), var(--text));
+}

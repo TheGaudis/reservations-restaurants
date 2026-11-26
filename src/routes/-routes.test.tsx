@@ -8,7 +8,7 @@ import { meQuery } from "@/features/session/me";
 import { myBooking } from "@/test/bookings";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderRoute } from "@/test/render";
-import { aristideService, menuService } from "@/test/services";
+import { aristideService, itemsService, menuService } from "@/test/services";
 import { fillService, patchMe, sessionCache } from "@/test/session";
 
 // The loaders read « today » and « now » from the clock.
@@ -462,5 +462,46 @@ describe("account page", () => {
     cache.setQueryData(meQuery.queryKey, null);
     await expect.poll(() => router.state.location.pathname).toBe("/sign-in");
     expect(router.state.location.search).toEqual({ redirect: "/me" });
+  });
+});
+
+describe("a takeaway day", () => {
+  const takeaway = itemsService("2026-10-07");
+
+  it("lists its items with their price and the portions left in the agenda, without a seat count", async () => {
+    const { screen } = await renderRoute("/", sessionCache(null, [takeaway]));
+    const card = screen.getByRole("article").filter({ hasText: "mercredi 7 octobre 2026" });
+    await expect.element(card.getByText("Lasagnes")).toBeVisible();
+    await expect.element(card.getByText("3 restants")).toBeVisible();
+    await expect.element(card.getByText("Épuisé")).toBeVisible();
+    await expect.element(card.getByText("20 restants")).toBeVisible();
+    await expect.element(card.getByText("À emporter")).toBeVisible();
+    await expect.element(card.getByText(/places restantes/u)).not.toBeInTheDocument();
+    await expect.element(card.getByText(/^Commande jusqu'au mercredi 7 octobre/u)).toBeVisible();
+    // No order page yet: no action, the date leads to the items.
+    await expect.element(card.getByRole("link", { name: /^Réserver/u })).not.toBeInTheDocument();
+  });
+
+  it("shows its items with their options and the cutoff on its page", async () => {
+    const { screen } = await renderRoute("/aristide/2026-10-07", sessionCache(null, [takeaway]));
+    const main = screen.getByRole("main");
+    await expect.element(main.getByText("Retrait au comptoir à partir de 11 h 45")).toBeVisible();
+    await expect.element(main.getByText("Garniture : Frites ou Salade")).toBeVisible();
+    await expect.element(main.getByText("Bowl végétarien")).toBeVisible();
+    await expect.element(main.getByText("Épuisé")).toBeVisible();
+    await expect.element(main.getByText(/^Commande jusqu'au mercredi 7 octobre/u)).toBeVisible();
+    await expect
+      .element(main.getByRole("list", { name: "Prix d'une place" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("says when no item is announced yet", async () => {
+    const { screen } = await renderRoute(
+      "/aristide/2026-10-07",
+      sessionCache(null, [itemsService("2026-10-07", [])]),
+    );
+    await expect
+      .element(screen.getByText("Les plats de ce jour ne sont pas encore annoncés."))
+      .toBeVisible();
   });
 });

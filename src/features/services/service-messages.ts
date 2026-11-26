@@ -13,3 +13,16 @@ export const themeText = defineMessage<{ theme: string }>({
   defaultMessage: "Thème : {theme}",
   description: "ligne d'un service qui a un thème (« Thème : Automne »)",
 });
+
+export const orderCutoffText = defineMessage<{ cutoff: string }>({
+  id: "items.cutoff",
+  defaultMessage: "Commande jusqu'au {cutoff}",
+  description:
+    "échéance d'un jour de plats à emporter ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)",
+});
+
+export const noItemsText = defineMessage({
+  id: "items.none",
+  defaultMessage: "Les plats de ce jour ne sont pas encore annoncés.",
+  description: "jour de plats à emporter ouvert sans aucun plat pour le moment",
+});

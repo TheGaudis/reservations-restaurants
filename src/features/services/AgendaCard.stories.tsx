@@ -1,7 +1,7 @@
 import { AgendaCard } from "@/features/services/AgendaCard";
 import type { BookingState } from "@/features/services/service-state";
 import { TEST_NOW, TODAY } from "@/test/clock";
-import { aristideService, menuService } from "@/test/services";
+import { aristideService, itemsService, menuService } from "@/test/services";
 
 import preview from "../../../.storybook/preview";
 
@@ -44,4 +44,14 @@ export const BookedAndFull = meta.story({
 /** The other restaurant, in its accent, without a theme. */
 export const AristideWithoutTheme = meta.story({
   args: { service: { ...aristideService(), theme: "" }, restaurantName: "Aristide" },
+});
+
+/** A takeaway day: its items with their price and the portions left, no seat count and no tier prices. */
+export const Takeaway = meta.story({
+  args: { service: itemsService(), restaurantName: "Aristide" },
+});
+
+/** A takeaway day the account ordered on: « Voir ma commande ». */
+export const TakeawayOrdered = meta.story({
+  args: { service: itemsService(), restaurantName: "Aristide", booked: true },
 });

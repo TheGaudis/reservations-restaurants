@@ -10,9 +10,11 @@ import { MenuBooking } from "@/features/booking/MenuBooking";
 import { useMyBookings } from "@/features/booking/use-my-bookings";
 import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restaurant-query";
+import { ItemsDetails } from "@/features/services/ItemsDetails";
 import { bookingState } from "@/features/services/service-state";
 import { ServiceDetails } from "@/features/services/ServiceDetails";
 import {
+  isItemsService,
   isMenuService,
   serviceQuery,
   type MenuService,
@@ -154,6 +156,7 @@ function OneService({ restaurant, service }: { restaurant: Restaurant; service: 
   const { today, now } = Route.useLoaderData();
   const { data: me } = useSuspenseQuery(meQuery);
   const state = bookingState(service, today, now, me === null ? null : me.role);
+  const showCutoff = state !== "cancelled" && state !== "past" && now < service.closesAt;
   return (
     <Page
       back={
@@ -171,19 +174,12 @@ function OneService({ restaurant, service }: { restaurant: Restaurant; service: 
           <ServiceDetails
             service={service}
             tier={me === null ? null : me.tier}
-            showCutoff={state !== "cancelled" && state !== "past" && now < service.closesAt}
+            showCutoff={showCutoff}
           />
           <Booking service={service} />
         </>
-      ) : (
-        <p className={styles["empty"]}>
-          <FormattedMessage
-            id="service.takeaway"
-            defaultMessage="Plats à emporter."
-            description="page d'un jour de plats à emporter"
-          />
-        </p>
-      )}
+      ) : null}
+      {isItemsService(service) ? <ItemsDetails service={service} showCutoff={showCutoff} /> : null}
     </Page>
   );
 }

@@ -36,3 +36,7 @@ export type PublicItem = ItemsDetail["items"][number];
 export function isMenuService(service: Service): service is MenuService {
   return service.detail.mode === "menu";
 }
+
+export function isItemsService(service: Service): service is ItemsService {
+  return service.detail.mode === "items";
+}

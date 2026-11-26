@@ -15,6 +15,10 @@
     "defaultMessage": "Réservation jusqu'au {cutoff}",
     "description": "échéance d'un service ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)"
   },
+  "agenda.card.ordersClosed": {
+    "defaultMessage": "Commandes closes",
+    "description": "sur un jour de plats à emporter de l'agenda dont l'heure limite est passée"
+  },
   "agenda.card.ownBooking": {
     "defaultMessage": "Voir ma réservation",
     "description": "lien d'un service de l'agenda sur lequel le compte a déjà réservé, vers la page du service"
@@ -22,6 +26,14 @@
   "agenda.card.ownBooking.label": {
     "defaultMessage": "Voir ma réservation du {date}, {restaurant}",
     "description": "nom accessible du lien « Voir ma réservation » d'un service de l'agenda"
+  },
+  "agenda.card.ownOrder": {
+    "defaultMessage": "Voir ma commande",
+    "description": "lien d'un jour de plats à emporter de l'agenda sur lequel le compte a commandé, vers la page du jour"
+  },
+  "agenda.card.ownOrder.label": {
+    "defaultMessage": "Voir ma commande du {date}, {restaurant}",
+    "description": "nom accessible du lien « Voir ma commande » d'un jour de plats à emporter de l'agenda"
   },
   "agenda.card.prices": {
     "defaultMessage": "Élève {student} · Personnel {staff} · Extérieur {external}",
@@ -32,8 +44,8 @@
     "description": "places encore libres d'un service, en toutes lettres ; « Complet » quand il n'en reste pas"
   },
   "agenda.card.takeaway": {
-    "defaultMessage": "Plats à emporter",
-    "description": "ligne d'un jour de plats à emporter dans l'agenda"
+    "defaultMessage": "À emporter",
+    "description": "pied de la carte d'un jour de plats à emporter dans l'agenda, à la place des places restantes"
   },
   "agenda.card.theme": {
     "defaultMessage": "Thème : {theme}",
@@ -311,6 +323,22 @@
     "defaultMessage": "Réservations",
     "description": "titre de la page d'accueil, lu par les lecteurs d'écran : la barre du haut montre déjà le nom du site"
   },
+  "items.cutoff": {
+    "defaultMessage": "Commande jusqu'au {cutoff}",
+    "description": "échéance d'un jour de plats à emporter ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)"
+  },
+  "items.left": {
+    "defaultMessage": "{left, plural, =0 {Épuisé} one {# restant} other {# restants}}",
+    "description": "portions encore disponibles d'un plat à emporter ; « Épuisé » quand il n'en reste pas"
+  },
+  "items.none": {
+    "defaultMessage": "Les plats de ce jour ne sont pas encore annoncés.",
+    "description": "jour de plats à emporter ouvert sans aucun plat pour le moment"
+  },
+  "items.option": {
+    "defaultMessage": "{label} : {choices}",
+    "description": "une option d'un plat à emporter et ses choix (« Garniture : Frites ou Salade »)"
+  },
   "me.bookings.others": {
     "defaultMessage": "Passées et annulées",
     "description": "titre de la liste des réservations passées ou annulées du compte"
@@ -498,10 +526,6 @@
   "service.prices.label": {
     "defaultMessage": "Prix d'une place",
     "description": "page d'un service : nom de la liste des prix par tarif"
-  },
-  "service.takeaway": {
-    "defaultMessage": "Plats à emporter.",
-    "description": "page d'un jour de plats à emporter"
   },
   "service.unknownRestaurant.text": {
     "defaultMessage": "Cette adresse ne correspond à aucun des deux restaurants.",

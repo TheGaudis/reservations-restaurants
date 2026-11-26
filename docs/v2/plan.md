@@ -330,6 +330,8 @@ To know before trusting it:
   removed; a cancelled order whose item was removed since reads « Plat retiré ».
 - Phase 6: a takeaway day opens without items; the stock of an item cannot go below the portions ordered; an
   item's price can change at any time, since each line copied its own.
+- Phase 6: `seed:itemsDemo` opens the takeaway day on the first day of Aristide without a service from four days
+  on; it was not run on the cloud deployment.
 - Phase 6: a line holds 1 to 20 portions, an order at most 20 lines (typo guards); several lines may hold the same
   item with different choices.
 
@@ -487,7 +489,7 @@ if possible, two or three students try it.
 - [x] UX pass (see « UX pass » below): a takeaway day in the agenda beside menu days, the order form with options on a phone, what
       replaces one-tap booking. Its record is « Phase 6, `items` mode » of the unattended run
 - [x] Staff: open a day in `items` mode; manage items (name, price, stock, order) and their option groups
-- [ ] Service page for items with remaining stock (v1: `src/features/r2/`, `src/domain/dishes.ts`)
+- [x] Service page for items with remaining stock (v1: `src/features/r2/`, `src/domain/dishes.ts`)
 - [ ] Booking mutation for lines and selections: stock per item in the same transaction, unit price copied; tests
 - [ ] Booking page for items with options; edit, cancel
 - [ ] Staff bookings list, by-hand entry and print layout for `items` mode (per item totals for the kitchen)
@@ -539,6 +541,13 @@ if possible, two or three students try it.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-26, night: `items` mode, public side. A takeaway day lists its items in the agenda and on its page,
+  with « N restants » or « Épuisé »; it offers no action yet: « Commander » comes with the order page, so no link
+  leads to a page that does not exist. `seed:demo` adds a takeaway day of Aristide (four days on) on an empty
+  backend; a backend seeded before gets one with `pnpm exec convex run seed:itemsDemo` (internal, adds nothing
+  when Aristide already has a takeaway day from today on). The hosted deployment has none: staff open one through
+  « Ouvrir un jour ».
 
 - 2026-11-26, night: `items` mode, staff side. `detail` of services and bookings is now a union; every reader
   narrows on `mode`. Menu-only code refuses the other mode: mutations with the code `wrongMode`, and

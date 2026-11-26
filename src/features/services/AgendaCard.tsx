@@ -2,8 +2,14 @@ import { Link } from "@tanstack/react-router";
 import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
 import { accentOf } from "@/features/restaurants/accent";
+import { ItemList } from "@/features/services/ItemList";
 import { SeatsLeft } from "@/features/services/SeatsLeft";
-import { cutoffText, themeText } from "@/features/services/service-messages";
+import {
+  cutoffText,
+  noItemsText,
+  orderCutoffText,
+  themeText,
+} from "@/features/services/service-messages";
 import type { BookingState } from "@/features/services/service-state";
 import type { MenuService, Service } from "@/features/services/services-query";
 import { formatCents } from "@/intl/amounts";
@@ -29,6 +35,13 @@ const ownBookingLabel = defineMessage<{ restaurant: string; date: string }>({
   id: "agenda.card.ownBooking.label",
   defaultMessage: "Voir ma réservation du {date}, {restaurant}",
   description: "nom accessible du lien « Voir ma réservation » d'un service de l'agenda",
+});
+
+const ownOrderLabel = defineMessage<{ restaurant: string; date: string }>({
+  id: "agenda.card.ownOrder.label",
+  defaultMessage: "Voir ma commande du {date}, {restaurant}",
+  description:
+    "nom accessible du lien « Voir ma commande » d'un jour de plats à emporter de l'agenda",
 });
 
 interface AgendaCardProps {
@@ -63,23 +76,32 @@ export function AgendaCard({ service, restaurantName, state, booked }: AgendaCar
       )}
       {service.detail.mode === "menu" ? (
         <MenuOffer detail={service.detail} />
+      ) : service.detail.items.length === 0 ? (
+        <p className={styles["facts"]}>{intl.formatMessage(noItemsText)}</p>
       ) : (
-        <p className={styles["menu"]}>
-          <FormattedMessage
-            id="agenda.card.takeaway"
-            defaultMessage="Plats à emporter"
-            description="ligne d'un jour de plats à emporter dans l'agenda"
-          />
-        </p>
+        <ItemList items={service.detail.items} detail="short" />
       )}
       {state === "closed" ? null : (
         <p className={styles["facts"]}>
-          {intl.formatMessage(cutoffText, { cutoff: formatParisDayTime(service.closesAt) })}
+          {intl.formatMessage(service.detail.mode === "menu" ? cutoffText : orderCutoffText, {
+            cutoff: formatParisDayTime(service.closesAt),
+          })}
         </p>
       )}
       <footer className={styles["foot"]}>
-        {service.detail.mode === "menu" ? <SeatsLeft detail={service.detail} /> : null}
+        {service.detail.mode === "menu" ? (
+          <SeatsLeft detail={service.detail} />
+        ) : (
+          <p className={styles["reason"]}>
+            <FormattedMessage
+              id="agenda.card.takeaway"
+              defaultMessage="À emporter"
+              description="pied de la carte d'un jour de plats à emporter dans l'agenda, à la place des places restantes"
+            />
+          </p>
+        )}
         <AgendaAction
+          mode={service.detail.mode}
           state={state}
           booked={booked}
           params={params}
@@ -108,6 +130,7 @@ function MenuOffer({ detail }: { detail: MenuService["detail"] }) {
 }
 
 interface AgendaActionProps {
+  mode: Service["detail"]["mode"];
   state: BookingState;
   booked: boolean;
   params: { restaurant: string; date: string };
@@ -116,8 +139,10 @@ interface AgendaActionProps {
 }
 
 /** The one action of a card. A full service has none: « Complet », beside it, is the reason. */
-function AgendaAction({ state, booked, params, names }: AgendaActionProps) {
+function AgendaAction({ mode, state, booked, params, names }: AgendaActionProps) {
   const intl = useIntl();
+  if (mode === "items")
+    return <OrderAction state={state} booked={booked} params={params} names={names} />;
   if (booked) {
     return (
       <ButtonLink
@@ -156,6 +181,41 @@ function AgendaAction({ state, booked, params, names }: AgendaActionProps) {
           id="agenda.card.closed"
           defaultMessage="Réservations closes"
           description="à la place de « Réserver », sur un service de l'agenda dont l'heure limite est passée"
+        />
+      </p>
+    );
+  }
+  return null;
+}
+
+/**
+ * The action of a takeaway day: the account's order, or why one cannot order. « Commander » comes with the order
+ * page; until then the date of the card leads to the items.
+ */
+function OrderAction({ state, booked, params, names }: Omit<AgendaActionProps, "mode">) {
+  const intl = useIntl();
+  if (booked) {
+    return (
+      <ButtonLink
+        to="/$restaurant/$date"
+        params={params}
+        aria-label={intl.formatMessage(ownOrderLabel, names)}
+      >
+        <FormattedMessage
+          id="agenda.card.ownOrder"
+          defaultMessage="Voir ma commande"
+          description="lien d'un jour de plats à emporter de l'agenda sur lequel le compte a commandé, vers la page du jour"
+        />
+      </ButtonLink>
+    );
+  }
+  if (state === "closed") {
+    return (
+      <p className={styles["reason"]}>
+        <FormattedMessage
+          id="agenda.card.ordersClosed"
+          defaultMessage="Commandes closes"
+          description="sur un jour de plats à emporter de l'agenda dont l'heure limite est passée"
         />
       </p>
     );

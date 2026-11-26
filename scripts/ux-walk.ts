@@ -330,6 +330,7 @@ async function openTakeawayDay(page: Page, day: string): Promise<void> {
   await main.getByRole("heading", { level: 1, name: "Modifier un plat" }).waitFor();
   await capture(page, "staff", "edit-item");
   await visit(page, "staff", "edit-takeaway-day", `./staff/aristide/${day}/edit`);
+  await visit(page, "staff", "public-takeaway-day", `./aristide/${day}`);
 }
 
 function writeIndex(): void {

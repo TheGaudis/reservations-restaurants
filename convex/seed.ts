@@ -120,6 +120,119 @@ export const demo = internalMutation({
         prices,
       },
     });
+
+    await insertTakeawayDay(ctx, aristide, dayAfter(now, 4));
+    return null;
+  },
+});
+
+/**
+ * A takeaway day of Aristide on `date`: three items, two with options, and one order of a typed name that leaves
+ * two bowls.
+ */
+async function insertTakeawayDay(
+  ctx: MutationCtx,
+  aristide: Id<"restaurants">,
+  date: string,
+): Promise<void> {
+  const serviceId = await ctx.db.insert("services", {
+    restaurantId: aristide,
+    date,
+    theme: "",
+    note: "Retrait au comptoir à partir de 11 h 45",
+    status: "open",
+    closesAt: parisInstant(date, 10),
+    detail: { mode: "items" },
+  });
+  await ctx.db.insert("items", {
+    serviceId,
+    name: "Lasagnes maison",
+    price: 450,
+    stock: 12,
+    position: 0,
+    optionGroups: [
+      {
+        id: "garniture",
+        label: "Garniture",
+        min: 1,
+        max: 1,
+        choices: [
+          { id: "frites", label: "Frites" },
+          { id: "salade", label: "Salade verte" },
+        ],
+      },
+    ],
+  });
+  const bowl = await ctx.db.insert("items", {
+    serviceId,
+    name: "Bowl végétarien",
+    price: 550,
+    stock: 8,
+    position: 1,
+    optionGroups: [
+      {
+        id: "sans",
+        label: "Sans",
+        min: 0,
+        max: 2,
+        choices: [
+          { id: "oignons", label: "Oignons" },
+          { id: "coriandre", label: "Coriandre" },
+        ],
+      },
+    ],
+  });
+  await ctx.db.insert("items", {
+    serviceId,
+    name: "Cookie aux noix",
+    price: 150,
+    stock: 20,
+    position: 2,
+    optionGroups: [],
+  });
+  await ctx.db.insert("bookings", {
+    serviceId,
+    name: "Commande de démonstration",
+    observation: "",
+    status: "active",
+    detail: {
+      mode: "items",
+      lines: [{ itemId: bowl, quantity: 6, unitPrice: 550, selections: [] }],
+    },
+    total: 6 * 550,
+  });
+}
+
+/** How far ahead `itemsDemo` looks for a free day of Aristide. */
+const ITEMS_DEMO_FIRST_DAY = 4;
+const ITEMS_DEMO_LAST_DAY = 60;
+
+/**
+ * A takeaway day for a development backend that `demo` seeded before `items` mode existed: the first day of
+ * Aristide without a service from four days on. Nothing when Aristide already has a takeaway day from today on, so
+ * running it twice adds one day. Answers the day it opened, or `null`.
+ */
+export const itemsDemo = internalMutation({
+  args: {},
+  returns: v.union(v.string(), v.null()),
+  handler: async (ctx) => {
+    await ensureRestaurants(ctx);
+    const aristide = await restaurantId(ctx, "aristide");
+    if (aristide === null) throw new Error("The seeded restaurants are missing");
+    const now = Date.now();
+    const coming = await ctx.db
+      .query("services")
+      .withIndex("by_restaurant_date", (q) =>
+        q.eq("restaurantId", aristide).gte("date", parisDate(now)),
+      )
+      .collect();
+    if (coming.some((service) => service.detail.mode === "items")) return null;
+    for (let days = ITEMS_DEMO_FIRST_DAY; days <= ITEMS_DEMO_LAST_DAY; days++) {
+      const date = dayAfter(now, days);
+      if (coming.some((service) => service.date === date)) continue;
+      await insertTakeawayDay(ctx, aristide, date);
+      return date;
+    }
     return null;
   },
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { boundsOf, ruleOf, type OptionRule } from "@/domain/items";
+import { boundsOf, portionsState, ruleOf, type OptionRule } from "@/domain/items";
 
 describe("ruleOf", () => {
   it.each([
@@ -22,5 +22,17 @@ describe("boundsOf", () => {
     ["several", 0, { min: 0, max: 1 }],
   ])("gives %s on %i choices the bounds %j", (rule, choices, bounds) => {
     expect(boundsOf(rule, choices)).toEqual(bounds);
+  });
+});
+
+describe("portionsState", () => {
+  it.each([
+    [0, "full"],
+    [-1, "full"],
+    [1, "almostFull"],
+    [3, "almostFull"],
+    [4, "available"],
+  ] as const)("reads %i portions left as %s", (left, state) => {
+    expect(portionsState(left)).toBe(state);
   });
 });
