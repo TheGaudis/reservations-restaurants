@@ -1,9 +1,10 @@
 /// <reference types="node" />
-// Walks every screen of the site as a visitor, a user and a staff member, at phone and desktop width, against the
+// Walks every screen of the site as a visitor, a user, a staff member and an admin, at phone and desktop width, against the
 // local backend, and saves into ux-walk/ a screenshot of each and the list of its actions (links and buttons, by
 // accessible name): what a UX pass reads before deciding. Serves dist/ as GitHub Pages does: run `pnpm build` first.
 //
-// The two accounts are kept from a walk to the next (the E2E purge removes them); each walk opens a day of its own
+// The two accounts are kept from a walk to the next (the E2E purge removes them); the staff account is made admin
+// for the admin screens, then staff again; each walk opens a day of its own
 // in a far century, so the user sees a service before and after booking it.
 import { execFileSync, spawn } from "node:child_process";
 import { randomInt } from "node:crypto";
@@ -28,7 +29,7 @@ const WIDTHS = [
   { name: "desktop", width: 1280, height: 900 },
 ] as const;
 
-type Persona = "visitor" | "user" | "staff";
+type Persona = "visitor" | "user" | "staff" | "admin";
 
 interface Screen {
   persona: Persona;
@@ -218,6 +219,30 @@ async function walkStaff(browser: Browser, day: string): Promise<void> {
   await page.close();
 }
 
+/** The staff account of the walk made admin for the admin screens, then staff again. */
+async function walkAdmin(browser: Browser): Promise<void> {
+  const page = await browser.newPage();
+  const email = `ux-walk.staff@${TEST_DOMAIN}`;
+  await signInOrUp(page, email);
+  convex("run", "users:setRole", JSON.stringify({ email, role: "admin" }));
+  try {
+    await visit(page, "admin", "users", "./staff/users");
+    const main = page.getByRole("main");
+    await main.getByRole("searchbox", { name: "Rechercher un compte" }).fill("ux-walk");
+    await capture(page, "admin", "users-searched");
+    await main
+      .getByRole("button", { name: /^Changer le rôle : /u })
+      .first()
+      .click();
+    await main.getByRole("radio", { name: "Équipe" }).first().click();
+    await capture(page, "admin", "users-role-change");
+    await visit(page, "admin", "restaurants", "./staff/restaurants");
+  } finally {
+    convex("run", "users:setRole", JSON.stringify({ email, role: "staff" }));
+  }
+  await page.close();
+}
+
 /** The user again, once staff cancelled the day they booked. */
 async function walkUserAfterCancel(browser: Browser, day: string): Promise<void> {
   const page = await browser.newPage();
@@ -293,7 +318,7 @@ async function waitForSite(): Promise<void> {
 }
 
 rmSync(OUT_DIR, { recursive: true, force: true });
-for (const persona of ["visitor", "user", "staff"])
+for (const persona of ["visitor", "user", "staff", "admin"])
   mkdirSync(join(OUT_DIR, persona), { recursive: true });
 
 allowTestDomain();
@@ -312,6 +337,7 @@ try {
   await walkUser(browser, day);
   await walkStaff(browser, day);
   await walkUserAfterCancel(browser, day);
+  await walkAdmin(browser);
   writeIndex();
   console.log(`${screens.length} screens in ${OUT_DIR}/, listed in ${OUT_DIR}/index.md`);
 } finally {

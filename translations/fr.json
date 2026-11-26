@@ -755,6 +755,26 @@
     "defaultMessage": "Ajouter une réservation",
     "description": "titre de la page où l'équipe saisit une réservation pour quelqu'un"
   },
+  "staff.admin.error.accountNotFound": {
+    "defaultMessage": "Ce compte n'existe plus.",
+    "description": "changement de rôle refusé : le compte a été supprimé"
+  },
+  "staff.admin.error.forbidden": {
+    "defaultMessage": "Votre compte n'est plus admin.",
+    "description": "modification d'administration refusée : le compte n'a plus le rôle admin"
+  },
+  "staff.admin.error.lastAdmin": {
+    "defaultMessage": "C'est le dernier compte admin : donnez d'abord le rôle Admin à quelqu'un d'autre.",
+    "description": "changement de rôle refusé : le site doit garder au moins un administrateur"
+  },
+  "staff.admin.error.unauthenticated": {
+    "defaultMessage": "Vous n'êtes plus connecté. Reconnectez-vous, puis recommencez.",
+    "description": "modification d'administration refusée : la session a expiré"
+  },
+  "staff.admin.error.unexpected": {
+    "defaultMessage": "La modification n'a pas pu être enregistrée. Vérifiez votre connexion, puis réessayez.",
+    "description": "modification d'administration : erreur inattendue ou serveur injoignable"
+  },
   "staff.booking.account.change": {
     "defaultMessage": "Saisir un nom à la place",
     "description": "réservation saisie par l'équipe : bouton qui retire le compte choisi"
@@ -1491,9 +1511,101 @@
     "defaultMessage": "Élèves",
     "description": "totaux d'un service côté équipe : couverts au tarif élève"
   },
+  "staff.users.change": {
+    "defaultMessage": "Changer le rôle",
+    "description": "comptes : bouton qui ouvre le choix du rôle d'un compte"
+  },
+  "staff.users.change.label": {
+    "defaultMessage": "Changer le rôle : {name}",
+    "description": "comptes : nom accessible du bouton « Changer le rôle » d'une ligne"
+  },
+  "staff.users.count": {
+    "defaultMessage": "{count, plural, one {# compte} other {# comptes}}",
+    "description": "comptes : nombre de comptes affichés dans la liste"
+  },
+  "staff.users.description": {
+    "defaultMessage": "Un usager réserve pour lui-même. L'équipe ouvre les jours et gère toutes les réservations. Un admin gère aussi les comptes et les restaurants.",
+    "description": "sous le titre de la page des comptes : ce que permet chaque rôle"
+  },
+  "staff.users.empty": {
+    "defaultMessage": "Aucun compte pour l'instant.",
+    "description": "comptes : la liste est vide"
+  },
+  "staff.users.noResult": {
+    "defaultMessage": "Aucun compte ne correspond à « {search} ».",
+    "description": "comptes : la recherche ne trouve aucun compte"
+  },
+  "staff.users.own": {
+    "defaultMessage": "Vous",
+    "description": "comptes : marque sur la ligne du compte de l'administrateur connecté"
+  },
+  "staff.users.role.admin": {
+    "defaultMessage": "Admin",
+    "description": "comptes : rôle d'un administrateur, qui gère aussi les comptes et les restaurants"
+  },
+  "staff.users.role.changed": {
+    "defaultMessage": "{name} : {role}.",
+    "description": "confirmation après le changement du rôle d'un compte ; {name} : nom du compte, {role} : « Équipe »"
+  },
+  "staff.users.role.close": {
+    "defaultMessage": "Annuler",
+    "description": "comptes : bouton qui referme le choix du rôle sans rien changer"
+  },
+  "staff.users.role.confirm": {
+    "defaultMessage": "Confirmer",
+    "description": "comptes : bouton qui confirme le changement de rôle"
+  },
+  "staff.users.role.consequence": {
+    "defaultMessage": "{name} aura le rôle {to} au lieu du rôle {from}.",
+    "description": "comptes : ce que confirme le bouton, avec le nom et les deux rôles ; {from} et {to} : « Usager », « Équipe », « Admin »"
+  },
+  "staff.users.role.legend": {
+    "defaultMessage": "Nouveau rôle pour {name}",
+    "description": "comptes : légende du choix du rôle d'un compte"
+  },
+  "staff.users.role.ownLoss": {
+    "defaultMessage": "Vous n'aurez plus accès à cette page.",
+    "description": "comptes : l'administrateur s'apprête à retirer son propre rôle admin"
+  },
+  "staff.users.role.pending": {
+    "defaultMessage": "Enregistrement…",
+    "description": "comptes : bouton de confirmation pendant l'envoi"
+  },
+  "staff.users.role.pick": {
+    "defaultMessage": "Choisissez le nouveau rôle pour {name}.",
+    "description": "comptes : invite tant que le rôle choisi est le rôle actuel"
+  },
+  "staff.users.role.staff": {
+    "defaultMessage": "Équipe",
+    "description": "comptes : rôle d'un membre de l'équipe des restaurants"
+  },
+  "staff.users.role.user": {
+    "defaultMessage": "Usager",
+    "description": "comptes : rôle d'un compte qui réserve pour lui-même, sans autre droit"
+  },
+  "staff.users.search.label": {
+    "defaultMessage": "Rechercher un compte",
+    "description": "comptes : libellé de la recherche dans la liste"
+  },
+  "staff.users.search.placeholder": {
+    "defaultMessage": "Nom ou adresse",
+    "description": "comptes : exemple de recherche dans la liste"
+  },
+  "staff.users.tier.staff": {
+    "defaultMessage": "Personnel",
+    "description": "comptes : tarif du compte, personnel du lycée"
+  },
+  "staff.users.tier.student": {
+    "defaultMessage": "Élève",
+    "description": "comptes : tarif du compte, élève"
+  },
   "staff.users.title": {
     "defaultMessage": "Comptes",
     "description": "titre de la page où un administrateur gère les comptes et leurs rôles"
+  },
+  "staff.users.unnamed": {
+    "defaultMessage": "Nom non renseigné",
+    "description": "comptes : à la place du nom, pour un compte qui ne l'a pas encore indiqué"
   },
   "ui.calendar.nextMonth": {
     "defaultMessage": "Mois suivant",

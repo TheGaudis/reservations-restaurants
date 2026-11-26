@@ -191,6 +191,13 @@ choices made without Quentin.
   restaurant, the day, the theme, the menu, the seats booked out of capacity, the tiers and « Imprimé le … »
   (day and time, without the year). No column to fill in by hand (v1 had « N° table » and « Chef de rang »): to
   ask Florian with the print layouts. The in-document printing of v1 (`src/ui/print/`) is gone.
+- `/staff/users` lists every account whose address is confirmed, all at once (`admin.accounts`), and the page
+  searches them by name or address, accents ignored; the search is `?q=` in the URL. No pagination: a few hundred
+  rows. The roles read « Usager », « Équipe », « Admin ». « Changer le rôle » opens the three roles under the row,
+  one row at a time; a pick writes « X aura le rôle Équipe au lieu du rôle Usager. » and « Confirmer » sends it.
+  The last admin is refused in the mutation (`lastAdmin`), and an admin who steps down is told they lose the page.
+  An admin may step down while another admin remains. The E2E test adds the account it promotes without a sign-up
+  through `testing:addAccount` (test domain only).
 
 ## Needed from Quentin
 
@@ -355,7 +362,7 @@ if possible, two or three students try it.
 
 ## Phase 7: admin
 
-- [ ] `/staff/users`: list, search, change role; last admin protected
+- [x] `/staff/users`: list, search, change role; last admin protected
 - [ ] `/staff/restaurants`: name, description, default prices
 
 **Checkpoint 7.** Folded into checkpoint 8 unless something looks off.

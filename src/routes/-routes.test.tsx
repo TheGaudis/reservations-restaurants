@@ -314,8 +314,6 @@ describe("pages reserved to an account or a role", () => {
     ["/staff/aristide/2026-02-31", "staff", "Page introuvable"],
     ["/staff/nowhere/open", "staff", "Page introuvable"],
     ["/staff/users", "staff", "Accès réservé"],
-    ["/staff/users", "admin", "Comptes"],
-
     ["/staff/restaurants", "admin", "Restaurants"],
   ] as const)("%s as %s shows « %s »", async (url, who, title) => {
     const { screen } = await renderRoute(url, sessionCache(who));

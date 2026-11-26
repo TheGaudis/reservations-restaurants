@@ -63,3 +63,19 @@ it("opens a test day only in the far century that the purge clears, once", async
 
   expect(await t.mutation(internal.testing.purge)).toEqual({ users: 0, services: 1, bookings: 0 });
 });
+
+it("adds an account only on the test domain, and the purge removes it", async () => {
+  const t = backend();
+  await expect(
+    t.mutation(internal.testing.addAccount, { email: "ana@lycee.example", name: "Ana" }),
+  ).rejects.toThrow(/e2e\.example/u);
+  const { as } = await signedIn(t, "admin");
+  const id = await t.mutation(internal.testing.addAccount, {
+    email: "Ana@E2E.example",
+    name: "Ana Petit",
+  });
+  expect(await as.query(api.admin.accounts, {})).toContainEqual(
+    expect.objectContaining({ id, email: "ana@e2e.example", role: "user" }),
+  );
+  expect(await t.mutation(internal.testing.purge)).toEqual({ users: 1, services: 0, bookings: 0 });
+});

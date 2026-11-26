@@ -2,6 +2,7 @@ import { v } from "convex/values";
 
 import { parisInstant } from "../src/domain/paris.ts";
 import { internalMutation } from "./_generated/server.js";
+import { role } from "./schema.ts";
 import { removeAccount } from "./users.ts";
 
 // Test data of the E2E tests and of `pnpm ux:walk`, which run against a developer's local backend, and its
@@ -44,6 +45,26 @@ export const purge = internalMutation({
       await removeAccount(ctx, user._id);
     }
     return { users: users.length, services: services.length, bookings };
+  },
+});
+
+/**
+ * A confirmed account of the test domain, with a name, that nobody can sign in to: what an admin sees in the list
+ * of accounts, without a sign-up (each sign-up counts against the rate limit of Convex Auth).
+ */
+export const addAccount = internalMutation({
+  args: { email: v.string(), name: v.string(), role: v.optional(role) },
+  returns: v.id("users"),
+  handler: async (ctx, args) => {
+    const email = args.email.toLowerCase();
+    if (!email.endsWith(TEST_DOMAIN))
+      throw new Error(`A test account is on ${TEST_DOMAIN}: ${email}`);
+    return await ctx.db.insert("users", {
+      name: args.name,
+      email,
+      role: args.role ?? "user",
+      tier: "student",
+    });
   },
 });
 
