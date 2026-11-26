@@ -9,7 +9,10 @@ import type { Role } from "@/features/session/me";
  */
 export function serviceStatus(service: Service): CapacityClass | null {
   if (service.status === "cancelled") return null;
-  return capacityClass(service.detail.capacity, service.detail.seatsBooked);
+  const { detail } = service;
+  if (detail.mode === "menu") return capacityClass(detail.capacity, detail.seatsBooked);
+  // A takeaway day without a portion left, or without items yet, takes no order.
+  return detail.items.some((item) => item.left > 0) ? "available" : "full";
 }
 
 /**

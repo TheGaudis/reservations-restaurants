@@ -2,9 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { FormattedMessage } from "react-intl";
 
 import type { IsoDate } from "@/domain/paris";
+import { portionCount } from "@/domain/pricing";
 import { bookingStatus, splitBookings, type BookingStatus } from "@/features/booking/booking-state";
 import type { MyBooking } from "@/features/booking/bookings-query";
-import { seatsAndTotalText } from "@/intl/amounts";
+import { portionsAndTotalText, seatsAndTotalText } from "@/intl/amounts";
 import { formatLongDate } from "@/intl/dates";
 
 import styles from "@/features/booking/PastBookings.module.css";
@@ -44,7 +45,10 @@ function StatusWord({ status }: { status: BookingStatus }) {
 function BookingRow({ booking }: { booking: MyBooking }) {
   const { service } = booking;
   const status = bookingStatus(booking);
-  const amount = seatsAndTotalText(booking.detail.seats, booking.total);
+  const amount =
+    booking.detail.mode === "menu"
+      ? seatsAndTotalText(booking.detail.seats, booking.total)
+      : portionsAndTotalText(portionCount(booking.detail.lines), booking.total);
   return (
     <li className={styles["row"]}>
       <p className={styles["what"]}>

@@ -154,6 +154,16 @@ export function ExpandMoreIcon({ className }: IconProps) {
   );
 }
 
+/** Chevron up (`expand_less`): move an item up a list. */
+export function ExpandLessIcon({ className }: IconProps) {
+  return (
+    <MaterialIcon
+      className={className}
+      path="M480-528 296-344l-56-56 240-240 240 240-56 56-184-184Z"
+    />
+  );
+}
+
 /** Cross of « Retirer le plat » in « Ouvrir un jour » R2 (`close`). */
 export function CloseIcon({ className }: IconProps) {
   return (

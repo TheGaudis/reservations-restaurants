@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
-import type { Service } from "@/features/services/services-query";
+import type { MenuService } from "@/features/services/services-query";
 import { formatLongDate, formatShortDate } from "@/intl/dates";
 
 import styles from "@/features/staff/PastMenuPicker.module.css";
@@ -23,9 +23,9 @@ const themedMenu = defineMessage<{ theme: string; menu: string }>({
 
 interface PastMenuPickerProps {
   /** Past services of the restaurant, most recent first. */
-  services: readonly Service[];
+  services: readonly MenuService[];
   /** Copies what `service` served into the form. */
-  onPick: (service: Service) => void;
+  onPick: (service: MenuService) => void;
 }
 
 /** « Reprendre un jour précédent »: the latest days of the restaurant, one button each that copies its menu. */

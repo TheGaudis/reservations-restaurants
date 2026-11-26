@@ -1,6 +1,12 @@
-import type { Service } from "@/features/services/services-query";
+import type { ItemsService, MenuService } from "@/features/services/services-query";
 import type { Account } from "@/features/staff/staff-booking-rules";
-import type { StaffBooking, StaffService } from "@/features/staff/staff-service-query";
+import type {
+  ItemsStaffService,
+  MenuStaffService,
+  StaffBooking,
+  StaffItem,
+} from "@/features/staff/staff-service-query";
+import { FILLING } from "@/test/services";
 
 // Test doubles: only the backend mints ids, which are branded strings. Free of Vitest: stories import them too.
 const bookingId = (text: string) => text as StaffBooking["id"];
@@ -64,9 +70,9 @@ export const SAMPLE_BOOKINGS: StaffBooking[] = [
  * are those of the active ones.
  */
 export function staffService(
-  service: Service,
+  service: MenuService,
   bookings: StaffBooking[] = SAMPLE_BOOKINGS,
-): StaffService {
+): MenuStaffService {
   const active = bookings.filter((booking) => booking.status === "active");
   const sum = (count: (booking: StaffBooking) => number) =>
     active.reduce((total, booking) => total + count(booking), 0);
@@ -113,3 +119,43 @@ export const SAMPLE_ACCOUNTS: Account[] = [
     email: "c.roux@lycee.example",
   },
 ];
+
+/** An item of a takeaway day as `services.forStaff` lists it. */
+export function staffItem(
+  name: string,
+  {
+    price = 450,
+    stock = 10,
+    ordered = 0,
+    optionGroups = [],
+  }: Partial<Omit<StaffItem, "id" | "name">> = {},
+): StaffItem {
+  return { id: `item-${name}` as StaffItem["id"], name, price, stock, ordered, optionGroups };
+}
+
+/**
+ * What `services.forStaff` answers for a takeaway day (`itemsService` of `@/test/services`): its items with what is
+ * ordered, and no order listed.
+ */
+export function itemsStaffService(
+  service: ItemsService,
+  items: StaffItem[] = [
+    staffItem("Lasagnes", { stock: 10, ordered: 7, optionGroups: [FILLING] }),
+    staffItem("Bowl végétarien", { price: 550, stock: 6, ordered: 6 }),
+    staffItem("Cookie", { price: 150, stock: 20 }),
+  ],
+  orders = 4,
+): ItemsStaffService {
+  return {
+    id: service.id,
+    restaurant: service.restaurant,
+    date: service.date,
+    theme: service.theme,
+    note: service.note,
+    closesAt: service.closesAt,
+    status: service.status,
+    detail: { mode: "items", items },
+    totals: { bookings: orders, observations: 0 },
+    bookings: [],
+  };
+}

@@ -1,4 +1,4 @@
-import type { MyBooking } from "@/features/booking/bookings-query";
+import type { MyBooking, MyMenuBooking } from "@/features/booking/bookings-query";
 import type { Service } from "@/features/services/services-query";
 
 const RESTAURANT_NAMES: Record<string, string> = {
@@ -24,7 +24,7 @@ export function myBooking(
     guests = { students: 2, staff: 1, externals: 0 },
     observation = "",
   }: BookingOptions = {},
-): MyBooking {
+): MyMenuBooking {
   const seats = guests.students + guests.staff + guests.externals;
   return {
     // Test double: only the backend mints an `Id<"bookings">`, a branded string.

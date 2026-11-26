@@ -31,6 +31,10 @@
     "defaultMessage": "{left, plural, =0 {Complet} one {# place restante} other {# places restantes}}",
     "description": "places encore libres d'un service, en toutes lettres ; « Complet » quand il n'en reste pas"
   },
+  "agenda.card.takeaway": {
+    "defaultMessage": "Plats à emporter",
+    "description": "ligne d'un jour de plats à emporter dans l'agenda"
+  },
   "agenda.card.theme": {
     "defaultMessage": "Thème : {theme}",
     "description": "ligne d'un service qui a un thème (« Thème : Automne »)"
@@ -126,6 +130,10 @@
   "booking.error.unexpected": {
     "defaultMessage": "La demande n'a pas abouti. Vérifiez votre connexion, puis réessayez.",
     "description": "réservation, modification ou annulation en échec pour une raison inattendue"
+  },
+  "booking.error.wrongMode": {
+    "defaultMessage": "Ce jour ne se réserve pas de cette façon. Rechargez la page.",
+    "description": "réservation refusée : le jour est en plats à emporter et non en menu, ou l'inverse"
   },
   "booking.extras.open": {
     "defaultMessage": "Ajouter des invités ou une remarque",
@@ -231,6 +239,10 @@
     "defaultMessage": "Réessayer",
     "description": "bouton qui relance un chargement en échec"
   },
+  "common.amount.portions": {
+    "defaultMessage": "{count, plural, one {# plat} other {# plats}}",
+    "description": "nombre de plats d'une commande à emporter : 0 et 1 au singulier"
+  },
   "common.amount.seats": {
     "defaultMessage": "{count, plural, one {# couvert} other {# couverts}}",
     "description": "nombre de couverts d'une réservation : 0 et 1 au singulier"
@@ -266,6 +278,10 @@
   "home.bookings.amount": {
     "defaultMessage": "{seats, plural, one {# place} other {# places}} · {total} à régler sur place",
     "description": "places et montant d'une réservation à venir, sur l'accueil (« 1 place · 4,95 € à régler sur place »)"
+  },
+  "home.bookings.order.amount": {
+    "defaultMessage": "{portions, plural, one {# plat} other {# plats}} · {total} à régler sur place",
+    "description": "plats et montant d'une commande à emporter à venir, sur l'accueil (« 2 plats · 9,00 € à régler sur place »)"
   },
   "home.bookings.title": {
     "defaultMessage": "Vos réservations",
@@ -482,6 +498,10 @@
   "service.prices.label": {
     "defaultMessage": "Prix d'une place",
     "description": "page d'un service : nom de la liste des prix par tarif"
+  },
+  "service.takeaway": {
+    "defaultMessage": "Plats à emporter.",
+    "description": "page d'un jour de plats à emporter"
   },
   "service.unknownRestaurant.text": {
     "defaultMessage": "Cette adresse ne correspond à aucun des deux restaurants.",
@@ -935,6 +955,10 @@
     "defaultMessage": "{bookings, plural, =0 {Personne n'a réservé ce service.} one {Annuler ce service annule aussi sa réservation en cours ({seats, plural, one {# couvert} other {# couverts}}).} other {Annuler ce service annule aussi ses # réservations en cours ({seats, plural, one {# couvert} other {# couverts}}).}}",
     "description": "confirmation de l'annulation d'un service : combien de réservations elle annule ; {bookings} : réservations actives, {seats} : leurs couverts"
   },
+  "staff.cancel.consequence.orders": {
+    "defaultMessage": "{bookings, plural, =0 {Personne n'a commandé ce jour-là.} one {Annuler ce service annule aussi sa commande en cours.} other {Annuler ce service annule aussi ses # commandes en cours.}}",
+    "description": "confirmation de l'annulation d'un jour de plats à emporter : combien de commandes elle annule ; {bookings} : commandes actives"
+  },
   "staff.cancel.done": {
     "defaultMessage": "{bookings, plural, =0 {Service annulé.} one {Service annulé, avec sa réservation.} other {Service annulé, avec ses # réservations.}}",
     "description": "confirmation après l'annulation d'un service ; {bookings} : réservations annulées avec lui"
@@ -991,6 +1015,10 @@
     "defaultMessage": "Les modifications n'ont pas pu être enregistrées. Vérifiez votre connexion, puis réessayez.",
     "description": "modification d'un service : erreur inattendue ou serveur injoignable"
   },
+  "staff.edit.error.wrongMode": {
+    "defaultMessage": "Ce service n'est pas de ce type. Rechargez la page.",
+    "description": "modification d'un service refusée : le formulaire d'un menu envoyé pour un jour de plats à emporter, ou l'inverse"
+  },
   "staff.edit.kicker": {
     "defaultMessage": "{restaurant} · {date}",
     "description": "surtitre des pages d'un jour côté équipe (modifier le service, ajouter une réservation) : restaurant et jour (« Restaurant Pédagogique · mardi 6 octobre 2026 »)"
@@ -1042,6 +1070,286 @@
   "staff.editBooking.title": {
     "defaultMessage": "Modifier une réservation",
     "description": "titre de la page où l'équipe modifie la réservation de quelqu'un"
+  },
+  "staff.item.cancelled": {
+    "defaultMessage": "Ce service est annulé : ses plats ne changent plus.",
+    "description": "page d'un plat côté équipe : le jour a été annulé"
+  },
+  "staff.item.choice.add": {
+    "defaultMessage": "Ajouter un choix",
+    "description": "formulaire d'un plat : bouton qui ajoute un choix à une option"
+  },
+  "staff.item.choice.label": {
+    "defaultMessage": "Choix {index, number}",
+    "description": "formulaire d'un plat : libellé d'un choix d'une option (« Choix 2 »)"
+  },
+  "staff.item.choice.label.required": {
+    "defaultMessage": "Nommez ce choix, ou retirez-le.",
+    "description": "formulaire d'un plat : choix d'une option laissé vide"
+  },
+  "staff.item.choice.remove": {
+    "defaultMessage": "Retirer le choix {index, number}",
+    "description": "formulaire d'un plat : nom du bouton qui retire un choix d'une option"
+  },
+  "staff.item.edit.gone": {
+    "defaultMessage": "Ce plat n'existe plus : il a peut-être été retiré.",
+    "description": "page d'un plat qui n'est plus dans la liste du jour"
+  },
+  "staff.item.edit.submit": {
+    "defaultMessage": "Enregistrer",
+    "description": "bouton d'envoi de la modification d'un plat"
+  },
+  "staff.item.edit.success": {
+    "defaultMessage": "Plat modifié.",
+    "description": "confirmation après la modification d'un plat"
+  },
+  "staff.item.edit.title": {
+    "defaultMessage": "Modifier un plat",
+    "description": "titre de la page où l'équipe modifie un plat d'un jour de plats à emporter"
+  },
+  "staff.item.error.choiceOrdered": {
+    "defaultMessage": "Un choix retiré figure dans des commandes en cours : gardez-le, vous pouvez le renommer.",
+    "description": "plat refusé : un choix d'option retiré est utilisé par des commandes actives"
+  },
+  "staff.item.error.forbidden": {
+    "defaultMessage": "Votre compte n'a plus le droit de modifier les plats.",
+    "description": "plat refusé : le compte n'est plus de l'équipe"
+  },
+  "staff.item.error.invalidOptions": {
+    "defaultMessage": "Une option n'est pas acceptée : chaque option a un nom et au moins un choix nommé.",
+    "description": "plat refusé : une option sans nom, sans choix ou avec des limites incohérentes"
+  },
+  "staff.item.error.invalidPrice": {
+    "defaultMessage": "Indiquez un prix entre 0 et 1 000 €.",
+    "description": "plat refusé : prix hors limites"
+  },
+  "staff.item.error.invalidStock": {
+    "defaultMessage": "Indiquez une quantité entre 0 et 500.",
+    "description": "plat refusé : quantité hors limites"
+  },
+  "staff.item.error.itemNotFound": {
+    "defaultMessage": "Ce plat n'existe plus : il a peut-être été retiré.",
+    "description": "plat refusé : le plat a disparu"
+  },
+  "staff.item.error.itemOrdered": {
+    "defaultMessage": "Ce plat est dans des commandes en cours : il ne peut pas être retiré. Baissez sa quantité au nombre commandé pour arrêter les commandes.",
+    "description": "retrait d'un plat refusé : des commandes actives le contiennent"
+  },
+  "staff.item.error.nameRequired": {
+    "defaultMessage": "Indiquez le nom du plat.",
+    "description": "plat refusé : nom vide"
+  },
+  "staff.item.error.nameTooLong": {
+    "defaultMessage": "Ce nom est trop long.",
+    "description": "plat refusé : nom au-delà de la longueur acceptée"
+  },
+  "staff.item.error.serviceCancelled": {
+    "defaultMessage": "Ce jour est annulé : ses plats ne changent plus.",
+    "description": "plat refusé : le jour a été annulé"
+  },
+  "staff.item.error.serviceNotFound": {
+    "defaultMessage": "Ce jour n'existe plus.",
+    "description": "plat refusé : le jour de plats à emporter a disparu"
+  },
+  "staff.item.error.stockBelowOrdered": {
+    "defaultMessage": "Des portions ont été commandées entre-temps : indiquez au moins le nombre de portions commandées.",
+    "description": "plat refusé : la quantité est passée sous les portions déjà commandées"
+  },
+  "staff.item.error.unauthenticated": {
+    "defaultMessage": "Vous n'êtes plus connecté. Reconnectez-vous, puis recommencez.",
+    "description": "plat refusé : la session a expiré"
+  },
+  "staff.item.error.unexpected": {
+    "defaultMessage": "La demande n'a pas abouti. Vérifiez votre connexion, puis réessayez.",
+    "description": "plat : erreur inattendue ou serveur injoignable"
+  },
+  "staff.item.error.wrongMode": {
+    "defaultMessage": "Ce jour sert un menu sur place, pas des plats à emporter.",
+    "description": "plat refusé : le jour n'est pas un jour de plats à emporter"
+  },
+  "staff.item.group.add": {
+    "defaultMessage": "Ajouter une option",
+    "description": "formulaire d'un plat : bouton qui ajoute une option (garniture, sauce…)"
+  },
+  "staff.item.group.label.label": {
+    "defaultMessage": "Nom de l'option",
+    "description": "formulaire d'un plat : libellé du nom d'une option"
+  },
+  "staff.item.group.label.placeholder": {
+    "defaultMessage": "Ex. Garniture",
+    "description": "formulaire d'un plat : exemple de nom d'option"
+  },
+  "staff.item.group.label.required": {
+    "defaultMessage": "Nommez l'option (ex. Garniture).",
+    "description": "formulaire d'un plat : option sans nom"
+  },
+  "staff.item.group.legend": {
+    "defaultMessage": "Option {index, number}",
+    "description": "formulaire d'un plat : titre du bloc d'une option (« Option 1 »)"
+  },
+  "staff.item.group.remove": {
+    "defaultMessage": "Retirer cette option",
+    "description": "formulaire d'un plat : bouton qui retire une option et ses choix"
+  },
+  "staff.item.menuService": {
+    "defaultMessage": "Ce jour sert un menu sur place : il n'a pas de plats à emporter.",
+    "description": "page d'un plat côté équipe ouverte sur un jour en menu"
+  },
+  "staff.item.name.label": {
+    "defaultMessage": "Nom du plat",
+    "description": "formulaire d'un plat : libellé du nom"
+  },
+  "staff.item.name.placeholder": {
+    "defaultMessage": "Ex. lasagnes maison",
+    "description": "formulaire d'un plat : exemple de nom"
+  },
+  "staff.item.name.required": {
+    "defaultMessage": "Indiquez le nom du plat.",
+    "description": "formulaire d'un plat : nom vide"
+  },
+  "staff.item.new.submit": {
+    "defaultMessage": "Ajouter le plat",
+    "description": "bouton d'envoi d'un nouveau plat"
+  },
+  "staff.item.new.success": {
+    "defaultMessage": "{name} ajouté.",
+    "description": "confirmation après l'ajout d'un plat ; {name} : son nom"
+  },
+  "staff.item.new.title": {
+    "defaultMessage": "Ajouter un plat",
+    "description": "titre de la page où l'équipe ajoute un plat à un jour de plats à emporter"
+  },
+  "staff.item.options.help": {
+    "defaultMessage": "Facultatif : une garniture au choix, un ingrédient à retirer… Les options ne changent pas le prix.",
+    "description": "formulaire d'un plat : aide des options"
+  },
+  "staff.item.options.legend": {
+    "defaultMessage": "Options",
+    "description": "formulaire d'un plat : titre des options (garniture, ingrédient retiré…)"
+  },
+  "staff.item.pending": {
+    "defaultMessage": "Enregistrement…",
+    "description": "formulaire d'un plat : bouton pendant l'envoi"
+  },
+  "staff.item.price.invalid": {
+    "defaultMessage": "Indiquez un prix en euros (ex. 4,50).",
+    "description": "formulaire d'un plat : prix vide ou illisible"
+  },
+  "staff.item.price.label": {
+    "defaultMessage": "Prix d'une portion",
+    "description": "formulaire d'un plat : libellé du prix, le même pour tous"
+  },
+  "staff.item.price.tooHigh": {
+    "defaultMessage": "Indiquez un prix de {max} au plus.",
+    "description": "formulaire d'un plat : prix au-dessus du maximum ; {max} : « 1 000,00 € »"
+  },
+  "staff.item.remove": {
+    "defaultMessage": "Retirer ce plat",
+    "description": "page d'un plat : bouton qui le retire de la liste du jour, tant que personne ne l'a commandé"
+  },
+  "staff.item.remove.confirm": {
+    "defaultMessage": "Retirer {name} de la liste ?",
+    "description": "nom du bouton de retrait d'un plat une fois armé"
+  },
+  "staff.item.remove.help": {
+    "defaultMessage": "Un plat déjà commandé reste dans la liste : baissez sa quantité au nombre commandé pour arrêter les commandes.",
+    "description": "page d'un plat commandé : pourquoi il ne peut pas être retiré"
+  },
+  "staff.item.remove.success": {
+    "defaultMessage": "{name} retiré.",
+    "description": "confirmation après le retrait d'un plat ; {name} : son nom"
+  },
+  "staff.item.rule.help": {
+    "defaultMessage": "Obligatoire : un choix, ni plus ni moins. Facultatif : un choix au plus. Plusieurs : autant que voulu.",
+    "description": "formulaire d'un plat : aide sous la règle d'une option"
+  },
+  "staff.item.rule.legend": {
+    "defaultMessage": "Choix",
+    "description": "formulaire d'un plat : combien de choix d'une option une commande prend"
+  },
+  "staff.item.rule.one": {
+    "defaultMessage": "Obligatoire",
+    "description": "formulaire d'un plat : règle d'une option, exactement un choix"
+  },
+  "staff.item.rule.oneOptional": {
+    "defaultMessage": "Facultatif",
+    "description": "formulaire d'un plat : règle d'une option, aucun ou un choix"
+  },
+  "staff.item.rule.several": {
+    "defaultMessage": "Plusieurs",
+    "description": "formulaire d'un plat : règle d'une option, autant de choix que l'on veut"
+  },
+  "staff.item.stock.belowOrdered": {
+    "defaultMessage": "Indiquez au moins {ordered, plural, one {# portion : elle est déjà commandée} other {# portions : elles sont déjà commandées}}.",
+    "description": "formulaire d'un plat : quantité inférieure aux portions déjà commandées"
+  },
+  "staff.item.stock.decrement": {
+    "defaultMessage": "Diminuer la quantité",
+    "description": "formulaire d'un plat : nom du bouton − de la quantité"
+  },
+  "staff.item.stock.help": {
+    "defaultMessage": "{ordered, plural, one {# portion déjà commandée} other {# portions déjà commandées}}.",
+    "description": "formulaire d'un plat : aide sous la quantité quand des portions sont commandées"
+  },
+  "staff.item.stock.increment": {
+    "defaultMessage": "Augmenter la quantité",
+    "description": "formulaire d'un plat : nom du bouton + de la quantité"
+  },
+  "staff.item.stock.label": {
+    "defaultMessage": "Quantité préparée",
+    "description": "formulaire d'un plat : libellé du nombre de portions proposées"
+  },
+  "staff.item.stock.required": {
+    "defaultMessage": "Indiquez la quantité préparée.",
+    "description": "formulaire d'un plat : quantité vide"
+  },
+  "staff.item.stock.tooHigh": {
+    "defaultMessage": "Indiquez {max, number} portions au plus.",
+    "description": "formulaire d'un plat : quantité au-dessus du maximum"
+  },
+  "staff.item.tooLong": {
+    "defaultMessage": "{max, number} caractères au plus.",
+    "description": "formulaire d'un plat : nom, option ou choix trop long"
+  },
+  "staff.items.add": {
+    "defaultMessage": "Ajouter un plat",
+    "description": "page d'un jour de plats à emporter côté équipe : lien vers l'ajout d'un plat"
+  },
+  "staff.items.edit": {
+    "defaultMessage": "Modifier",
+    "description": "lien d'un plat de la liste du jour vers sa modification"
+  },
+  "staff.items.edit.label": {
+    "defaultMessage": "Modifier {name}",
+    "description": "nom accessible du lien « Modifier » d'un plat dans la liste du jour"
+  },
+  "staff.items.empty": {
+    "defaultMessage": "Aucun plat pour le moment : ajoutez ceux du jour, avec leur prix et leur quantité.",
+    "description": "page d'un jour de plats à emporter côté équipe, sans plat"
+  },
+  "staff.items.group": {
+    "defaultMessage": "{label} : {choices}",
+    "description": "une option d'un plat côté équipe : son nom et ses choix (« Garniture : Frites, Salade »)"
+  },
+  "staff.items.moveDown": {
+    "defaultMessage": "Descendre {name}",
+    "description": "nom du bouton qui descend un plat d'un rang dans la liste du jour"
+  },
+  "staff.items.moveUp": {
+    "defaultMessage": "Monter {name}",
+    "description": "nom du bouton qui remonte un plat d'un rang dans la liste du jour"
+  },
+  "staff.items.ordered": {
+    "defaultMessage": "{ordered, number} / {stock, number} {ordered, plural, one {commandé} other {commandés}}",
+    "description": "un plat d'un jour de plats à emporter côté équipe : portions commandées sur le stock (« 4 / 10 commandés »)"
+  },
+  "staff.items.orders": {
+    "defaultMessage": "{orders, plural, =0 {Aucune commande pour le moment.} one {# commande en cours.} other {# commandes en cours.}}",
+    "description": "page d'un jour de plats à emporter côté équipe : nombre de commandes actives"
+  },
+  "staff.items.title": {
+    "defaultMessage": "Plats à emporter",
+    "description": "page d'un jour de plats à emporter côté équipe : titre de la liste des plats"
   },
   "staff.nav.kicker": {
     "defaultMessage": "Équipe",
@@ -1159,10 +1467,6 @@
     "defaultMessage": "Choisissez le jour du service.",
     "description": "ouvrir un jour : aucune date choisie"
   },
-  "staff.open.description": {
-    "defaultMessage": "Un menu servi sur place, réservé par nombre de couverts.",
-    "description": "sous le titre de la page d'ouverture d'un jour : le mode du service qui sera ouvert"
-  },
   "staff.open.error.forbidden": {
     "defaultMessage": "Votre compte n'a plus le droit d'ouvrir un jour.",
     "description": "ouverture d'un jour refusée : le compte n'est plus de l'équipe"
@@ -1183,6 +1487,10 @@
     "defaultMessage": "Un des prix n'est pas accepté. Indiquez des prix entre 0 et {max}.",
     "description": "ouverture ou modification d'un jour refusée : un prix hors limites ; {max} : « 1 000,00 € »"
   },
+  "staff.open.error.modeNotAllowed": {
+    "defaultMessage": "Ce restaurant n'ouvre pas de jour de plats à emporter.",
+    "description": "ouverture d'un jour refusée : le restaurant ne sert qu'un menu sur place"
+  },
   "staff.open.error.restaurantNotFound": {
     "defaultMessage": "Ce restaurant n'existe plus. Choisissez-en un autre.",
     "description": "ouverture d'un jour refusée : restaurant inconnu du serveur"
@@ -1199,6 +1507,10 @@
     "defaultMessage": "Le jour n'a pas pu être ouvert. Vérifiez votre connexion, puis réessayez.",
     "description": "ouverture d'un jour : erreur inattendue ou serveur injoignable"
   },
+  "staff.open.items.help": {
+    "defaultMessage": "Les plats, leurs prix, leurs quantités et leurs options s'ajoutent ensuite, sur la page du jour.",
+    "description": "ouvrir un jour de plats à emporter : aide au-dessus du bouton, les plats viennent après"
+  },
   "staff.open.menu.label": {
     "defaultMessage": "Menu du jour",
     "description": "ouvrir un jour : libellé du menu"
@@ -1210,6 +1522,18 @@
   "staff.open.menu.required": {
     "defaultMessage": "Indiquez le menu du jour.",
     "description": "ouvrir un jour : menu laissé vide"
+  },
+  "staff.open.mode.items": {
+    "defaultMessage": "Plats à emporter",
+    "description": "ouvrir un jour : choix de plats à emporter, commandés à la portion"
+  },
+  "staff.open.mode.label": {
+    "defaultMessage": "Type de journée",
+    "description": "ouvrir un jour : libellé du choix entre un menu sur place et des plats à emporter"
+  },
+  "staff.open.mode.menu": {
+    "defaultMessage": "Menu sur place",
+    "description": "ouvrir un jour : choix d'un menu servi sur place, réservé par couverts"
   },
   "staff.open.note.help": {
     "defaultMessage": "Affichée sur la fiche du jour : un horaire, une consigne.",
@@ -1523,6 +1847,10 @@
     "defaultMessage": "Modifier le service",
     "description": "page d'un service côté équipe : lien vers la modification du menu, des couverts, des prix et de la fin des réservations"
   },
+  "staff.service.edit.items": {
+    "defaultMessage": "Modifier le jour",
+    "description": "page d'un jour de plats à emporter côté équipe : lien vers la modification du thème, de la note et de la fin des commandes"
+  },
   "staff.service.menu": {
     "defaultMessage": "Menu du jour",
     "description": "fiche d'un service côté équipe : surtitre du menu"
@@ -1564,16 +1892,24 @@
     "description": "état d'un service annulé, sur la bande des prochains services"
   },
   "staff.strip.day.label": {
-    "defaultMessage": "{date}, {restaurant} : {status, select, cancelled {annulé} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}",
-    "description": "nom accessible d'un jour de la bande des prochains services (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés »)"
+    "defaultMessage": "{date}, {restaurant} : {status, select, cancelled {annulé} takeaway {plats à emporter} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}",
+    "description": "nom accessible d'un jour de la bande des prochains services (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés ») ; {status} : cancelled, takeaway ou open"
   },
   "staff.strip.day.seats": {
     "defaultMessage": "{booked, number} / {capacity, number}",
     "description": "couverts réservés sur la capacité, sur un jour de la bande des prochains services"
   },
+  "staff.strip.day.takeaway": {
+    "defaultMessage": "À emporter",
+    "description": "jour de plats à emporter, sur la bande des prochains services"
+  },
   "staff.strip.label": {
     "defaultMessage": "Jours à venir",
     "description": "nom accessible de la bande des prochains services, en haut de l'espace de l'équipe"
+  },
+  "staff.takeaway.notYet": {
+    "defaultMessage": "Pas encore disponible pour un jour de plats à emporter.",
+    "description": "page d'un jour côté équipe (ajouter ou modifier une réservation, imprimer) ouverte sur un jour de plats à emporter, qu'elle ne gère pas encore"
   },
   "staff.totals.externals": {
     "defaultMessage": "Extérieurs",

@@ -4,10 +4,15 @@ import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
 import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
-import { restaurantsQuery } from "@/features/restaurants/restaurant-query";
+import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restaurant-query";
 import { servicesFromQuery } from "@/features/services/services-query";
+import { ItemsStaffDay } from "@/features/staff/ItemsStaffDay";
 import { ServiceStrip } from "@/features/staff/ServiceStrip";
-import { staffServiceQuery } from "@/features/staff/staff-service-query";
+import {
+  isMenuStaffService,
+  staffServiceQuery,
+  type StaffService,
+} from "@/features/staff/staff-service-query";
 import { StaffDay } from "@/features/staff/StaffDay";
 import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
@@ -43,6 +48,10 @@ export function StaffDayScreen({ today, restaurant: slug, date, context }: Staff
   const { data: service } = useSuspenseQuery(staffServiceQuery(slug, date));
   const restaurant = restaurants.find((candidate) => candidate.slug === slug);
   if (restaurant === undefined) throw notFound();
+  const kicker =
+    context === "next"
+      ? intl.formatMessage(nextKicker, { restaurant: restaurant.name })
+      : restaurant.name;
   return (
     <>
       <ServiceStrip
@@ -72,18 +81,25 @@ export function StaffDayScreen({ today, restaurant: slug, date, context }: Staff
           )}
         </Page>
       ) : (
-        <StaffDay
-          restaurant={restaurant}
-          service={service}
-          today={today}
-          kicker={
-            context === "next"
-              ? intl.formatMessage(nextKicker, { restaurant: restaurant.name })
-              : restaurant.name
-          }
-        />
+        <ServiceDay restaurant={restaurant} service={service} today={today} kicker={kicker} />
       )}
     </>
+  );
+}
+
+interface ServiceDayProps {
+  restaurant: Restaurant;
+  service: StaffService;
+  today: IsoDate;
+  kicker: string;
+}
+
+/** The staff page of a service of either mode. */
+function ServiceDay({ restaurant, service, today, kicker }: ServiceDayProps) {
+  return isMenuStaffService(service) ? (
+    <StaffDay restaurant={restaurant} service={service} today={today} kicker={kicker} />
+  ) : (
+    <ItemsStaffDay restaurant={restaurant} service={service} today={today} kicker={kicker} />
   );
 }
 

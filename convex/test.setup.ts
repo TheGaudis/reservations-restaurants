@@ -76,3 +76,36 @@ export async function sessionOf(t: Backend, userId: Id<"users">) {
   );
   return t.withIdentity({ subject: sessionId });
 }
+
+const isMenu = <Detail extends { mode: string }>(
+  detail: Detail,
+): detail is Extract<Detail, { mode: "menu" }> => detail.mode === "menu";
+
+/** The detail of a `menu` service as a query returns it; fails the test on a missing service or a takeaway day. */
+export function menuDetail<Detail extends { mode: string }>(
+  service: { detail: Detail } | null,
+): Extract<Detail, { mode: "menu" }> {
+  if (service === null || !isMenu(service.detail)) throw new Error("Not a menu service");
+  return service.detail;
+}
+
+/** The staff view of a `menu` service; fails the test otherwise. */
+export function menuView<View extends { detail: { mode: string } }>(
+  view: View | null,
+): Extract<View, { detail: { mode: "menu" } }> {
+  const isMenuView = (candidate: View): candidate is Extract<View, { detail: { mode: "menu" } }> =>
+    candidate.detail.mode === "menu";
+  if (view === null || !isMenuView(view)) throw new Error("Not a menu service");
+  return view;
+}
+
+/** The staff view of a takeaway day; fails the test otherwise. */
+export function itemsView<View extends { detail: { mode: string } }>(
+  view: View | null,
+): Extract<View, { detail: { mode: "items" } }> {
+  const isItemsView = (
+    candidate: View,
+  ): candidate is Extract<View, { detail: { mode: "items" } }> => candidate.detail.mode === "items";
+  if (view === null || !isItemsView(view)) throw new Error("Not a takeaway day");
+  return view;
+}

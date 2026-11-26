@@ -19,25 +19,35 @@ export interface PriceInputs {
   external: string;
 }
 
-/** What a service offers, as the forms that open and edit one hold it. */
-export interface MenuFieldValues {
-  menu: string;
+/** What a day of either mode holds besides what it sells: its texts and its cutoff. */
+export interface DayFieldValues {
   theme: string;
   note: string;
-  /** `null`: the field is empty. */
-  capacity: number | null;
   /** Paris day and time of day (`HH:MM`) after which users can no longer book; the day is `""` until chosen. */
   cutoffDate: IsoDate;
   cutoffTime: string;
+}
+
+/** What a service offers, as the forms that open and edit one hold it. */
+export interface MenuFieldValues extends DayFieldValues {
+  menu: string;
+  /** `null`: the field is empty. */
+  capacity: number | null;
   prices: PriceInputs;
 }
 
-/** What the form « Ouvrir un jour » holds for a day in `menu` mode. */
+type ServiceMode = "menu" | "items";
+
+/**
+ * What the form « Ouvrir un jour » holds. A takeaway day (`items`) takes the texts and the cutoff only; the menu,
+ * seats and prices stay in the form, unused, so that switching back keeps them.
+ */
 export interface OpenDayValues extends MenuFieldValues {
   /** Slug of the restaurant that opens; `null` until the staff choose one. */
   restaurant: string | null;
   /** `""` until the staff choose a day. */
   date: IsoDate;
+  mode: ServiceMode;
 }
 
 /** A field of either form, the prices by their path. */
@@ -59,11 +69,17 @@ export interface MenuInput {
   prices: MenuPrices;
 }
 
-/** What `services.openMenu` receives. */
-export interface OpenDayInput extends MenuInput {
-  restaurant: string;
-  date: IsoDate;
+/** What `services.updateItemsDay` receives, the service aside. */
+export interface ItemsDayInput {
+  theme: string;
+  note: string;
+  closesAt: number;
 }
+
+/** What `services.openMenu` or `services.openItems` receives, by `mode`. */
+export type OpenDayInput =
+  | ({ mode: "menu"; restaurant: string; date: IsoDate } & MenuInput)
+  | ({ mode: "items"; restaurant: string; date: IsoDate } & ItemsDayInput);
 
 const restaurantRequired = defineMessage({
   id: "staff.open.restaurant.required",
@@ -180,13 +196,18 @@ function menuFieldProblems(intl: IntlShape, value: MenuFieldValues, date: IsoDat
   const fields: Problems = {};
   if (value.menu.trim() === "") fields.menu = intl.formatMessage(menuRequired);
   else fields.menu = lengthMessage(intl, value.menu, MENU_MAX_LENGTH);
-  fields.theme = lengthMessage(intl, value.theme, SHORT_TEXT_MAX_LENGTH);
-  fields.note = lengthMessage(intl, value.note, SHORT_TEXT_MAX_LENGTH);
   fields.capacity = capacityMessage(intl, value.capacity);
   fields["prices.student"] = priceMessage(intl, value.prices.student);
   fields["prices.staff"] = priceMessage(intl, value.prices.staff);
   fields["prices.external"] = priceMessage(intl, value.prices.external);
+  return { ...fields, ...dayFieldProblems(intl, value, date) };
+}
 
+/** Problems of the texts and the cutoff of a day on `date` (`""`: not chosen yet, its cutoff is not checked). */
+function dayFieldProblems(intl: IntlShape, value: DayFieldValues, date: IsoDate): Problems {
+  const fields: Problems = {};
+  fields.theme = lengthMessage(intl, value.theme, SHORT_TEXT_MAX_LENGTH);
+  fields.note = lengthMessage(intl, value.note, SHORT_TEXT_MAX_LENGTH);
   if (date === "") return fields;
   const closesAt = cutoffInstant(value.cutoffDate, value.cutoffTime);
   if (closesAt === null) {
@@ -225,7 +246,28 @@ export function openDayProblems(
   else if (value.restaurant !== null && isOpen(value.restaurant, value.date)) {
     fields.date = intl.formatMessage(alreadyOpen);
   }
-  return orNothing({ ...fields, ...menuFieldProblems(intl, value, value.date) });
+  const offer =
+    value.mode === "menu"
+      ? menuFieldProblems(intl, value, value.date)
+      : dayFieldProblems(intl, value, value.date);
+  return orNothing({ ...fields, ...offer });
+}
+
+/** The message of each field the server would refuse for a takeaway day on `date`, or `undefined`. */
+export function itemsDayProblems(
+  intl: IntlShape,
+  value: DayFieldValues,
+  date: IsoDate,
+): Problems | undefined {
+  return orNothing(dayFieldProblems(intl, value, date));
+}
+
+/** The texts and the cutoff of a takeaway day; `null` while the cutoff cannot be read. */
+export function itemsDayInput(value: DayFieldValues): ItemsDayInput | null {
+  const closesAt =
+    value.cutoffDate === "" ? null : cutoffInstant(value.cutoffDate, value.cutoffTime);
+  if (closesAt === null) return null;
+  return { theme: value.theme.trim(), note: value.note.trim(), closesAt };
 }
 
 /**
@@ -262,7 +304,12 @@ export function menuInput(value: MenuFieldValues): MenuInput | null {
 
 /** The day to send; `null` while a field cannot be read. */
 export function openDayInput(value: OpenDayValues): OpenDayInput | null {
+  if (value.restaurant === null || value.date === "") return null;
+  const day = { restaurant: value.restaurant, date: value.date };
+  if (value.mode === "items") {
+    const texts = itemsDayInput(value);
+    return texts === null ? null : { mode: "items", ...day, ...texts };
+  }
   const menu = menuInput(value);
-  if (value.restaurant === null || value.date === "" || menu === null) return null;
-  return { restaurant: value.restaurant, date: value.date, ...menu };
+  return menu === null ? null : { mode: "menu", ...day, ...menu };
 }

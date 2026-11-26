@@ -2,7 +2,7 @@ import { ConvexError } from "convex/values";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api, internal } from "./_generated/api.js";
-import { backend, signedIn } from "./test.setup.ts";
+import { backend, menuDetail, signedIn } from "./test.setup.ts";
 
 // Monday 5 October 2026, 9:30 in Paris.
 const NOW = Date.parse("2026-10-05T07:30:00.000Z");
@@ -98,7 +98,7 @@ describe("services.updateMenu", () => {
     await expect(
       staff.as.mutation(api.services.updateMenu, { ...unchanged, capacity: 4 }),
     ).rejects.toMatchObject({ data: { code: "capacityBelowBooked" } });
-    expect((await read(t))?.detail.capacity).toBe(10);
+    expect(menuDetail(await read(t)).capacity).toBe(10);
     await staff.as.mutation(api.services.updateMenu, { ...unchanged, capacity: 5 });
     expect((await read(t))?.detail).toMatchObject({ capacity: 5, seatsBooked: 5 });
   });
@@ -117,7 +117,7 @@ describe("services.updateMenu", () => {
     ]);
     const service = await read(t);
     expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
-    expect(service?.detail.seatsBooked).toBeLessThanOrEqual(service?.detail.capacity ?? 0);
+    expect(menuDetail(service).seatsBooked).toBeLessThanOrEqual(menuDetail(service).capacity);
   });
 
   it("frees the seats of a cancelled booking for a lower capacity", async () => {
@@ -129,7 +129,7 @@ describe("services.updateMenu", () => {
         await ctx.db.patch("bookings", booking._id, { status: "cancelled" });
     });
     await staff.as.mutation(api.services.updateMenu, { ...unchanged, capacity: 2 });
-    expect((await read(t))?.detail.capacity).toBe(2);
+    expect(menuDetail(await read(t)).capacity).toBe(2);
   });
 
   it("keeps the prices once a booking holds seats, and lets the rest change", async () => {
@@ -199,6 +199,6 @@ describe("services.updateMenu", () => {
         (error: unknown) => (error instanceof ConvexError ? String(error.data.code) : "thrown"),
       );
     expect(outcome).toBe(expected);
-    expect((await read(t))?.detail.menu).toBe(menu);
+    expect(menuDetail(await read(t)).menu).toBe(menu);
   });
 });

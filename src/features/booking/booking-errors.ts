@@ -53,6 +53,11 @@ const observationTooLong = defineMessage({
   defaultMessage: "L'observation est trop longue.",
   description: "réservation refusée : observation au-delà de la longueur acceptée",
 });
+const wrongMode = defineMessage({
+  id: "booking.error.wrongMode",
+  defaultMessage: "Ce jour ne se réserve pas de cette façon. Rechargez la page.",
+  description: "réservation refusée : le jour est en plats à emporter et non en menu, ou l'inverse",
+});
 const unauthenticated = defineMessage({
   id: "booking.error.unauthenticated",
   defaultMessage: "Votre session a expiré. Reconnectez-vous, puis réessayez.",
@@ -74,6 +79,7 @@ const MESSAGES: Record<Exclude<Code, "full">, MessageDescriptor> = {
   profileIncomplete,
   invalidGuests,
   observationTooLong,
+  wrongMode,
 };
 
 function isCode(code: unknown): code is Exclude<Code, "full"> {

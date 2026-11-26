@@ -11,7 +11,11 @@ import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaur
 import { PagePending } from "@/features/shell/PagePending";
 import { openDayRefusal, openDayRefusalMessage } from "@/features/staff/open-day-errors";
 import { dayKicker, noService } from "@/features/staff/staff-messages";
-import { loadStaffService, staffServiceQuery } from "@/features/staff/staff-service-query";
+import {
+  isMenuStaffService,
+  loadStaffService,
+  staffServiceQuery,
+} from "@/features/staff/staff-service-query";
 import { formatLongDate } from "@/intl/dates";
 import { Button } from "@/ui/button/Button";
 import { ButtonLink } from "@/ui/button/ButtonLink";
@@ -50,6 +54,13 @@ const consequence = defineMessage<{ bookings: number; seats: number }>({
     "{bookings, plural, =0 {Personne n'a réservé ce service.} one {Annuler ce service annule aussi sa réservation en cours ({seats, plural, one {# couvert} other {# couverts}}).} other {Annuler ce service annule aussi ses # réservations en cours ({seats, plural, one {# couvert} other {# couverts}}).}}",
   description:
     "confirmation de l'annulation d'un service : combien de réservations elle annule ; {bookings} : réservations actives, {seats} : leurs couverts",
+});
+const orderConsequence = defineMessage<{ bookings: number }>({
+  id: "staff.cancel.consequence.orders",
+  defaultMessage:
+    "{bookings, plural, =0 {Personne n'a commandé ce jour-là.} one {Annuler ce service annule aussi sa commande en cours.} other {Annuler ce service annule aussi ses # commandes en cours.}}",
+  description:
+    "confirmation de l'annulation d'un jour de plats à emporter : combien de commandes elle annule ; {bookings} : commandes actives",
 });
 const lasting = defineMessage({
   id: "staff.cancel.lasting",
@@ -148,10 +159,12 @@ function CancelServicePage() {
       ) : (
         <>
           <Note tone="warning">
-            {intl.formatMessage(consequence, {
-              bookings: service.totals.bookings,
-              seats: service.totals.seats,
-            })}
+            {isMenuStaffService(service)
+              ? intl.formatMessage(consequence, {
+                  bookings: service.totals.bookings,
+                  seats: service.totals.seats,
+                })
+              : intl.formatMessage(orderConsequence, { bookings: service.totals.bookings })}
           </Note>
           <p className={styles["empty"]}>{intl.formatMessage(lasting)}</p>
           {service.totals.bookings === 0 ? null : (

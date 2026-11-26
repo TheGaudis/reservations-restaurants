@@ -2,11 +2,11 @@ import type { ReactNode } from "react";
 import { FormattedMessage, FormattedNumber } from "react-intl";
 
 import { externalsLabel, staffLabel, studentsLabel } from "@/features/booking/booking-messages";
-import type { MyBooking } from "@/features/booking/bookings-query";
+import type { MyMenuBooking } from "@/features/booking/bookings-query";
 import { SummaryLines, type SummaryLine } from "@/features/booking/SummaryLines";
 import { formatCents } from "@/intl/amounts";
 
-function guestLines(booking: MyBooking): SummaryLine[] {
+function guestLines(booking: MyMenuBooking): SummaryLine[] {
   const { guests } = booking.detail;
   const counters = [
     { key: "students", label: studentsLabel, count: guests.students },
@@ -23,7 +23,7 @@ function guestLines(booking: MyBooking): SummaryLine[] {
 }
 
 /** What the account's booking holds: each kind of people as stored, the observation, the amount to pay. */
-export function BookingDetails({ booking, foot }: { booking: MyBooking; foot: ReactNode }) {
+export function BookingDetails({ booking, foot }: { booking: MyMenuBooking; foot: ReactNode }) {
   const lines = guestLines(booking);
   if (booking.observation !== "") {
     lines.push({

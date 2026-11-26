@@ -5,7 +5,7 @@ import { accentOf } from "@/features/restaurants/accent";
 import { SeatsLeft } from "@/features/services/SeatsLeft";
 import { cutoffText, themeText } from "@/features/services/service-messages";
 import type { BookingState } from "@/features/services/service-state";
-import type { Service } from "@/features/services/services-query";
+import type { MenuService, Service } from "@/features/services/services-query";
 import { formatCents } from "@/intl/amounts";
 import { formatLongDate, formatParisDayTime } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
@@ -46,7 +46,6 @@ interface AgendaCardProps {
  */
 export function AgendaCard({ service, restaurantName, state, booked }: AgendaCardProps) {
   const intl = useIntl();
-  const { detail } = service;
   const params = { restaurant: service.restaurant, date: service.date };
   const date = formatLongDate(service.date);
   return (
@@ -62,21 +61,24 @@ export function AgendaCard({ service, restaurantName, state, booked }: AgendaCar
       {service.theme === "" ? null : (
         <p className={styles["theme"]}>{intl.formatMessage(themeText, { theme: service.theme })}</p>
       )}
-      <p className={styles["menu"]}>{detail.menu}</p>
-      <p className={styles["facts"]}>
-        {intl.formatMessage(pricesText, {
-          student: formatCents(detail.prices.student),
-          staff: formatCents(detail.prices.staff),
-          external: formatCents(detail.prices.external),
-        })}
-      </p>
+      {service.detail.mode === "menu" ? (
+        <MenuOffer detail={service.detail} />
+      ) : (
+        <p className={styles["menu"]}>
+          <FormattedMessage
+            id="agenda.card.takeaway"
+            defaultMessage="Plats à emporter"
+            description="ligne d'un jour de plats à emporter dans l'agenda"
+          />
+        </p>
+      )}
       {state === "closed" ? null : (
         <p className={styles["facts"]}>
           {intl.formatMessage(cutoffText, { cutoff: formatParisDayTime(service.closesAt) })}
         </p>
       )}
       <footer className={styles["foot"]}>
-        <SeatsLeft detail={detail} />
+        {service.detail.mode === "menu" ? <SeatsLeft detail={service.detail} /> : null}
         <AgendaAction
           state={state}
           booked={booked}
@@ -85,6 +87,23 @@ export function AgendaCard({ service, restaurantName, state, booked }: AgendaCar
         />
       </footer>
     </article>
+  );
+}
+
+/** The menu of a day eaten on site, and the price of a seat by tier. */
+function MenuOffer({ detail }: { detail: MenuService["detail"] }) {
+  const intl = useIntl();
+  return (
+    <>
+      <p className={styles["menu"]}>{detail.menu}</p>
+      <p className={styles["facts"]}>
+        {intl.formatMessage(pricesText, {
+          student: formatCents(detail.prices.student),
+          staff: formatCents(detail.prices.staff),
+          external: formatCents(detail.prices.external),
+        })}
+      </p>
+    </>
   );
 }
 

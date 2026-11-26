@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { defineMessage, useIntl } from "react-intl";
 
 import type { IsoDate } from "@/domain/paris";
+import { portionCount } from "@/domain/pricing";
 import { isChangeable } from "@/features/booking/booking-state";
 import type { MyBooking } from "@/features/booking/bookings-query";
 import { ChangeLine } from "@/features/booking/ChangeLine";
@@ -11,6 +12,13 @@ import { formatCents } from "@/intl/amounts";
 import { formatLongDate } from "@/intl/dates";
 
 import styles from "@/features/booking/UpcomingBookings.module.css";
+
+const orderAmountText = defineMessage<{ portions: number; total: string }>({
+  id: "home.bookings.order.amount",
+  defaultMessage: "{portions, plural, one {# plat} other {# plats}} · {total} à régler sur place",
+  description:
+    "plats et montant d'une commande à emporter à venir, sur l'accueil (« 2 plats · 9,00 € à régler sur place »)",
+});
 
 const amountText = defineMessage<{ seats: number; total: string }>({
   id: "home.bookings.amount",
@@ -65,10 +73,15 @@ function BookingLink({ booking, changeable, beforeCutoff }: BookingLinkProps) {
       <span className={styles["date"]}>{formatLongDate(service.date)}</span>
       <span className={styles["restaurant"]}>{service.restaurantName}</span>
       <span className={styles["amount"]}>
-        {intl.formatMessage(amountText, {
-          seats: booking.detail.seats,
-          total: formatCents(booking.total),
-        })}
+        {booking.detail.mode === "menu"
+          ? intl.formatMessage(amountText, {
+              seats: booking.detail.seats,
+              total: formatCents(booking.total),
+            })
+          : intl.formatMessage(orderAmountText, {
+              portions: portionCount(booking.detail.lines),
+              total: formatCents(booking.total),
+            })}
       </span>
       <span className={styles["change"]}>
         <ChangeLine

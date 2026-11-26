@@ -20,3 +20,19 @@ export type Service = FunctionReturnType<typeof api.services.list>[number];
 export function servicesBetweenQuery(from: IsoDate, to: IsoDate) {
   return liveQuery(api.services.list, { from, to });
 }
+
+type MenuDetail = Extract<Service["detail"], { mode: "menu" }>;
+type ItemsDetail = Extract<Service["detail"], { mode: "items" }>;
+
+/** A day of one menu eaten on site, booked by the seat. */
+export type MenuService = Omit<Service, "detail"> & { detail: MenuDetail };
+
+/** A takeaway day: items sold by the portion. */
+export type ItemsService = Omit<Service, "detail"> & { detail: ItemsDetail };
+
+/** An item of a takeaway day, with the portions it has left. */
+export type PublicItem = ItemsDetail["items"][number];
+
+export function isMenuService(service: Service): service is MenuService {
+  return service.detail.mode === "menu";
+}

@@ -1,13 +1,13 @@
 import { FormattedMessage } from "react-intl";
 
 import { SeatsPill } from "@/features/staff/SeatsPill";
-import type { StaffService } from "@/features/staff/staff-service-query";
+import type { MenuStaffService } from "@/features/staff/staff-service-query";
 
 import styles from "@/features/staff/ServiceTotals.module.css";
 
 interface ServiceTotalsProps {
   capacity: number;
-  totals: StaffService["totals"];
+  totals: MenuStaffService["totals"];
 }
 
 /** What the kitchen and the dining room count first: seats booked out of capacity, people by tier, observations. */

@@ -9,10 +9,15 @@ import { parisDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaurant-query";
 import { PagePending } from "@/features/shell/PagePending";
+import { EditItemsDayForm } from "@/features/staff/EditItemsDayForm";
 import { EditServiceForm } from "@/features/staff/EditServiceForm";
 import { openDayRefusal } from "@/features/staff/open-day-errors";
 import { dayKicker, noService } from "@/features/staff/staff-messages";
-import { loadStaffService, staffServiceQuery } from "@/features/staff/staff-service-query";
+import {
+  isMenuStaffService,
+  loadStaffService,
+  staffServiceQuery,
+} from "@/features/staff/staff-service-query";
 import { cancelAction } from "@/intl/common-messages";
 import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
@@ -63,6 +68,13 @@ function EditServicePage() {
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: service } = useSuspenseQuery(staffServiceQuery(slug, date));
   const updateMenu = useMutation({ mutationFn: useConvexMutation(api.services.updateMenu) });
+  const updateItemsDay = useMutation({
+    mutationFn: useConvexMutation(api.services.updateItemsDay),
+  });
+  const done = () => {
+    showToast(intl.formatMessage(saved));
+    void navigate({ to: "/staff/$restaurant/$date", params: { restaurant: slug, date } });
+  };
   const restaurant = restaurants.find((candidate) => candidate.slug === slug);
   const back = (
     <div className={styles["actions"]}>
@@ -89,21 +101,37 @@ function EditServicePage() {
         </>
       ) : (
         <>
-          <EditServiceForm
-            service={service}
-            today={today}
-            now={now}
-            onSubmit={async (change) => {
-              try {
-                await updateMenu.mutateAsync({ serviceId: service.id, ...change });
-              } catch (error) {
-                return openDayRefusal(error);
-              }
-              showToast(intl.formatMessage(saved));
-              void navigate({ to: "/staff/$restaurant/$date", params: { restaurant: slug, date } });
-              return null;
-            }}
-          />
+          {isMenuStaffService(service) ? (
+            <EditServiceForm
+              service={service}
+              today={today}
+              now={now}
+              onSubmit={async (change) => {
+                try {
+                  await updateMenu.mutateAsync({ serviceId: service.id, ...change });
+                } catch (error) {
+                  return openDayRefusal(error);
+                }
+                done();
+                return null;
+              }}
+            />
+          ) : (
+            <EditItemsDayForm
+              service={service}
+              today={today}
+              now={now}
+              onSubmit={async (change) => {
+                try {
+                  await updateItemsDay.mutateAsync({ serviceId: service.id, ...change });
+                } catch (error) {
+                  return openDayRefusal(error);
+                }
+                done();
+                return null;
+              }}
+            />
+          )}
           {back}
         </>
       )}

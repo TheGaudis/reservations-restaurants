@@ -10,8 +10,12 @@ import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaur
 import { PagePending } from "@/features/shell/PagePending";
 import { staffBookingRefusal } from "@/features/staff/staff-booking-errors";
 import { bookingOf, personOf } from "@/features/staff/staff-booking-rules";
-import { dayKicker, noService } from "@/features/staff/staff-messages";
-import { loadStaffService, staffServiceQuery } from "@/features/staff/staff-service-query";
+import { dayKicker, noService, notForTakeaway } from "@/features/staff/staff-messages";
+import {
+  isMenuStaffService,
+  loadStaffService,
+  staffServiceQuery,
+} from "@/features/staff/staff-service-query";
 import { StaffBookingForm } from "@/features/staff/StaffBookingForm";
 import { cancelAction } from "@/intl/common-messages";
 import { formatLongDate } from "@/intl/dates";
@@ -83,9 +87,15 @@ function AddBookingPage() {
       })}
       title={intl.formatMessage(title)}
     >
-      {service === null || service.status === "cancelled" ? (
+      {service === null || service.status === "cancelled" || !isMenuStaffService(service) ? (
         <Note tone="warning">
-          {intl.formatMessage(service === null ? noService : cancelledService)}
+          {intl.formatMessage(
+            service === null
+              ? noService
+              : service.status === "cancelled"
+                ? cancelledService
+                : notForTakeaway,
+          )}
         </Note>
       ) : (
         <StaffBookingForm

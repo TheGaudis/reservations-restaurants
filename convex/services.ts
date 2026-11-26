@@ -5,11 +5,31 @@ import type { Doc } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server.js";
 import { publicQuery, staffMutation, staffQuery } from "./functions.ts";
 import { notifyBooking } from "./notifications.ts";
-import { guests, prices } from "./schema.ts";
-import { activeBookings, seatsBooked } from "./seats.ts";
+import { mayOpenItems } from "./restaurants.ts";
+import { guests, optionGroup, prices } from "./schema.ts";
+import {
+  activeBookings,
+  itemsOf,
+  menuBookingDetail,
+  menuOf,
+  orderDetail,
+  orderLinesView,
+  orderLineView,
+  portionsOrdered,
+  seatsBooked,
+} from "./seats.ts";
 
-// What anyone may read of a service. Of its bookings, only the number of seats they take. The `returns` validator
+// What anyone may read of a service. Of its bookings, only the seats or portions they take. The `returns` validator
 // makes Convex refuse a result that carries another field.
+
+const publicItem = v.object({
+  id: v.id("items"),
+  name: v.string(),
+  price: v.number(),
+  /** Portions still on offer: the stock less the active order lines. */
+  left: v.number(),
+  optionGroups: v.array(optionGroup),
+});
 
 const publicService = v.object({
   id: v.id("services"),
@@ -19,14 +39,57 @@ const publicService = v.object({
   note: v.string(),
   closesAt: v.number(),
   status: v.union(v.literal("open"), v.literal("cancelled")),
-  detail: v.object({
-    mode: v.literal("menu"),
-    menu: v.string(),
-    capacity: v.number(),
-    seatsBooked: v.number(),
-    prices,
-  }),
+  detail: v.union(
+    v.object({
+      mode: v.literal("menu"),
+      menu: v.string(),
+      capacity: v.number(),
+      seatsBooked: v.number(),
+      prices,
+    }),
+    v.object({ mode: v.literal("items"), items: v.array(publicItem) }),
+  ),
 });
+
+/** The items of a takeaway day with the portions each has left, in the order of its list. */
+async function itemsLeft(
+  ctx: QueryCtx,
+  service: Doc<"services">,
+): Promise<{ item: Doc<"items">; ordered: number; left: number }[]> {
+  const ordered = await portionsOrdered(ctx, service._id);
+  const items = await itemsOf(ctx, service._id);
+  return items.map((item) => {
+    const taken = ordered.get(item._id) ?? 0;
+    return { item, ordered: taken, left: Math.max(0, item.stock - taken) };
+  });
+}
+
+async function publicDetail(
+  ctx: QueryCtx,
+  service: Doc<"services">,
+): Promise<Infer<typeof publicService>["detail"]> {
+  const menu = menuOf(service);
+  if (menu !== null) {
+    return {
+      mode: "menu",
+      menu: menu.menu,
+      capacity: menu.capacity,
+      seatsBooked: await seatsBooked(ctx, service._id),
+      prices: menu.prices,
+    };
+  }
+  const items = await itemsLeft(ctx, service);
+  return {
+    mode: "items",
+    items: items.map(({ item, left }) => ({
+      id: item._id,
+      name: item.name,
+      price: item.price,
+      left,
+      optionGroups: item.optionGroups,
+    })),
+  };
+}
 
 async function publicView(
   ctx: QueryCtx,
@@ -41,13 +104,7 @@ async function publicView(
     note: service.note,
     closesAt: service.closesAt,
     status: service.status,
-    detail: {
-      mode: "menu",
-      menu: service.detail.menu,
-      capacity: service.detail.capacity,
-      seatsBooked: await seatsBooked(ctx, service._id),
-      prices: service.detail.prices,
-    },
+    detail: await publicDetail(ctx, service),
   };
 }
 
@@ -115,7 +172,7 @@ export const get = publicQuery({
 // What staff read of a service: everything it was opened with, its bookings with the name and class of each
 // person (read from the account, never copied, or as staff typed them), and the totals of the active ones.
 
-const staffBooking = v.object({
+const person = {
   id: v.id("bookings"),
   status: v.union(v.literal("active"), v.literal("cancelled")),
   /** The account the booking is for; `null` for a name typed by staff. */
@@ -124,12 +181,14 @@ const staffBooking = v.object({
   name: v.union(v.string(), v.null()),
   className: v.union(v.string(), v.null()),
   observation: v.string(),
-  seats: v.number(),
-  guests,
   total: v.number(),
-});
+};
 
-const staffService = v.object({
+const staffBooking = v.object({ ...person, seats: v.number(), guests });
+
+const staffOrder = v.object({ ...person, lines: v.array(orderLineView) });
+
+const serviceFields = {
   id: v.id("services"),
   restaurant: v.string(),
   date: v.string(),
@@ -137,18 +196,49 @@ const staffService = v.object({
   note: v.string(),
   closesAt: v.number(),
   status: v.union(v.literal("open"), v.literal("cancelled")),
-  detail: v.object({ mode: v.literal("menu"), menu: v.string(), capacity: v.number(), prices }),
-  /** Sums over the active bookings. */
-  totals: v.object({
-    bookings: v.number(),
-    seats: v.number(),
-    guests,
-    /** Active bookings that carry an observation. */
-    observations: v.number(),
+};
+
+const staffService = v.union(
+  v.object({
+    ...serviceFields,
+    detail: v.object({
+      mode: v.literal("menu"),
+      menu: v.string(),
+      capacity: v.number(),
+      prices,
+    }),
+    /** Sums over the active bookings. */
+    totals: v.object({
+      bookings: v.number(),
+      seats: v.number(),
+      guests,
+      /** Active bookings that carry an observation. */
+      observations: v.number(),
+    }),
+    /** Active and cancelled ones, by name. */
+    bookings: v.array(staffBooking),
   }),
-  /** Active and cancelled ones, by name. */
-  bookings: v.array(staffBooking),
-});
+  v.object({
+    ...serviceFields,
+    detail: v.object({
+      mode: v.literal("items"),
+      /** In the order of the list, with the portions their active order lines take. */
+      items: v.array(
+        v.object({
+          id: v.id("items"),
+          name: v.string(),
+          price: v.number(),
+          stock: v.number(),
+          ordered: v.number(),
+          optionGroups: v.array(optionGroup),
+        }),
+      ),
+    }),
+    totals: v.object({ bookings: v.number(), observations: v.number() }),
+    /** Active and cancelled orders, by name. */
+    bookings: v.array(staffOrder),
+  }),
+);
 
 /** The name and class of a booking's person: from its account, or as staff typed them; `null` for a removed account. */
 async function personOf(
@@ -164,6 +254,9 @@ async function personOf(
     : { name: user.name, className: user.className ?? null };
 }
 
+const byName = (a: { name: string | null }, b: { name: string | null }) =>
+  (a.name ?? "").localeCompare(b.name ?? "", "fr");
+
 /**
  * The service of a restaurant on a day as staff see it, or `null` when the restaurant does not exist or is not
  * open that day.
@@ -171,7 +264,7 @@ async function personOf(
 export const forStaff = staffQuery({
   args: { restaurant: v.string(), date: v.string() },
   returns: v.union(staffService, v.null()),
-  handler: async (ctx, args) => {
+  handler: async (ctx, args): Promise<Infer<typeof staffService> | null> => {
     const found = await serviceOn(ctx, args.restaurant, args.date);
     if (found === null) return null;
     const { restaurant, service } = found;
@@ -179,25 +272,8 @@ export const forStaff = staffQuery({
       .query("bookings")
       .withIndex("by_service", (q) => q.eq("serviceId", service._id))
       .collect();
-    const bookings = await Promise.all(
-      all.map(async (booking): Promise<Infer<typeof staffBooking>> => {
-        const person = await personOf(ctx, booking);
-        return {
-          id: booking._id,
-          status: booking.status,
-          accountId: booking.userId ?? null,
-          ...person,
-          observation: booking.observation,
-          seats: booking.detail.seats,
-          guests: booking.detail.guests,
-          total: booking.total,
-        };
-      }),
-    );
     const active = await activeBookings(ctx, service._id);
-    const sum = (count: (booking: Doc<"bookings">) => number) =>
-      active.reduce((total, booking) => total + count(booking), 0);
-    return {
+    const common = {
       id: service._id,
       restaurant: restaurant.slug,
       date: service.date,
@@ -205,23 +281,66 @@ export const forStaff = staffQuery({
       note: service.note,
       closesAt: service.closesAt,
       status: service.status,
-      detail: {
-        mode: "menu" as const,
-        menu: service.detail.menu,
-        capacity: service.detail.capacity,
-        prices: service.detail.prices,
-      },
+    };
+    const observations = active.filter((booking) => booking.observation !== "").length;
+    const personFields = async (booking: Doc<"bookings">) => ({
+      id: booking._id,
+      status: booking.status,
+      accountId: booking.userId ?? null,
+      ...(await personOf(ctx, booking)),
+      observation: booking.observation,
+      total: booking.total,
+    });
+
+    const menu = menuOf(service);
+    if (menu === null) {
+      const items = await itemsLeft(ctx, service);
+      const orders = await Promise.all(
+        all.map(async (booking) => ({
+          ...(await personFields(booking)),
+          lines: await orderLinesView(ctx, orderDetail(booking).lines),
+        })),
+      );
+      return {
+        ...common,
+        detail: {
+          mode: "items",
+          items: items.map(({ item, ordered }) => ({
+            id: item._id,
+            name: item.name,
+            price: item.price,
+            stock: item.stock,
+            ordered,
+            optionGroups: item.optionGroups,
+          })),
+        },
+        totals: { bookings: active.length, observations },
+        bookings: orders.toSorted(byName),
+      };
+    }
+
+    const bookings = await Promise.all(
+      all.map(async (booking) => {
+        const detail = menuBookingDetail(booking);
+        return { ...(await personFields(booking)), seats: detail.seats, guests: detail.guests };
+      }),
+    );
+    const sum = (count: (people: Infer<typeof guests>) => number) =>
+      active.reduce((total, booking) => total + count(menuBookingDetail(booking).guests), 0);
+    return {
+      ...common,
+      detail: { mode: "menu", menu: menu.menu, capacity: menu.capacity, prices: menu.prices },
       totals: {
         bookings: active.length,
         seats: await seatsBooked(ctx, service._id),
         guests: {
-          students: sum((booking) => booking.detail.guests.students),
-          staff: sum((booking) => booking.detail.guests.staff),
-          externals: sum((booking) => booking.detail.guests.externals),
+          students: sum((people) => people.students),
+          staff: sum((people) => people.staff),
+          externals: sum((people) => people.externals),
         },
-        observations: active.filter((booking) => booking.observation !== "").length,
+        observations,
       },
-      bookings: bookings.toSorted((a, b) => (a.name ?? "").localeCompare(b.name ?? "", "fr")),
+      bookings: bookings.toSorted(byName),
     };
   },
 });
@@ -241,6 +360,8 @@ export type OpenServiceError = {
     | "restaurantNotFound"
     | "serviceNotFound"
     | "serviceCancelled"
+    | "wrongMode"
+    | "modeNotAllowed"
     | "invalidDate"
     | "pastDate"
     | "alreadyOpen"
@@ -265,20 +386,22 @@ function middayOf(date: string): number | null {
   return parisDate(midday) === date ? midday : null;
 }
 
+/** The trimmed theme and note of a day, refused when one of them is too long. */
+function dayTexts(args: { theme: string; note: string }) {
+  const theme = args.theme.trim();
+  const note = args.note.trim();
+  if (theme.length > SHORT_TEXT_MAX_LENGTH || note.length > SHORT_TEXT_MAX_LENGTH) {
+    refuseOpening("textTooLong");
+  }
+  return { theme, note };
+}
+
 /** The trimmed texts of a menu service, refused when the menu is missing or one of them is too long. */
 function menuTexts(args: { menu: string; theme: string; note: string }) {
   const menu = args.menu.trim();
-  const theme = args.theme.trim();
-  const note = args.note.trim();
   if (menu === "") refuseOpening("menuRequired");
-  if (
-    menu.length > MENU_MAX_LENGTH ||
-    theme.length > SHORT_TEXT_MAX_LENGTH ||
-    note.length > SHORT_TEXT_MAX_LENGTH
-  ) {
-    refuseOpening("textTooLong");
-  }
-  return { menu, theme, note };
+  if (menu.length > MENU_MAX_LENGTH) refuseOpening("textTooLong");
+  return { menu, ...dayTexts(args) };
 }
 
 function checkCapacity(capacity: number): void {
@@ -311,6 +434,27 @@ function cutoffOf(date: string, midday: number, given: number | undefined): numb
 }
 
 /**
+ * The restaurant of `slug` and noon on `date`, for a day that can be opened: a calendar day from today on that
+ * the restaurant has not opened yet, cancelled days included.
+ */
+async function newDay(ctx: QueryCtx, slug: string, date: string) {
+  const restaurant = await ctx.db
+    .query("restaurants")
+    .withIndex("by_slug", (q) => q.eq("slug", slug))
+    .unique();
+  if (restaurant === null) refuseOpening("restaurantNotFound");
+  const midday = middayOf(date);
+  if (midday === null) refuseOpening("invalidDate");
+  if (date < parisDate(Date.now())) refuseOpening("pastDate");
+  const existing = await ctx.db
+    .query("services")
+    .withIndex("by_restaurant_date", (q) => q.eq("restaurantId", restaurant._id).eq("date", date))
+    .first();
+  if (existing !== null) refuseOpening("alreadyOpen");
+  return { restaurant, midday };
+}
+
+/**
  * Opens a day of a restaurant: one menu, a number of seats, and the prices it is sold at, copied from the
  * restaurant when not given. One service per restaurant and day; cancelled ones count, a cancelled day is not
  * reopened here.
@@ -329,29 +473,12 @@ export const openMenu = staffMutation({
     prices: v.optional(prices),
   },
   handler: async (ctx, args) => {
-    const restaurant = await ctx.db
-      .query("restaurants")
-      .withIndex("by_slug", (q) => q.eq("slug", args.restaurant))
-      .unique();
-    if (restaurant === null) refuseOpening("restaurantNotFound");
-
-    const midday = middayOf(args.date);
-    if (midday === null) refuseOpening("invalidDate");
-    if (args.date < parisDate(Date.now())) refuseOpening("pastDate");
-
+    const { restaurant, midday } = await newDay(ctx, args.restaurant, args.date);
     const { menu, theme, note } = menuTexts(args);
     checkCapacity(args.capacity);
     const servicePrices = args.prices ?? restaurant.defaultPrices;
     checkPrices(servicePrices);
     const closesAt = cutoffOf(args.date, midday, args.closesAt);
-
-    const existing = await ctx.db
-      .query("services")
-      .withIndex("by_restaurant_date", (q) =>
-        q.eq("restaurantId", restaurant._id).eq("date", args.date),
-      )
-      .first();
-    if (existing !== null) refuseOpening("alreadyOpen");
 
     return await ctx.db.insert("services", {
       restaurantId: restaurant._id,
@@ -362,6 +489,55 @@ export const openMenu = staffMutation({
       status: "open",
       detail: { mode: "menu", menu, capacity: args.capacity, prices: servicePrices },
     });
+  },
+});
+
+/**
+ * Opens a takeaway day: items sold by the portion, each with its price and stock, added afterwards
+ * (`items.ts`). Only a restaurant that may open in `items` mode (`ITEMS_RESTAURANTS`).
+ */
+export const openItems = staffMutation({
+  args: {
+    restaurant: v.string(),
+    date: v.string(),
+    theme: v.string(),
+    note: v.string(),
+    /** Instant after which users can no longer order, edit or cancel. Unset: 10:00 in Paris on the day. */
+    closesAt: v.optional(v.number()),
+  },
+  returns: v.id("services"),
+  handler: async (ctx, args) => {
+    const { restaurant, midday } = await newDay(ctx, args.restaurant, args.date);
+    if (!mayOpenItems(restaurant.slug)) refuseOpening("modeNotAllowed");
+    const { theme, note } = dayTexts(args);
+    const closesAt = cutoffOf(args.date, midday, args.closesAt);
+    return await ctx.db.insert("services", {
+      restaurantId: restaurant._id,
+      date: args.date,
+      theme,
+      note,
+      closesAt,
+      status: "open",
+      detail: { mode: "items" },
+    });
+  },
+});
+
+/** Changes the texts and the cutoff of a takeaway day; its items change through `items.ts`. */
+export const updateItemsDay = staffMutation({
+  args: { serviceId: v.id("services"), theme: v.string(), note: v.string(), closesAt: v.number() },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const service = await ctx.db.get("services", args.serviceId);
+    if (service === null) refuseOpening("serviceNotFound");
+    if (service.status === "cancelled") refuseOpening("serviceCancelled");
+    if (service.detail.mode !== "items") refuseOpening("wrongMode");
+    const midday = middayOf(service.date);
+    if (midday === null) refuseOpening("invalidDate");
+    const { theme, note } = dayTexts(args);
+    const closesAt = cutoffOf(service.date, midday, args.closesAt);
+    await ctx.db.patch("services", service._id, { theme, note, closesAt });
+    return null;
   },
 });
 
@@ -388,6 +564,8 @@ export const updateMenu = staffMutation({
     const service = await ctx.db.get("services", args.serviceId);
     if (service === null) refuseOpening("serviceNotFound");
     if (service.status === "cancelled") refuseOpening("serviceCancelled");
+    const current = menuOf(service);
+    if (current === null) refuseOpening("wrongMode");
     const midday = middayOf(service.date);
     if (midday === null) refuseOpening("invalidDate");
 
@@ -400,7 +578,7 @@ export const updateMenu = staffMutation({
     if (args.capacity < (await seatsBooked(ctx, service._id))) {
       refuseOpening("capacityBelowBooked");
     }
-    if (active.length > 0 && !samePrices(args.prices, service.detail.prices)) {
+    if (active.length > 0 && !samePrices(args.prices, current.prices)) {
       refuseOpening("pricesLocked");
     }
 

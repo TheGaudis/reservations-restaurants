@@ -1,7 +1,7 @@
 import { userEvent } from "storybook/test";
 
 import { MenuBooking } from "@/features/booking/MenuBooking";
-import type { Service } from "@/features/services/services-query";
+import type { MenuService } from "@/features/services/services-query";
 import { account } from "@/test/accounts";
 import { myBooking } from "@/test/bookings";
 import { TEST_NOW, TODAY } from "@/test/clock";
@@ -15,7 +15,7 @@ import preview from "../../../.storybook/preview";
 const service = menuService(5);
 const user = account("user");
 /** Today's service, past its closing time. */
-const closed: Service = { ...menuService(5, TODAY), closesAt: TEST_NOW - 1 };
+const closed: MenuService = { ...menuService(5, TODAY), closesAt: TEST_NOW - 1 };
 
 const meta = preview.meta({
   component: MenuBooking,

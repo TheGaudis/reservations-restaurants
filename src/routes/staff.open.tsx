@@ -10,9 +10,9 @@ import { parisDate, type IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery } from "@/features/restaurants/restaurant-query";
 import {
+  isMenuService,
   servicesBetweenQuery,
   servicesFromQuery,
-  type Service,
 } from "@/features/services/services-query";
 import { openDayRefusal } from "@/features/staff/open-day-errors";
 import { OpenMenuForm } from "@/features/staff/OpenMenuForm";
@@ -64,12 +64,12 @@ function OpenDayPage() {
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: services } = useSuspenseQuery(servicesFromQuery(today));
   const { data: past } = useSuspenseQuery(pastServicesQuery(today));
-  const pastServices = past.toReversed();
-  /** The latest day of a restaurant, past or coming: the seats it usually opens with. */
+  const pastServices = past.filter(isMenuService).toReversed();
+  /** The latest menu day of a restaurant, past or coming: the seats it usually opens with. */
   const usualCapacity = (restaurant: string) => {
-    const latest = [...past, ...services].findLast(
-      (service: Service) => service.restaurant === restaurant,
-    );
+    const latest = [...past, ...services]
+      .filter(isMenuService)
+      .findLast((service) => service.restaurant === restaurant);
     return latest === undefined ? null : latest.detail.capacity;
   };
   const isOpen = (restaurant: string, iso: string) =>
@@ -77,6 +77,7 @@ function OpenDayPage() {
   const preselected = restaurants.find((restaurant) => restaurant.slug === search.restaurant);
   const initialRestaurant = preselected === undefined ? null : preselected.slug;
   const openMenu = useMutation({ mutationFn: useConvexMutation(api.services.openMenu) });
+  const openItems = useMutation({ mutationFn: useConvexMutation(api.services.openItems) });
   return (
     <Page
       accent={initialRestaurant === null ? undefined : accentOf(initialRestaurant)}
@@ -85,13 +86,6 @@ function OpenDayPage() {
           id="staff.open.title"
           defaultMessage="Ouvrir un jour"
           description="titre de la page où l'équipe ouvre un jour de service"
-        />
-      }
-      description={
-        <FormattedMessage
-          id="staff.open.description"
-          defaultMessage="Un menu servi sur place, réservé par nombre de couverts."
-          description="sous le titre de la page d'ouverture d'un jour : le mode du service qui sera ouvert"
         />
       }
     >
@@ -108,7 +102,13 @@ function OpenDayPage() {
         pastServices={pastServices}
         onSubmit={async (day) => {
           try {
-            await openMenu.mutateAsync(day);
+            if (day.mode === "menu") {
+              const { mode: _, ...menu } = day;
+              await openMenu.mutateAsync(menu);
+            } else {
+              const { mode: _, ...texts } = day;
+              await openItems.mutateAsync(texts);
+            }
           } catch (error) {
             return openDayRefusal(error);
           }

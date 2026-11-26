@@ -159,8 +159,8 @@ price, no options in `menu` mode) and from the walk of 26 November at 03:49 (`ux
   that may open in `items` mode; a takeaway day takes a theme, a note and a cutoff, and opens without items. The
   staff page of a takeaway day lists the items with « 4 / 10 commandés », their price, buttons to move each up or
   down and a « Modifier » link, then « Ajouter un plat ». An item is a page of its own (name, price, stock, option
-  groups); an option group is a label, its choices, and one of three rules: « Un choix obligatoire » (1 and 1), « Un
-  choix facultatif » (0 and 1), « Plusieurs choix possibles » (0 and the number of choices). The server takes any
+  groups); an option group is a label, its choices, and one of three rules: « Obligatoire » (1 and 1),
+  « Facultatif » (0 and 1), « Plusieurs » (0 and the number of choices). The server takes any
   `min` and `max`.
 
 Not tonight: the import (no export of the Sheets data yet), phase 10, the `v2` bookmark.
@@ -486,7 +486,7 @@ if possible, two or three students try it.
 
 - [x] UX pass (see « UX pass » below): a takeaway day in the agenda beside menu days, the order form with options on a phone, what
       replaces one-tap booking. Its record is « Phase 6, `items` mode » of the unattended run
-- [ ] Staff: open a day in `items` mode; manage items (name, price, stock, order) and their option groups
+- [x] Staff: open a day in `items` mode; manage items (name, price, stock, order) and their option groups
 - [ ] Service page for items with remaining stock (v1: `src/features/r2/`, `src/domain/dishes.ts`)
 - [ ] Booking mutation for lines and selections: stock per item in the same transaction, unit price copied; tests
 - [ ] Booking page for items with options; edit, cancel
@@ -539,6 +539,14 @@ if possible, two or three students try it.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-26, night: `items` mode, staff side. `detail` of services and bookings is now a union; every reader
+  narrows on `mode`. Menu-only code refuses the other mode: mutations with the code `wrongMode`, and
+  `seats.ts` throws on an order found where seats are counted (a broken invariant, not a refusal). On the client,
+  `isMenuService` and `isMenuStaffService` narrow (TypeScript does not narrow an object on a nested `detail.mode`).
+  `restaurants.list` returns `modes`. The staff pages to add or change a booking and to print say « Pas encore
+  disponible » on a takeaway day until the step that builds them. `testing:purge` removes the items of the days
+  it removes.
 
 - 2026-11-26, night: booking emails are kept in `devOutbox` beside the sign-up emails, for the same addresses.
   `email:lastKept` takes `containing` (text the email must hold): the E2E helpers and `pnpm ux:walk` ask for the

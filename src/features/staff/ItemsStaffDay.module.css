@@ -1,0 +1,79 @@
+/* The items of the day, in their order: what each is, then the tools to move and change it. */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-width) solid var(--border);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) dashed var(--border);
+}
+
+.item {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.item p {
+  margin: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.name {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.price {
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.ordered {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.ordered[data-sold-out] {
+  color: var(--danger);
+}
+
+.group {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* On a phone the tools go under the item, so that a long name keeps the width. */
+@media (max-width: 480px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tools {
+    justify-content: flex-end;
+  }
+}

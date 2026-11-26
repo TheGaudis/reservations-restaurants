@@ -14,3 +14,11 @@ export const noService = defineMessage({
   description:
     "page d'un jour côté équipe (modifier, ajouter une réservation) : aucun service à cette date",
 });
+
+/** On a page of the staff area that `items` mode does not have yet. */
+export const notForTakeaway = defineMessage({
+  id: "staff.takeaway.notYet",
+  defaultMessage: "Pas encore disponible pour un jour de plats à emporter.",
+  description:
+    "page d'un jour côté équipe (ajouter ou modifier une réservation, imprimer) ouverte sur un jour de plats à emporter, qu'elle ne gère pas encore",
+});

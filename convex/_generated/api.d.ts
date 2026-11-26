@@ -17,6 +17,7 @@ import type * as domains from "../domains.js";
 import type * as email from "../email.js";
 import type * as emailCopy from "../emailCopy.js";
 import type * as functions from "../functions.js";
+import type * as items from "../items.js";
 import type * as notificationCopy from "../notificationCopy.js";
 import type * as notifications from "../notifications.js";
 import type * as reminders from "../reminders.js";
@@ -44,6 +45,7 @@ declare const fullApi: ApiFromModules<{
   email: typeof email;
   emailCopy: typeof emailCopy;
   functions: typeof functions;
+  items: typeof items;
   notificationCopy: typeof notificationCopy;
   notifications: typeof notifications;
   reminders: typeof reminders;

@@ -4,7 +4,7 @@ import { FormattedMessage } from "react-intl";
 
 import { isIsoDate } from "@/domain/dates";
 import { parisDate, type IsoDate } from "@/domain/paris";
-import { activeBookingOn, loadMyBookings } from "@/features/booking/bookings-query";
+import { activeBookingOn, isMenuBooking, loadMyBookings } from "@/features/booking/bookings-query";
 import { BookingsError } from "@/features/booking/BookingsError";
 import { MenuBooking } from "@/features/booking/MenuBooking";
 import { useMyBookings } from "@/features/booking/use-my-bookings";
@@ -12,7 +12,12 @@ import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restaurant-query";
 import { bookingState } from "@/features/services/service-state";
 import { ServiceDetails } from "@/features/services/ServiceDetails";
-import { serviceQuery, type Service } from "@/features/services/services-query";
+import {
+  isMenuService,
+  serviceQuery,
+  type MenuService,
+  type Service,
+} from "@/features/services/services-query";
 import { hasRole, meQuery } from "@/features/session/me";
 import { PagePending } from "@/features/shell/PagePending";
 import { formatLongDate } from "@/intl/dates";
@@ -161,29 +166,42 @@ function OneService({ restaurant, service }: { restaurant: Restaurant; service: 
       kicker={<RestaurantName restaurant={restaurant} />}
       title={formatLongDate(service.date)}
     >
-      <ServiceDetails
-        service={service}
-        tier={me === null ? null : me.tier}
-        showCutoff={state !== "cancelled" && state !== "past" && now < service.closesAt}
-      />
-      <Booking service={service} />
+      {isMenuService(service) ? (
+        <>
+          <ServiceDetails
+            service={service}
+            tier={me === null ? null : me.tier}
+            showCutoff={state !== "cancelled" && state !== "past" && now < service.closesAt}
+          />
+          <Booking service={service} />
+        </>
+      ) : (
+        <p className={styles["empty"]}>
+          <FormattedMessage
+            id="service.takeaway"
+            defaultMessage="Plats à emporter."
+            description="page d'un jour de plats à emporter"
+          />
+        </p>
+      )}
     </Page>
   );
 }
 
 /** The booking block, once the account's bookings are known: whether it books or shows its booking depends on them. */
-function Booking({ service }: { service: Service }) {
+function Booking({ service }: { service: MenuService }) {
   const { today, now } = Route.useLoaderData();
   const { data: me } = useSuspenseQuery(meQuery);
   const { bookings, failed, retry } = useMyBookings();
   if (bookings === undefined) {
     return failed ? <BookingsError onRetry={retry} /> : <Skeleton shape="card" />;
   }
+  const booking = activeBookingOn(bookings, service.id);
   return (
     <MenuBooking
       service={service}
       me={me}
-      booking={activeBookingOn(bookings, service.id)}
+      booking={booking !== undefined && isMenuBooking(booking) ? booking : undefined}
       today={today}
       now={now}
     />

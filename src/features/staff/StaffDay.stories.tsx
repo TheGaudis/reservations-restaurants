@@ -1,4 +1,4 @@
-import type { Service } from "@/features/services/services-query";
+import type { MenuService } from "@/features/services/services-query";
 import { StaffDay } from "@/features/staff/StaffDay";
 import { TODAY } from "@/test/clock";
 import { RESTAURANTS } from "@/test/restaurants";
@@ -10,7 +10,7 @@ import preview from "../../../.storybook/preview";
 const [, pedagogique] = RESTAURANTS;
 if (pedagogique === undefined) throw new Error("missing restaurant");
 
-const cancelled: Service = { ...menuService(), status: "cancelled" };
+const cancelled: MenuService = { ...menuService(), status: "cancelled" };
 
 const meta = preview.meta({
   component: StaffDay,

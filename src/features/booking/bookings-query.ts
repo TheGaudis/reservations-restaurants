@@ -34,3 +34,12 @@ export function activeBookingOn(
     (booking) => booking.service.id === serviceId && booking.status === "active",
   );
 }
+
+/** A booking of seats on a `menu` service. */
+export type MyMenuBooking = Omit<MyBooking, "detail"> & {
+  detail: Extract<MyBooking["detail"], { mode: "menu" }>;
+};
+
+export function isMenuBooking(booking: MyBooking): booking is MyMenuBooking {
+  return booking.detail.mode === "menu";
+}

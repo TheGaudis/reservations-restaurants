@@ -1,13 +1,18 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Service } from "@/features/services/services-query";
+import type { MenuService } from "@/features/services/services-query";
 import { staffServiceQuery } from "@/features/staff/staff-service-query";
 import { TEST_NOW } from "@/test/clock";
 import { renderRoute } from "@/test/render";
-import { aristideService, menuService } from "@/test/services";
+import { aristideService, itemsService, menuService } from "@/test/services";
 import { sessionCache } from "@/test/session";
-import { SAMPLE_BOOKINGS, staffBooking, staffService } from "@/test/staff-services";
+import {
+  itemsStaffService,
+  SAMPLE_BOOKINGS,
+  staffBooking,
+  staffService,
+} from "@/test/staff-services";
 
 // The loaders read « today » and « now » from the clock.
 beforeEach(() => {
@@ -18,14 +23,14 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const cancelled = (service: Service): Service => ({ ...service, status: "cancelled" });
+const cancelled = (service: MenuService): MenuService => ({ ...service, status: "cancelled" });
 
 /** Fills what a staff page of a day preloads for staff: the service with its bookings, or `null`. */
 function withStaffView(
   cache: QueryClient,
   restaurant: string,
   date: string,
-  service: Service | null,
+  service: MenuService | null,
 ): QueryClient {
   cache.setQueryData(
     staffServiceQuery(restaurant, date).queryKey,
@@ -403,7 +408,7 @@ describe("page that edits a service", () => {
 
 describe("bookings by hand", () => {
   const day = "/staff/pedagogique/2026-10-06";
-  const withBookings = (service: Service, bookings = SAMPLE_BOOKINGS) => {
+  const withBookings = (service: MenuService, bookings = SAMPLE_BOOKINGS) => {
     const cache = sessionCache("staff", [service]);
     cache.setQueryData(
       staffServiceQuery("pedagogique", "2026-10-06").queryKey,
@@ -652,5 +657,74 @@ describe("public page of a service", () => {
       .element(screen.getByRole("heading", { level: 1, name: "mardi 6 octobre 2026" }))
       .toBeVisible();
     await expect.element(screen.getByRole("link", { name: "Gérer" })).not.toBeInTheDocument();
+  });
+});
+
+describe("a takeaway day as staff", () => {
+  const day = "/staff/aristide/2026-10-08";
+  const withItems = () => {
+    const service = itemsService();
+    const cache = sessionCache("staff", [service]);
+    cache.setQueryData(
+      staffServiceQuery("aristide", "2026-10-08").queryKey,
+      itemsStaffService(service),
+    );
+    return cache;
+  };
+
+  it("lists the items with the portions ordered, their options, and the way to add one", async () => {
+    const { screen, router } = await renderRoute(day, withItems());
+    const main = screen.getByRole("main");
+    await expect.element(main.getByText("4 commandes en cours.")).toBeInTheDocument();
+    const lasagne = main.getByRole("listitem").filter({ hasText: "Lasagnes" });
+    await expect.element(lasagne.getByText("7 / 10 commandés")).toBeInTheDocument();
+    await expect.element(lasagne.getByText("Garniture : Frites et Salade")).toBeInTheDocument();
+    await expect
+      .element(
+        main
+          .getByRole("listitem")
+          .filter({ hasText: "Bowl végétarien" })
+          .getByText("6 / 6 commandés"),
+      )
+      .toBeInTheDocument();
+    await expect.element(main.getByRole("button", { name: "Monter Lasagnes" })).toBeDisabled();
+    await expect.element(main.getByRole("button", { name: "Descendre Cookie" })).toBeDisabled();
+    await expect.element(main.getByRole("button", { name: "Descendre Lasagnes" })).toBeEnabled();
+    await expect
+      .element(main.getByRole("link", { name: "Ajouter une réservation" }))
+      .not.toBeInTheDocument();
+    await main.getByRole("link", { name: "Ajouter un plat" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe(`${day}/items/new`);
+    await expect.element(screen.getByRole("textbox", { name: "Nom du plat" })).toHaveValue("");
+  });
+
+  it("changes an item from its row, the stock bounded by the portions ordered and no removal once ordered", async () => {
+    const { screen, router } = await renderRoute(day, withItems());
+    await screen.getByRole("link", { name: "Modifier Lasagnes" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe(`${day}/items/item-Lasagnes`);
+    await expect
+      .element(screen.getByRole("textbox", { name: "Nom du plat" }))
+      .toHaveValue("Lasagnes");
+    await expect.element(screen.getByText("7 portions déjà commandées.")).toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("textbox", { name: "Nom de l'option" }))
+      .toHaveValue("Garniture");
+    await expect
+      .element(screen.getByRole("button", { name: "Retirer ce plat" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("offers to remove an item nobody ordered", async () => {
+    const { screen } = await renderRoute(`${day}/items/item-Cookie`, withItems());
+    await expect
+      .element(screen.getByRole("button", { name: "Retirer ce plat" }))
+      .toBeInTheDocument();
+  });
+
+  it.each(["add", "print"])("says that %s is not there yet for a takeaway day", async (page) => {
+    const { screen } = await renderRoute(`${day}/${page}`, withItems());
+    await expect
+      .element(screen.getByText("Pas encore disponible pour un jour de plats à emporter."))
+      .toBeInTheDocument();
   });
 });

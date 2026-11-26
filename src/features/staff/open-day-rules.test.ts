@@ -21,6 +21,7 @@ const context = {
 const VALID: OpenDayValues = {
   restaurant: "pedagogique",
   date: "2026-10-08",
+  mode: "menu",
   menu: "Velouté, suprême de volaille, tarte fine",
   theme: "",
   note: "",
@@ -181,6 +182,7 @@ describe("openDayInput", () => {
         prices: { student: "5", staff: "6,5", external: "10,00 €" },
       }),
     ).toStrictEqual({
+      mode: "menu",
       restaurant: "pedagogique",
       date: "2026-10-08",
       menu: "Velouté\nTarte fine",
@@ -200,6 +202,45 @@ describe("openDayInput", () => {
     ["an unreadable price", { prices: { ...VALID.prices, student: "?" } }],
   ])("has nothing to send with %s", (_, change) => {
     expect(openDayInput({ ...VALID, ...change })).toBeNull();
+  });
+});
+
+describe("a takeaway day", () => {
+  const ITEMS: OpenDayValues = {
+    ...VALID,
+    restaurant: "aristide",
+    mode: "items",
+    menu: "",
+    capacity: null,
+    prices: { student: "", staff: "", external: "" },
+  };
+
+  it("needs no menu, seats nor prices", () => {
+    expect(openDayProblems(intl, ITEMS, context)).toBeUndefined();
+  });
+
+  it("still checks the texts and the cutoff", () => {
+    expect(
+      openDayProblems(
+        intl,
+        { ...ITEMS, theme: "x".repeat(201), cutoffDate: "2026-10-09" },
+        context,
+      ),
+    ).toMatchObject({
+      theme: "200 caractères au plus.",
+      cutoffDate: "Choisissez le jour du service ou un jour qui le précède.",
+    });
+  });
+
+  it("sends the texts and the cutoff only", () => {
+    expect(openDayInput({ ...ITEMS, theme: " Bento " })).toStrictEqual({
+      mode: "items",
+      restaurant: "aristide",
+      date: "2026-10-08",
+      theme: "Bento",
+      note: "",
+      closesAt: Date.parse("2026-10-08T08:00:00.000Z"),
+    });
   });
 });
 

@@ -1,7 +1,7 @@
 import { defineMessage, useIntl } from "react-intl";
 
 import { capacityClass, remaining } from "@/domain/capacity";
-import type { Service } from "@/features/services/services-query";
+import type { MenuService } from "@/features/services/services-query";
 
 import styles from "@/features/services/SeatsLeft.module.css";
 
@@ -13,7 +13,7 @@ const seatsLeftText = defineMessage<{ left: number }>({
 });
 
 /** « 8 places restantes », stressed only when few seats remain, or none. */
-export function SeatsLeft({ detail }: { detail: Service["detail"] }) {
+export function SeatsLeft({ detail }: { detail: MenuService["detail"] }) {
   const intl = useIntl();
   return (
     <p className={styles["seats"]} data-state={capacityClass(detail.capacity, detail.seatsBooked)}>

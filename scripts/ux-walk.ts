@@ -206,6 +206,7 @@ async function walkStaff(browser: Browser, day: string): Promise<void> {
   await page.emulateMedia({ media: null });
   await visit(page, "staff", "edit-service", `./staff/pedagogique/${day}/edit`);
   await visit(page, "staff", "day-without-service", `./staff/aristide/${day}`);
+  await openTakeawayDay(page, day);
   await visit(page, "staff", "public-service", `./pedagogique/${day}`);
   await visit(page, "staff", "users", "./staff/users");
   await visit(page, "staff", "restaurants", "./staff/restaurants");
@@ -293,6 +294,42 @@ async function addBookings(page: Page, day: string): Promise<void> {
         .click();
     }
   });
+}
+
+/** Opens a takeaway day of Aristide on `day`, adds two items, one with an option, and opens one to change it. */
+async function openTakeawayDay(page: Page, day: string): Promise<void> {
+  const main = page.getByRole("main");
+  await page.goto(new URL(`staff/open?restaurant=aristide&date=${day}`, BASE_URL).href);
+  await main.getByRole("radio", { name: "Plats à emporter" }).click();
+  await capture(page, "staff", "open-takeaway-day");
+  await main.getByRole("button", { name: "Ouvrir ce jour" }).click();
+  await page.waitForURL(new RegExp(`/staff/aristide/${day}$`, "u"));
+  await main.getByText("Aucun plat pour le moment", { exact: false }).waitFor();
+  await capture(page, "staff", "takeaway-day-empty");
+  await main.getByRole("link", { name: "Ajouter un plat" }).click();
+  await main.getByRole("heading", { level: 1, name: "Ajouter un plat" }).waitFor();
+  await main.getByRole("textbox", { name: "Nom du plat" }).fill("Lasagnes maison");
+  await main.getByRole("textbox", { name: "Prix d'une portion" }).fill("4,50");
+  await main.getByRole("textbox", { name: "Quantité préparée" }).fill("12");
+  await main.getByRole("button", { name: "Ajouter une option" }).click();
+  await main.getByRole("textbox", { name: "Nom de l'option" }).fill("Garniture");
+  await main.getByRole("textbox", { name: "Choix 1" }).fill("Frites");
+  await main.getByRole("textbox", { name: "Choix 2" }).fill("Salade verte");
+  await capture(page, "staff", "add-item");
+  await main.getByRole("button", { name: "Ajouter le plat" }).click();
+  await page.waitForURL(new RegExp(`/staff/aristide/${day}$`, "u"));
+  await main.getByRole("link", { name: "Ajouter un plat" }).click();
+  await main.getByRole("textbox", { name: "Nom du plat" }).fill("Cookie aux noix");
+  await main.getByRole("textbox", { name: "Prix d'une portion" }).fill("1,50");
+  await main.getByRole("textbox", { name: "Quantité préparée" }).fill("20");
+  await main.getByRole("button", { name: "Ajouter le plat" }).click();
+  await page.waitForURL(new RegExp(`/staff/aristide/${day}$`, "u"));
+  await main.getByText("Cookie aux noix").waitFor();
+  await capture(page, "staff", "takeaway-day");
+  await main.getByRole("link", { name: "Modifier Lasagnes maison" }).click();
+  await main.getByRole("heading", { level: 1, name: "Modifier un plat" }).waitFor();
+  await capture(page, "staff", "edit-item");
+  await visit(page, "staff", "edit-takeaway-day", `./staff/aristide/${day}/edit`);
 }
 
 function writeIndex(): void {

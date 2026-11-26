@@ -8,8 +8,10 @@ import {
   bookingConfirmed,
   reminder,
   serviceCancelled,
+  type NoticeBooking,
   type NoticeService,
 } from "./notificationCopy.ts";
+import { orderLinesView } from "./seats.ts";
 
 // Who is emailed about what. Only the account of a booking gets emails, at its confirmed address: a name typed by
 // staff has no address. The mutations that change a booking call `notifyBooking` after their write; the email is
@@ -59,7 +61,19 @@ export async function notifyBooking(
     console.warn(`SITE_URL is unset: no email about a booking (${notice}).`);
     return;
   }
-  const held = { guests: booking.detail.guests, seats: booking.detail.seats, total: booking.total };
+  const held: NoticeBooking =
+    booking.detail.mode === "menu"
+      ? {
+          mode: "menu",
+          guests: booking.detail.guests,
+          seats: booking.detail.seats,
+          total: booking.total,
+        }
+      : {
+          mode: "items",
+          lines: await orderLinesView(ctx, booking.detail.lines),
+          total: booking.total,
+        };
   const now = Date.now();
   const email = {
     confirmed: () => bookingConfirmed(named, held, now),

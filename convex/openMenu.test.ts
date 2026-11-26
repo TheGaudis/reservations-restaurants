@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api, internal } from "./_generated/api.js";
-import { backend, signedIn } from "./test.setup.ts";
+import { backend, menuDetail, signedIn } from "./test.setup.ts";
 
 // Monday 5 October 2026, 9:30 in Paris.
 const NOW = Date.parse("2026-10-05T07:30:00.000Z");
@@ -82,7 +82,7 @@ describe("services.openMenu", () => {
     const typed = { student: 0, staff: 800, external: 1250 };
     await as.mutation(api.services.openMenu, { ...DAY, prices: typed });
     const service = await t.query(api.services.get, { restaurant: "pedagogique", date: DAY.date });
-    expect(service?.detail.prices).toEqual(typed);
+    expect(menuDetail(service).prices).toEqual(typed);
   });
 
   it("takes the cutoff staff chose", async () => {

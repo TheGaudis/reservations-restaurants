@@ -6,7 +6,7 @@ import { isStaff } from "./access.ts";
 import { userMutation, userQuery } from "./functions.ts";
 import { notifyBooking, type Notice } from "./notifications.ts";
 import { guests, prices } from "./schema.ts";
-import { seatsBooked } from "./seats.ts";
+import { menuBookingDetail, menuOf, orderLinesView, seatsBooked } from "./seats.ts";
 
 // A booking counts people by price. The mutation that writes one first reads the seats the service's active
 // bookings take, in the same transaction, so two simultaneous bookings never exceed the capacity. The helpers below
@@ -18,6 +18,7 @@ const OBSERVATION_MAX_LENGTH = 300;
 export type BookingError =
   | { code: "serviceNotFound" | "bookingNotFound" }
   | { code: "serviceCancelled" }
+  | { code: "wrongMode" }
   | { code: "tooLate" }
   | { code: "alreadyBooked" }
   | { code: "profileIncomplete" }
@@ -68,14 +69,23 @@ export async function writableService(
   return service;
 }
 
+/** A `menu` service a user may still book on, and what it offers. A takeaway day takes orders instead. */
+export async function writableMenuService(ctx: Ctx, serviceId: Id<"services">) {
+  const service = await writableService(ctx, serviceId);
+  const menu = menuOf(service);
+  if (menu === null) refuse({ code: "wrongMode" });
+  return { service, menu };
+}
+
 /** Refuses when the service has no room for `extra` more seats. Capacity applies to everyone, staff included. */
 export async function requireRoom(
   ctx: Ctx,
   service: Doc<"services">,
+  capacity: number,
   extra: number,
 ): Promise<void> {
   if (extra <= 0) return;
-  const remaining = service.detail.capacity - (await seatsBooked(ctx, service._id));
+  const remaining = capacity - (await seatsBooked(ctx, service._id));
   if (extra > remaining) refuse({ code: "full", remaining: Math.max(0, remaining) });
 }
 
@@ -117,16 +127,16 @@ export const book = userMutation({
     const seats = seatsOf(args.guests);
     const observation = observationOf(args.observation);
     if (ctx.user.name === "") refuse({ code: "profileIncomplete" });
-    const service = await writableService(ctx, args.serviceId);
+    const { service, menu } = await writableMenuService(ctx, args.serviceId);
     if ((await ownActiveBooking(ctx, service._id)) !== null) refuse({ code: "alreadyBooked" });
-    await requireRoom(ctx, service, seats);
+    await requireRoom(ctx, service, menu.capacity, seats);
     const bookingId = await ctx.db.insert("bookings", {
       serviceId: service._id,
       userId: ctx.user._id,
       observation,
       status: "active",
       detail: { mode: "menu", seats, guests: args.guests },
-      total: totalOf(args.guests, service.detail.prices),
+      total: totalOf(args.guests, menu.prices),
     });
     await notifyWritten(ctx, bookingId, service, "confirmed");
     return bookingId;
@@ -139,14 +149,14 @@ export const update = userMutation({
   handler: async (ctx, args) => {
     const seats = seatsOf(args.guests);
     const observation = observationOf(args.observation);
-    const service = await writableService(ctx, args.serviceId);
+    const { service, menu } = await writableMenuService(ctx, args.serviceId);
     const booking = await ownActiveBooking(ctx, service._id);
     if (booking === null) refuse({ code: "bookingNotFound" });
-    await requireRoom(ctx, service, seats - booking.detail.seats);
+    await requireRoom(ctx, service, menu.capacity, seats - menuBookingDetail(booking).seats);
     await ctx.db.patch("bookings", booking._id, {
       observation,
       detail: { mode: "menu", seats, guests: args.guests },
-      total: totalOf(args.guests, service.detail.prices),
+      total: totalOf(args.guests, menu.prices),
     });
     return null;
   },
@@ -186,11 +196,14 @@ export const mine = userQuery({
           status: booking.status,
           observation: booking.observation,
           total: booking.total,
-          detail: {
-            mode: "menu" as const,
-            seats: booking.detail.seats,
-            guests: booking.detail.guests,
-          },
+          detail:
+            booking.detail.mode === "menu"
+              ? {
+                  mode: "menu" as const,
+                  seats: booking.detail.seats,
+                  guests: booking.detail.guests,
+                }
+              : { mode: "items" as const, lines: await orderLinesView(ctx, booking.detail.lines) },
           service: {
             id: service._id,
             restaurant: restaurant.slug,

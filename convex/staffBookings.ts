@@ -8,12 +8,14 @@ import {
   requireRoom,
   seatsOf,
   totalOf,
-  writableService,
+  writableMenuService,
   type BookingError,
   type Ctx,
+  writableService,
 } from "./bookings.ts";
 import { staffMutation, staffQuery } from "./functions.ts";
 import { guests } from "./schema.ts";
+import { menuBookingDetail, menuOf } from "./seats.ts";
 import { CLASS_MAX_LENGTH, NAME_MAX_LENGTH } from "./users.ts";
 
 // Bookings staff write for other people: someone without an account under a typed name, or an account, which then
@@ -77,7 +79,7 @@ export const add = staffMutation({
   handler: async (ctx, args) => {
     const seats = seatsOf(args.guests);
     const observation = observationOf(args.observation);
-    const service = await writableService(ctx, args.serviceId);
+    const { service, menu } = await writableMenuService(ctx, args.serviceId);
     let person: { userId: Id<"users"> } | { name: string; className?: string };
     if ("account" in args.for) {
       const account = await bookableAccount(ctx, args.for.account);
@@ -88,14 +90,14 @@ export const add = staffMutation({
     } else {
       person = typedIdentity(args.for);
     }
-    await requireRoom(ctx, service, seats);
+    await requireRoom(ctx, service, menu.capacity, seats);
     const bookingId = await ctx.db.insert("bookings", {
       serviceId: service._id,
       ...person,
       observation,
       status: "active",
       detail: { mode: "menu", seats, guests: args.guests },
-      total: totalOf(args.guests, service.detail.prices),
+      total: totalOf(args.guests, menu.prices),
     });
     if ("userId" in person && byOther(ctx, person)) {
       await notifyWritten(ctx, bookingId, service, "addedByStaff");
@@ -136,6 +138,8 @@ export const update = staffMutation({
     const seats = seatsOf(args.guests);
     const observation = observationOf(args.observation);
     const { booking, service } = await changeableBooking(ctx, args.bookingId);
+    const menu = menuOf(service);
+    if (menu === null) refuse({ code: "wrongMode" });
     let identity: { name: string; className: string | undefined } | null = null;
     if (args.typed !== undefined) {
       if (booking.userId !== undefined) refuse({ code: "identityFromAccount" });
@@ -143,12 +147,12 @@ export const update = staffMutation({
       // An emptied class removes the field.
       identity = { name: typed.name, className: typed.className };
     }
-    await requireRoom(ctx, service, seats - booking.detail.seats);
+    await requireRoom(ctx, service, menu.capacity, seats - menuBookingDetail(booking).seats);
     await ctx.db.patch("bookings", booking._id, {
       ...identity,
       observation,
       detail: { mode: "menu", seats, guests: args.guests },
-      total: totalOf(args.guests, service.detail.prices),
+      total: totalOf(args.guests, menu.prices),
     });
     if (byOther(ctx, booking)) await notifyWritten(ctx, booking._id, service, "changedByStaff");
     return null;

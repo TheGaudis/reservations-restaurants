@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { api, internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
-import { backend, signedIn, type Backend } from "./test.setup.ts";
+import { backend, menuView, signedIn, type Backend } from "./test.setup.ts";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -131,7 +131,7 @@ describe("services.forStaff", () => {
       },
     });
     expect(
-      view?.bookings.map(({ name, className, status, seats, observation }) => [
+      menuView(view).bookings.map(({ name, className, status, seats, observation }) => [
         name,
         className,
         status,

@@ -4,7 +4,7 @@ import { page, userEvent } from "vitest/browser";
 import { EditServiceForm } from "@/features/staff/EditServiceForm";
 import type { OpenDayRefusal } from "@/features/staff/open-day-errors";
 import type { MenuInput } from "@/features/staff/open-day-rules";
-import type { StaffService } from "@/features/staff/staff-service-query";
+import type { MenuStaffService } from "@/features/staff/staff-service-query";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderWithProviders } from "@/test/render";
 import { menuService } from "@/test/services";
@@ -15,7 +15,7 @@ const BOOKED = staffService(menuService());
 const EMPTY = staffService(menuService(0), []);
 
 async function renderForm(
-  service: StaffService,
+  service: MenuStaffService,
   answer: (change: MenuInput) => Promise<OpenDayRefusal | null> = () => Promise.resolve(null),
 ) {
   const sent: MenuInput[] = [];

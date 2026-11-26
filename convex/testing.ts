@@ -33,6 +33,11 @@ export const purge = internalMutation({
         .collect();
       for (const booking of ofService) await ctx.db.delete("bookings", booking._id);
       bookings += ofService.length;
+      const items = await ctx.db
+        .query("items")
+        .withIndex("by_service", (q) => q.eq("serviceId", service._id))
+        .collect();
+      for (const item of items) await ctx.db.delete("items", item._id);
       await ctx.db.delete("services", service._id);
     }
     for (const user of users) {

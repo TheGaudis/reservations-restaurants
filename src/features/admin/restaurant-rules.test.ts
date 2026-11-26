@@ -75,6 +75,7 @@ it("starts from the restaurant, its prices as the fields show them", () => {
       name: "Aristide",
       description: "Selon les jours.",
       defaultPrices: { student: 495, staff: 610, external: 1000 },
+      modes: ["menu", "items"],
     }),
   ).toEqual({
     name: "Aristide",

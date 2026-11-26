@@ -46,3 +46,22 @@ export function liveTotalText(seats: number, total: number): string {
     total: formatCents(total),
   });
 }
+
+const portionsMessage = defineMessage<{ count: number }>({
+  id: "common.amount.portions",
+  defaultMessage: "{count, plural, one {# plat} other {# plats}}",
+  description: "nombre de plats d'une commande à emporter : 0 et 1 au singulier",
+});
+
+/** « 1 plat », « 3 plats ». */
+function portionsText(count: number): string {
+  return intl.formatMessage(portionsMessage, { count });
+}
+
+/** « 3 plats — 13,50 € ». */
+export function portionsAndTotalText(portions: number, total: number): string {
+  return intl.formatMessage(seatsAndTotalMessage, {
+    seats: portionsText(portions),
+    total: formatCents(total),
+  });
+}

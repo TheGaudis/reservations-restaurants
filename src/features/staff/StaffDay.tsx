@@ -9,7 +9,7 @@ import { accentOf } from "@/features/restaurants/accent";
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
 import { ServiceTotals } from "@/features/staff/ServiceTotals";
 import { staffBookingRefusal } from "@/features/staff/staff-booking-errors";
-import type { StaffService } from "@/features/staff/staff-service-query";
+import type { MenuStaffService } from "@/features/staff/staff-service-query";
 import { StaffBookingList } from "@/features/staff/StaffBookingList";
 import { StaffServiceSummary } from "@/features/staff/StaffServiceSummary";
 import { formatLongDate } from "@/intl/dates";
@@ -45,7 +45,7 @@ function Section({ title, children }: SectionProps) {
 
 interface StaffDayProps {
   restaurant: Restaurant;
-  service: StaffService;
+  service: MenuStaffService;
   /** The line above the date: the restaurant, and on `/staff` that this is the next service. */
   kicker: ReactNode;
   /** Today in Paris: a past service is not cancelled. */

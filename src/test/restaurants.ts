@@ -9,11 +9,13 @@ export const RESTAURANTS: Restaurant[] = [
     name: "Aristide",
     description: "Selon les jours, un menu servi sur place ou des plats à emporter.",
     defaultPrices: PRICES,
+    modes: ["menu", "items"],
   },
   {
     slug: "pedagogique",
     name: "Restaurant Pédagogique",
     description: "Un menu servi à table, réservé par nombre de couverts.",
     defaultPrices: PRICES,
+    modes: ["menu"],
   },
 ];

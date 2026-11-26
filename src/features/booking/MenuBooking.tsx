@@ -22,10 +22,10 @@ import {
   type BookingBlockState,
 } from "@/features/booking/booking-state";
 import { BookingDetails } from "@/features/booking/BookingDetails";
-import type { MyBooking } from "@/features/booking/bookings-query";
+import type { MyMenuBooking } from "@/features/booking/bookings-query";
 import { ChangeLine } from "@/features/booking/ChangeLine";
 import { SeatCounters } from "@/features/booking/SeatCounters";
-import type { Service } from "@/features/services/services-query";
+import type { MenuService } from "@/features/services/services-query";
 import type { Me, Tier } from "@/features/session/me";
 import {
   nameLabel,
@@ -106,17 +106,17 @@ const profileFailed = defineMessage({
 });
 
 interface BookingInput {
-  serviceId: Service["id"];
+  serviceId: MenuService["id"];
   guests: Guests;
   observation: string;
 }
 
 interface MenuBookingProps {
-  service: Service;
+  service: MenuService;
   /** `null` for a visitor. */
   me: Me | null;
   /** The account's active booking on the service. */
-  booking: MyBooking | undefined;
+  booking: MyMenuBooking | undefined;
   /** Paris date and instant fixed by the loader of the route. */
   today: IsoDate;
   now: number;
@@ -359,7 +359,7 @@ function reportRefusal(intl: IntlShape, formApi: AnyFormApi, error: unknown) {
 }
 
 /** « Réserver 3 places · 20,95 € »: a string, so that the subscription renders only when the text changes. */
-function submitLabel(intl: IntlShape, guests: Guests, service: Service): string {
+function submitLabel(intl: IntlShape, guests: Guests, service: MenuService): string {
   return intl.formatMessage(bookSubmit, {
     seats: seatCount(guests),
     total: formatCents(menuTotal(guests, service.detail.prices)),
@@ -367,7 +367,7 @@ function submitLabel(intl: IntlShape, guests: Guests, service: Service): string 
 }
 
 interface BookFormProps {
-  service: Service;
+  service: MenuService;
   tier: Tier;
   onBook: (input: BookingInput) => Promise<unknown>;
 }
@@ -455,8 +455,8 @@ function BookForm({ service, tier, onBook }: BookFormProps) {
 }
 
 interface BookedViewProps {
-  service: Service;
-  booking: MyBooking;
+  service: MenuService;
+  booking: MyMenuBooking;
   /** The account can still edit or cancel it. */
   changeable: boolean;
   beforeCutoff: boolean;
@@ -542,8 +542,8 @@ function BookedView({
 }
 
 interface EditFormProps {
-  service: Service;
-  booking: MyBooking;
+  service: MenuService;
+  booking: MyMenuBooking;
   onSave: (input: BookingInput) => Promise<unknown>;
   onClose: () => void;
 }

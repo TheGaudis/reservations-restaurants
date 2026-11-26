@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { api, internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
-import { backend, signedIn, type Backend } from "./test.setup.ts";
+import { backend, menuDetail, signedIn, type Backend } from "./test.setup.ts";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -220,6 +220,7 @@ describe("updateRestaurant", () => {
       name: "Le Pédagogique",
       description: "Un menu servi à table.",
       defaultPrices: { student: 500, staff: 650, external: 1000 },
+      modes: ["menu"],
     });
     expect(await restaurant(t, "aristide")).toEqual(before);
   });
@@ -233,7 +234,7 @@ describe("updateRestaurant", () => {
       await admin.as.mutation(api.admin.updateRestaurant, PEDAGOGIQUE_CHANGE);
       await admin.as.mutation(api.services.openMenu, { ...day, date: "2026-10-07" });
       const pricesOn = async (date: string) =>
-        (await t.query(api.services.get, { restaurant: "pedagogique", date }))?.detail.prices;
+        menuDetail(await t.query(api.services.get, { restaurant: "pedagogique", date })).prices;
       expect(await pricesOn("2026-10-06")).toEqual({ student: 495, staff: 610, external: 990 });
       expect(await pricesOn("2026-10-07")).toEqual({ student: 500, staff: 650, external: 1000 });
     } finally {

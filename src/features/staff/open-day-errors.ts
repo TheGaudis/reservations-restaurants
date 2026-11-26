@@ -76,6 +76,17 @@ const pricesLocked = defineMessage({
   description:
     "modification d'un service refusée : une réservation est arrivée, les prix sont désormais figés",
 });
+const wrongMode = defineMessage({
+  id: "staff.edit.error.wrongMode",
+  defaultMessage: "Ce service n'est pas de ce type. Rechargez la page.",
+  description:
+    "modification d'un service refusée : le formulaire d'un menu envoyé pour un jour de plats à emporter, ou l'inverse",
+});
+const modeNotAllowed = defineMessage({
+  id: "staff.open.error.modeNotAllowed",
+  defaultMessage: "Ce restaurant n'ouvre pas de jour de plats à emporter.",
+  description: "ouverture d'un jour refusée : le restaurant ne sert qu'un menu sur place",
+});
 const unauthenticated = defineMessage({
   id: "staff.open.error.unauthenticated",
   defaultMessage: "Vous n'êtes plus connecté. Reconnectez-vous, puis recommencez.",
@@ -105,6 +116,8 @@ const REFUSALS: Record<OpenDayRefusal, Refusal> = {
   restaurantNotFound: { message: restaurantNotFound, field: "restaurant" },
   serviceNotFound: { message: serviceNotFound, field: null },
   serviceCancelled: { message: serviceCancelled, field: null },
+  wrongMode: { message: wrongMode, field: null },
+  modeNotAllowed: { message: modeNotAllowed, field: "mode" },
   capacityBelowBooked: { message: capacityBelowBooked, field: "capacity" },
   invalidPrices: { message: invalidPrices, values: { max: formatCents(PRICE_MAX) }, field: null },
   pricesLocked: { message: pricesLocked, field: null },

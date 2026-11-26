@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api, internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
-import { backend, signedIn, type Backend } from "./test.setup.ts";
+import { backend, menuDetail, signedIn, type Backend } from "./test.setup.ts";
 
 // Monday 5 October 2026, 9:30 in Paris. The service below closes on Tuesday 6 at 10:00.
 const NOW = Date.parse("2026-10-05T07:30:00.000Z");
@@ -42,7 +42,7 @@ async function seatsBooked(t: Backend, _serviceId: Id<"services">): Promise<numb
     date: "2026-10-06",
   });
   if (service === null) throw new Error("no service");
-  return service.detail.seatsBooked;
+  return menuDetail(service).seatsBooked;
 }
 
 function bookings(t: Backend, serviceId: Id<"services">) {

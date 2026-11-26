@@ -15,7 +15,7 @@ import {
 import {
   accountSearchQuery,
   type StaffBooking,
-  type StaffService,
+  type MenuStaffService,
 } from "@/features/staff/staff-service-query";
 import { Button } from "@/ui/button/Button";
 import { useAppForm } from "@/ui/form/app-form";
@@ -108,7 +108,7 @@ function personKindOf(booking: StaffBooking | null): PersonKind {
 
 interface StaffBookingFormProps {
   /** The service as staff see it: its prices, its seats and those already booked. */
-  service: StaffService;
+  service: MenuStaffService;
   /** The booking to change; `null` to add one. */
   booking: StaffBooking | null;
   /** Sends the values; resolves to the refusal, or to `null` once saved. */

@@ -23,15 +23,21 @@ const dayLabel = defineMessage<{
 }>({
   id: "staff.strip.day.label",
   defaultMessage:
-    "{date}, {restaurant} : {status, select, cancelled {annulé} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}",
+    "{date}, {restaurant} : {status, select, cancelled {annulé} takeaway {plats à emporter} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}",
   description:
-    "nom accessible d'un jour de la bande des prochains services (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés »)",
+    "nom accessible d'un jour de la bande des prochains services (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés ») ; {status} : cancelled, takeaway ou open",
 });
 
 const cancelledText = defineMessage({
   id: "staff.strip.day.cancelled",
   defaultMessage: "Annulé",
   description: "état d'un service annulé, sur la bande des prochains services",
+});
+
+const takeawayText = defineMessage({
+  id: "staff.strip.day.takeaway",
+  defaultMessage: "À emporter",
+  description: "jour de plats à emporter, sur la bande des prochains services",
 });
 
 const seatsText = defineMessage<{ booked: number; capacity: number }>({
@@ -59,35 +65,58 @@ export function ServiceStrip({ services, restaurants, current }: ServiceStripPro
       <ul className={styles["list"]}>
         {services.map((service) => (
           <li key={service.id}>
-            <Link
-              to="/staff/$restaurant/$date"
-              params={{ restaurant: service.restaurant, date: service.date }}
-              className={styles["day"]}
-              data-accent={accentOf(service.restaurant)}
-              data-cancelled={service.status === "cancelled" || undefined}
-              aria-current={service.id === current ? "page" : undefined}
-              aria-label={intl.formatMessage(dayLabel, {
-                date: formatLongDate(service.date),
-                restaurant: nameOf(service.restaurant),
-                status: service.status,
-                booked: service.detail.seatsBooked,
-                capacity: service.detail.capacity,
-              })}
-            >
-              <span className={styles["date"]}>{formatShortDate(service.date)}</span>
-              <span className={styles["restaurant"]}>{nameOf(service.restaurant)}</span>
-              <span className={styles["seats"]}>
-                {service.status === "cancelled"
-                  ? intl.formatMessage(cancelledText)
-                  : intl.formatMessage(seatsText, {
-                      booked: service.detail.seatsBooked,
-                      capacity: service.detail.capacity,
-                    })}
-              </span>
-            </Link>
+            <StripDay
+              service={service}
+              restaurantName={nameOf(service.restaurant)}
+              current={service.id === current}
+            />
           </li>
         ))}
       </ul>
     </nav>
+  );
+}
+
+interface StripDayProps {
+  service: Service;
+  restaurantName: string;
+  current: boolean;
+}
+
+/** One day of the strip: its date, its restaurant, and its seats booked, or what replaces them. */
+function StripDay({ service, restaurantName, current }: StripDayProps) {
+  const intl = useIntl();
+  const { detail } = service;
+  const counts =
+    detail.mode === "menu"
+      ? { booked: detail.seatsBooked, capacity: detail.capacity }
+      : { booked: 0, capacity: 0 };
+  let status: "cancelled" | "takeaway" | "open" = "open";
+  if (service.status === "cancelled") status = "cancelled";
+  else if (detail.mode === "items") status = "takeaway";
+  const shown = {
+    cancelled: () => intl.formatMessage(cancelledText),
+    takeaway: () => intl.formatMessage(takeawayText),
+    open: () => intl.formatMessage(seatsText, counts),
+  }[status]();
+  return (
+    <Link
+      to="/staff/$restaurant/$date"
+      params={{ restaurant: service.restaurant, date: service.date }}
+      className={styles["day"]}
+      data-accent={accentOf(service.restaurant)}
+      data-cancelled={service.status === "cancelled" || undefined}
+      aria-current={current ? "page" : undefined}
+      aria-label={intl.formatMessage(dayLabel, {
+        date: formatLongDate(service.date),
+        restaurant: restaurantName,
+        status,
+        ...counts,
+      })}
+    >
+      <span className={styles["date"]}>{formatShortDate(service.date)}</span>
+      <span className={styles["restaurant"]}>{restaurantName}</span>
+      <span className={styles["seats"]}>{shown}</span>
+    </Link>
   );
 }

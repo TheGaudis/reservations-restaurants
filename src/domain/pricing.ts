@@ -45,3 +45,8 @@ export function parsePrice(text: string): number | null {
 export function priceInput(cents: number): string {
   return `${Math.trunc(cents / 100)},${String(cents % 100).padStart(2, "0")}`;
 }
+
+/** Portions an order holds: the sum of its lines. */
+export function portionCount(lines: readonly { quantity: number }[]): number {
+  return lines.reduce((count, line) => count + line.quantity, 0);
+}

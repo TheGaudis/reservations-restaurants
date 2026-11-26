@@ -10,8 +10,12 @@ import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaur
 import { PagePending } from "@/features/shell/PagePending";
 import { staffBookingRefusal } from "@/features/staff/staff-booking-errors";
 import { bookingOf } from "@/features/staff/staff-booking-rules";
-import { dayKicker, noService } from "@/features/staff/staff-messages";
-import { loadStaffService, staffServiceQuery } from "@/features/staff/staff-service-query";
+import { dayKicker, noService, notForTakeaway } from "@/features/staff/staff-messages";
+import {
+  isMenuStaffService,
+  loadStaffService,
+  staffServiceQuery,
+} from "@/features/staff/staff-service-query";
 import { StaffBookingForm } from "@/features/staff/StaffBookingForm";
 import { cancelAction } from "@/intl/common-messages";
 import { formatLongDate } from "@/intl/dates";
@@ -72,7 +76,7 @@ function EditBookingPage() {
   const update = useMutation({ mutationFn: useConvexMutation(api.staffBookings.update) });
   const restaurant = restaurants.find((candidate) => candidate.slug === slug);
   const booking =
-    service === null
+    service === null || !isMenuStaffService(service)
       ? undefined
       : service.bookings.find(
           (candidate) => candidate.id === bookingId && candidate.status === "active",
@@ -93,10 +97,19 @@ function EditBookingPage() {
       })}
       title={intl.formatMessage(title)}
     >
-      {service === null || service.status === "cancelled" || booking === undefined ? (
+      {service === null ||
+      service.status === "cancelled" ||
+      !isMenuStaffService(service) ||
+      booking === undefined ? (
         <Note tone="warning">
           {intl.formatMessage(
-            service === null ? noService : service.status === "cancelled" ? cancelledService : gone,
+            service === null
+              ? noService
+              : service.status === "cancelled"
+                ? cancelledService
+                : isMenuStaffService(service)
+                  ? gone
+                  : notForTakeaway,
           )}
         </Note>
       ) : (

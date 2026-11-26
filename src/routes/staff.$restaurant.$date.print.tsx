@@ -7,8 +7,12 @@ import { accentOf } from "@/features/restaurants/accent";
 import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaurant-query";
 import { PagePending } from "@/features/shell/PagePending";
 import { PrintSheets } from "@/features/staff/PrintSheets";
-import { dayKicker, noService } from "@/features/staff/staff-messages";
-import { loadStaffService, staffServiceQuery } from "@/features/staff/staff-service-query";
+import { dayKicker, noService, notForTakeaway } from "@/features/staff/staff-messages";
+import {
+  isMenuStaffService,
+  loadStaffService,
+  staffServiceQuery,
+} from "@/features/staff/staff-service-query";
 import { formatLongDate } from "@/intl/dates";
 import { Button } from "@/ui/button/Button";
 import { ButtonLink } from "@/ui/button/ButtonLink";
@@ -51,7 +55,9 @@ function PrintPage() {
   const { printedAt } = Route.useLoaderData();
   const { restaurant: slug, date } = Route.useParams();
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
-  const { data: service } = useSuspenseQuery(staffServiceQuery(slug, date));
+  const { data: found } = useSuspenseQuery(staffServiceQuery(slug, date));
+  const takeaway = found !== null && !isMenuStaffService(found);
+  const service = found !== null && isMenuStaffService(found) ? found : null;
   const restaurant = restaurants.find((candidate) => candidate.slug === slug);
   const restaurantName = restaurant === undefined ? slug : restaurant.name;
   return (
@@ -68,7 +74,9 @@ function PrintPage() {
           <div className={styles["content"]}>
             {service === null || service.status === "cancelled" ? (
               <Note tone="warning">
-                {intl.formatMessage(service === null ? noService : cancelledService)}
+                {intl.formatMessage(
+                  takeaway ? notForTakeaway : service === null ? noService : cancelledService,
+                )}
               </Note>
             ) : (
               <p className={styles["hint"]}>

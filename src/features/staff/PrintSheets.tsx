@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { defineMessage, FormattedMessage, useIntl, type MessageDescriptor } from "react-intl";
 
 import { diningRoomRows, kitchenObservations } from "@/features/staff/print-sheets";
-import type { StaffBooking, StaffService } from "@/features/staff/staff-service-query";
+import type { StaffBooking, MenuStaffService } from "@/features/staff/staff-service-query";
 import { formatLongDate, formatParisDayTime } from "@/intl/dates";
 
 import styles from "@/features/staff/PrintSheets.module.css";
@@ -65,7 +65,7 @@ const observationsTitle = defineMessage<{ count: number }>({
 
 interface PrintSheetsProps {
   restaurantName: string;
-  service: StaffService;
+  service: MenuStaffService;
   /** When the page was loaded, from its loader. */
   printedAt: number;
 }
@@ -252,7 +252,7 @@ function DiningRoomTable({ bookings }: { bookings: readonly StaffBooking[] }) {
 const kitchenCounts = [
   {
     key: "seats",
-    of: (totals: StaffService["totals"]) => totals.seats,
+    of: (totals: MenuStaffService["totals"]) => totals.seats,
     label: defineMessage<{ count: number }>({
       id: "staff.print.kitchen.seats",
       defaultMessage: "{count, plural, one {couvert} other {couverts}}",
@@ -261,7 +261,7 @@ const kitchenCounts = [
   },
   {
     key: "students",
-    of: (totals: StaffService["totals"]) => totals.guests.students,
+    of: (totals: MenuStaffService["totals"]) => totals.guests.students,
     label: defineMessage<{ count: number }>({
       id: "staff.print.kitchen.students",
       defaultMessage: "{count, plural, one {élève} other {élèves}}",
@@ -270,7 +270,7 @@ const kitchenCounts = [
   },
   {
     key: "staff",
-    of: (totals: StaffService["totals"]) => totals.guests.staff,
+    of: (totals: MenuStaffService["totals"]) => totals.guests.staff,
     label: defineMessage<{ count: number }>({
       id: "staff.print.kitchen.staff",
       defaultMessage: "{count, plural, one {personnel} other {personnels}}",
@@ -279,7 +279,7 @@ const kitchenCounts = [
   },
   {
     key: "externals",
-    of: (totals: StaffService["totals"]) => totals.guests.externals,
+    of: (totals: MenuStaffService["totals"]) => totals.guests.externals,
     label: defineMessage<{ count: number }>({
       id: "staff.print.kitchen.externals",
       defaultMessage: "{count, plural, one {extérieur} other {extérieurs}}",
@@ -289,7 +289,7 @@ const kitchenCounts = [
 ] as const;
 
 /** The numbers the kitchen cooks for, large: every seat, then by tier. */
-function KitchenTotals({ totals }: { totals: StaffService["totals"] }) {
+function KitchenTotals({ totals }: { totals: MenuStaffService["totals"] }) {
   const intl = useIntl();
   return (
     <dl className={styles["kitchen"]}>

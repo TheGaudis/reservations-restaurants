@@ -16,7 +16,7 @@ import {
   type MenuFieldValues,
   type MenuInput,
 } from "@/features/staff/open-day-rules";
-import type { StaffService } from "@/features/staff/staff-service-query";
+import type { MenuStaffService } from "@/features/staff/staff-service-query";
 import { useAppForm } from "@/ui/form/app-form";
 import { setFormError, setServerErrors } from "@/ui/form/errors";
 import { Form } from "@/ui/form/Form";
@@ -41,7 +41,7 @@ const bookedHelp = defineMessage<{ booked: number }>({
 });
 
 /** The fields of the form, as the service stands. */
-function valuesOf(service: StaffService): MenuFieldValues {
+function valuesOf(service: MenuStaffService): MenuFieldValues {
   const cutoff = cutoffParts(service.closesAt);
   return {
     menu: service.detail.menu,
@@ -56,7 +56,7 @@ function valuesOf(service: StaffService): MenuFieldValues {
 
 interface EditServiceFormProps {
   /** An open service, as staff see it: its bookings tell how low the seats may go and whether prices may change. */
-  service: StaffService;
+  service: MenuStaffService;
   /** Today in Paris. */
   today: IsoDate;
   /** The instant the page was loaded at: a cutoff before it is already past. */

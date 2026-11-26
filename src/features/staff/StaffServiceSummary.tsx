@@ -30,7 +30,10 @@ function Block({ label, children }: BlockProps) {
   );
 }
 
-/** What a service was opened with, read-only: what is served, when its bookings close, its prices. */
+/**
+ * What a service was opened with, read-only: what is served, when its bookings close, its prices. A takeaway day
+ * shows its texts and its cutoff: its items are listed above.
+ */
 export function StaffServiceSummary({ service }: { service: StaffService }) {
   const intl = useIntl();
   const { detail } = service;
@@ -50,17 +53,19 @@ export function StaffServiceSummary({ service }: { service: StaffService }) {
           <p className={styles["text"]}>{service.theme}</p>
         </Block>
       )}
-      <Block
-        label={
-          <FormattedMessage
-            id="staff.service.menu"
-            defaultMessage="Menu du jour"
-            description="fiche d'un service côté équipe : surtitre du menu"
-          />
-        }
-      >
-        <p className={styles["text"]}>{detail.menu}</p>
-      </Block>
+      {detail.mode === "menu" ? (
+        <Block
+          label={
+            <FormattedMessage
+              id="staff.service.menu"
+              defaultMessage="Menu du jour"
+              description="fiche d'un service côté équipe : surtitre du menu"
+            />
+          }
+        >
+          <p className={styles["text"]}>{detail.menu}</p>
+        </Block>
+      ) : null}
       {service.note === "" ? null : (
         <Block
           label={
@@ -90,17 +95,19 @@ export function StaffServiceSummary({ service }: { service: StaffService }) {
           })}
         </p>
       </Block>
-      <Block
-        label={
-          <FormattedMessage
-            id="staff.service.prices"
-            defaultMessage="Tarifs de ce jour"
-            description="fiche d'un service côté équipe : surtitre des tarifs copiés à l'ouverture"
-          />
-        }
-      >
-        <PriceList prices={detail.prices} />
-      </Block>
+      {detail.mode === "menu" ? (
+        <Block
+          label={
+            <FormattedMessage
+              id="staff.service.prices"
+              defaultMessage="Tarifs de ce jour"
+              description="fiche d'un service côté équipe : surtitre des tarifs copiés à l'ouverture"
+            />
+          }
+        >
+          <PriceList prices={detail.prices} />
+        </Block>
+      ) : null}
     </div>
   );
 }

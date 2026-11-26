@@ -2,7 +2,7 @@ import { defineMessage, FormattedMessage, useIntl, type MessageDescriptor } from
 
 import { SeatsLeft } from "@/features/services/SeatsLeft";
 import { cutoffText, themeText } from "@/features/services/service-messages";
-import type { Service } from "@/features/services/services-query";
+import type { MenuService } from "@/features/services/services-query";
 import type { Tier } from "@/features/session/me";
 import { formatCents } from "@/intl/amounts";
 import { formatParisDayTime } from "@/intl/dates";
@@ -32,7 +32,7 @@ const pricesLabel = defineMessage({
 });
 
 interface PriceRow {
-  key: keyof Service["detail"]["prices"];
+  key: keyof MenuService["detail"]["prices"];
   /** The tier of an account that pays this price; an external has no account. */
   tier: Tier | null;
   label: MessageDescriptor;
@@ -45,7 +45,7 @@ const PRICE_ROWS: readonly PriceRow[] = [
 ];
 
 interface ServiceDetailsProps {
-  service: Service;
+  service: MenuService;
   /** Tier of the signed-in account: its price comes first and stands out. `null`: all three alike. */
   tier: Tier | null;
   /** The cutoff is still ahead, and the service neither past nor cancelled. */

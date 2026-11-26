@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
-import type { Service } from "@/features/services/services-query";
+import type { MenuService } from "@/features/services/services-query";
 import type { OpenDayRefusal } from "@/features/staff/open-day-errors";
 import type { OpenDayInput } from "@/features/staff/open-day-rules";
 import { OpenMenuForm } from "@/features/staff/OpenMenuForm";
@@ -19,6 +19,7 @@ const RESTAURANTS_SHOWN: Restaurant[] = [
     name: "Aristide",
     description: "",
     defaultPrices: { student: 400, staff: 550, external: 800 },
+    modes: ["menu", "items"],
   },
   ...PEDAGOGIQUE,
 ];
@@ -26,7 +27,7 @@ const RESTAURANTS_SHOWN: Restaurant[] = [
 const OPEN_DAYS = new Set(["2026-10-06"]);
 
 /** Past days, most recent first: the Restaurant Pédagogique opened with 24 seats, Aristide with 18. */
-const PAST: Service[] = [
+const PAST: MenuService[] = [
   {
     ...menuService(10, "2026-10-01"),
     theme: "Bretagne",
@@ -264,6 +265,7 @@ describe("OpenMenuForm", () => {
       .poll(() => sent)
       .toStrictEqual([
         {
+          mode: "menu",
           restaurant: "pedagogique",
           date: "2026-10-08",
           menu: "Velouté de potimarron\nTarte fine",
@@ -274,6 +276,43 @@ describe("OpenMenuForm", () => {
           prices: { student: 495, staff: 610, external: 1200 },
         },
       ]);
+  });
+
+  it("offers no takeaway day for the restaurant pédagogique", async () => {
+    await renderForm();
+    await expect.element(menu()).toBeInTheDocument();
+    await expect
+      .element(page.getByRole("radio", { name: "Plats à emporter" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("opens a takeaway day of Aristide with its texts and cutoff only", async () => {
+    const { sent } = await renderForm({ initialRestaurant: "aristide", initialDate: "2026-10-08" });
+    await userEvent.click(page.getByRole("radio", { name: "Plats à emporter" }));
+    await expect.element(menu()).not.toBeInTheDocument();
+    await expect.element(capacity()).not.toBeInTheDocument();
+    await expect.element(price("Élève")).not.toBeInTheDocument();
+    await userEvent.fill(theme(), " Bento ");
+    await userEvent.click(submit());
+    await expect
+      .poll(() => sent)
+      .toStrictEqual([
+        {
+          mode: "items",
+          restaurant: "aristide",
+          date: "2026-10-08",
+          theme: "Bento",
+          note: "",
+          closesAt: Date.parse("2026-10-08T08:00:00.000Z"),
+        },
+      ]);
+  });
+
+  it("goes back to a menu when the restaurant chosen next only serves one", async () => {
+    await renderForm({ initialRestaurant: "aristide" });
+    await userEvent.click(page.getByRole("radio", { name: "Plats à emporter" }));
+    await userEvent.click(page.getByRole("radio", { name: "Restaurant Pédagogique" }));
+    await expect.element(menu()).toBeInTheDocument();
   });
 
   it("shows a refusal of the server about a field under that field, until the field changes", async () => {

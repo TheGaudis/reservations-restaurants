@@ -19,13 +19,21 @@ export interface NoticeService {
   url: string;
 }
 
-/** What a booking holds, as an email states it. */
-export interface NoticeBooking {
-  guests: { students: number; staff: number; externals: number };
-  seats: number;
-  /** Amount to pay on site, in cents. */
-  total: number;
-}
+/** What a booking holds, as an email states it: seats of a menu day, or the lines of an order. */
+export type NoticeBooking =
+  | {
+      mode: "menu";
+      guests: { students: number; staff: number; externals: number };
+      seats: number;
+      /** Amount to pay on site, in cents. */
+      total: number;
+    }
+  | {
+      mode: "items";
+      /** `name`: `null` for an item removed since. */
+      lines: { name: string | null; quantity: number; choices: string[] }[];
+      total: number;
+    };
 
 const DAY = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
@@ -85,7 +93,7 @@ function count(value: number, one: string, many: string): string {
 }
 
 /** « 3 couverts (1 élève, 2 extérieurs) », the tiers left out when there is one. */
-function seatsLine(booking: NoticeBooking): string {
+function seatsLine(booking: Extract<NoticeBooking, { mode: "menu" }>): string {
   const tiers = [
     [booking.guests.students, "élève", "élèves"],
     [booking.guests.staff, "personnel", "personnels"],
@@ -97,12 +105,23 @@ function seatsLine(booking: NoticeBooking): string {
   return `${seats} (${held.map(([value, one, many]) => count(value, one, many)).join(", ")})`;
 }
 
+/** « 2 × Lasagnes (frites, sans oignons) », one per line of an order. */
+function orderLines(booking: Extract<NoticeBooking, { mode: "items" }>): string {
+  return booking.lines
+    .map((line) => {
+      const name = line.name ?? "Plat retiré";
+      const choices = line.choices.length === 0 ? "" : ` (${line.choices.join(", ")})`;
+      return `${line.quantity} × ${name}${choices}`;
+    })
+    .join("\n");
+}
+
 /** The lines that describe the booking: where, when, how many, how much. */
 function bookingLines(service: NoticeService, booking: NoticeBooking): string {
   return [
     service.restaurantName,
     frenchDay(service.date),
-    seatsLine(booking),
+    booking.mode === "menu" ? seatsLine(booking) : orderLines(booking),
     `À régler sur place : ${euros(booking.total)}`,
   ].join("\n");
 }

@@ -44,6 +44,28 @@ it("removes the test accounts, the far-future services and their bookings, and n
   expect(users.map((user) => user.name).toSorted()).toEqual(["Camille Martin", "Florian Durand"]);
 });
 
+it("removes the items of a far-future takeaway day with it", async () => {
+  vi.useFakeTimers({ now: Date.parse("2026-10-05T07:30:00.000Z") });
+  const t = backend();
+  await t.mutation(internal.seed.restaurants);
+  const staff = await signedIn(t, "staff", "Florian Durand");
+  const day = { restaurant: "aristide", theme: "", note: "" };
+  const real = await staff.as.mutation(api.services.openItems, { ...day, date: "2026-10-06" });
+  const farAway = await staff.as.mutation(api.services.openItems, {
+    ...day,
+    date: "3021-05-04",
+    closesAt: Date.parse("3021-05-04T08:00:00.000Z"),
+  });
+  const item = { name: "Lasagnes", price: 450, stock: 5, optionGroups: [] };
+  await staff.as.mutation(api.items.add, { serviceId: real, ...item });
+  await staff.as.mutation(api.items.add, { serviceId: farAway, ...item });
+
+  await t.mutation(internal.testing.purge);
+
+  const items = await t.run((ctx) => ctx.db.query("items").collect());
+  expect(items.map((left) => left.serviceId)).toEqual([real]);
+});
+
 it("opens a test day only in the far century that the purge clears, once", async () => {
   const t = backend();
   await t.mutation(internal.seed.restaurants);

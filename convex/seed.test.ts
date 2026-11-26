@@ -24,12 +24,14 @@ it("creates the two restaurants with their default prices", async () => {
       name: "Aristide",
       description: "Selon les jours, un menu servi sur place ou des plats à emporter.",
       defaultPrices: { student: 495, staff: 610, external: 990 },
+      modes: ["menu", "items"],
     },
     {
       slug: "pedagogique",
       name: "Restaurant Pédagogique",
       description: "Un menu servi à table, réservé par nombre de couverts.",
       defaultPrices: { student: 495, staff: 610, external: 990 },
+      modes: ["menu"],
     },
   ]);
 });

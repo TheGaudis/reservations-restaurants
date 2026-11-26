@@ -13,7 +13,19 @@ export function staffServiceQuery(restaurant: string, date: IsoDate) {
 
 export type StaffService = NonNullable<FunctionReturnType<typeof api.services.forStaff>>;
 
-export type StaffBooking = StaffService["bookings"][number];
+/** A `menu` service as staff see it: seats, tiers and bookings of seats. */
+export type MenuStaffService = Extract<StaffService, { detail: { mode: "menu" } }>;
+
+/** A takeaway day as staff see it: items with what is ordered, and the orders. */
+export type ItemsStaffService = Extract<StaffService, { detail: { mode: "items" } }>;
+
+export type StaffBooking = MenuStaffService["bookings"][number];
+
+export type StaffItem = ItemsStaffService["detail"]["items"][number];
+
+export function isMenuStaffService(service: StaffService): service is MenuStaffService {
+  return service.detail.mode === "menu";
+}
 
 /**
  * Loader step of a staff page: preloads the staff view of a service for a staff account only. Links preload on
