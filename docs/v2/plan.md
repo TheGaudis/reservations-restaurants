@@ -630,6 +630,12 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 
 Newest first. Date, what, why.
 
+- 2026-11-26: how staff browse days waits for Quentin's pick. Three working variants behind `?view=` (`strip`,
+  `weeks`, `month`) are one commit on the bookmark `ux/staff-days`, beside the main stack: material to read, not
+  to merge. `seed:term` on that bookmark fills a local backend with a term of days. The comparison, with
+  screenshots, is a private page: https://claude.ai/artifact/EGGnpJRbD2HTnd4Gfu4Syu. Recommended there: the list
+  by week on `/staff/planning`. The hosted site has drafts and followed days, not the variants.
+
 - 2026-11-26: followed days, screens. The filters are search params of the `/staff` layout (`days=mine`, `at=<slug>`,
   valibot with `v.fallback`), kept on every link inside the staff area by `retainSearchParams`; a link that must drop
   them sets them to `undefined`. The rule of the day `/staff` opens on is `landingDay` (`next-service.ts`,
