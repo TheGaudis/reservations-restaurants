@@ -1,5 +1,5 @@
-import type { MyBooking, MyMenuBooking } from "@/features/booking/bookings-query";
-import type { Service } from "@/features/services/services-query";
+import type { MyBooking, MyMenuBooking, MyOrder } from "@/features/booking/bookings-query";
+import type { ItemsService, Service } from "@/features/services/services-query";
 
 const RESTAURANT_NAMES: Record<string, string> = {
   aristide: "Aristide",
@@ -41,5 +41,50 @@ export function myBooking(
       status: service.status,
       closesAt: service.closesAt,
     },
+  };
+}
+
+function serviceOf(service: Service): MyBooking["service"] {
+  return {
+    id: service.id,
+    restaurant: service.restaurant,
+    restaurantName: RESTAURANT_NAMES[service.restaurant] ?? service.restaurant,
+    date: service.date,
+    status: service.status,
+    closesAt: service.closesAt,
+  };
+}
+
+interface OrderOptions {
+  status?: MyBooking["status"];
+  observation?: string;
+}
+
+/**
+ * An order of the signed-in account on the takeaway day `service` of `itemsService()`, as `bookings.mine` answers
+ * it: two lasagne with fries and one with salad, 13,50 €.
+ */
+export function myOrder(
+  service: ItemsService,
+  { status = "active", observation = "" }: OrderOptions = {},
+): MyOrder {
+  const [lasagne] = service.detail.items;
+  if (lasagne === undefined) throw new Error("The takeaway day has no item");
+  const line = (quantity: number, choiceId: string, label: string) => ({
+    itemId: lasagne.id,
+    name: lasagne.name,
+    quantity,
+    unitPrice: lasagne.price,
+    choices: [label],
+    selections: [{ groupId: "filling", choiceIds: [choiceId] }],
+  });
+  return {
+    // Test double: only the backend mints an `Id<"bookings">`, a branded string.
+    id: `booking-${service.id}-${status}` as MyBooking["id"],
+    status,
+    observation,
+    total: 3 * lasagne.price,
+    detail: { mode: "items", lines: [line(2, "fries", "Frites"), line(1, "salad", "Salade")] },
+    service: serviceOf(service),
   };
 }

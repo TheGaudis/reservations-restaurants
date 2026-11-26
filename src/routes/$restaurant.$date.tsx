@@ -4,8 +4,14 @@ import { FormattedMessage } from "react-intl";
 
 import { isIsoDate } from "@/domain/dates";
 import { parisDate, type IsoDate } from "@/domain/paris";
-import { activeBookingOn, isMenuBooking, loadMyBookings } from "@/features/booking/bookings-query";
+import {
+  activeBookingOn,
+  isMenuBooking,
+  isOrder,
+  loadMyBookings,
+} from "@/features/booking/bookings-query";
 import { BookingsError } from "@/features/booking/BookingsError";
+import { ItemsOrder } from "@/features/booking/ItemsOrder";
 import { MenuBooking } from "@/features/booking/MenuBooking";
 import { useMyBookings } from "@/features/booking/use-my-bookings";
 import { accentOf } from "@/features/restaurants/accent";
@@ -17,6 +23,7 @@ import {
   isItemsService,
   isMenuService,
   serviceQuery,
+  type ItemsService,
   type MenuService,
   type Service,
 } from "@/features/services/services-query";
@@ -31,7 +38,7 @@ import { Page } from "@/ui/layout/Page";
 import styles from "@/routes/-service.module.css";
 
 // The page of one service: what it serves, its prices, the seats left, until when, and booking in `menu` mode,
-// which then shows the booking. The loader fixes « today » and « now »: rendering never reads the clock.
+// which then shows the booking; in `items` mode, the way to the order page, then the order. The loader fixes « today » and « now »: rendering never reads the clock.
 export const Route = createFileRoute("/$restaurant/$date")({
   // A segment that is not a calendar day is a 404.
   beforeLoad: ({ params }) => {
@@ -179,7 +186,12 @@ function OneService({ restaurant, service }: { restaurant: Restaurant; service: 
           <Booking service={service} />
         </>
       ) : null}
-      {isItemsService(service) ? <ItemsDetails service={service} showCutoff={showCutoff} /> : null}
+      {isItemsService(service) ? (
+        <>
+          <ItemsDetails service={service} showCutoff={showCutoff} />
+          <Order service={service} />
+        </>
+      ) : null}
     </Page>
   );
 }
@@ -198,6 +210,26 @@ function Booking({ service }: { service: MenuService }) {
       service={service}
       me={me}
       booking={booking !== undefined && isMenuBooking(booking) ? booking : undefined}
+      today={today}
+      now={now}
+    />
+  );
+}
+
+/** The order block of a takeaway day, once the account's bookings are known. */
+function Order({ service }: { service: ItemsService }) {
+  const { today, now } = Route.useLoaderData();
+  const { data: me } = useSuspenseQuery(meQuery);
+  const { bookings, failed, retry } = useMyBookings();
+  if (bookings === undefined) {
+    return failed ? <BookingsError onRetry={retry} /> : <Skeleton shape="card" />;
+  }
+  const booking = activeBookingOn(bookings, service.id);
+  return (
+    <ItemsOrder
+      service={service}
+      me={me}
+      order={booking !== undefined && isOrder(booking) ? booking : undefined}
       today={today}
       now={now}
     />

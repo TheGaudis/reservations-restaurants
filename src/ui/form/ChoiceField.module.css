@@ -1,0 +1,74 @@
+/* One choice per line, 48 px high, the control in the accent colour once taken. */
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  font-size: var(--fs-md);
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.radio,
+.box {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--check-size);
+  height: var(--check-size);
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  background: var(--surface);
+  border: var(--border-width) solid var(--outline);
+  cursor: pointer;
+}
+
+.radio {
+  border-radius: var(--radius-full);
+}
+
+.box {
+  border-radius: var(--radius-xs);
+}
+
+.radio[data-checked] {
+  border-color: var(--accent);
+}
+
+.box[data-checked] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.dot {
+  width: 50%;
+  height: 50%;
+  border-radius: var(--radius-full);
+  background: var(--accent);
+}
+
+.indicator {
+  display: inline-flex;
+}
+
+.indicator svg {
+  display: block;
+  width: var(--check-size);
+  height: var(--check-size);
+}

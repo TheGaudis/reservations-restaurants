@@ -128,13 +128,13 @@ export const demo = internalMutation({
 
 /**
  * A takeaway day of Aristide on `date`: three items, two with options, and one order of a typed name that leaves
- * two bowls.
+ * two bowls. Answers its id.
  */
-async function insertTakeawayDay(
+export async function insertTakeawayDay(
   ctx: MutationCtx,
   aristide: Id<"restaurants">,
   date: string,
-): Promise<void> {
+): Promise<Id<"services">> {
   const serviceId = await ctx.db.insert("services", {
     restaurantId: aristide,
     date,
@@ -201,6 +201,7 @@ async function insertTakeawayDay(
     },
     total: 6 * 550,
   });
+  return serviceId;
 }
 
 /** How far ahead `itemsDemo` looks for a free day of Aristide. */

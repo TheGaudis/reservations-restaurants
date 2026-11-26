@@ -1,0 +1,93 @@
+/* The items of the order form, one block each: name and price, then a row per line with the portions left (or
+   « Autres choix ») and the quantity, the option groups under a line with portions. */
+.items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) dashed var(--border);
+}
+
+.item:first-child {
+  padding-top: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+
+.item[data-sold-out] .name {
+  color: var(--text-muted);
+}
+
+.price {
+  font-size: var(--fs-md);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+
+.line + .line {
+  padding-top: var(--space-2);
+  border-top: var(--border-width) solid var(--border);
+}
+
+/* The quantity carries its own bottom margin as a field: the row cancels it. */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.row > :last-child {
+  margin-bottom: 0;
+}
+
+.left,
+.other {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.other {
+  color: var(--text-muted);
+}
+
+.left[data-state="almostFull"] {
+  font-weight: var(--fw-semibold);
+  color: color-mix(in srgb, var(--warning) var(--note-ink), var(--text));
+}
+
+.left[data-state="full"] {
+  font-weight: var(--fw-semibold);
+  color: color-mix(in srgb, var(--danger) var(--note-ink), var(--text));
+}
+
+.remove,
+.add {
+  justify-self: start;
+}

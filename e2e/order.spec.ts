@@ -1,0 +1,77 @@
+import { randomUUID } from "node:crypto";
+
+import { formatLongDate } from "@/intl/dates";
+
+import { createAccount, openTestDay, unusedDay } from "./backend";
+import { expect, test } from "./fixtures";
+
+// Sessions are checked against the real clock of the backend, and so is the closing time of a day.
+test.use({ fixedTime: null });
+
+test("an account orders two items with options, finds the order on the day and the home page, changes it and cancels it", async ({
+  page,
+}) => {
+  const email = `ana.${randomUUID()}@e2e.example`;
+  await createAccount(page, email);
+
+  // A takeaway day of Aristide that no other test orders on.
+  const day = unusedDay();
+  openTestDay("aristide", day, "items");
+  const date = formatLongDate(day);
+  await page.goto("./?restaurant=aristide");
+  const card = page
+    .getByRole("article")
+    .filter({ has: page.getByRole("heading", { level: 3, name: date }) });
+  await expect(card.getByText("Lasagnes maison")).toBeVisible();
+  await card.getByRole("link", { name: /^Commander le/u }).click();
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: "Commander" })).toBeVisible();
+
+  // The profile has no name yet: the page asks for it in place.
+  await main.getByRole("textbox", { name: "Nom et prénom" }).fill("Ana Petit");
+  await main.getByRole("radio", { name: "Élève" }).click();
+  await main.getByRole("button", { name: "Continuer" }).click();
+
+  // Two lasagne with fries, a bowl without onions.
+  await main.getByRole("button", { name: "Ajouter une portion : Lasagnes maison" }).click();
+  await main.getByRole("button", { name: "Ajouter une portion : Lasagnes maison" }).click();
+  await main.getByRole("radio", { name: "Frites" }).click();
+  await main.getByRole("button", { name: "Ajouter une portion : Bowl végétarien" }).click();
+  await main.getByRole("checkbox", { name: "Oignons" }).click();
+  await main.getByRole("button", { name: /^Commander · 14,50\s€$/u }).click();
+
+  await expect(page.getByText("Commande enregistrée.")).toBeVisible();
+  await expect(main.getByRole("heading", { level: 1, name: date })).toBeVisible();
+  const order = main.getByRole("region", { name: "Vous avez commandé" });
+  await expect(order.getByText("2 × Lasagnes maison")).toBeVisible();
+  await expect(order.getByText("Frites")).toBeVisible();
+  await expect(order.getByText("1 × Bowl végétarien")).toBeVisible();
+  await expect(order.getByText("Oignons")).toBeVisible();
+  await expect(order.getByText(/^14,50\s€$/u)).toBeVisible();
+
+  // The home page lists it with the bookings to come, and its card leads to it.
+  await page.getByRole("link", { name: "Restaurants pédagogiques, accueil" }).click();
+  const upcoming = page
+    .getByRole("region", { name: "Vos réservations" })
+    .getByRole("listitem")
+    .filter({ hasText: date });
+  await expect(upcoming.getByText(/^3 plats · 14,50\s€ à régler sur place$/u)).toBeVisible();
+  await card.getByRole("link", { name: /^Voir ma commande/u }).click();
+
+  // Change it: a cookie more.
+  await main.getByRole("link", { name: "Modifier la commande" }).click();
+  await expect(main.getByRole("heading", { level: 1, name: "Modifier ma commande" })).toBeVisible();
+  await expect(main.getByRole("textbox", { name: "Quantité : Lasagnes maison" })).toHaveValue("2");
+  await expect(main.getByRole("checkbox", { name: "Oignons" })).toBeChecked();
+  await main.getByRole("button", { name: "Ajouter une portion : Cookie aux noix" }).click();
+  await main.getByRole("button", { name: /^Enregistrer · 16,00\s€$/u }).click();
+  await expect(page.getByText("Commande modifiée.")).toBeVisible();
+  await expect(order.getByText("1 × Cookie aux noix")).toBeVisible();
+  await expect(order.getByText(/^16,00\s€$/u)).toBeVisible();
+
+  // Cancel: two clicks, the first one arms the button.
+  await main.getByRole("button", { name: "Annuler ma commande" }).click();
+  await main.getByRole("button", { name: "Confirmer l'annulation de ma commande" }).click();
+  await expect(page.getByText("Commande annulée.")).toBeVisible();
+  await expect(main.getByRole("link", { name: "Commander" })).toBeVisible();
+});

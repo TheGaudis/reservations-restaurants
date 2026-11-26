@@ -2,7 +2,7 @@ import { v, type Infer } from "convex/values";
 
 import type { Doc, Id } from "./_generated/dataModel.js";
 import type { QueryCtx } from "./_generated/server.js";
-import type { menuServiceDetail, selection } from "./schema.ts";
+import { selection, type menuServiceDetail } from "./schema.ts";
 
 /** The bookings of a service that hold seats or portions: every count shown or checked is a sum over these. */
 export async function activeBookings(
@@ -89,6 +89,8 @@ export const orderLineView = v.object({
   unitPrice: v.number(),
   /** Labels of the chosen options, in the item's order of groups and choices. */
   choices: v.array(v.string()),
+  /** The same choices by id, as an order form takes them back. */
+  selections: v.array(selection),
 });
 
 /** The labels of the choices `selections` took on `item`, in the item's order; unknown ids are left out. */
@@ -121,6 +123,7 @@ export async function orderLinesView(
         quantity: line.quantity,
         unitPrice: line.unitPrice,
         choices: item === null ? [] : choiceLabels(item, line.selections),
+        selections: line.selections,
       };
     }),
   );

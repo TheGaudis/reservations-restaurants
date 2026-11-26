@@ -43,3 +43,12 @@ export type MyMenuBooking = Omit<MyBooking, "detail"> & {
 export function isMenuBooking(booking: MyBooking): booking is MyMenuBooking {
   return booking.detail.mode === "menu";
 }
+
+/** An order of a takeaway day. */
+export type MyOrder = Omit<MyBooking, "detail"> & {
+  detail: Extract<MyBooking["detail"], { mode: "items" }>;
+};
+
+export function isOrder(booking: MyBooking): booking is MyOrder {
+  return booking.detail.mode === "items";
+}

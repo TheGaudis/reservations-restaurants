@@ -1,17 +1,12 @@
 import { defineMessage, useIntl } from "react-intl";
 
 import { portionsState } from "@/domain/items";
+import { itemLeftText } from "@/features/services/service-messages";
 import type { PublicItem } from "@/features/services/services-query";
 import { formatCents } from "@/intl/amounts";
 
 import styles from "@/features/services/ItemList.module.css";
 
-const leftText = defineMessage<{ left: number }>({
-  id: "items.left",
-  defaultMessage: "{left, plural, =0 {Épuisé} one {# restant} other {# restants}}",
-  description:
-    "portions encore disponibles d'un plat à emporter ; « Épuisé » quand il n'en reste pas",
-});
 const optionText = defineMessage<{ label: string; choices: string }>({
   id: "items.option",
   defaultMessage: "{label} : {choices}",
@@ -36,7 +31,7 @@ export function ItemList({ items, detail }: ItemListProps) {
             <span className={styles["price"]}>{formatCents(item.price)}</span>
           </p>
           <p className={styles["left"]} data-state={portionsState(item.left)}>
-            {intl.formatMessage(leftText, { left: Math.max(0, item.left) })}
+            {intl.formatMessage(itemLeftText, { left: Math.max(0, item.left) })}
           </p>
           {detail === "full"
             ? item.optionGroups.map((group) => (

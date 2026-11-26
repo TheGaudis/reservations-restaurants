@@ -55,3 +55,15 @@ export const Takeaway = meta.story({
 export const TakeawayOrdered = meta.story({
   args: { service: itemsService(), restaurantName: "Aristide", booked: true },
 });
+
+/** A takeaway day whose items are all sold out: « Épuisé », no action. */
+export const TakeawaySoldOut = meta.story({
+  args: {
+    service: itemsService(
+      "2026-10-08",
+      itemsService().detail.items.map((item) => ({ ...item, left: 0 })),
+    ),
+    restaurantName: "Aristide",
+    state: "full",
+  },
+});

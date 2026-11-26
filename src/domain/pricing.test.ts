@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { menuTotal, parsePrice, priceInput, seatCount } from "@/domain/pricing";
+import {
+  menuTotal,
+  orderTotal,
+  parsePrice,
+  portionsAvailable,
+  portionPrices,
+  priceInput,
+  seatCount,
+} from "@/domain/pricing";
 
 const PRICES = { student: 495, staff: 610, external: 990 };
 
@@ -42,5 +50,56 @@ describe("priceInput", () => {
     [0, "0,00"],
   ])("%s → « %s »", (cents, text) => {
     expect(priceInput(cents)).toBe(text);
+  });
+});
+
+describe("orderTotal", () => {
+  const items = [
+    { id: "lasagne", price: 450 },
+    { id: "cookie", price: 150 },
+  ];
+  it.each([
+    ["no line", [], [], 0],
+    ["one line", [{ itemId: "lasagne", quantity: 2 }], [], 900],
+    [
+      "two lines of one item and another item",
+      [
+        { itemId: "lasagne", quantity: 1 },
+        { itemId: "lasagne", quantity: 2 },
+        { itemId: "cookie", quantity: 3 },
+      ],
+      [],
+      1800,
+    ],
+    [
+      "an item held at its old price",
+      [{ itemId: "lasagne", quantity: 2 }],
+      [{ itemId: "lasagne", quantity: 1, unitPrice: 400 }],
+      800,
+    ],
+    ["an unknown item", [{ itemId: "removed", quantity: 2 }], [], 0],
+  ])("%s", (_, lines, held, total) => {
+    expect(orderTotal(lines, portionPrices(items, held))).toBe(total);
+  });
+});
+
+describe("portionsAvailable", () => {
+  it.each([
+    ["what is left", [], { lasagne: 3, cookie: 0 }],
+    [
+      "plus what the order holds",
+      [
+        { itemId: "lasagne", quantity: 2 },
+        { itemId: "lasagne", quantity: 1 },
+        { itemId: "cookie", quantity: 1 },
+      ],
+      { lasagne: 6, cookie: 1 },
+    ],
+  ])("%s", (_, held, expected) => {
+    const items = [
+      { id: "lasagne", left: 3 },
+      { id: "cookie", left: 0 },
+    ];
+    expect(Object.fromEntries(portionsAvailable(items, held))).toEqual(expected);
   });
 });

@@ -335,6 +335,17 @@ To know before trusting it:
 - Phase 6: a line holds 1 to 20 portions, an order at most 20 lines (typo guards); several lines may hold the same
   item with different choices. Changing an order keeps the price of an item it already held, and prices an item
   added at its price of now.
+- Phase 6, order page: titled « Commander » (« Modifier ma commande » when the account has an order), the restaurant
+  above and the day under the title; a sent order returns to the page of the day with a toast. A visitor who opens
+  it is sent to sign in and back to it; « Se connecter pour commander » on the page of the day returns there. A
+  profile without a name gets the step of `menu` mode, which asks the tier too when it is missing
+  (`users.updateProfile` takes both).
+- Phase 6, order form: a group « Facultatif » (0 and 1) is radios with « Aucun » first. Two lines of one item with
+  the same choices are sent as one; lines are sent in the order of the items. « Ajouter avec d'autres choix » shows
+  under an item with options once its last line has a portion and some are left. An order of nothing says
+  « Choisissez au moins un plat. » without calling the backend.
+- Phase 6: a card of the agenda whose items are all sold out reads « Épuisé » in place of « Commander »; a day
+  without items yet has no action.
 
 ## Needed from Quentin
 
@@ -492,7 +503,7 @@ if possible, two or three students try it.
 - [x] Staff: open a day in `items` mode; manage items (name, price, stock, order) and their option groups
 - [x] Service page for items with remaining stock (v1: `src/features/r2/`, `src/domain/dishes.ts`)
 - [x] Booking mutation for lines and selections: stock per item in the same transaction, unit price copied; tests
-- [ ] Booking page for items with options; edit, cancel
+- [x] Booking page for items with options; edit, cancel
 - [ ] Staff bookings list, by-hand entry and print layout for `items` mode (per item totals for the kitchen)
 
 **Checkpoint 6.** Quentin orders several items with options and prints the list.
@@ -542,6 +553,14 @@ if possible, two or three students try it.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-26, night: order page `/:restaurant/:date/book` is `$restaurant.$date_.book.tsx`: the trailing `_`
+  keeps it off the service page, which has no `<Outlet>` (the generator would nest it there otherwise).
+  `orderLineView` now carries `selections` (ids), so the form takes an order back. The order lines are a field
+  group (`OrderLines`), for the staff form to reuse; it reads the lines through `group.Subscribe`, since an array
+  field only redraws when its length changes. `ChoiceField` (`ui/form`) is a radio or check box group bound to a
+  `string[]`. `testing:openDay` takes `mode: "items"` (the demo takeaway day), for `e2e/order.spec.ts` and
+  `pnpm ux:walk`.
 
 - 2026-11-26, night: `items` mode, orders. `orders.order` and `orders.update` (user mutations) take lines
   `{ itemId, quantity, selections }`; cancelling an order is `bookings.cancel`, and staff cancel one with

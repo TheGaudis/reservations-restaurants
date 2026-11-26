@@ -406,7 +406,16 @@ describe("services.forStaff on a takeaway day", () => {
       className: null,
       observation: "",
       total: 900,
-      lines: [{ itemId, name: "Lasagnes", quantity: 2, unitPrice: 450, choices: ["Frites"] }],
+      lines: [
+        {
+          itemId,
+          name: "Lasagnes",
+          quantity: 2,
+          unitPrice: 450,
+          choices: ["Frites"],
+          selections: [{ groupId: "filling", choiceIds: ["fries"] }],
+        },
+      ],
     });
   });
 

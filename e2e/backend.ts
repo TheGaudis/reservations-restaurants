@@ -28,9 +28,16 @@ export function unusedDay(): IsoDate {
   return addDays("3000-01-01", randomInt(2_000_000));
 }
 
-/** Opens `date` at `restaurant` (a menu, 20 seats, bookings closing at 10:00 on the day), without a staff account. */
-export function openTestDay(restaurant: string, date: IsoDate): void {
-  convexRun("testing:openDay", { restaurant, date });
+/**
+ * Opens `date` at `restaurant`, bookings closing at 10:00 on the day, without a staff account: a menu and 20 seats,
+ * or with `items` the takeaway day of the demo (lasagne with a filling, 12 left; a bowl with ingredients to leave
+ * out, 2 left; cookies, 20 left).
+ */
+export function openTestDay(restaurant: string, date: IsoDate, mode?: "items"): void {
+  convexRun(
+    "testing:openDay",
+    mode === undefined ? { restaurant, date } : { restaurant, date, mode },
+  );
 }
 
 /**

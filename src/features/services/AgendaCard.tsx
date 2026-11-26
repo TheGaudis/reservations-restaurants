@@ -37,6 +37,12 @@ const ownBookingLabel = defineMessage<{ restaurant: string; date: string }>({
   description: "nom accessible du lien « Voir ma réservation » d'un service de l'agenda",
 });
 
+const orderLabel = defineMessage<{ restaurant: string; date: string }>({
+  id: "agenda.card.order.label",
+  defaultMessage: "Commander le {date}, {restaurant}",
+  description: "nom accessible du lien « Commander » d'un jour de plats à emporter de l'agenda",
+});
+
 const ownOrderLabel = defineMessage<{ restaurant: string; date: string }>({
   id: "agenda.card.ownOrder.label",
   defaultMessage: "Voir ma commande du {date}, {restaurant}",
@@ -106,6 +112,7 @@ export function AgendaCard({ service, restaurantName, state, booked }: AgendaCar
           booked={booked}
           params={params}
           names={{ restaurant: restaurantName, date }}
+          announced={service.detail.mode === "menu" || service.detail.items.length > 0}
         />
       </footer>
     </article>
@@ -136,13 +143,24 @@ interface AgendaActionProps {
   params: { restaurant: string; date: string };
   /** For the accessible name of the link: every card has the same visible words. */
   names: { restaurant: string; date: string };
+  /** The day says what it sells: a menu, or at least one item. */
+  announced: boolean;
 }
 
 /** The one action of a card. A full service has none: « Complet », beside it, is the reason. */
-function AgendaAction({ mode, state, booked, params, names }: AgendaActionProps) {
+function AgendaAction({ mode, state, booked, params, names, announced }: AgendaActionProps) {
   const intl = useIntl();
-  if (mode === "items")
-    return <OrderAction state={state} booked={booked} params={params} names={names} />;
+  if (mode === "items") {
+    return (
+      <OrderAction
+        state={state}
+        booked={booked}
+        params={params}
+        names={names}
+        announced={announced}
+      />
+    );
+  }
   if (booked) {
     return (
       <ButtonLink
@@ -188,11 +206,8 @@ function AgendaAction({ mode, state, booked, params, names }: AgendaActionProps)
   return null;
 }
 
-/**
- * The action of a takeaway day: the account's order, or why one cannot order. « Commander » comes with the order
- * page; until then the date of the card leads to the items.
- */
-function OrderAction({ state, booked, params, names }: Omit<AgendaActionProps, "mode">) {
+/** The action of a takeaway day: « Commander » to the order page, the account's order, or why one cannot order. */
+function OrderAction({ state, booked, params, names, announced }: Omit<AgendaActionProps, "mode">) {
   const intl = useIntl();
   if (booked) {
     return (
@@ -207,6 +222,34 @@ function OrderAction({ state, booked, params, names }: Omit<AgendaActionProps, "
           description="lien d'un jour de plats à emporter de l'agenda sur lequel le compte a commandé, vers la page du jour"
         />
       </ButtonLink>
+    );
+  }
+  if (state === "open") {
+    return (
+      <ButtonLink
+        to="/$restaurant/$date/book"
+        params={params}
+        variant="primary"
+        aria-label={intl.formatMessage(orderLabel, names)}
+      >
+        <FormattedMessage
+          id="agenda.card.order"
+          defaultMessage="Commander"
+          description="lien d'un jour de plats à emporter de l'agenda vers sa page de commande"
+        />
+      </ButtonLink>
+    );
+  }
+  // A day without items yet has nothing to sell out: its card says the items are to come.
+  if (state === "full" && announced) {
+    return (
+      <p className={styles["reason"]}>
+        <FormattedMessage
+          id="agenda.card.soldOut"
+          defaultMessage="Épuisé"
+          description="à la place de « Commander », sur un jour de plats à emporter dont tous les plats sont épuisés"
+        />
+      </p>
     );
   }
   if (state === "closed") {

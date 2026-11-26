@@ -26,3 +26,10 @@ export const noItemsText = defineMessage({
   defaultMessage: "Les plats de ce jour ne sont pas encore annoncés.",
   description: "jour de plats à emporter ouvert sans aucun plat pour le moment",
 });
+
+export const itemLeftText = defineMessage<{ left: number }>({
+  id: "items.left",
+  defaultMessage: "{left, plural, =0 {Épuisé} one {# restant} other {# restants}}",
+  description:
+    "portions encore disponibles d'un plat à emporter ; « Épuisé » quand il n'en reste pas",
+});

@@ -15,6 +15,14 @@
     "defaultMessage": "Réservation jusqu'au {cutoff}",
     "description": "échéance d'un service ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)"
   },
+  "agenda.card.order": {
+    "defaultMessage": "Commander",
+    "description": "lien d'un jour de plats à emporter de l'agenda vers sa page de commande"
+  },
+  "agenda.card.order.label": {
+    "defaultMessage": "Commander le {date}, {restaurant}",
+    "description": "nom accessible du lien « Commander » d'un jour de plats à emporter de l'agenda"
+  },
   "agenda.card.ordersClosed": {
     "defaultMessage": "Commandes closes",
     "description": "sur un jour de plats à emporter de l'agenda dont l'heure limite est passée"
@@ -42,6 +50,10 @@
   "agenda.card.seatsLeft": {
     "defaultMessage": "{left, plural, =0 {Complet} one {# place restante} other {# places restantes}}",
     "description": "places encore libres d'un service, en toutes lettres ; « Complet » quand il n'en reste pas"
+  },
+  "agenda.card.soldOut": {
+    "defaultMessage": "Épuisé",
+    "description": "à la place de « Commander », sur un jour de plats à emporter dont tous les plats sont épuisés"
   },
   "agenda.card.takeaway": {
     "defaultMessage": "À emporter",
@@ -466,6 +478,218 @@
   "notFound.title": {
     "defaultMessage": "Page introuvable",
     "description": "titre de la page affichée pour une adresse inconnue"
+  },
+  "order.action": {
+    "defaultMessage": "Commander",
+    "description": "lien vers la page de commande d'un jour de plats à emporter"
+  },
+  "order.cancel.action": {
+    "defaultMessage": "Annuler ma commande",
+    "description": "bouton d'annulation de sa commande, sur la page du jour"
+  },
+  "order.cancel.confirm": {
+    "defaultMessage": "Confirmer l'annulation de ma commande",
+    "description": "nom du bouton d'annulation d'une commande une fois armé"
+  },
+  "order.cancel.done": {
+    "defaultMessage": "Commande annulée.",
+    "description": "confirmation après l'annulation d'une commande à emporter"
+  },
+  "order.change.help": {
+    "defaultMessage": "· Pour la modifier, adressez-vous à l'équipe du restaurant.",
+    "description": "après « Ne peut plus être modifiée en ligne », sous une commande"
+  },
+  "order.details.line": {
+    "defaultMessage": "{quantity, number} × {name}",
+    "description": "une ligne d'une commande à emporter (« 2 × Lasagnes »)"
+  },
+  "order.details.observation": {
+    "defaultMessage": "Remarque",
+    "description": "ligne de la remarque d'une commande"
+  },
+  "order.details.removed": {
+    "defaultMessage": "Plat retiré",
+    "description": "ligne d'une commande dont le plat a été retiré de la carte depuis, à la place de son nom"
+  },
+  "order.details.title": {
+    "defaultMessage": "Vous avez commandé",
+    "description": "titre de la commande du compte, sur la page du jour"
+  },
+  "order.edit": {
+    "defaultMessage": "Modifier la commande",
+    "description": "lien de la page d'un jour vers la page de commande, pour changer sa commande"
+  },
+  "order.error.alreadyBooked": {
+    "defaultMessage": "Vous avez déjà une commande pour ce jour : modifiez-la.",
+    "description": "commande refusée : le compte a déjà une commande active ce jour-là"
+  },
+  "order.error.bookingNotFound": {
+    "defaultMessage": "Cette commande n'existe plus : elle a peut-être déjà été annulée.",
+    "description": "modification ou annulation refusée : le compte n'a plus de commande ce jour-là"
+  },
+  "order.error.invalidLines": {
+    "defaultMessage": "Choisissez au moins un plat.",
+    "description": "commande refusée : aucune ligne, ou une quantité qui n'est pas valable"
+  },
+  "order.error.invalidSelections": {
+    "defaultMessage": "Les options d'un plat ont changé entre-temps. Vérifiez vos choix.",
+    "description": "commande refusée : les choix d'une option ne correspondent plus au plat"
+  },
+  "order.error.observationTooLong": {
+    "defaultMessage": "La remarque est trop longue.",
+    "description": "commande refusée : remarque au-delà de la longueur acceptée"
+  },
+  "order.error.profileIncomplete": {
+    "defaultMessage": "Indiquez vos nom et prénom dans votre compte avant de commander.",
+    "description": "commande refusée : le profil du compte n'a pas de nom"
+  },
+  "order.error.serviceCancelled": {
+    "defaultMessage": "Ce jour vient d'être annulé.",
+    "description": "commande refusée : le jour a été annulé par l'équipe"
+  },
+  "order.error.serviceNotFound": {
+    "defaultMessage": "Ce jour n'existe plus.",
+    "description": "commande refusée : le jour de plats à emporter a disparu"
+  },
+  "order.error.soldOut": {
+    "defaultMessage": "{left, plural, =0 {{item} : il n'en reste plus.} one {{item} : il n'en reste qu'une portion.} other {{item} : il n'en reste que # portions.}}",
+    "description": "commande refusée : un plat n'a plus assez de portions ; {item} : son nom, {left} : les portions qui restent"
+  },
+  "order.error.soldOut.unknown": {
+    "defaultMessage": "Un plat n'a plus assez de portions. Ajustez la commande.",
+    "description": "commande refusée : un plat qui n'est plus affiché n'a plus assez de portions"
+  },
+  "order.error.tooLate": {
+    "defaultMessage": "Les commandes en ligne sont closes pour ce jour. Adressez-vous à l'équipe du restaurant.",
+    "description": "commande, modification ou annulation refusée : l'heure limite est passée"
+  },
+  "order.error.unknownItem": {
+    "defaultMessage": "Un plat a été retiré de la carte entre-temps. Rechargez la page.",
+    "description": "commande refusée : un plat de la commande n'existe plus"
+  },
+  "order.error.wrongMode": {
+    "defaultMessage": "Ce jour ne se commande pas de cette façon. Rechargez la page.",
+    "description": "commande refusée : le jour est en menu sur place et non en plats à emporter"
+  },
+  "order.form.choice.max": {
+    "defaultMessage": "Choisissez-en {max, number} au plus.",
+    "description": "formulaire de commande : trop de choix dans une option d'un plat"
+  },
+  "order.form.choice.min": {
+    "defaultMessage": "Choisissez-en au moins {min, number}.",
+    "description": "formulaire de commande : trop peu de choix dans une option d'un plat"
+  },
+  "order.form.choice.none": {
+    "defaultMessage": "Aucun",
+    "description": "formulaire de commande : choix d'une option facultative qui ne prend rien"
+  },
+  "order.form.choice.required": {
+    "defaultMessage": "Faites un choix.",
+    "description": "formulaire de commande : aucun choix dans une option obligatoire d'un plat"
+  },
+  "order.form.empty": {
+    "defaultMessage": "Choisissez au moins un plat.",
+    "description": "formulaire de commande envoyé sans aucune portion"
+  },
+  "order.form.group.legend": {
+    "defaultMessage": "{rule, select, exact {{label}, {min, number} au choix} optionalOne {{label}, 1 au choix, facultatif} any {{label}, au choix} other {{label}, {min, number} à {max, number} au choix}}",
+    "description": "formulaire de commande : légende d'une option d'un plat (« Garniture, 1 au choix », « Sans, au choix »)"
+  },
+  "order.form.line.add": {
+    "defaultMessage": "Ajouter avec d'autres choix",
+    "description": "formulaire de commande : bouton qui ajoute une ligne d'un plat, pour des portions aux choix différents"
+  },
+  "order.form.line.add.label": {
+    "defaultMessage": "Ajouter des {name} avec d'autres choix",
+    "description": "nom accessible du bouton « Ajouter avec d'autres choix » d'un plat"
+  },
+  "order.form.line.other": {
+    "defaultMessage": "Autres choix",
+    "description": "formulaire de commande : en tête d'une ligne de plus d'un plat, avec d'autres choix"
+  },
+  "order.form.line.remove": {
+    "defaultMessage": "Retirer ces choix",
+    "description": "formulaire de commande : bouton qui retire une ligne de plus d'un plat"
+  },
+  "order.form.observation.label": {
+    "defaultMessage": "Remarque (facultatif)",
+    "description": "libellé du champ remarque d'une commande à emporter"
+  },
+  "order.form.observation.placeholder": {
+    "defaultMessage": "Ex. allergie, heure de passage…",
+    "description": "exemple du champ remarque d'une commande à emporter"
+  },
+  "order.form.observation.tooLong": {
+    "defaultMessage": "{max, number} caractères au plus.",
+    "description": "formulaire de commande : remarque trop longue"
+  },
+  "order.form.ordered": {
+    "defaultMessage": "Commande enregistrée.",
+    "description": "confirmation après une commande à emporter"
+  },
+  "order.form.quantity.decrement": {
+    "defaultMessage": "Retirer une portion : {name}",
+    "description": "bouton − du compteur de portions d'un plat"
+  },
+  "order.form.quantity.increment": {
+    "defaultMessage": "Ajouter une portion : {name}",
+    "description": "bouton + du compteur de portions d'un plat"
+  },
+  "order.form.quantity.label": {
+    "defaultMessage": "{line, plural, =1 {Quantité : {name}} other {Quantité : {name}, choix #}}",
+    "description": "nom accessible du compteur de portions d'un plat ; {line} : rang de la ligne quand le plat en a plusieurs, avec d'autres choix"
+  },
+  "order.form.quantity.max": {
+    "defaultMessage": "{max, plural, =0 {Plus aucune portion disponible.} one {# portion au maximum (restante ce jour-là).} other {# portions au maximum (restantes ce jour-là).}}",
+    "description": "formulaire de commande : plus de portions d'un plat que ce qu'il en reste ; {max} : portions disponibles"
+  },
+  "order.form.save": {
+    "defaultMessage": "Enregistrer · {total}",
+    "description": "bouton qui enregistre la modification d'une commande, avec son montant"
+  },
+  "order.form.submit": {
+    "defaultMessage": "Commander · {total}",
+    "description": "bouton qui envoie une commande à emporter, avec son montant (« Commander · 9,00 € »)"
+  },
+  "order.form.updated": {
+    "defaultMessage": "Commande modifiée.",
+    "description": "confirmation après la modification d'une commande à emporter"
+  },
+  "order.page.editTitle": {
+    "defaultMessage": "Modifier ma commande",
+    "description": "titre de la page de commande quand le compte change sa commande"
+  },
+  "order.page.none": {
+    "defaultMessage": "Ce jour ne prend pas de commande à emporter.",
+    "description": "page de commande d'un jour sans service, ou d'un jour de menu sur place"
+  },
+  "order.page.title": {
+    "defaultMessage": "Commander",
+    "description": "titre de la page de commande d'un jour de plats à emporter"
+  },
+  "order.profile.intro": {
+    "defaultMessage": "Avant votre première commande, complétez votre profil.",
+    "description": "page de commande : invitation à donner son nom avant de commander"
+  },
+  "order.signIn": {
+    "defaultMessage": "Se connecter pour commander",
+    "description": "lien d'un visiteur vers la connexion, sur la page d'un jour de plats à emporter"
+  },
+  "order.unavailable.cancelled": {
+    "defaultMessage": "Ce jour est annulé.",
+    "description": "jour de plats à emporter annulé par l'équipe"
+  },
+  "order.unavailable.closed": {
+    "defaultMessage": "Les commandes en ligne sont closes pour ce jour. Pour commander, adressez-vous à l'équipe du restaurant.",
+    "description": "jour de plats à emporter dont l'heure limite de commande est passée"
+  },
+  "order.unavailable.past": {
+    "defaultMessage": "Ce jour est passé.",
+    "description": "jour de plats à emporter d'un jour passé"
+  },
+  "order.unavailable.soldOut": {
+    "defaultMessage": "Tous les plats de ce jour sont épuisés.",
+    "description": "jour de plats à emporter dont aucun plat n'a de portion restante, pour qui n'a pas commandé"
   },
   "public.dayCard.status.almostFull": {
     "defaultMessage": "Bientôt complet",

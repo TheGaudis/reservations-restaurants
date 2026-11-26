@@ -1,6 +1,7 @@
 import { createFormHook, revalidateLogic } from "@tanstack/react-form";
 
 import { CheckboxField } from "@/ui/form/CheckboxField";
+import { ChoiceField } from "@/ui/form/ChoiceField";
 import { DateField } from "@/ui/form/DateField";
 import { fieldContext, formContext } from "@/ui/form/form-context";
 import { FormAlert } from "@/ui/form/FormAlert";
@@ -45,6 +46,7 @@ const { useAppForm: useBaseAppForm, withFieldGroup } = createFormHook({
     NumberField,
     PriceField,
     CheckboxField,
+    ChoiceField,
     SegmentedRadio,
   },
   formComponents: { SubmitButton, FormAlert },

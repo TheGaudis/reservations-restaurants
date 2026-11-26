@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { parisInstant } from "../src/domain/paris.ts";
 import { internalMutation } from "./_generated/server.js";
 import { role } from "./schema.ts";
+import { insertTakeawayDay } from "./seed.ts";
 import { removeAccount } from "./users.ts";
 
 // Test data of the E2E tests and of `pnpm ux:walk`, which run against a developer's local backend, and its
@@ -74,11 +75,12 @@ export const addAccount = internalMutation({
 });
 
 /**
- * Opens a day of `restaurant` for a test, with the restaurant's prices and bookings closing at 10:00 on the day.
- * Only in the far century that `purge` clears, so it never adds to real data; a day already open stays as it is.
+ * Opens a day of `restaurant` for a test, bookings closing at 10:00 on the day: a menu at the restaurant's prices,
+ * or with `mode: "items"` the takeaway day of the demo (its items, and an order of a typed name). Only in the far
+ * century that `purge` clears, so it never adds to real data; a day already open stays as it is.
  */
 export const openDay = internalMutation({
-  args: { restaurant: v.string(), date: v.string() },
+  args: { restaurant: v.string(), date: v.string(), mode: v.optional(v.literal("items")) },
   returns: v.id("services"),
   handler: async (ctx, args) => {
     if (!/^\d{4}-\d{2}-\d{2}$/u.test(args.date) || args.date < TEST_YEAR) {
@@ -96,6 +98,7 @@ export const openDay = internalMutation({
       )
       .unique();
     if (existing !== null) return existing._id;
+    if (args.mode === "items") return await insertTakeawayDay(ctx, restaurant._id, args.date);
     return await ctx.db.insert("services", {
       restaurantId: restaurant._id,
       date: args.date,

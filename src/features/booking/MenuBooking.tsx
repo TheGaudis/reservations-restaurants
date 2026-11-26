@@ -24,16 +24,10 @@ import {
 import { BookingDetails } from "@/features/booking/BookingDetails";
 import type { MyMenuBooking } from "@/features/booking/bookings-query";
 import { ChangeLine } from "@/features/booking/ChangeLine";
+import { ProfileStep } from "@/features/booking/ProfileStep";
 import { SeatCounters } from "@/features/booking/SeatCounters";
 import type { MenuService } from "@/features/services/services-query";
 import type { Me, Tier } from "@/features/session/me";
-import {
-  nameLabel,
-  profileProblems,
-  profileRefusal,
-  tierLegend,
-  tierOptions,
-} from "@/features/session/profile-fields";
 import { formatCents } from "@/intl/amounts";
 import { cancelAction } from "@/intl/common-messages";
 import { Button } from "@/ui/button/Button";
@@ -97,13 +91,6 @@ const cancelDetail = defineMessage({
   defaultMessage: "Confirmer l'annulation de ma réservation",
   description: "nom du bouton d'annulation d'une réservation une fois armé",
 });
-const profileFailed = defineMessage({
-  id: "booking.profile.failed",
-  defaultMessage:
-    "Votre profil n'a pas pu être enregistré. Vérifiez votre connexion, puis réessayez.",
-  description:
-    "échec de l'enregistrement du nom ou du tarif demandés avant une première réservation",
-});
 
 interface BookingInput {
   serviceId: MenuService["id"];
@@ -166,7 +153,19 @@ export function MenuBooking({ service, me, booking, today, now }: MenuBookingPro
     case "book": {
       if (me === null) return null;
       if (me.name === "" || me.tier === null) {
-        return <ProfileStep me={me} onSave={(profile) => updateProfile.mutateAsync(profile)} />;
+        return (
+          <ProfileStep
+            intro={
+              <FormattedMessage
+                id="booking.profile.intro"
+                defaultMessage="Avant votre première réservation, complétez votre profil."
+                description="page d'un service : invitation à donner son nom ou son tarif avant de réserver"
+              />
+            }
+            me={me}
+            onSave={(profile) => updateProfile.mutateAsync(profile)}
+          />
+        );
       }
       return (
         <BookForm service={service} tier={me.tier} onBook={(input) => book.mutateAsync(input)} />
@@ -262,82 +261,6 @@ function UnavailableText({ state }: { state: UnavailableState }): ReactNode {
       );
     }
   }
-}
-
-interface ProfileStepProps {
-  me: Me;
-  onSave: (profile: { name: string; className: string; tier: Tier }) => Promise<unknown>;
-}
-
-/**
- * Before a first booking: the name and the tier the profile lacks, saved to the profile by their own button. The
- * booking button follows once the account has them.
- */
-function ProfileStep({ me, onSave }: ProfileStepProps) {
-  const intl = useIntl();
-  const className = me.className ?? "";
-  const form = useAppForm({
-    defaultValues: { name: me.name, tier: me.tier },
-    validators: {
-      onDynamic: ({ value }) => {
-        const fields = profileProblems(intl, { ...value, className });
-        return Object.keys(fields).length === 0 ? undefined : { fields };
-      },
-    },
-    onSubmit: async ({ value, formApi }) => {
-      // Checked by the validator.
-      if (value.tier === null) return;
-      try {
-        await onSave({ name: value.name.trim(), className, tier: value.tier });
-      } catch (error) {
-        const refused = profileRefusal(intl, error);
-        if (refused?.field === "name") setServerErrors(formApi, { name: refused.message });
-        else setFormError(formApi, intl.formatMessage(profileFailed));
-      }
-    },
-  });
-  return (
-    <Form form={form} className={styles["block"]}>
-      <p className={styles["intro"]}>
-        <FormattedMessage
-          id="booking.profile.intro"
-          defaultMessage="Avant votre première réservation, complétez votre profil."
-          description="page d'un service : invitation à donner son nom ou son tarif avant de réserver"
-        />
-      </p>
-      {me.name === "" ? (
-        <form.AppField name="name">
-          {(field) => (
-            <field.TextField
-              autoComplete="name"
-              enterKeyHint="done"
-              label={<FormattedMessage {...nameLabel} />}
-            />
-          )}
-        </form.AppField>
-      ) : null}
-      {me.tier === null ? (
-        <form.AppField name="tier">
-          {(field) => (
-            <field.SegmentedRadio
-              legend={<FormattedMessage {...tierLegend} />}
-              options={tierOptions}
-            />
-          )}
-        </form.AppField>
-      ) : null}
-      <form.FormAlert />
-      <div className={styles["actions"]}>
-        <form.SubmitButton>
-          <FormattedMessage
-            id="booking.profile.submit"
-            defaultMessage="Continuer"
-            description="bouton qui enregistre le nom ou le tarif demandés avant une première réservation"
-          />
-        </form.SubmitButton>
-      </div>
-    </Form>
-  );
 }
 
 function emptyCount(value: number): number | null {

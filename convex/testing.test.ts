@@ -101,3 +101,19 @@ it("adds an account only on the test domain, and the purge removes it", async ()
   );
   expect(await t.mutation(internal.testing.purge)).toEqual({ users: 1, services: 0, bookings: 0 });
 });
+
+it("opens a test takeaway day with the items of the demo", async () => {
+  const t = backend();
+  await t.mutation(internal.seed.restaurants);
+  const day = { restaurant: "aristide", date: "3021-05-04" };
+  const opened = await t.mutation(internal.testing.openDay, { ...day, mode: "items" });
+  const service = await t.query(api.services.get, day);
+  expect(service).toMatchObject({ id: opened, detail: { mode: "items" } });
+  const items = service?.detail.mode === "items" ? service.detail.items : [];
+  expect(items.map((item) => [item.name, item.left])).toEqual([
+    ["Lasagnes maison", 12],
+    ["Bowl végétarien", 2],
+    ["Cookie aux noix", 20],
+  ]);
+  expect(await t.mutation(internal.testing.purge)).toEqual({ users: 0, services: 1, bookings: 1 });
+});

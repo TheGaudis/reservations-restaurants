@@ -149,10 +149,11 @@ async function signInOrUp(page: Page, email: string): Promise<void> {
   await signedIn.waitFor();
 }
 
-async function walkVisitor(browser: Browser, day: string): Promise<void> {
+async function walkVisitor(browser: Browser, day: string, takeaway: string): Promise<void> {
   const page = await browser.newPage();
   await visit(page, "visitor", "home", "./");
   await visit(page, "visitor", "service", `./pedagogique/${day}`);
+  await visit(page, "visitor", "takeaway-day", `./aristide/${takeaway}`);
   await visit(page, "visitor", "day-without-service", `./aristide/${day}`);
   await visit(page, "visitor", "sign-in", "./sign-in");
   await visit(page, "visitor", "sign-up", "./sign-up");
@@ -163,7 +164,7 @@ async function walkVisitor(browser: Browser, day: string): Promise<void> {
   await page.close();
 }
 
-async function walkUser(browser: Browser, day: string): Promise<void> {
+async function walkUser(browser: Browser, day: string, takeaway: string): Promise<void> {
   const page = await browser.newPage();
   await signInOrUp(page, `ux-walk.user@${TEST_DOMAIN}`);
   await visit(page, "user", "home", "./");
@@ -182,9 +183,37 @@ async function walkUser(browser: Browser, day: string): Promise<void> {
   await main.getByRole("button", { name: "Modifier" }).click();
   await capture(page, "user", "service-booking-edit");
   await visit(page, "user", "home-with-booking", "./");
+  await order(page, takeaway);
   await visit(page, "user", "account", "./me");
   await visit(page, "user", "staff-refused", "./staff");
   await page.close();
+}
+
+/** Orders on the takeaway day of the walk: two lasagne with fries, one with salad; then the order and its change. */
+async function order(page: Page, takeaway: string): Promise<void> {
+  const main = page.getByRole("main");
+  await visit(page, "user", "takeaway-day", `./aristide/${takeaway}`);
+  await main.getByRole("link", { name: "Commander" }).click();
+  await main.getByRole("heading", { level: 1, name: "Commander" }).waitFor();
+  await capture(page, "user", "order");
+  const more = main.getByRole("button", { name: "Ajouter une portion : Lasagnes maison" });
+  await more.click();
+  await more.click();
+  await main.getByRole("radio", { name: "Frites" }).click();
+  await capture(page, "user", "order-with-options");
+  await main
+    .getByRole("button", { name: "Ajouter des Lasagnes maison avec d'autres choix" })
+    .click();
+  await main.getByRole("radio", { name: "Salade verte" }).nth(1).click();
+  await main.getByRole("button", { name: "Ajouter une portion : Bowl végétarien" }).click();
+  await capture(page, "user", "order-two-lines");
+  await main.getByRole("button", { name: /^Commander · / }).click();
+  await main.getByRole("region", { name: "Vous avez commandé" }).waitFor();
+  await capture(page, "user", "takeaway-ordered");
+  await main.getByRole("link", { name: "Modifier la commande" }).click();
+  await main.getByRole("heading", { level: 1, name: "Modifier ma commande" }).waitFor();
+  await capture(page, "user", "order-edit");
+  await visit(page, "user", "home-with-order", "./");
 }
 
 async function walkStaff(browser: Browser, day: string): Promise<void> {
@@ -363,6 +392,13 @@ allowTestDomain();
 // A day of its own, in the century that the E2E purge clears.
 const day = addDays("2900-01-01", randomInt(36_000));
 convex("run", "testing:openDay", JSON.stringify({ restaurant: "pedagogique", date: day }));
+// The day after, a takeaway day of Aristide that the user orders on.
+const takeaway = addDays(day, 1);
+convex(
+  "run",
+  "testing:openDay",
+  JSON.stringify({ restaurant: "aristide", date: takeaway, mode: "items" }),
+);
 
 const server = spawn("node", ["scripts/serve-pages.ts", "--root", "dist", "--port", String(PORT)], {
   stdio: "ignore",
@@ -371,8 +407,8 @@ const executablePath = process.env["PLAYWRIGHT_CHROMIUM_EXECUTABLE"];
 const browser = await chromium.launch(executablePath === undefined ? {} : { executablePath });
 try {
   await waitForSite();
-  await walkVisitor(browser, day);
-  await walkUser(browser, day);
+  await walkVisitor(browser, day, takeaway);
+  await walkUser(browser, day, takeaway);
   await walkStaff(browser, day);
   await walkUserAfterCancel(browser, day);
   await walkAdmin(browser);

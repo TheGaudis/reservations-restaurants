@@ -50,3 +50,45 @@ export function priceInput(cents: number): string {
 export function portionCount(lines: readonly { quantity: number }[]): number {
   return lines.reduce((count, line) => count + line.quantity, 0);
 }
+
+/** A line of an order: how many portions of which item. */
+interface PortionLine {
+  itemId: string;
+  quantity: number;
+}
+
+/**
+ * Price of a portion of each item, in cents: its price of now, or the price an order being changed already holds
+ * it at (`held`), which the backend keeps.
+ */
+export function portionPrices(
+  items: readonly { id: string; price: number }[],
+  held: readonly (PortionLine & { unitPrice: number })[] = [],
+): Map<string, number> {
+  const prices = new Map(items.map((item) => [item.id, item.price]));
+  for (const line of held) prices.set(line.itemId, line.unitPrice);
+  return prices;
+}
+
+/** Total in cents of the lines at `prices`; an item without a price counts nothing. */
+export function orderTotal(
+  lines: readonly PortionLine[],
+  prices: ReadonlyMap<string, number>,
+): number {
+  return lines.reduce((sum, line) => sum + line.quantity * (prices.get(line.itemId) ?? 0), 0);
+}
+
+/**
+ * Portions of each item an order may hold: what is left, plus what the order being changed already holds
+ * (`held`), which comes back to the stock when it changes.
+ */
+export function portionsAvailable(
+  items: readonly { id: string; left: number }[],
+  held: readonly PortionLine[] = [],
+): Map<string, number> {
+  const available = new Map(items.map((item) => [item.id, Math.max(0, item.left)]));
+  for (const line of held) {
+    available.set(line.itemId, (available.get(line.itemId) ?? 0) + line.quantity);
+  }
+  return available;
+}

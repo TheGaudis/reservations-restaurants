@@ -1,0 +1,68 @@
+/* The lines of an order over dashed rules, as the lines of a booking (SummaryLines.module.css): the item and its
+   choices on the left, wrapping, the amount on the right. */
+.title {
+  margin: 0 0 var(--space-1);
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-width) dashed var(--border);
+  font-size: var(--fs-md);
+}
+
+.what {
+  display: grid;
+  min-width: 0;
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.choices {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  color: var(--text-muted);
+}
+
+.label {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+}
+
+.observation {
+  min-width: 0;
+  font-weight: var(--fw-semibold);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  flex: 0 0 auto;
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.line[data-total] {
+  border-bottom: 0;
+  font-size: var(--fs-lg);
+}
+
+.line[data-total] .amount {
+  color: var(--accent-ink);
+}
+
+.foot {
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}

@@ -68,6 +68,7 @@ export default defineConfig({
       "@tanstack/react-router",
       "@base-ui/react/button",
       "@base-ui/react/checkbox",
+      "@base-ui/react/checkbox-group",
       "@base-ui/react/collapsible",
       "@base-ui/react/field",
       "@base-ui/react/fieldset",
