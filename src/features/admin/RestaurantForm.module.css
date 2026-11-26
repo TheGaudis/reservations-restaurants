@@ -1,0 +1,45 @@
+/* The fields one under the other, the button below, as in « Ouvrir un jour ». */
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.form > button {
+  justify-self: start;
+  margin-top: var(--space-3);
+}
+
+.group {
+  min-width: 0;
+  margin: var(--space-2) 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--tint);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+
+.legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+/* The three prices side by side: short amounts. */
+.prices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 var(--space-2);
+  clear: both;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  clear: both;
+}

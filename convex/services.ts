@@ -229,7 +229,7 @@ const MENU_MAX_LENGTH = 600;
 const SHORT_TEXT_MAX_LENGTH = 200;
 const CAPACITY_MAX = 500;
 /** Highest price of a seat, in cents: a typo of a few zeros is refused. */
-const PRICE_MAX = 100_000;
+export const PRICE_MAX = 100_000;
 /** Paris hour at which a service stops taking bookings from users, unless staff chose another instant. */
 const DEFAULT_CUTOFF_HOUR = 10;
 const CUTOFF_MAX_ADVANCE_MS = 60 * 24 * 3600 * 1000;

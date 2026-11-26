@@ -198,6 +198,10 @@ choices made without Quentin.
   The last admin is refused in the mutation (`lastAdmin`), and an admin who steps down is told they lose the page.
   An admin may step down while another admin remains. The E2E test adds the account it promotes without a sign-up
   through `testing:addAccount` (test domain only).
+- `/staff/restaurants` shows one form per restaurant, one under the other: name (60 characters at most),
+  description (300), the three default prices in euros with the bounds of a service's prices (0 to 1 000 €). A
+  note under the prices says that they apply to the days opened afterwards. The slug is not shown and does not
+  change. No E2E test edits a restaurant: the other E2E tests read the default prices of the shared backend.
 
 ## Needed from Quentin
 
@@ -363,7 +367,7 @@ if possible, two or three students try it.
 ## Phase 7: admin
 
 - [x] `/staff/users`: list, search, change role; last admin protected
-- [ ] `/staff/restaurants`: name, description, default prices
+- [x] `/staff/restaurants`: name, description, default prices
 
 **Checkpoint 7.** Folded into checkpoint 8 unless something looks off.
 

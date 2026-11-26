@@ -152,3 +152,80 @@ describe("/staff/users", () => {
       .toBeVisible();
   });
 });
+
+describe("/staff/restaurants", () => {
+  it("tells a staff member that it is reserved", async () => {
+    const { screen } = await renderRoute("/staff/restaurants", sessionCache("staff"));
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Accès réservé" }))
+      .toBeVisible();
+  });
+
+  it("shows each restaurant with its name, description and default prices", async () => {
+    const { screen } = await renderRoute("/staff/restaurants", sessionCache("admin"));
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Restaurants" }))
+      .toBeVisible();
+    const pedagogique = screen.getByRole("form", { name: "Restaurant Pédagogique" });
+    await expect
+      .element(pedagogique.getByRole("textbox", { name: "Nom" }))
+      .toHaveValue("Restaurant Pédagogique");
+    await expect.element(pedagogique.getByRole("textbox", { name: "Élève" })).toHaveValue("4,95");
+    await expect
+      .element(
+        pedagogique.getByText(
+          "Ils s'appliquent aux jours ouverts après l'enregistrement. Les jours déjà ouverts gardent leurs tarifs.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(screen.getByRole("form", { name: "Aristide" })).toBeVisible();
+  });
+
+  it("saves the texts and the prices in cents, then says so", async () => {
+    const calls = mockMutations();
+    const { screen } = await renderRoute("/staff/restaurants", sessionCache("admin"));
+    const form = screen.getByRole("form", { name: "Aristide" });
+    await form.getByRole("textbox", { name: "Nom" }).fill("  Aristide, le restaurant ");
+    await form.getByRole("textbox", { name: "Extérieur" }).fill("10,5");
+    await form.getByRole("button", { name: "Enregistrer" }).click();
+    await expect.poll(() => calls).toHaveLength(1);
+    expect(calls[0]).toEqual([
+      "admin:updateRestaurant",
+      {
+        slug: "aristide",
+        name: "Aristide, le restaurant",
+        description: expect.any(String),
+        defaultPrices: { student: 495, staff: 610, external: 1050 },
+      },
+    ]);
+    await expect.element(screen.getByText("Aristide, le restaurant : enregistré.")).toBeVisible();
+  });
+
+  it("refuses an empty name and an unreadable price before sending anything", async () => {
+    const calls = mockMutations();
+    const { screen } = await renderRoute("/staff/restaurants", sessionCache("admin"));
+    const form = screen.getByRole("form", { name: "Aristide" });
+    await form.getByRole("textbox", { name: "Nom" }).fill("");
+    await form.getByRole("textbox", { name: "Personnel" }).fill("six");
+    await form.getByRole("button", { name: "Enregistrer" }).click();
+    await expect.element(form.getByText("Indiquez le nom du restaurant.")).toBeVisible();
+    await expect.element(form.getByText("Indiquez un prix en euros (ex. 4,95).")).toBeVisible();
+    expect(calls).toHaveLength(0);
+  });
+
+  it("shows a refusal of the server", async () => {
+    mockMutations(() => {
+      throw new ConvexError({ code: "invalidPrices" });
+    });
+    const { screen } = await renderRoute("/staff/restaurants", sessionCache("admin"));
+    const form = screen.getByRole("form", { name: "Aristide" });
+    await form.getByRole("button", { name: "Enregistrer" }).click();
+    await expect
+      .element(
+        form.getByText(
+          /^Un des tarifs n'est pas accepté\. Indiquez des tarifs entre 0 et 1\s000,00\s€\.$/u,
+        ),
+      )
+      .toBeVisible();
+  });
+});

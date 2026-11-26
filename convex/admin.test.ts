@@ -1,7 +1,7 @@
 import { ConvexError } from "convex/values";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { api } from "./_generated/api.js";
+import { api, internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
 import { backend, signedIn, type Backend } from "./test.setup.ts";
 
@@ -19,6 +19,13 @@ async function outcome(run: Promise<unknown>): Promise<string> {
   }
 }
 
+const PEDAGOGIQUE_CHANGE = {
+  slug: "pedagogique",
+  name: "Le Pédagogique",
+  description: "Un menu servi à table.",
+  defaultPrices: { student: 500, staff: 650, external: 1000 },
+};
+
 function roleOf(t: Backend, userId: Id<"users">) {
   return t.run(async (ctx) => (await ctx.db.get("users", userId))?.role);
 }
@@ -28,6 +35,7 @@ describe("access", () => {
   const calls: [string, (as: Caller, userId: Id<"users">) => Promise<unknown>][] = [
     ["accounts", (as) => as.query(api.admin.accounts, {})],
     ["setRole", (as, userId) => as.mutation(api.admin.setRole, { userId, role: "staff" })],
+    ["updateRestaurant", (as) => as.mutation(api.admin.updateRestaurant, PEDAGOGIQUE_CHANGE)],
   ];
 
   it.each(calls)("%s refuses an anonymous caller", async (_, call) => {
@@ -51,6 +59,7 @@ describe("access", () => {
 
   it.each(calls)("%s is allowed to an admin", async (_, call) => {
     const t = backend();
+    await t.mutation(internal.seed.restaurants);
     const { userId } = await signedIn(t, "user", "Ana Petit");
     const { as } = await signedIn(t, "admin", "Bo Roux");
     expect(await outcome(call(as, userId))).toBe("allowed");
@@ -178,5 +187,102 @@ describe("setRole", () => {
     expect(results.map((result) => result.status).toSorted()).toEqual(["fulfilled", "rejected"]);
     const roles = [await roleOf(t, ana.userId), await roleOf(t, bo.userId)];
     expect(roles.toSorted()).toEqual(["admin", "staff"]);
+  });
+});
+
+describe("updateRestaurant", () => {
+  async function withRestaurants() {
+    const t = backend();
+    await t.mutation(internal.seed.restaurants);
+    const admin = await signedIn(t, "admin");
+    return { t, admin };
+  }
+
+  function restaurant(t: Backend, slug: string) {
+    return t.run((ctx) =>
+      ctx.db
+        .query("restaurants")
+        .withIndex("by_slug", (q) => q.eq("slug", slug))
+        .unique(),
+    );
+  }
+
+  it("changes the name, description and default prices, trimmed, and leaves the slug and the other restaurant", async () => {
+    const { t, admin } = await withRestaurants();
+    const before = await restaurant(t, "aristide");
+    await admin.as.mutation(api.admin.updateRestaurant, {
+      ...PEDAGOGIQUE_CHANGE,
+      name: "  Le Pédagogique ",
+      description: " Un menu servi à table. ",
+    });
+    expect(await t.query(api.restaurants.list, {})).toContainEqual({
+      slug: "pedagogique",
+      name: "Le Pédagogique",
+      description: "Un menu servi à table.",
+      defaultPrices: { student: 500, staff: 650, external: 1000 },
+    });
+    expect(await restaurant(t, "aristide")).toEqual(before);
+  });
+
+  it("copies the new prices into the days opened afterwards, and leaves the days already open", async () => {
+    vi.useFakeTimers({ now: Date.parse("2026-10-05T07:30:00.000Z") });
+    try {
+      const { t, admin } = await withRestaurants();
+      const day = { restaurant: "pedagogique", menu: "Menu", theme: "", note: "", capacity: 10 };
+      await admin.as.mutation(api.services.openMenu, { ...day, date: "2026-10-06" });
+      await admin.as.mutation(api.admin.updateRestaurant, PEDAGOGIQUE_CHANGE);
+      await admin.as.mutation(api.services.openMenu, { ...day, date: "2026-10-07" });
+      const pricesOn = async (date: string) =>
+        (await t.query(api.services.get, { restaurant: "pedagogique", date }))?.detail.prices;
+      expect(await pricesOn("2026-10-06")).toEqual({ student: 495, staff: 610, external: 990 });
+      expect(await pricesOn("2026-10-07")).toEqual({ student: 500, staff: 650, external: 1000 });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([
+    ["an unknown restaurant", { slug: "ailleurs" }, "restaurantNotFound"],
+    ["an empty name", { name: "   " }, "nameRequired"],
+    ["a name of 61 characters", { name: "n".repeat(61) }, "nameTooLong"],
+    ["a description of 301 characters", { description: "d".repeat(301) }, "descriptionTooLong"],
+    [
+      "a negative price",
+      { defaultPrices: { student: -1, staff: 650, external: 1000 } },
+      "invalidPrices",
+    ],
+    [
+      "a price above 1 000 €",
+      { defaultPrices: { student: 500, staff: 100_001, external: 1000 } },
+      "invalidPrices",
+    ],
+    [
+      "a fraction of a cent",
+      { defaultPrices: { student: 500, staff: 650, external: 999.5 } },
+      "invalidPrices",
+    ],
+  ])("refuses %s and changes nothing", async (_, change, code) => {
+    const { t, admin } = await withRestaurants();
+    const before = await t.query(api.restaurants.list, {});
+    expect(
+      await outcome(
+        admin.as.mutation(api.admin.updateRestaurant, { ...PEDAGOGIQUE_CHANGE, ...change }),
+      ),
+    ).toBe(code);
+    expect(await t.query(api.restaurants.list, {})).toEqual(before);
+  });
+
+  it("accepts a free menu and the longest texts", async () => {
+    const { t, admin } = await withRestaurants();
+    await admin.as.mutation(api.admin.updateRestaurant, {
+      ...PEDAGOGIQUE_CHANGE,
+      name: "n".repeat(60),
+      description: "d".repeat(300),
+      defaultPrices: { student: 0, staff: 0, external: 100_000 },
+    });
+    expect(await restaurant(t, "pedagogique")).toMatchObject({
+      name: "n".repeat(60),
+      defaultPrices: { student: 0, staff: 0, external: 100_000 },
+    });
   });
 });

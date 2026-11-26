@@ -1,12 +1,27 @@
 import { ConvexError, v } from "convex/values";
 
 import { adminMutation, adminQuery } from "./functions.ts";
-import { role, tier } from "./schema.ts";
+import { prices, role, tier } from "./schema.ts";
+import { PRICE_MAX } from "./services.ts";
 
-// What only an admin does: the roles of the accounts.
+// What only an admin does: the roles of the accounts, and the texts and default prices of the restaurants.
+
+/** Longest name of a restaurant. */
+const RESTAURANT_NAME_MAX_LENGTH = 60;
+/** Longest description of a restaurant. */
+const RESTAURANT_DESCRIPTION_MAX_LENGTH = 300;
 
 /** Data of the `ConvexError` a refused admin change throws; the screen shows a sentence per `code`. */
-export type AdminError = { code: "accountNotFound" | "lastAdmin" };
+export type AdminError = {
+  code:
+    | "accountNotFound"
+    | "lastAdmin"
+    | "restaurantNotFound"
+    | "nameRequired"
+    | "nameTooLong"
+    | "descriptionTooLong"
+    | "invalidPrices";
+};
 
 function refuse(code: AdminError["code"]): never {
   throw new ConvexError<AdminError>({ code });
@@ -65,6 +80,41 @@ export const setRole = adminMutation({
       if (admins.length <= 1) refuse("lastAdmin");
     }
     await ctx.db.patch("users", user._id, { role: args.role });
+    return null;
+  },
+});
+
+/**
+ * Changes the name, description and default prices of a restaurant; its slug stays, links hold it. The prices are
+ * copied into the services opened from now on: a service already open keeps its own.
+ */
+export const updateRestaurant = adminMutation({
+  args: { slug: v.string(), name: v.string(), description: v.string(), defaultPrices: prices },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const restaurant = await ctx.db
+      .query("restaurants")
+      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
+      .unique();
+    if (restaurant === null) refuse("restaurantNotFound");
+    const name = args.name.trim();
+    const description = args.description.trim();
+    if (name === "") refuse("nameRequired");
+    if (name.length > RESTAURANT_NAME_MAX_LENGTH) refuse("nameTooLong");
+    if (description.length > RESTAURANT_DESCRIPTION_MAX_LENGTH) refuse("descriptionTooLong");
+    const { student, staff, external } = args.defaultPrices;
+    if (
+      [student, staff, external].some(
+        (cents) => !Number.isInteger(cents) || cents < 0 || cents > PRICE_MAX,
+      )
+    ) {
+      refuse("invalidPrices");
+    }
+    await ctx.db.patch("restaurants", restaurant._id, {
+      name,
+      description,
+      defaultPrices: { student, staff, external },
+    });
     return null;
   },
 });
