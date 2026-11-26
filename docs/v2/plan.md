@@ -173,7 +173,7 @@ choices made without Quentin.
 
 #### Report of the night
 
-State at 04:15 on 26 November, before phase 6 starts. Everything below is deployed on
+State at 06:20 on 26 November, at the end of the run. Everything below is deployed on
 https://reservations-restaurants.sandhose.workers.dev. `v2` has not moved and nothing was pushed.
 
 Done, in order (one commit each):
@@ -197,8 +197,14 @@ Done, in order (one commit each):
 | `22801f8f` | `/staff/restaurants` |
 | `9b9e42bc` | Emails: confirmed, changed or cancelled by staff, service cancelled |
 | `08711c86` | Reminder the evening before at 17:00 in Paris |
+| `883b41d3` | UX pass of phase 6, decided without Quentin |
+| `d42e49e8` | Staff open a takeaway day and manage its items and their options |
+| `6862a13d` | Agenda and service page show a takeaway day with the portions left |
+| `9bb42ab1` | Order mutations, stock per item read in the same transaction |
+| `31997dab` | Order page with options; the order on the page of the day; change and cancel |
+| `5b874c0c` | Staff: orders of a takeaway day, by-hand entry, pick-up and kitchen sheets |
 
-Phases 4b, 5 and 7 are complete. Phase 8 has its emails and its reminder.
+Phases 4b, 5, 6 and 7 are complete. Phase 8 has its emails and its reminder. No step failed.
 
 Skipped, as planned: « New day opened », the installable site and web push (packages not approved); the
 import; phase 10.
@@ -211,6 +217,9 @@ What to try on the hosted site:
   account, change one, cancel one, print, cancel the service.
 - As admin: « Comptes » (search, change a role; the last admin is refused) and « Restaurants ».
 - Emails: book a seat (« Réservation confirmée »); have staff change or cancel it; cancel a service.
+- Takeaway: as staff, « Ouvrir un jour » → Aristide → « Plats à emporter », add items with an option. As a
+  user, « Commander » on that day: two lines of one item with different choices, change the order, cancel it.
+  As staff, the tallies per choice, « Ajouter une commande », print.
 
 To know before trusting it:
 
@@ -218,7 +227,15 @@ To know before trusting it:
   day at 17:00 in Paris the accounts booked for the next day get a reminder.
 - Each step passed `pnpm check`. E2E runs failed several times during the night, each time on « Trop de
   tentatives », the sign-up limit of Convex Auth (20 emails, then one every 3 minutes): a full run sends 7. The
-  last run of each step passed, some after a wait. Two full runs in a row need about 20 minutes between them.
+  last run of each step passed, some after a wait, with three exceptions: `6862a13d` and `31997dab` were
+  committed before a full run had passed and were covered by the full run of the commit after them, and the
+  last full run of `5b874c0c` passed 12 of 13, the password reset test failing on the limit. Two full runs in
+  a row need about 20 minutes between them. `pnpm check` was run again on the last commit: 1310 tests pass.
+- Phase 6 was decided from design § 3 points 3 to 6 as they stand, without Florian: its choices are the longest
+  part of the list below, and the first thing to reread. Only Aristide opens a takeaway day, by a rule on its
+  slug in `convex/restaurants.ts`.
+- Seen and left: on the page of a takeaway day one has ordered, the cutoff line shows twice; on the order
+  page the day shows in the back link and under the title.
 - Not tested: CI (nothing was pushed), print on Safari for iPad, emails through Resend on the cloud deployment
   (checked in `devOutbox` and in backend tests only).
 - The staff forms show times as « 10:00 AM » in the screenshots: a native time field in a browser set to English.
