@@ -58,6 +58,8 @@ export default defineSchema({
     closesAt: v.number(),
     /** A cancelled service stays in the table, and its day cannot be opened again. */
     status: v.union(v.literal("open"), v.literal("cancelled")),
+    /** When the reminders of its bookings were sent, the evening before (`reminders.ts`). Absent until then. */
+    remindedAt: v.optional(v.number()),
     detail: v.object({
       /** How the day works: one menu eaten on site, booked by the seat. The only mode so far. */
       mode: v.literal("menu"),

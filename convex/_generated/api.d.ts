@@ -19,6 +19,7 @@ import type * as emailCopy from "../emailCopy.js";
 import type * as functions from "../functions.js";
 import type * as notificationCopy from "../notificationCopy.js";
 import type * as notifications from "../notifications.js";
+import type * as reminders from "../reminders.js";
 import type * as restaurants from "../restaurants.js";
 import type * as seats from "../seats.js";
 import type * as seed from "../seed.js";
@@ -45,6 +46,7 @@ declare const fullApi: ApiFromModules<{
   functions: typeof functions;
   notificationCopy: typeof notificationCopy;
   notifications: typeof notifications;
+  reminders: typeof reminders;
   restaurants: typeof restaurants;
   seats: typeof seats;
   seed: typeof seed;

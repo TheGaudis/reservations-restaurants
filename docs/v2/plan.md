@@ -108,6 +108,24 @@ Phase 7, admin: the two boxes below. Material: bookmark `draft/phase7-admin`.
 Phase 8, emails only: booking confirmed, booking changed or cancelled by staff, service cancelled, reminder the
 evening before at 17:00 (provisional). No push and no installable site: their packages are not approved.
 
+The UX pass of phase 8, for the emails (permission prompts and installation wait for push). Every email is plain
+text, from the site's sender, to the confirmed address of the account of a booking, in French; it opens with
+« Bonjour, » and ends with « Les restaurants pédagogiques du lycée Aristide Briand ». It lands in the mailbox; its
+link opens the page of the service, which shows the booking (design § 9). The subject names the restaurant and the
+day without the year (« Restaurant Pédagogique, mardi 6 octobre »).
+
+| Email | When | Subject starts | What it says |
+| --- | --- | --- | --- |
+| Confirmed | The account books; or staff book for an account that is not their own | « Réservation confirmée » | « Votre réservation est enregistrée. » (by staff: « L'équipe du restaurant a enregistré une réservation à votre nom. »), then restaurant, day, seats by tier, « À régler sur place », until when it can change and the link |
+| Changed by staff | Staff change the booking of another account | « Réservation modifiée » | « L'équipe du restaurant a modifié votre réservation. La voici : », the booking as it now stands, until when and the link |
+| Cancelled by staff | Staff cancel the booking of another account | « Réservation annulée » | the day and restaurant, « Vous n'avez rien à régler. », to ask the restaurant if it is a mistake, the link |
+| Service cancelled | Staff cancel a service: every account with an active booking on it | « Service annulé » | the day and restaurant are cancelled with the booking, « Vous n'avez rien à régler. », the link |
+| Reminder | The day before the service, at 17:00 in Paris, once per booking | « Rappel pour demain » | « Vous avez réservé pour demain. », the booking, until when it can change and the link |
+
+« Until when » reads « Vous pouvez la modifier ou l'annuler jusqu'au lundi 5 octobre à 10 h 00, sur la page du
+service : » before the cutoff, and after it « Les réservations en ligne de ce service sont closes. Pour un
+changement, adressez-vous au restaurant. » No email when the account changes or cancels its own booking.
+
 Phase 6, `items` mode: only if everything above is done. Its UX pass cannot ask Quentin either: decide from
 design § 3 points 3 to 6 as they stand, and list the choices.
 
@@ -210,6 +228,11 @@ choices made without Quentin.
   after the commit; an unset `SITE_URL` or an address outside the allowed domains drops it with a warning in the
   logs, and the booking stands. After the cutoff, the email says that online changes are closed and to ask the
   restaurant. The cancel-service page says that accounts are emailed and names typed by hand are not.
+- The reminder leaves at 17:00 in Paris the day before (`REMINDER_HOUR` in `convex/reminders.ts`), for each
+  active booking of an account on an open service of tomorrow. Two daily crons, at 15:00 and 16:00 UTC; only the
+  one that falls on 17:00 in Paris acts. A service is marked `remindedAt` (optional field) once reminded, so a
+  late or repeated run sends nothing twice. A run that is missed is not caught up, and nothing older than tomorrow
+  is ever reminded. A booking made after 17:00 for tomorrow gets its confirmation and no reminder.
 
 ## Needed from Quentin
 
@@ -381,10 +404,11 @@ if possible, two or three students try it.
 
 ## Phase 8: notifications
 
-- [ ] UX pass (see « UX pass » below): when to ask for the permission, explaining installation on an iPhone, what each message says
-      and where it lands, where the settings live
+- [x] UX pass (see « UX pass » below): when to ask for the permission, explaining installation on an iPhone, what each message says
+      and where it lands, where the settings live. Done for the emails (« Phase 8 » of the unattended run); the
+      permission prompt, installation and settings come with push
 - [x] Emails: booking confirmed, booking changed or cancelled by staff, service cancelled
-- [ ] Reminder before the service (scheduled function)
+- [x] Reminder before the service (scheduled function)
 - [ ] New day opened, opt-in in `/me`
 - [ ] Installable site (manifest, service worker, icons) and the screen explaining installation on iPhone
 - [ ] Web push: subscription stored per device, sent alongside or instead of email, dead subscriptions removed
@@ -416,6 +440,12 @@ if possible, two or three students try it.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-26, night: booking emails are kept in `devOutbox` beside the sign-up emails, for the same addresses.
+  `email:lastKept` takes `containing` (text the email must hold): the E2E helpers and `pnpm ux:walk` ask for the
+  email that links to `/sign-up/` or `/reset-password/`, not the last one. These emails do not go through Convex
+  Auth and do not count against its rate limit. On a deployment with a Resend key, the first 17:00 in Paris after
+  a deploy reminds the bookings of the next day by real email.
 
 - 2026-11-26, night: phase 5 built; checkpoint 5 waits for Quentin. The print sheets are tested in Chromium only
   (`e2e/staff.spec.ts`: two A4 portrait pages from `page.pdf()`, the frame of the site hidden in print media);

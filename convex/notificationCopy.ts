@@ -177,3 +177,12 @@ export function serviceCancelled(service: NoticeService): Email {
     `La page du service :\n${service.url}`,
   ]);
 }
+
+/** The evening before the service. */
+export function reminder(service: NoticeService, booking: NoticeBooking, now: number): Email {
+  return email(subjectOf("Rappel pour demain", service), [
+    "Vous avez réservé pour demain.",
+    bookingLines(service, booking),
+    changeLine(service, now),
+  ]);
+}

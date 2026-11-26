@@ -6,6 +6,7 @@ import {
   bookingCancelledByStaff,
   bookingChangedByStaff,
   bookingConfirmed,
+  reminder,
   serviceCancelled,
   type NoticeService,
 } from "./notificationCopy.ts";
@@ -20,7 +21,8 @@ export type Notice =
   | "addedByStaff"
   | "changedByStaff"
   | "cancelledByStaff"
-  | "serviceCancelled";
+  | "serviceCancelled"
+  | "reminder";
 
 /** The service as an email names it; `null` when the site has no address to link to (`SITE_URL` unset). */
 async function noticeService(
@@ -65,6 +67,7 @@ export async function notifyBooking(
     changedByStaff: () => bookingChangedByStaff(named, held, now),
     cancelledByStaff: () => bookingCancelledByStaff(named),
     serviceCancelled: () => serviceCancelled(named),
+    reminder: () => reminder(named, held, now),
   }[notice]();
   await notify(ctx, { to: account.email, ...email });
 }
