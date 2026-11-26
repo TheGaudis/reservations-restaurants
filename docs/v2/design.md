@@ -154,7 +154,8 @@ export default defineSchema({
   wrote it. Staff change and cancel any booking after the cutoff too; the capacity holds for them.
 - An order line copies the unit price of its item, not its name nor its option labels: they are read from the item.
   An item's stock never goes below the portions its active lines hold, and an item or an option choice that an
-  active order holds cannot be removed. An item's price may change at any time: each line keeps its own.
+  active order holds cannot be removed. An item's price may change at any time: each line keeps its own. A
+  changed order keeps the price of an item it already held; an item added takes its price of now.
 - Convex has no unique constraints: the open-a-day mutation checks the `by_restaurant_date` index, and the booking
   mutation checks that the user has no active booking on the service.
 

@@ -333,7 +333,8 @@ To know before trusting it:
 - Phase 6: `seed:itemsDemo` opens the takeaway day on the first day of Aristide without a service from four days
   on; it was not run on the cloud deployment.
 - Phase 6: a line holds 1 to 20 portions, an order at most 20 lines (typo guards); several lines may hold the same
-  item with different choices.
+  item with different choices. Changing an order keeps the price of an item it already held, and prices an item
+  added at its price of now.
 
 ## Needed from Quentin
 
@@ -490,7 +491,7 @@ if possible, two or three students try it.
       replaces one-tap booking. Its record is « Phase 6, `items` mode » of the unattended run
 - [x] Staff: open a day in `items` mode; manage items (name, price, stock, order) and their option groups
 - [x] Service page for items with remaining stock (v1: `src/features/r2/`, `src/domain/dishes.ts`)
-- [ ] Booking mutation for lines and selections: stock per item in the same transaction, unit price copied; tests
+- [x] Booking mutation for lines and selections: stock per item in the same transaction, unit price copied; tests
 - [ ] Booking page for items with options; edit, cancel
 - [ ] Staff bookings list, by-hand entry and print layout for `items` mode (per item totals for the kitchen)
 
@@ -541,6 +542,14 @@ if possible, two or three students try it.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-26, night: `items` mode, orders. `orders.order` and `orders.update` (user mutations) take lines
+  `{ itemId, quantity, selections }`; cancelling an order is `bookings.cancel`, and staff cancel one with
+  `staffBookings.cancel`. A refusal of a line is `invalidLines`, `unknownItem`, `invalidSelections` or
+  `{ code: "soldOut", itemId, left }` (`OrderError`). `bookings.mine` returns an order's lines with the item's
+  name (`null` once removed) and the labels of its choices. Nothing on the site writes an order yet: the order
+  page, the booked state of the service page for an order and the staff list of orders come next; until then the
+  service page of a day the account ordered on shows the items, not the order.
 
 - 2026-11-26, night: `items` mode, public side. A takeaway day lists its items in the agenda and on its page,
   with « N restants » or « Épuisé »; it offers no action yet: « Commander » comes with the order page, so no link

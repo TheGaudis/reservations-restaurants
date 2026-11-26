@@ -20,6 +20,7 @@ import type * as functions from "../functions.js";
 import type * as items from "../items.js";
 import type * as notificationCopy from "../notificationCopy.js";
 import type * as notifications from "../notifications.js";
+import type * as orders from "../orders.js";
 import type * as reminders from "../reminders.js";
 import type * as restaurants from "../restaurants.js";
 import type * as seats from "../seats.js";
@@ -48,6 +49,7 @@ declare const fullApi: ApiFromModules<{
   items: typeof items;
   notificationCopy: typeof notificationCopy;
   notifications: typeof notifications;
+  orders: typeof orders;
   reminders: typeof reminders;
   restaurants: typeof restaurants;
   seats: typeof seats;
