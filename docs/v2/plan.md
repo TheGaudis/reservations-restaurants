@@ -137,6 +137,59 @@ Before stopping, write « Report of the night » here, under this heading, and c
 hosted site and what to try there, each step done with its commit, each step skipped or failed and why, and the
 choices made without Quentin.
 
+#### Report of the night
+
+State at 04:15 on 26 November, before phase 6 starts. Everything below is deployed on
+https://reservations-restaurants.sandhose.workers.dev. `v2` has not moved and nothing was pushed.
+
+Done, in order (one commit each):
+
+| Commit | Step |
+| --- | --- |
+| `729f5627` | Sign-up and password reset return to the page that asked; « Connexion requise » replaced by a redirect |
+| `7c749afb` | `/me`: profile and past bookings only |
+| `a86ce5da` | Home: an error line with a retry when the bookings fail to load |
+| `a5f2ec4a` | Stories for `AgendaCard`, `UpcomingBookings`, `MenuBooking` |
+| `a8f90f51` | Forms: errors on blur, `autocomplete`, `enterkeyhint` |
+| `8c7022cb` | Links preload their route on intent (asked by Quentin during the run, not a plan box) |
+| `2808f6da` | `pnpm test:e2e` from an empty `.convex` folder |
+| `34296640` | The two E2E checks of phase 4b, `pnpm ux:walk` |
+| `35a23d81` | `/staff` on the next service, the strip of days, `/staff/open` |
+| `df23a44b` | Edit a service; open a day from an empty date |
+| `6d472f5e` | Bookings by hand; change and cancel anyone's booking |
+| `f9aa8b88` | Cancel a service |
+| `679fe064` | Print: dining room and kitchen sheets, PDF test |
+| `e93bd999` | `/staff/users` |
+| `22801f8f` | `/staff/restaurants` |
+| `9b9e42bc` | Emails: confirmed, changed or cancelled by staff, service cancelled |
+| `08711c86` | Reminder the evening before at 17:00 in Paris |
+
+Phases 4b, 5 and 7 are complete. Phase 8 has its emails and its reminder.
+
+Skipped, as planned: « New day opened », the installable site and web push (packages not approved); the
+import; phase 10.
+
+What to try on the hosted site:
+
+- Signed out, on a phone: open a service, « Se connecter pour réserver », create an account, open the emailed
+  link: it lands on the service. Six screens.
+- As staff: « Équipe » opens on the next service. Open a day, add a booking by hand for a typed name and for an
+  account, change one, cancel one, print, cancel the service.
+- As admin: « Comptes » (search, change a role; the last admin is refused) and « Restaurants ».
+- Emails: book a seat (« Réservation confirmée »); have staff change or cancel it; cancel a service.
+
+To know before trusting it:
+
+- The hosted deployment sends real emails. From this deploy on, every booking there emails its account, and each
+  day at 17:00 in Paris the accounts booked for the next day get a reminder.
+- Each step passed `pnpm check`. E2E runs failed several times during the night, each time on « Trop de
+  tentatives », the sign-up limit of Convex Auth (20 emails, then one every 3 minutes): a full run sends 7. The
+  last run of each step passed, some after a wait. Two full runs in a row need about 20 minutes between them.
+- Not tested: CI (nothing was pushed), print on Safari for iPad, emails through Resend on the cloud deployment
+  (checked in `devOutbox` and in backend tests only).
+- The staff forms show times as « 10:00 AM » in the screenshots: a native time field in a browser set to English.
+- Commits from `e93bd999` on carry « Co-Authored-By: Claude Opus 5.5 », the model of the subagent that wrote them.
+
 #### Choices made without Quentin
 
 - Sign-up without a page to come back to still lands on `/me`; a password reset without one on the home page.
