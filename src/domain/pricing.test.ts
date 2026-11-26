@@ -1,6 +1,6 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { menuTotal, seatCount } from "@/domain/pricing";
+import { menuTotal, parsePrice, priceInput, seatCount } from "@/domain/pricing";
 
 const PRICES = { student: 495, staff: 610, external: 990 };
 
@@ -13,4 +13,34 @@ it.each([
 ])("%o is %i seats for %i cents", (guests, seats, total) => {
   expect(seatCount(guests)).toBe(seats);
   expect(menuTotal(guests, PRICES)).toBe(total);
+});
+
+describe("parsePrice", () => {
+  it.each([
+    ["4,95", 495],
+    ["4.95", 495],
+    ["4,9", 490],
+    ["5", 500],
+    ["0", 0],
+    [" 12,50 € ", 1250],
+    ["1 000", 100_000],
+    ["", null],
+    ["4,955", null],
+    ["-1", null],
+    ["quatre", null],
+    ["4,", null],
+  ])("« %s » → %s", (text, cents) => {
+    expect(parsePrice(text)).toBe(cents);
+  });
+});
+
+describe("priceInput", () => {
+  it.each([
+    [495, "4,95"],
+    [500, "5,00"],
+    [5, "0,05"],
+    [0, "0,00"],
+  ])("%s → « %s »", (cents, text) => {
+    expect(priceInput(cents)).toBe(text);
+  });
 });

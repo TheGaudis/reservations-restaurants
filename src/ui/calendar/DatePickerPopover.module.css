@@ -24,6 +24,11 @@
   text-transform: uppercase;
 }
 
+/* No day chosen yet: muted like the placeholder of a text field. */
+.trigger .placeholder {
+  color: var(--text-subtle);
+}
+
 .trigger svg {
   flex: 0 0 auto;
   width: var(--icon-size);

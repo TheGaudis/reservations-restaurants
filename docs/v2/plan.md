@@ -153,6 +153,17 @@ choices made without Quentin.
   nothing on the screen uses it yet. Bookings come by name; the cancelled ones are folded under « N réservations
   annulées ». A booking whose account was removed reads « Compte supprimé ».
 - The public page of a service shows staff a « Gérer » button beside « Tous les services », at full touch size.
+- Editing a service is a page, `/staff/:restaurant/:date/edit`, reached by « Modifier le service » on the staff
+  page of the day. Its day cannot change. Prices can change at opening and until the first active booking, then
+  show without fields (design § 2). The seats cannot go below those booked, checked in the form and in
+  `services.updateMenu`. A cancelled service cannot be edited. A past one can.
+- « Ouvrir un jour » starts with no day and no menu; a link may name both (`?restaurant=&date=`). The restaurants
+  have no default capacity: the seats start at those of the restaurant's latest day, past or coming, and stay
+  empty for a restaurant that never opened. Choosing a restaurant fills its seats and prices until the staff type
+  in them. Prices are fields (« 4,95 »), prefilled from the restaurant's defaults.
+- « Reprendre un jour précédent » lists the eight latest days of the chosen restaurant within the year before
+  today, folded under one line above the menu; a pick copies the menu, the theme and the note, nothing else.
+- Prices above 1 000 € are refused (`invalidPrices`), as a typo guard.
 
 ## Needed from Quentin
 
@@ -296,7 +307,7 @@ if possible, two or three students try it.
       print sheets (test on Safari for iPad). Its record is « Phase 5, staff area » of the unattended run
 - [x] `/staff` opens on the next service, with the other upcoming days as a strip; `/staff/open` takes the
       restaurant as a field; `/staff/:restaurant` removed; public service pages link staff to the staff page
-- [ ] Service screen: totals per tier, bookings list with observations, edit the service, change the cutoff
+- [x] Service screen: totals per tier, bookings list with observations, edit the service, change the cutoff
 - [ ] Add a booking by hand (free text or an account), edit and cancel any booking, after the cutoff too
 - [ ] Cancel a service with confirmation and count of affected bookings
 - [ ] Print layout for `menu` mode; PDF test (v1: `src/features/print/`, `src/domain/print.ts`, `e2e/print-pdf.spec.ts`)

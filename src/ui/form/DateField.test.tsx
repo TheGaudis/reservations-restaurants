@@ -9,9 +9,15 @@ import { Form } from "@/ui/form/Form";
 
 const OPEN_DAYS = new Set(["2026-10-06"]);
 
-function DayForm({ onSubmit }: { onSubmit: (date: IsoDate) => void }) {
+function DayForm({
+  onSubmit,
+  initial = "2026-10-06",
+}: {
+  onSubmit: (date: IsoDate) => void;
+  initial?: IsoDate;
+}) {
   const form = useAppForm({
-    defaultValues: { date: "2026-10-06" },
+    defaultValues: { date: initial },
     validators: {
       onDynamic: ({ value }) =>
         OPEN_DAYS.has(value.date) ? { fields: { date: "Ce jour est déjà ouvert." } } : undefined,
@@ -27,6 +33,7 @@ function DayForm({ onSubmit }: { onSubmit: (date: IsoDate) => void }) {
           <field.DateField
             label="Date"
             description="Le jour du service."
+            placeholder="Choisir un jour"
             today={TODAY}
             isMarked={(iso) => OPEN_DAYS.has(iso)}
           />
@@ -45,6 +52,28 @@ describe("DateField", () => {
       .element(date)
       .toHaveAccessibleDescription("Le jour du service. mardi 6 octobre 2026");
     await expect.element(date).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("says that no day is chosen yet, and opens the calendar on the month of today", async () => {
+    const sent: IsoDate[] = [];
+    const { screen } = await renderWithProviders(
+      <DayForm
+        initial=""
+        onSubmit={(date) => {
+          sent.push(date);
+        }}
+      />,
+    );
+    const date = screen.getByRole("button", { name: "Date" });
+    await expect.element(date).toHaveTextContent("Choisir un jour");
+    await userEvent.click(date);
+    await expect.element(page.getByRole("dialog").getByText("Octobre 2026")).toBeVisible();
+    await userEvent.click(
+      page.getByRole("dialog").getByRole("button", { name: "jeudi 8 octobre 2026" }),
+    );
+    await expect.element(date).toHaveTextContent("jeudi 8 octobre 2026");
+    await userEvent.click(screen.getByRole("button", { name: "Ouvrir ce jour" }));
+    await expect.poll(() => sent).toStrictEqual(["2026-10-08"]);
   });
 
   it("shows the error of the field on submit and takes the focus", async () => {

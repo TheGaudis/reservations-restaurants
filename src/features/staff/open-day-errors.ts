@@ -9,8 +9,10 @@ import {
   CAPACITY_MAX,
   menuRequired,
   pastDate,
+  PRICE_MAX,
   type OpenDayField,
 } from "@/features/staff/open-day-rules";
+import { formatCents } from "@/intl/amounts";
 
 /**
  * Why a day was not opened or changed: a code of the server, or `unexpected` for anything else (network, a bug).
@@ -44,6 +46,36 @@ const invalidCutoff = defineMessage<{ days: number }>({
     "Cette fin des réservations n'est pas acceptée. Choisissez le jour du service ou l'un des {days, number} jours qui le précèdent.",
   description: "ouverture d'un jour refusée : fin des réservations hors limites",
 });
+const serviceNotFound = defineMessage({
+  id: "staff.edit.error.serviceNotFound",
+  defaultMessage: "Ce service n'existe plus.",
+  description: "modification d'un service refusée : le service n'existe plus",
+});
+const serviceCancelled = defineMessage({
+  id: "staff.edit.error.serviceCancelled",
+  defaultMessage: "Ce service est annulé : il ne peut plus être modifié.",
+  description: "modification d'un service refusée : le service a été annulé",
+});
+const capacityBelowBooked = defineMessage({
+  id: "staff.edit.error.capacityBelowBooked",
+  defaultMessage:
+    "Des couverts ont été réservés entre-temps : indiquez au moins le nombre de couverts réservés.",
+  description:
+    "modification d'un service refusée : la capacité est passée sous les couverts réservés à l'instant",
+});
+const invalidPrices = defineMessage<{ max: string }>({
+  id: "staff.open.error.invalidPrices",
+  defaultMessage: "Un des prix n'est pas accepté. Indiquez des prix entre 0 et {max}.",
+  description:
+    "ouverture ou modification d'un jour refusée : un prix hors limites ; {max} : « 1 000,00 € »",
+});
+const pricesLocked = defineMessage({
+  id: "staff.edit.error.pricesLocked",
+  defaultMessage:
+    "Des réservations ont été faites entre-temps : les prix ne peuvent plus changer. Remettez les prix affichés.",
+  description:
+    "modification d'un service refusée : une réservation est arrivée, les prix sont désormais figés",
+});
 const unauthenticated = defineMessage({
   id: "staff.open.error.unauthenticated",
   defaultMessage: "Vous n'êtes plus connecté. Reconnectez-vous, puis recommencez.",
@@ -63,7 +95,7 @@ const unexpected = defineMessage({
 interface Refusal {
   message: MessageDescriptor;
   /** The limit the sentence names. */
-  values?: Record<string, number>;
+  values?: Record<string, number | string>;
   /** Field the sentence goes under; `null`: the alert of the form. */
   field: OpenDayField | null;
 }
@@ -71,6 +103,11 @@ interface Refusal {
 // A code added to the server fails to compile until it has its sentence here.
 const REFUSALS: Record<OpenDayRefusal, Refusal> = {
   restaurantNotFound: { message: restaurantNotFound, field: "restaurant" },
+  serviceNotFound: { message: serviceNotFound, field: null },
+  serviceCancelled: { message: serviceCancelled, field: null },
+  capacityBelowBooked: { message: capacityBelowBooked, field: "capacity" },
+  invalidPrices: { message: invalidPrices, values: { max: formatCents(PRICE_MAX) }, field: null },
+  pricesLocked: { message: pricesLocked, field: null },
   invalidDate: { message: invalidDate, field: "date" },
   pastDate: { message: pastDate, field: "date" },
   alreadyOpen: { message: alreadyOpen, field: "date" },
@@ -108,4 +145,18 @@ export function openDayRefusalMessage(intl: IntlShape, refusal: OpenDayRefusal):
 /** The field of the form a refusal is about, when it is about one. */
 export function openDayRefusalField(refusal: OpenDayRefusal): OpenDayField | null {
   return REFUSALS[refusal].field;
+}
+
+const unexpectedEdit = defineMessage({
+  id: "staff.edit.error.unexpected",
+  defaultMessage:
+    "Les modifications n'ont pas pu être enregistrées. Vérifiez votre connexion, puis réessayez.",
+  description: "modification d'un service : erreur inattendue ou serveur injoignable",
+});
+
+/** The sentence to show for a refusal of a change to a service. */
+export function editRefusalMessage(intl: IntlShape, refusal: OpenDayRefusal): string {
+  return refusal === "unexpected"
+    ? intl.formatMessage(unexpectedEdit)
+    : openDayRefusalMessage(intl, refusal);
 }

@@ -1,9 +1,15 @@
 import type { QueryClient } from "@tanstack/react-query";
 
+import { addDays } from "@/domain/dates";
 import type { IsoDate } from "@/domain/paris";
 import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-query";
 import { restaurantsQuery } from "@/features/restaurants/restaurant-query";
-import { serviceQuery, servicesFromQuery, type Service } from "@/features/services/services-query";
+import {
+  serviceQuery,
+  servicesBetweenQuery,
+  servicesFromQuery,
+  type Service,
+} from "@/features/services/services-query";
 import { meQuery, type Me, type Role } from "@/features/session/me";
 import { account } from "@/test/accounts";
 import { TODAY } from "@/test/clock";
@@ -22,7 +28,7 @@ export function fillService(
 
 /**
  * A query cache holding what the routes preload: who is signed in (`null`: nobody), the restaurants, the services
- * from `TODAY` on, the page of each of `services`, and the bookings of the account when someone is signed in. A test that renders a route which reads « today » freezes the clock at `TEST_NOW`.
+ * from `TODAY` on and of the year before, the page of each of `services`, and the bookings of the account when someone is signed in. A test that renders a route which reads « today » freezes the clock at `TEST_NOW`.
  */
 export function sessionCache(
   who: Role | null,
@@ -36,6 +42,11 @@ export function sessionCache(
   queryClient.setQueryData(
     servicesFromQuery(TODAY).queryKey,
     services.filter((service) => service.date >= TODAY),
+  );
+  // The year before today, which « Ouvrir un jour » offers to take menus from.
+  queryClient.setQueryData(
+    servicesBetweenQuery(addDays(TODAY, -365), addDays(TODAY, -1)).queryKey,
+    services.filter((service) => service.date < TODAY),
   );
   for (const service of services) {
     fillService(queryClient, service.restaurant, service.date, service);

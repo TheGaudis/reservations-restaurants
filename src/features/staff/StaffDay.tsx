@@ -74,6 +74,19 @@ export function StaffDay({ restaurant, service, kicker }: StaffDayProps) {
       >
         <StaffServiceSummary service={service} />
         <div className={styles["actions"]}>
+          {service.status === "open" ? (
+            <ButtonLink
+              to="/staff/$restaurant/$date/edit"
+              params={{ restaurant: restaurant.slug, date: service.date }}
+              variant="primary"
+            >
+              <FormattedMessage
+                id="staff.service.edit"
+                defaultMessage="Modifier le service"
+                description="page d'un service côté équipe : lien vers la modification du menu, des couverts, des prix et de la fin des réservations"
+              />
+            </ButtonLink>
+          ) : null}
           <ButtonLink
             to="/$restaurant/$date"
             params={{ restaurant: restaurant.slug, date: service.date }}

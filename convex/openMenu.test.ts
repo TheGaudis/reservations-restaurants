@@ -76,6 +76,15 @@ describe("services.openMenu", () => {
     expect(service?.detail).toMatchObject({ prices: { student: 495, staff: 610, external: 990 } });
   });
 
+  it("takes the prices staff typed instead of the restaurant's", async () => {
+    const t = await seeded();
+    const { as } = await signedIn(t, "staff");
+    const typed = { student: 0, staff: 800, external: 1250 };
+    await as.mutation(api.services.openMenu, { ...DAY, prices: typed });
+    const service = await t.query(api.services.get, { restaurant: "pedagogique", date: DAY.date });
+    expect(service?.detail.prices).toEqual(typed);
+  });
+
   it("takes the cutoff staff chose", async () => {
     const t = await seeded();
     const { as } = await signedIn(t, "admin");
@@ -103,6 +112,17 @@ describe("services.openMenu", () => {
     ["no seat", { capacity: 0 }, "invalidCapacity"],
     ["half a seat", { capacity: 12.5 }, "invalidCapacity"],
     ["more than 500 seats", { capacity: 501 }, "invalidCapacity"],
+    ["a negative price", { prices: { student: -1, staff: 610, external: 990 } }, "invalidPrices"],
+    [
+      "a price in fractions of a cent",
+      { prices: { student: 4.5, staff: 610, external: 990 } },
+      "invalidPrices",
+    ],
+    [
+      "a price over 1 000 €",
+      { prices: { student: 495, staff: 610, external: 100_001 } },
+      "invalidPrices",
+    ],
     [
       "a cutoff after the day",
       { closesAt: Date.parse("2026-10-09T08:00:00.000Z") },

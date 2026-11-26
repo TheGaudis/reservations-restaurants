@@ -16,6 +16,8 @@ export interface DateFieldProps {
   label: ReactNode;
   /** Help under the field, hidden while the field shows an error. */
   description?: ReactNode;
+  /** What the field says while its value is `""`, no day chosen. */
+  placeholder?: ReactNode;
   /** Today in Paris: earlier days cannot be chosen. */
   today: IsoDate;
   /** Day shown with a dot and « déjà ouvert »; it can still be chosen, the rules of the form refuse it. */
@@ -28,7 +30,14 @@ export interface DateFieldProps {
  * Day picked in a calendar, bound to a field of the form that holds an ISO day
  * (`<form.AppField name="date">{(f) => <f.DateField … />}</form.AppField>`).
  */
-export function DateField({ label, description, today, isMarked, accent }: DateFieldProps) {
+export function DateField({
+  label,
+  description,
+  placeholder,
+  today,
+  isMarked,
+  accent,
+}: DateFieldProps) {
   const field = useFieldContext<IsoDate>();
   const messages = useFieldMessages(field);
   const id = useId();
@@ -42,6 +51,7 @@ export function DateField({ label, description, today, isMarked, accent }: DateF
         id={id}
         labelId={labelId}
         value={field.state.value}
+        placeholder={placeholder}
         today={today}
         isMarked={isMarked}
         accent={accent}

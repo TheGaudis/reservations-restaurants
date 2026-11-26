@@ -26,7 +26,7 @@ export interface PriceFieldProps {
 
 /**
  * Price in euros bound to a string field: the text as typed, decimal comma accepted, read by
- * `parseAmount` when the form checks or sends it. A text input, because Base UI's NumberField takes
+ * `parsePrice` of `domain/pricing.ts` when the form checks or sends it. A text input, because Base UI's NumberField takes
  * no `<datalist>`.
  */
 export function PriceField({

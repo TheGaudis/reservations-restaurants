@@ -1,0 +1,65 @@
+.picker {
+  min-width: 0;
+  margin-bottom: var(--space-3);
+  border: var(--border-width) dashed var(--border-hover);
+  border-radius: var(--radius-sm);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  list-style: none;
+}
+
+/* One past day: its date, then what it served, cut to one line. */
+.day {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: var(--space-2);
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-top: var(--border-width) solid var(--border);
+}
+
+@media (hover: hover) {
+  .day:hover {
+    background: var(--tint);
+  }
+}
+
+.date {
+  flex: 0 0 auto;
+  font-weight: var(--fw-semibold);
+}
+
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+.menu {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

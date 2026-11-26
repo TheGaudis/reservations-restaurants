@@ -15,3 +15,8 @@ export function serviceQuery(restaurant: string, date: IsoDate) {
 }
 
 export type Service = FunctionReturnType<typeof api.services.list>[number];
+
+/** Services of both restaurants from the day `from` to the day `to`, both included, in date order. */
+export function servicesBetweenQuery(from: IsoDate, to: IsoDate) {
+  return liveQuery(api.services.list, { from, to });
+}

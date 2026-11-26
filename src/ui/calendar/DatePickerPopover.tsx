@@ -1,5 +1,5 @@
 import { Popover } from "@base-ui/react/popover";
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 import type { IntlShape } from "react-intl";
 
@@ -42,7 +42,10 @@ export interface DatePickerPopoverProps {
   id: string;
   /** Id of that label: the trigger is named « Date »; the date shown describes it. */
   labelId: string;
+  /** `""`: no day chosen yet, the trigger shows `placeholder`. */
   value: IsoDate;
+  /** What the trigger says while no day is chosen. */
+  placeholder?: ReactNode;
   /** Today in Paris: earlier days cannot be chosen. */
   today: IsoDate;
   onChange: (iso: IsoDate) => void;
@@ -153,6 +156,7 @@ export function DatePickerPopover({
   id,
   labelId,
   value,
+  placeholder,
   today,
   onChange,
   isMarked,
@@ -166,12 +170,14 @@ export function DatePickerPopover({
   const [open, setOpen] = useState(false);
   // False after a press outside the popup: the focus stays where the user pressed.
   const [returnFocus, setReturnFocus] = useState(true);
-  const [month, setMonth] = useState(value);
+  // Without a chosen day, the calendar opens on the month of today.
+  const shownFirst = value === "" ? today : value;
+  const [month, setMonth] = useState(shownFirst);
   return (
     <Popover.Root
       open={open}
       onOpenChange={(next, details) => {
-        if (next) setMonth(value);
+        if (next) setMonth(shownFirst);
         setReturnFocus(details.reason !== "outside-press");
         setOpen(next);
       }}
@@ -183,7 +189,13 @@ export function DatePickerPopover({
         aria-invalid={invalid === true || undefined}
         aria-describedby={describedBy === undefined ? valueId : `${describedBy} ${valueId}`}
       >
-        <span id={valueId}>{formatLongDate(value)}</span>
+        {value === "" ? (
+          <span id={valueId} className={styles["placeholder"]}>
+            {placeholder}
+          </span>
+        ) : (
+          <span id={valueId}>{formatLongDate(value)}</span>
+        )}
         <CalendarIcon />
       </Popover.Trigger>
       <Popover.Portal>

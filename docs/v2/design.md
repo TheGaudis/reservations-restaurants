@@ -139,6 +139,11 @@ export default defineSchema({
   when another booking of the service lands first: two simultaneous bookings exceed neither capacity nor stock.
 - Of the bookings, public pages receive that number and nothing else. No personal data leaves without a login.
 - Prices are copied: restaurant → service when it opens → booking. A price change leaves the past untouched.
+  Staff may change the prices of a service when opening it and until its first active booking; after that they
+  are fixed, since each booking's amount was computed with them (decided without Quentin on 26 November 2026,
+  cheapest to reverse: loosening it later breaks nothing).
+- A service's capacity never goes below the seats its active bookings hold: the mutation that changes it reads that
+  sum in the same transaction.
 - Cancelling sets `status` and frees the seats; it deletes nothing.
 - A booking of an account does not copy the person's name, class or address (decided 25 November 2026): they are
   read from the account, so a corrected name shows everywhere and personal data lives in one place. A past booking

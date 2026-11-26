@@ -1,19 +1,21 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  firstFreeDay,
+  editServiceProblems,
   openDayInput,
   openDayProblems,
+  priceInputs,
+  type MenuFieldValues,
+  type OpenDayField,
   type OpenDayValues,
 } from "@/features/staff/open-day-rules";
 import { intl } from "@/intl/intl";
 import { TODAY } from "@/test/clock";
 
 const OPEN_DAYS = new Set(["2026-10-05", "2026-10-06", "2026-10-09"]);
-const isOpenHere = (iso: string) => OPEN_DAYS.has(iso);
 const context = {
   today: TODAY,
-  isOpen: (restaurant: string, iso: string) => restaurant === "pedagogique" && isOpenHere(iso),
+  isOpen: (restaurant: string, iso: string) => restaurant === "pedagogique" && OPEN_DAYS.has(iso),
 };
 
 const VALID: OpenDayValues = {
@@ -25,15 +27,20 @@ const VALID: OpenDayValues = {
   capacity: 30,
   cutoffDate: "2026-10-08",
   cutoffTime: "10:00",
+  prices: { student: "4,95", staff: "6,10", external: "9,90" },
 };
+
+const reported = (problems: Partial<Record<OpenDayField, string | undefined>> | undefined) =>
+  Object.entries(problems ?? {}).filter(([, text]) => text !== undefined);
 
 describe("openDayProblems", () => {
   it("lets a filled day through", () => {
     expect(openDayProblems(intl, VALID, context)).toBeUndefined();
   });
 
-  it.each<[string, Partial<OpenDayValues>, keyof OpenDayValues, string]>([
+  it.each<[string, Partial<OpenDayValues>, OpenDayField, string]>([
     ["no restaurant", { restaurant: null }, "restaurant", "Choisissez le restaurant."],
+    ["no date", { date: "", cutoffDate: "" }, "date", "Choisissez le jour du service."],
     [
       "a past date",
       { date: "2026-10-02", cutoffDate: "2026-10-02" },
@@ -59,6 +66,18 @@ describe("openDayProblems", () => {
     ["no seat", { capacity: 0 }, "capacity", "Indiquez un nombre de couverts supérieur à 0."],
     ["half a seat", { capacity: 2.5 }, "capacity", "Indiquez un nombre de couverts supérieur à 0."],
     ["501 seats", { capacity: 501 }, "capacity", "Indiquez 500 couverts au plus."],
+    [
+      "an empty price",
+      { prices: { ...VALID.prices, staff: "" } },
+      "prices.staff",
+      "Indiquez un prix en euros (ex. 4,95).",
+    ],
+    [
+      "a price over 1 000 €",
+      { prices: { ...VALID.prices, external: "1000,01" } },
+      "prices.external",
+      "Indiquez un prix de 1 000,00 € au plus.",
+    ],
     ["no cutoff time", { cutoffTime: "" }, "cutoffTime", "Indiquez une heure (ex. 10:00)."],
     ["an unreadable time", { cutoffTime: "10h" }, "cutoffTime", "Indiquez une heure (ex. 10:00)."],
     [
@@ -76,8 +95,7 @@ describe("openDayProblems", () => {
   ])("refuses %s", (_, change, field, message) => {
     const problems = openDayProblems(intl, { ...VALID, ...change }, context);
     expect(problems?.[field]).toBe(message);
-    const others = Object.entries(problems ?? {}).filter(([key, text]) => key !== field && text);
-    expect(others).toStrictEqual([]);
+    expect(reported(problems).filter(([key]) => key !== field)).toStrictEqual([]);
   });
 
   it.each<[string, Partial<OpenDayValues>]>([
@@ -91,6 +109,10 @@ describe("openDayProblems", () => {
     ["a cutoff at the end of the day", { cutoffTime: "23:59" }],
     ["one seat", { capacity: 1 }],
     ["500 seats", { capacity: 500 }],
+    [
+      "free seats and prices typed with a point",
+      { prices: { student: "0", staff: "6.1", external: "1000" } },
+    ],
     [
       "texts at their limit",
       { menu: "a".repeat(600), theme: "b".repeat(200), note: ` ${"c".repeat(200)} ` },
@@ -110,8 +132,7 @@ describe("openDayProblems", () => {
       { ...VALID, date: "2026-10-06", menu: "", capacity: null, cutoffTime: "" },
       context,
     );
-    const reported = Object.entries(problems ?? {}).filter(([, text]) => text !== undefined);
-    expect(reported.map(([field]) => field)).toStrictEqual([
+    expect(reported(problems).map(([field]) => field)).toStrictEqual([
       "date",
       "menu",
       "capacity",
@@ -120,8 +141,35 @@ describe("openDayProblems", () => {
   });
 });
 
+describe("editServiceProblems", () => {
+  const values: MenuFieldValues = {
+    menu: VALID.menu,
+    theme: "",
+    note: "",
+    capacity: 30,
+    cutoffDate: "2026-10-08",
+    cutoffTime: "10:00",
+    prices: VALID.prices,
+  };
+  const day = { date: "2026-10-08", booked: 12 };
+
+  it.each<[string, number, string | undefined]>([
+    ["more seats than booked", 13, undefined],
+    ["as many seats as booked", 12, undefined],
+    ["fewer seats than booked", 11, "Indiquez au moins 12 couverts : ils sont déjà réservés."],
+  ])("with %s: %s", (_, capacity, message) => {
+    expect(editServiceProblems(intl, { ...values, capacity }, day)?.capacity).toBe(message);
+  });
+
+  it("checks the cutoff against the day of the service", () => {
+    expect(
+      editServiceProblems(intl, { ...values, cutoffDate: "2026-10-09" }, day)?.cutoffDate,
+    ).toBe("Choisissez le jour du service ou un jour qui le précède.");
+  });
+});
+
 describe("openDayInput", () => {
-  it("trims the texts and turns the cutoff into an instant", () => {
+  it("trims the texts, reads the prices and turns the cutoff into an instant", () => {
     expect(
       openDayInput({
         ...VALID,
@@ -130,6 +178,7 @@ describe("openDayInput", () => {
         note: "  ",
         cutoffDate: "2026-10-07",
         cutoffTime: "18:30",
+        prices: { student: "5", staff: "6,5", external: "10,00 €" },
       }),
     ).toStrictEqual({
       restaurant: "pedagogique",
@@ -139,24 +188,27 @@ describe("openDayInput", () => {
       note: "",
       capacity: 30,
       closesAt: Date.parse("2026-10-07T16:30:00.000Z"),
+      prices: { student: 500, staff: 650, external: 1000 },
     });
   });
 
   it.each<[string, Partial<OpenDayValues>]>([
     ["no restaurant", { restaurant: null }],
+    ["no date", { date: "", cutoffDate: "" }],
     ["an empty capacity", { capacity: null }],
     ["an unreadable time", { cutoffTime: "" }],
+    ["an unreadable price", { prices: { ...VALID.prices, student: "?" } }],
   ])("has nothing to send with %s", (_, change) => {
     expect(openDayInput({ ...VALID, ...change })).toBeNull();
   });
 });
 
-describe("firstFreeDay", () => {
-  it.each([
-    [TODAY, "2026-10-07"],
-    ["2026-10-07", "2026-10-07"],
-    ["2026-10-09", "2026-10-10"],
-  ])("from %s is %s", (today, day) => {
-    expect(firstFreeDay(today, isOpenHere)).toBe(day);
+describe("priceInputs", () => {
+  it("writes the prices of a restaurant as the fields show them", () => {
+    expect(priceInputs({ student: 495, staff: 610, external: 1000 })).toStrictEqual({
+      student: "4,95",
+      staff: "6,10",
+      external: "10,00",
+    });
   });
 });

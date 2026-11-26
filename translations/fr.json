@@ -767,6 +767,70 @@
     "defaultMessage": "{count, plural, one {# élève} other {# élèves}}",
     "description": "liste des réservations côté équipe : couverts au tarif élève d'une réservation"
   },
+  "staff.edit.cancelled": {
+    "defaultMessage": "Ce service est annulé : il ne peut plus être modifié.",
+    "description": "modifier un service : le service est annulé"
+  },
+  "staff.edit.capacity.belowBooked": {
+    "defaultMessage": "Indiquez au moins {booked, plural, one {# couvert : il est déjà réservé} other {# couverts : ils sont déjà réservés}}.",
+    "description": "modifier un service : capacité inférieure aux couverts déjà réservés"
+  },
+  "staff.edit.capacity.help": {
+    "defaultMessage": "{booked, plural, one {# couvert déjà réservé} other {# couverts déjà réservés}}.",
+    "description": "modifier un service : aide sous la capacité quand des couverts sont réservés"
+  },
+  "staff.edit.error.capacityBelowBooked": {
+    "defaultMessage": "Des couverts ont été réservés entre-temps : indiquez au moins le nombre de couverts réservés.",
+    "description": "modification d'un service refusée : la capacité est passée sous les couverts réservés à l'instant"
+  },
+  "staff.edit.error.pricesLocked": {
+    "defaultMessage": "Des réservations ont été faites entre-temps : les prix ne peuvent plus changer. Remettez les prix affichés.",
+    "description": "modification d'un service refusée : une réservation est arrivée, les prix sont désormais figés"
+  },
+  "staff.edit.error.serviceCancelled": {
+    "defaultMessage": "Ce service est annulé : il ne peut plus être modifié.",
+    "description": "modification d'un service refusée : le service a été annulé"
+  },
+  "staff.edit.error.serviceNotFound": {
+    "defaultMessage": "Ce service n'existe plus.",
+    "description": "modification d'un service refusée : le service n'existe plus"
+  },
+  "staff.edit.error.unexpected": {
+    "defaultMessage": "Les modifications n'ont pas pu être enregistrées. Vérifiez votre connexion, puis réessayez.",
+    "description": "modification d'un service : erreur inattendue ou serveur injoignable"
+  },
+  "staff.edit.kicker": {
+    "defaultMessage": "{restaurant} · {date}",
+    "description": "surtitre de la modification d'un service : restaurant et jour (« Restaurant Pédagogique · mardi 6 octobre 2026 »)"
+  },
+  "staff.edit.none": {
+    "defaultMessage": "Ce restaurant n'est pas ouvert ce jour-là.",
+    "description": "modifier un service : aucun service à cette date"
+  },
+  "staff.edit.pending": {
+    "defaultMessage": "Enregistrement…",
+    "description": "modifier un service : bouton pendant l'envoi"
+  },
+  "staff.edit.prices.help": {
+    "defaultMessage": "Les prix pourront changer tant que personne n'a réservé.",
+    "description": "modifier un service : aide sous les prix, encore modifiables"
+  },
+  "staff.edit.prices.locked": {
+    "defaultMessage": "Des personnes ont réservé à ces prix : ils ne changent plus.",
+    "description": "modifier un service : aide sous les prix, figés par les réservations"
+  },
+  "staff.edit.submit": {
+    "defaultMessage": "Enregistrer",
+    "description": "modifier un service : bouton d'envoi"
+  },
+  "staff.edit.success": {
+    "defaultMessage": "Service enregistré.",
+    "description": "confirmation après la modification d'un service"
+  },
+  "staff.edit.title": {
+    "defaultMessage": "Modifier le service",
+    "description": "titre de la page où l'équipe modifie un service"
+  },
   "staff.nav.kicker": {
     "defaultMessage": "Équipe",
     "description": "surtitre de la navigation de l'espace de l'équipe"
@@ -847,6 +911,10 @@
     "defaultMessage": "Jour",
     "description": "ouvrir un jour : libellé du jour de fin des réservations"
   },
+  "staff.open.cutoffDate.placeholder": {
+    "defaultMessage": "Le jour du service",
+    "description": "ouvrir un jour : jour de fin des réservations tant que la date du service n'est pas choisie"
+  },
   "staff.open.cutoffDate.tooEarly": {
     "defaultMessage": "Choisissez un jour à {days, number} jours au plus du service.",
     "description": "ouvrir un jour : fin des réservations placée trop longtemps avant le jour du service"
@@ -871,6 +939,14 @@
     "defaultMessage": "Choisissez la date d'aujourd'hui ou une date ultérieure.",
     "description": "ouvrir un jour : date passée"
   },
+  "staff.open.date.placeholder": {
+    "defaultMessage": "Choisir le jour",
+    "description": "ouvrir un jour : bouton de la date tant qu'aucun jour n'est choisi"
+  },
+  "staff.open.date.required": {
+    "defaultMessage": "Choisissez le jour du service.",
+    "description": "ouvrir un jour : aucune date choisie"
+  },
   "staff.open.description": {
     "defaultMessage": "Un menu servi sur place, réservé par nombre de couverts.",
     "description": "sous le titre de la page d'ouverture d'un jour : le mode du service qui sera ouvert"
@@ -890,6 +966,10 @@
   "staff.open.error.invalidDate": {
     "defaultMessage": "Cette date n'existe pas. Choisissez un jour dans le calendrier.",
     "description": "ouverture d'un jour refusée : date illisible"
+  },
+  "staff.open.error.invalidPrices": {
+    "defaultMessage": "Un des prix n'est pas accepté. Indiquez des prix entre 0 et {max}.",
+    "description": "ouverture ou modification d'un jour refusée : un prix hors limites ; {max} : « 1 000,00 € »"
   },
   "staff.open.error.restaurantNotFound": {
     "defaultMessage": "Ce restaurant n'existe plus. Choisissez-en un autre.",
@@ -927,21 +1007,49 @@
     "defaultMessage": "Note (optionnelle)",
     "description": "ouvrir un jour : libellé de la note affichée sur la fiche du jour"
   },
+  "staff.open.past.pick": {
+    "defaultMessage": "Reprendre le menu du {date} : {menu}",
+    "description": "ouvrir un jour : nom accessible du bouton qui reprend le menu d'un jour passé"
+  },
+  "staff.open.past.summary": {
+    "defaultMessage": "Reprendre un jour précédent",
+    "description": "ouvrir un jour : titre repliable de la liste des jours passés dont on peut reprendre le menu"
+  },
+  "staff.open.past.themedMenu": {
+    "defaultMessage": "{theme} · {menu}",
+    "description": "ouvrir un jour : thème et menu d'un jour passé, sur une ligne"
+  },
   "staff.open.pending": {
     "defaultMessage": "Ouverture en cours…",
     "description": "ouvrir un jour : bouton pendant l'envoi"
   },
-  "staff.open.prices.help": {
-    "defaultMessage": "Ce sont les tarifs actuels du restaurant ; le jour les garde ensuite. Un administrateur peut les modifier.",
-    "description": "ouvrir un jour : note sous les tarifs copiés du restaurant"
+  "staff.open.price.external": {
+    "defaultMessage": "Extérieur",
+    "description": "ouvrir ou modifier un jour : libellé du prix d'un couvert extérieur"
   },
-  "staff.open.prices.noRestaurant": {
-    "defaultMessage": "Choisissez le restaurant pour voir ses tarifs.",
-    "description": "ouvrir un jour : à la place des tarifs, tant qu'aucun restaurant n'est choisi"
+  "staff.open.price.invalid": {
+    "defaultMessage": "Indiquez un prix en euros (ex. 4,95).",
+    "description": "ouvrir ou modifier un jour : prix vide ou illisible"
+  },
+  "staff.open.price.staff": {
+    "defaultMessage": "Personnel",
+    "description": "ouvrir ou modifier un jour : libellé du prix d'un couvert personnel"
+  },
+  "staff.open.price.student": {
+    "defaultMessage": "Élève",
+    "description": "ouvrir ou modifier un jour : libellé du prix d'un couvert élève"
+  },
+  "staff.open.price.tooHigh": {
+    "defaultMessage": "Indiquez un prix de {max} au plus.",
+    "description": "ouvrir ou modifier un jour : prix au-dessus du maximum ; {max} : « 1 000,00 € »"
+  },
+  "staff.open.prices.help": {
+    "defaultMessage": "Repris des tarifs du restaurant. Le jour garde ces prix, même si le restaurant change ses tarifs.",
+    "description": "ouvrir un jour : aide sous les prix, préremplis avec les tarifs du restaurant"
   },
   "staff.open.prices.title": {
     "defaultMessage": "Tarifs de ce jour",
-    "description": "ouvrir un jour : titre du rappel des tarifs qui seront copiés"
+    "description": "ouvrir un jour : titre du groupe des prix d'un couvert"
   },
   "staff.open.restaurant.label": {
     "defaultMessage": "Restaurant",
@@ -1010,6 +1118,10 @@
   "staff.service.details": {
     "defaultMessage": "Le service",
     "description": "page d'un service côté équipe : titre de ce que le service propose (menu, fin des réservations, tarifs)"
+  },
+  "staff.service.edit": {
+    "defaultMessage": "Modifier le service",
+    "description": "page d'un service côté équipe : lien vers la modification du menu, des couverts, des prix et de la fin des réservations"
   },
   "staff.service.menu": {
     "defaultMessage": "Menu du jour",

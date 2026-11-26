@@ -5,13 +5,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 import * as v from "valibot";
 
-import { isIsoDate } from "@/domain/dates";
-import { parisDate } from "@/domain/paris";
+import { addDays, isIsoDate } from "@/domain/dates";
+import { parisDate, type IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery } from "@/features/restaurants/restaurant-query";
-import { servicesFromQuery } from "@/features/services/services-query";
+import {
+  servicesBetweenQuery,
+  servicesFromQuery,
+  type Service,
+} from "@/features/services/services-query";
 import { openDayRefusal } from "@/features/staff/open-day-errors";
-import { firstFreeDay } from "@/features/staff/open-day-rules";
 import { OpenMenuForm } from "@/features/staff/OpenMenuForm";
 import { formatLongDate } from "@/intl/dates";
 import { showToast } from "@/ui/feedback/toast";
@@ -19,6 +22,14 @@ import { Page } from "@/ui/layout/Page";
 
 // `restaurant` and `date`: what a link asks to open (the page of a day without a service). A damaged value falls
 // back to none, and the form asks.
+
+/** How far back « Reprendre un jour précédent » looks. */
+const PAST_DAYS = 365;
+
+/** The past days whose menus can be taken again: a year up to yesterday. */
+function pastServicesQuery(today: IsoDate) {
+  return servicesBetweenQuery(addDays(today, -PAST_DAYS), addDays(today, -1));
+}
 const OpenDaySearch = v.object({
   restaurant: v.fallback(v.optional(v.string()), undefined),
   date: v.fallback(v.optional(v.pipe(v.string(), v.check(isIsoDate))), undefined),
@@ -32,6 +43,7 @@ export const Route = createFileRoute("/staff/open")({
     await Promise.all([
       context.queryClient.ensureQueryData(restaurantsQuery),
       context.queryClient.ensureQueryData(servicesFromQuery(today)),
+      context.queryClient.ensureQueryData(pastServicesQuery(today)),
     ]);
     return { today, now };
   },
@@ -51,6 +63,15 @@ function OpenDayPage() {
   const navigate = Route.useNavigate();
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: services } = useSuspenseQuery(servicesFromQuery(today));
+  const { data: past } = useSuspenseQuery(pastServicesQuery(today));
+  const pastServices = past.toReversed();
+  /** The latest day of a restaurant, past or coming: the seats it usually opens with. */
+  const usualCapacity = (restaurant: string) => {
+    const latest = [...past, ...services].findLast(
+      (service: Service) => service.restaurant === restaurant,
+    );
+    return latest === undefined ? null : latest.detail.capacity;
+  };
   const isOpen = (restaurant: string, iso: string) =>
     services.some((service) => service.restaurant === restaurant && service.date === iso);
   const preselected = restaurants.find((restaurant) => restaurant.slug === search.restaurant);
@@ -81,15 +102,10 @@ function OpenDayPage() {
         initialRestaurant={initialRestaurant}
         today={today}
         now={now}
-        initialDate={
-          search.date !== undefined && search.date >= today
-            ? search.date
-            : firstFreeDay(
-                today,
-                (iso) => initialRestaurant !== null && isOpen(initialRestaurant, iso),
-              )
-        }
+        initialDate={search.date !== undefined && search.date >= today ? search.date : ""}
         isOpen={isOpen}
+        usualCapacity={usualCapacity}
+        pastServices={pastServices}
         onSubmit={async (day) => {
           try {
             await openMenu.mutateAsync(day);

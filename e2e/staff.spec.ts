@@ -8,7 +8,7 @@ import { expect, test } from "./fixtures";
 // Sessions are checked against the real clock of the backend.
 test.use({ fixedTime: null });
 
-test("a staff member opens a day, books on it from the public page, and finds the booking on the staff page", async ({
+test("a staff member opens a day, books on it from the public page, finds the booking on the staff page and edits the day", async ({
   page,
 }) => {
   const email = `staff.${randomUUID()}@e2e.example`;
@@ -37,7 +37,7 @@ test("a staff member opens a day, books on it from the public page, and finds th
   // The day of the run, asked as the page of a day without a service would.
   await page.goto(`./staff/open?restaurant=pedagogique&date=${day}`);
   await expect(page.getByRole("radio", { name: "Restaurant Pédagogique" })).toBeChecked();
-  await expect(page.getByText("4,95 €")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Élève", exact: true })).toHaveValue("4,95");
   await expect(page.getByRole("button", { name: "Date", exact: true })).toHaveText(longDay);
   await expect(page.getByRole("button", { name: "Jour", exact: true })).toHaveText(longDay);
   await expect(page.getByLabel("Heure")).toHaveValue("10:00");
@@ -89,4 +89,20 @@ test("a staff member opens a day, books on it from the public page, and finds th
   const bookings = main.getByRole("region", { name: "Réservations" });
   await expect(bookings.getByText("Dominique Lambert")).toBeVisible();
   await expect(bookings.getByText("1 personnel")).toBeVisible();
+
+  // Edit the day: the prices are fixed by the booking, the seats cannot go below it.
+  await main.getByRole("link", { name: "Modifier le service" }).click();
+  await expect(main.getByRole("heading", { level: 1, name: "Modifier le service" })).toBeVisible();
+  await expect(
+    main.getByText("Des personnes ont réservé à ces prix : ils ne changent plus."),
+  ).toBeVisible();
+  await main.getByRole("textbox", { name: "Menu du jour" }).fill("Gratin dauphinois");
+  await main.getByRole("textbox", { name: "Nombre de couverts disponibles" }).fill("30");
+  await main.getByLabel("Heure").fill("09:30");
+  await main.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Service enregistré.")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}$`, "u"));
+  await expect(main.getByText("1 / 30 réservé")).toBeVisible();
+  await expect(main.getByText("Gratin dauphinois")).toBeVisible();
+  await expect(main.getByText(`Le ${longDay} à 09:30`)).toBeVisible();
 });

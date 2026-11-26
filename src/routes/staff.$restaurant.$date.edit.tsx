@@ -1,0 +1,122 @@
+import { useConvexMutation } from "@convex-dev/react-query";
+import { api } from "@convex/_generated/api";
+import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { defineMessage, useIntl } from "react-intl";
+
+import { isIsoDate } from "@/domain/dates";
+import { parisDate } from "@/domain/paris";
+import { accentOf } from "@/features/restaurants/accent";
+import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaurant-query";
+import { PagePending } from "@/features/shell/PagePending";
+import { EditServiceForm } from "@/features/staff/EditServiceForm";
+import { openDayRefusal } from "@/features/staff/open-day-errors";
+import { loadStaffService, staffServiceQuery } from "@/features/staff/staff-service-query";
+import { cancelAction } from "@/intl/common-messages";
+import { formatLongDate } from "@/intl/dates";
+import { ButtonLink } from "@/ui/button/ButtonLink";
+import { Note } from "@/ui/feedback/Alert";
+import { showToast } from "@/ui/feedback/toast";
+import { Page } from "@/ui/layout/Page";
+
+import styles from "@/features/staff/StaffDay.module.css";
+
+// Changes what a service offers. Its staff page is the way here and back.
+export const Route = createFileRoute("/staff/$restaurant/$date/edit")({
+  beforeLoad: ({ params }) => {
+    if (!isIsoDate(params.date)) throw notFound();
+  },
+  loader: async ({ context, params }) => {
+    const now = Date.now();
+    await Promise.all([
+      loadRestaurant(context.queryClient, params.restaurant),
+      loadStaffService(context.queryClient, params.restaurant, params.date),
+    ]);
+    return { today: parisDate(now), now };
+  },
+  pendingComponent: PagePending,
+  component: EditServicePage,
+});
+
+const kicker = defineMessage<{ restaurant: string; date: string }>({
+  id: "staff.edit.kicker",
+  defaultMessage: "{restaurant} · {date}",
+  description:
+    "surtitre de la modification d'un service : restaurant et jour (« Restaurant Pédagogique · mardi 6 octobre 2026 »)",
+});
+const title = defineMessage({
+  id: "staff.edit.title",
+  defaultMessage: "Modifier le service",
+  description: "titre de la page où l'équipe modifie un service",
+});
+const saved = defineMessage({
+  id: "staff.edit.success",
+  defaultMessage: "Service enregistré.",
+  description: "confirmation après la modification d'un service",
+});
+const noService = defineMessage({
+  id: "staff.edit.none",
+  defaultMessage: "Ce restaurant n'est pas ouvert ce jour-là.",
+  description: "modifier un service : aucun service à cette date",
+});
+const cancelledService = defineMessage({
+  id: "staff.edit.cancelled",
+  defaultMessage: "Ce service est annulé : il ne peut plus être modifié.",
+  description: "modifier un service : le service est annulé",
+});
+
+function EditServicePage() {
+  const intl = useIntl();
+  const { today, now } = Route.useLoaderData();
+  const { restaurant: slug, date } = Route.useParams();
+  const navigate = Route.useNavigate();
+  const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
+  const { data: service } = useSuspenseQuery(staffServiceQuery(slug, date));
+  const updateMenu = useMutation({ mutationFn: useConvexMutation(api.services.updateMenu) });
+  const restaurant = restaurants.find((candidate) => candidate.slug === slug);
+  const back = (
+    <div className={styles["actions"]}>
+      <ButtonLink to="/staff/$restaurant/$date" params={{ restaurant: slug, date }}>
+        {intl.formatMessage(cancelAction)}
+      </ButtonLink>
+    </div>
+  );
+  return (
+    <Page
+      accent={accentOf(slug)}
+      kicker={intl.formatMessage(kicker, {
+        restaurant: restaurant === undefined ? slug : restaurant.name,
+        date: formatLongDate(date),
+      })}
+      title={intl.formatMessage(title)}
+    >
+      {service === null || service.status === "cancelled" ? (
+        <>
+          <Note tone="warning">
+            {intl.formatMessage(service === null ? noService : cancelledService)}
+          </Note>
+          {back}
+        </>
+      ) : (
+        <>
+          <EditServiceForm
+            service={service}
+            today={today}
+            now={now}
+            onSubmit={async (change) => {
+              try {
+                await updateMenu.mutateAsync({ serviceId: service.id, ...change });
+              } catch (error) {
+                return openDayRefusal(error);
+              }
+              showToast(intl.formatMessage(saved));
+              void navigate({ to: "/staff/$restaurant/$date", params: { restaurant: slug, date } });
+              return null;
+            }}
+          />
+          {back}
+        </>
+      )}
+    </Page>
+  );
+}

@@ -25,6 +25,7 @@ function DateDemo({ initial }: { initial: string }) {
           <field.DateField
             label="Date"
             description="Le jour du service."
+            placeholder="Choisir un jour"
             today={TODAY}
             isMarked={(iso) => OPEN_DAYS.has(iso)}
             accent="r1"
@@ -43,6 +44,9 @@ const meta = preview.meta({
 });
 
 export const Filled = meta.story();
+
+/** No day chosen yet. */
+export const Empty = meta.story({ args: { initial: "" } });
 
 export const Error = meta.story({
   args: { initial: "2026-10-06" },

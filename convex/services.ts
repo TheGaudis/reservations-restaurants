@@ -212,20 +212,27 @@ export const forStaff = staffQuery({
 const MENU_MAX_LENGTH = 600;
 const SHORT_TEXT_MAX_LENGTH = 200;
 const CAPACITY_MAX = 500;
+/** Highest price of a seat, in cents: a typo of a few zeros is refused. */
+const PRICE_MAX = 100_000;
 /** Paris hour at which a service stops taking bookings from users, unless staff chose another instant. */
 const DEFAULT_CUTOFF_HOUR = 10;
 const CUTOFF_MAX_ADVANCE_MS = 60 * 24 * 3600 * 1000;
 
-/** Data of the `ConvexError` a refused opening throws; the form shows a sentence per `code`. */
+/** Data of the `ConvexError` a refused opening or change of a service throws; the form shows a sentence per `code`. */
 export type OpenServiceError = {
   code:
     | "restaurantNotFound"
+    | "serviceNotFound"
+    | "serviceCancelled"
     | "invalidDate"
     | "pastDate"
     | "alreadyOpen"
     | "menuRequired"
     | "textTooLong"
     | "invalidCapacity"
+    | "capacityBelowBooked"
+    | "invalidPrices"
+    | "pricesLocked"
     | "invalidCutoff";
 };
 
@@ -241,9 +248,55 @@ function middayOf(date: string): number | null {
   return parisDate(midday) === date ? midday : null;
 }
 
+/** The trimmed texts of a menu service, refused when the menu is missing or one of them is too long. */
+function menuTexts(args: { menu: string; theme: string; note: string }) {
+  const menu = args.menu.trim();
+  const theme = args.theme.trim();
+  const note = args.note.trim();
+  if (menu === "") refuseOpening("menuRequired");
+  if (
+    menu.length > MENU_MAX_LENGTH ||
+    theme.length > SHORT_TEXT_MAX_LENGTH ||
+    note.length > SHORT_TEXT_MAX_LENGTH
+  ) {
+    refuseOpening("textTooLong");
+  }
+  return { menu, theme, note };
+}
+
+function checkCapacity(capacity: number): void {
+  if (!Number.isInteger(capacity) || capacity < 1 || capacity > CAPACITY_MAX) {
+    refuseOpening("invalidCapacity");
+  }
+}
+
+function checkPrices(given: Infer<typeof prices>): void {
+  for (const price of [given.student, given.staff, given.external]) {
+    if (!Number.isInteger(price) || price < 0 || price > PRICE_MAX) refuseOpening("invalidPrices");
+  }
+}
+
 /**
- * Opens a day of a restaurant: one menu, a number of seats, and the restaurant's prices copied as
- * they are today. One service per restaurant and day; cancelled ones count, a cancelled day is not reopened here.
+ * The cutoff of a service on `date`: the one given, or 10:00 in Paris on the day. It falls on the day of the
+ * service or before it, and not absurdly long before. It may be past: a day opened late is booked by staff only.
+ */
+function cutoffOf(date: string, midday: number, given: number | undefined): number {
+  const closesAt = given ?? parisInstant(date, DEFAULT_CUTOFF_HOUR);
+  const endOfDay = midday + 12 * 3600 * 1000;
+  if (
+    !Number.isInteger(closesAt) ||
+    closesAt >= endOfDay ||
+    closesAt < endOfDay - CUTOFF_MAX_ADVANCE_MS
+  ) {
+    refuseOpening("invalidCutoff");
+  }
+  return closesAt;
+}
+
+/**
+ * Opens a day of a restaurant: one menu, a number of seats, and the prices it is sold at, copied from the
+ * restaurant when not given. One service per restaurant and day; cancelled ones count, a cancelled day is not
+ * reopened here.
  */
 export const openMenu = staffMutation({
   args: {
@@ -255,6 +308,8 @@ export const openMenu = staffMutation({
     capacity: v.number(),
     /** Instant after which users can no longer book, edit or cancel. Unset: 10:00 in Paris on the day. */
     closesAt: v.optional(v.number()),
+    /** Unset: the restaurant's default prices. */
+    prices: v.optional(prices),
   },
   handler: async (ctx, args) => {
     const restaurant = await ctx.db
@@ -267,31 +322,11 @@ export const openMenu = staffMutation({
     if (midday === null) refuseOpening("invalidDate");
     if (args.date < parisDate(Date.now())) refuseOpening("pastDate");
 
-    const menu = args.menu.trim();
-    const theme = args.theme.trim();
-    const note = args.note.trim();
-    if (menu === "") refuseOpening("menuRequired");
-    if (
-      menu.length > MENU_MAX_LENGTH ||
-      theme.length > SHORT_TEXT_MAX_LENGTH ||
-      note.length > SHORT_TEXT_MAX_LENGTH
-    ) {
-      refuseOpening("textTooLong");
-    }
-    if (!Number.isInteger(args.capacity) || args.capacity < 1 || args.capacity > CAPACITY_MAX) {
-      refuseOpening("invalidCapacity");
-    }
-
-    const closesAt = args.closesAt ?? parisInstant(args.date, DEFAULT_CUTOFF_HOUR);
-    // A cutoff falls on the day of the service or before it, and not absurdly long before.
-    const endOfDay = midday + 12 * 3600 * 1000;
-    if (
-      !Number.isInteger(closesAt) ||
-      closesAt >= endOfDay ||
-      closesAt < endOfDay - CUTOFF_MAX_ADVANCE_MS
-    ) {
-      refuseOpening("invalidCutoff");
-    }
+    const { menu, theme, note } = menuTexts(args);
+    checkCapacity(args.capacity);
+    const servicePrices = args.prices ?? restaurant.defaultPrices;
+    checkPrices(servicePrices);
+    const closesAt = cutoffOf(args.date, midday, args.closesAt);
 
     const existing = await ctx.db
       .query("services")
@@ -308,12 +343,56 @@ export const openMenu = staffMutation({
       note,
       closesAt,
       status: "open",
-      detail: {
-        mode: "menu",
-        menu,
-        capacity: args.capacity,
-        prices: restaurant.defaultPrices,
-      },
+      detail: { mode: "menu", menu, capacity: args.capacity, prices: servicePrices },
     });
+  },
+});
+
+const samePrices = (a: Infer<typeof prices>, b: Infer<typeof prices>) =>
+  a.student === b.student && a.staff === b.staff && a.external === b.external;
+
+/**
+ * Changes what a service offers: its texts, its seats, its prices and its cutoff; not its day. The seats cannot
+ * go below those already booked, read in the same transaction as the change. The prices cannot change once a
+ * booking holds seats: its amount was computed with them.
+ */
+export const updateMenu = staffMutation({
+  args: {
+    serviceId: v.id("services"),
+    menu: v.string(),
+    theme: v.string(),
+    note: v.string(),
+    capacity: v.number(),
+    closesAt: v.number(),
+    prices,
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const service = await ctx.db.get("services", args.serviceId);
+    if (service === null) refuseOpening("serviceNotFound");
+    if (service.status === "cancelled") refuseOpening("serviceCancelled");
+    const midday = middayOf(service.date);
+    if (midday === null) refuseOpening("invalidDate");
+
+    const { menu, theme, note } = menuTexts(args);
+    checkCapacity(args.capacity);
+    checkPrices(args.prices);
+    const closesAt = cutoffOf(service.date, midday, args.closesAt);
+
+    const active = await activeBookings(ctx, service._id);
+    if (args.capacity < (await seatsBooked(ctx, service._id))) {
+      refuseOpening("capacityBelowBooked");
+    }
+    if (active.length > 0 && !samePrices(args.prices, service.detail.prices)) {
+      refuseOpening("pricesLocked");
+    }
+
+    await ctx.db.patch("services", service._id, {
+      theme,
+      note,
+      closesAt,
+      detail: { mode: "menu", menu, capacity: args.capacity, prices: args.prices },
+    });
+    return null;
   },
 });

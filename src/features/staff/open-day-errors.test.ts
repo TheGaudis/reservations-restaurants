@@ -2,6 +2,7 @@ import { ConvexError } from "convex/values";
 import { expect, it } from "vitest";
 
 import {
+  editRefusalMessage,
   openDayRefusal,
   openDayRefusalField,
   openDayRefusalMessage,
@@ -17,6 +18,16 @@ it.each([
     "invalidCutoff",
     "Cette fin des réservations n'est pas acceptée. Choisissez le jour du service ou l'un des 60 jours qui le précèdent.",
     "cutoffDate",
+  ],
+  [
+    "capacityBelowBooked",
+    "Des couverts ont été réservés entre-temps : indiquez au moins le nombre de couverts réservés.",
+    "capacity",
+  ],
+  [
+    "invalidPrices",
+    "Un des prix n'est pas accepté. Indiquez des prix entre 0 et 1\u202f000,00\u00a0€.",
+    null,
   ],
   ["unauthenticated", "Vous n'êtes plus connecté. Reconnectez-vous, puis recommencez.", null],
 ])("code %s: « %s », field %s", (code, message, field) => {
@@ -37,4 +48,13 @@ it.each([
     "Le jour n'a pas pu être ouvert. Vérifiez votre connexion, puis réessayez.",
   );
   expect(openDayRefusalField(refusal)).toBeNull();
+});
+
+it("says that a change, not an opening, failed", () => {
+  expect(editRefusalMessage(intl, "unexpected")).toBe(
+    "Les modifications n'ont pas pu être enregistrées. Vérifiez votre connexion, puis réessayez.",
+  );
+  expect(editRefusalMessage(intl, "pricesLocked")).toBe(
+    "Des réservations ont été faites entre-temps : les prix ne peuvent plus changer. Remettez les prix affichés.",
+  );
 });

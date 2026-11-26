@@ -183,8 +183,9 @@ async function walkStaff(browser: Browser, day: string): Promise<void> {
   await signInOrUp(page, email);
   convex("run", "users:setRole", JSON.stringify({ email, role: "staff" }));
   await visit(page, "staff", "next-service", "./staff");
-  await visit(page, "staff", "open-day", "./staff/open");
+  await visit(page, "staff", "open-day", "./staff/open?restaurant=pedagogique");
   await visit(page, "staff", "service", `./staff/pedagogique/${day}`);
+  await visit(page, "staff", "edit-service", `./staff/pedagogique/${day}/edit`);
   await visit(page, "staff", "day-without-service", `./staff/aristide/${day}`);
   await visit(page, "staff", "public-service", `./pedagogique/${day}`);
   await visit(page, "staff", "users", "./staff/users");

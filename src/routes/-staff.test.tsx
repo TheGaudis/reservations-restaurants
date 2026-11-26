@@ -285,12 +285,11 @@ describe("page that opens a day", () => {
     await expect.element(screen.getByText("Choisissez le restaurant.")).toBeVisible();
   });
 
-  it("offers the first day the restaurant of the link has not opened, with its prices", async () => {
-    // Today and tomorrow are taken at the Restaurant Pédagogique; Aristide's day does not count.
+  it("takes the seats of the restaurant's latest day, its prices, and offers its past menus", async () => {
+    const past = { ...menuService(3, "2026-09-28"), theme: "Bretagne" };
     const services = [
-      menuService(3, "2026-10-05"),
-      menuService(3, "2026-10-06"),
-      aristideService(),
+      past,
+      { ...menuService(3, "2026-10-06"), detail: { ...menuService().detail, capacity: 26 } },
     ];
     const { screen } = await renderRoute(
       "/staff/open?restaurant=pedagogique",
@@ -299,17 +298,27 @@ describe("page that opens a day", () => {
     await expect
       .element(screen.getByRole("radio", { name: "Restaurant Pédagogique" }))
       .toBeChecked();
-    await expect.element(date(screen)).toHaveTextContent("mercredi 7 octobre 2026");
+    await expect.element(date(screen)).toHaveTextContent("Choisir le jour");
+    await expect
+      .element(screen.getByRole("textbox", { name: "Nombre de couverts disponibles" }))
+      .toHaveValue("26");
     await expect.element(screen.getByLabelText("Heure")).toHaveValue("10:00");
-    for (const price of ["4,95 €", "6,10 €", "9,90 €"]) {
-      await expect.element(screen.getByText(price)).toBeVisible();
-    }
+    await expect
+      .element(screen.getByRole("textbox", { name: "Élève", exact: true }))
+      .toHaveValue("4,95");
+    await screen.getByText("Reprendre un jour précédent").click();
+    await screen
+      .getByRole("button", { name: /^Reprendre le menu du lundi 28 septembre 2026/u })
+      .click();
+    await expect
+      .element(screen.getByRole("textbox", { name: "Thème du jour (optionnel)" }))
+      .toHaveValue("Bretagne");
   });
 
   it.each([
-    ["a day asked by the link", "?restaurant=aristide&date=2026-10-15", "jeudi 15 octobre 2026"],
-    ["today for a damaged link", "?restaurant=aristide&date=soon", "lundi 5 octobre 2026"],
-    ["today for a past day", "?restaurant=aristide&date=2026-10-01", "lundi 5 octobre 2026"],
+    ["the day asked by the link", "?restaurant=aristide&date=2026-10-15", "jeudi 15 octobre 2026"],
+    ["no day for a damaged link", "?restaurant=aristide&date=soon", "Choisir le jour"],
+    ["no day for a past day", "?restaurant=aristide&date=2026-10-01", "Choisir le jour"],
   ])("starts on %s", async (_, search, day) => {
     const { screen } = await renderRoute(`/staff/open${search}`, sessionCache("staff"));
     await expect.element(date(screen)).toHaveTextContent(day);
@@ -328,6 +337,67 @@ describe("page that opens a day", () => {
       )
       .toBeVisible();
     await expect.element(screen.getByText("Indiquez le menu du jour.")).toBeVisible();
+  });
+});
+
+describe("page that edits a service", () => {
+  const url = "/staff/pedagogique/2026-10-06/edit";
+
+  it("is reached from the staff page of the day, and leads back to it once saved", async () => {
+    const cache = withStaffView(
+      sessionCache("staff", [menuService()]),
+      "pedagogique",
+      "2026-10-06",
+      menuService(),
+    );
+    const { screen, router } = await renderRoute("/staff/pedagogique/2026-10-06", cache);
+    await screen.getByRole("link", { name: "Modifier le service" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe(url);
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Modifier le service" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByText("Restaurant Pédagogique · mardi 6 octobre 2026"))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("textbox", { name: "Menu du jour" }))
+      .toHaveValue("Velouté de potimarron, suprême de volaille, tarte fine");
+    await screen.getByRole("link", { name: "Annuler" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe("/staff/pedagogique/2026-10-06");
+  });
+
+  it("offers no change to a cancelled service", async () => {
+    const cache = withStaffView(
+      sessionCache("staff", [cancelled(menuService())]),
+      "pedagogique",
+      "2026-10-06",
+      cancelled(menuService()),
+    );
+    const { screen } = await renderRoute(url, cache);
+    await expect
+      .element(screen.getByText("Ce service est annulé : il ne peut plus être modifié."))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("textbox", { name: "Menu du jour" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("says when the restaurant does not open that day", async () => {
+    const cache = withStaffView(sessionCache("staff"), "pedagogique", "2026-10-06", null);
+    const { screen } = await renderRoute(url, cache);
+    await expect
+      .element(screen.getByText("Ce restaurant n'est pas ouvert ce jour-là."))
+      .toBeVisible();
+  });
+
+  it("tells a user that it is reserved, without asking the server for the bookings", async () => {
+    const { screen, queryClient } = await renderRoute(url, sessionCache("user", [menuService()]));
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Accès réservé" }))
+      .toBeVisible();
+    expect(
+      queryClient.getQueryState(staffServiceQuery("pedagogique", "2026-10-06").queryKey),
+    ).toBeUndefined();
   });
 });
 

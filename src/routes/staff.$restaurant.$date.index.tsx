@@ -10,7 +10,7 @@ import { StaffDayScreen } from "@/features/staff/StaffDayScreen";
 
 // The staff page of any day, the same screen as `/staff`. An unknown restaurant or a segment that is not a
 // calendar day is a 404.
-export const Route = createFileRoute("/staff/$restaurant/$date")({
+export const Route = createFileRoute("/staff/$restaurant/$date/")({
   beforeLoad: ({ params }) => {
     if (!isIsoDate(params.date)) throw notFound();
   },
