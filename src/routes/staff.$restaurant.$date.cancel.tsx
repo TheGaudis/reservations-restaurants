@@ -57,12 +57,12 @@ const lasting = defineMessage({
     "Le service et ses réservations restent visibles, marqués annulés. Ce jour ne pourra pas être rouvert.",
   description: "confirmation de l'annulation d'un service : ce qui reste après",
 });
-const unnotified = defineMessage({
-  id: "staff.cancel.unnotified",
+const notified = defineMessage({
+  id: "staff.cancel.notified",
   defaultMessage:
-    "Les personnes ne sont pas prévenues automatiquement pour l'instant : prévenez-les vous-même.",
+    "Les personnes qui ont un compte sont prévenues par e-mail. Les noms saisis à la main ne le sont pas : prévenez-les vous-même.",
   description:
-    "confirmation de l'annulation d'un service qui a des réservations : aucun message n'est envoyé",
+    "confirmation de l'annulation d'un service qui a des réservations : qui reçoit un e-mail, qui n'en reçoit pas",
 });
 const confirm = defineMessage({
   id: "staff.cancel.confirm",
@@ -155,7 +155,7 @@ function CancelServicePage() {
           </Note>
           <p className={styles["empty"]}>{intl.formatMessage(lasting)}</p>
           {service.totals.bookings === 0 ? null : (
-            <p className={styles["empty"]}>{intl.formatMessage(unnotified)}</p>
+            <p className={styles["empty"]}>{intl.formatMessage(notified)}</p>
           )}
           <div className={styles["actions"]}>
             <Button

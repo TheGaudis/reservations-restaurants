@@ -947,6 +947,10 @@
     "defaultMessage": "Le service et ses réservations restent visibles, marqués annulés. Ce jour ne pourra pas être rouvert.",
     "description": "confirmation de l'annulation d'un service : ce qui reste après"
   },
+  "staff.cancel.notified": {
+    "defaultMessage": "Les personnes qui ont un compte sont prévenues par e-mail. Les noms saisis à la main ne le sont pas : prévenez-les vous-même.",
+    "description": "confirmation de l'annulation d'un service qui a des réservations : qui reçoit un e-mail, qui n'en reçoit pas"
+  },
   "staff.cancel.past": {
     "defaultMessage": "Ce service est passé : il ne s'annule plus.",
     "description": "annuler un service : son jour est passé"
@@ -954,10 +958,6 @@
   "staff.cancel.title": {
     "defaultMessage": "Annuler le service ?",
     "description": "titre de la page qui confirme l'annulation d'un service"
-  },
-  "staff.cancel.unnotified": {
-    "defaultMessage": "Les personnes ne sont pas prévenues automatiquement pour l'instant : prévenez-les vous-même.",
-    "description": "confirmation de l'annulation d'un service qui a des réservations : aucun message n'est envoyé"
   },
   "staff.edit.cancelled": {
     "defaultMessage": "Ce service est annulé : il ne peut plus être modifié.",

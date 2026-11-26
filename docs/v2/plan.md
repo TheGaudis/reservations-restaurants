@@ -202,6 +202,14 @@ choices made without Quentin.
   description (300), the three default prices in euros with the bounds of a service's prices (0 to 1 000 €). A
   note under the prices says that they apply to the days opened afterwards. The slug is not shown and does not
   change. No E2E test edits a restaurant: the other E2E tests read the default prices of the shared backend.
+- Booking emails go to the account of a booking only. Confirmed: when the account books, and when staff book for
+  it (« L'équipe du restaurant a enregistré une réservation à votre nom »). Changed or cancelled by staff: only
+  when the staff member is not the account itself. Service cancelled: every account with an active booking then,
+  the staff member's own included. Nothing when the account changes or cancels its own booking: it just did,
+  and the service page shows it. Each email is composed in the mutation and scheduled (`email.send`), so it leaves
+  after the commit; an unset `SITE_URL` or an address outside the allowed domains drops it with a warning in the
+  logs, and the booking stands. After the cutoff, the email says that online changes are closed and to ask the
+  restaurant. The cancel-service page says that accounts are emailed and names typed by hand are not.
 
 ## Needed from Quentin
 
@@ -375,7 +383,7 @@ if possible, two or three students try it.
 
 - [ ] UX pass (see « UX pass » below): when to ask for the permission, explaining installation on an iPhone, what each message says
       and where it lands, where the settings live
-- [ ] Emails: booking confirmed, booking changed or cancelled by staff, service cancelled
+- [x] Emails: booking confirmed, booking changed or cancelled by staff, service cancelled
 - [ ] Reminder before the service (scheduled function)
 - [ ] New day opened, opt-in in `/me`
 - [ ] Installable site (manifest, service worker, icons) and the screen explaining installation on iPhone

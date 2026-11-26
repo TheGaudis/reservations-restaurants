@@ -519,7 +519,11 @@ describe("cancelling a service", () => {
       )
       .toBeVisible();
     await expect
-      .element(screen.getByText(/^Les personnes ne sont pas prévenues automatiquement/u))
+      .element(
+        screen.getByText(
+          "Les personnes qui ont un compte sont prévenues par e-mail. Les noms saisis à la main ne le sont pas : prévenez-les vous-même.",
+        ),
+      )
       .toBeVisible();
     await expect.element(screen.getByRole("button", { name: "Annuler le service" })).toBeVisible();
     await screen.getByRole("link", { name: "Garder le service" }).click();
@@ -535,7 +539,7 @@ describe("cancelling a service", () => {
     const { screen } = await renderRoute(`${day}/cancel`, cache);
     await expect.element(screen.getByText("Personne n'a réservé ce service.")).toBeVisible();
     await expect
-      .element(screen.getByText(/^Les personnes ne sont pas prévenues/u))
+      .element(screen.getByText(/^Les personnes qui ont un compte/u))
       .not.toBeInTheDocument();
   });
 

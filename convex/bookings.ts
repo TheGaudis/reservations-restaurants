@@ -4,6 +4,7 @@ import type { Doc, Id } from "./_generated/dataModel.js";
 import type { MutationCtx } from "./_generated/server.js";
 import { isStaff } from "./access.ts";
 import { userMutation, userQuery } from "./functions.ts";
+import { notifyBooking, type Notice } from "./notifications.ts";
 import { guests, prices } from "./schema.ts";
 import { seatsBooked } from "./seats.ts";
 
@@ -78,6 +79,17 @@ export async function requireRoom(
   if (extra > remaining) refuse({ code: "full", remaining: Math.max(0, remaining) });
 }
 
+/** Emails the account of a booking just written, as it now stands (`notifications.ts`). */
+export async function notifyWritten(
+  ctx: MutationCtx,
+  bookingId: Id<"bookings">,
+  service: Doc<"services">,
+  notice: Notice,
+): Promise<void> {
+  const booking = await ctx.db.get("bookings", bookingId);
+  if (booking !== null) await notifyBooking(ctx, booking, service, notice);
+}
+
 /** The active booking of the account `userId` on a service: there is at most one. */
 export async function activeBookingOf(
   ctx: MutationCtx,
@@ -108,7 +120,7 @@ export const book = userMutation({
     const service = await writableService(ctx, args.serviceId);
     if ((await ownActiveBooking(ctx, service._id)) !== null) refuse({ code: "alreadyBooked" });
     await requireRoom(ctx, service, seats);
-    return await ctx.db.insert("bookings", {
+    const bookingId = await ctx.db.insert("bookings", {
       serviceId: service._id,
       userId: ctx.user._id,
       observation,
@@ -116,6 +128,8 @@ export const book = userMutation({
       detail: { mode: "menu", seats, guests: args.guests },
       total: totalOf(args.guests, service.detail.prices),
     });
+    await notifyWritten(ctx, bookingId, service, "confirmed");
+    return bookingId;
   },
 });
 

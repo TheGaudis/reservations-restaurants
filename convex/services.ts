@@ -4,6 +4,7 @@ import { parisDate, parisInstant } from "../src/domain/paris.ts";
 import type { Doc } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server.js";
 import { publicQuery, staffMutation, staffQuery } from "./functions.ts";
+import { notifyBooking } from "./notifications.ts";
 import { guests, prices } from "./schema.ts";
 import { activeBookings, seatsBooked } from "./seats.ts";
 
@@ -431,6 +432,8 @@ export const cancel = staffMutation({
       await ctx.db.patch("bookings", booking._id, { status: "cancelled" });
     }
     await ctx.db.patch("services", service._id, { status: "cancelled" });
+    // Every account with a booking hears of it, the caller's own included.
+    for (const booking of active) await notifyBooking(ctx, booking, service, "serviceCancelled");
     return active.length;
   },
 });

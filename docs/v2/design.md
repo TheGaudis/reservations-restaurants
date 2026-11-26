@@ -168,7 +168,7 @@ Each row gives the current choice and what reversing it would cost.
 | 5 | Item options (filling, ingredient left out) | No effect on price, carried by the item. | A paid extra: a price per choice in `optionGroup`. |
 | 6 | Options, or a choice between menus, in `menu` mode | Not modelled. | Same price and capacity: `optionGroups` on the `menu` service and a tally of choices on the booking. Different prices or capacities: rethink. |
 | 7 | Several bookings by one person on one service | One, which they edit. They add their guests to it, externals included. | Drop the check; "my booking" becomes a list. |
-| 8 | Notifications | Confirmation, edit or cancellation by staff, reminder before the service. New day opened: opt-in. | Adjust the event list; no schema impact. |
+| 8 | Notifications | By email, to the account of a booking only (a name typed by staff has no address): confirmation when the account books or staff book for it; a change or cancellation by someone else than the account; the service cancelled; a reminder before the service. Nothing when the account changes or cancels its own booking. New day opened: opt-in. | Adjust the event list; no schema impact. |
 | 9 | Who can create an account | School addresses (MBN, académie). An external comes as a guest. | Open sign-up: abuse protection, approval by an admin. |
 
 | 10 | How people look for a meal | By day: one agenda for both restaurants, the restaurant shown on each card and offered as a filter. No page per restaurant, no calendar on the diner side (§ 9). | By restaurant: the filter becomes two tabs, or each restaurant gets its page back. |

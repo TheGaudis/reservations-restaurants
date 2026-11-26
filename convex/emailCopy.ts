@@ -1,6 +1,9 @@
 // Convex Auth writes its emails in English and does not let an app change them yet. Every email goes through
 // `email.deliver`, which rewrites the ones it knows here. An email this file does not recognise is sent as it came.
 
+/** The last line of every email of the site. */
+export const SIGNATURE = "Les restaurants pédagogiques du lycée Aristide Briand";
+
 interface Email {
   subject: string;
   text: string;
@@ -30,7 +33,7 @@ function linkEmail(subject: string, intro: string, original: Email): Email {
       link,
       `Ce lien est valable ${validFor}. Il ne fonctionne que dans le navigateur où vous avez fait la demande.`,
       "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.",
-      "Les restaurants pédagogiques du lycée Aristide Briand",
+      SIGNATURE,
     ].join("\n\n"),
   };
 }
@@ -57,7 +60,7 @@ export function frenchEmail(email: Email): Email {
           "Bonjour,",
           "Le mot de passe de votre compte sur le site de réservation des restaurants pédagogiques vient d'être modifié.",
           "Si vous êtes à l'origine de ce changement, vous n'avez rien à faire. Sinon, choisissez tout de suite un nouveau mot de passe depuis la page de connexion, avec « Mot de passe oublié ».",
-          "Les restaurants pédagogiques du lycée Aristide Briand",
+          SIGNATURE,
         ].join("\n\n"),
       };
     default:

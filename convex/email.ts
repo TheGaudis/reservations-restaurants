@@ -1,7 +1,7 @@
 import { ConvexError, v } from "convex/values";
 
-import { components } from "./_generated/api.js";
-import { env, internalMutation, internalQuery } from "./_generated/server.js";
+import { components, internal } from "./_generated/api.js";
+import { env, internalMutation, internalQuery, type MutationCtx } from "./_generated/server.js";
 import { allowedDomains, isAllowedEmail, type DomainError } from "./domains.ts";
 import { frenchEmail } from "./emailCopy.ts";
 
@@ -65,13 +65,80 @@ export const deliver = internalMutation({
 /** Data of the `ConvexError` thrown when the deployment does not know the address of the site. */
 export type SiteError = { code: "siteUrlMissing" };
 
-/** The last email kept for `to` on a backend without a Resend key, for the E2E tests: `convex run email:lastKept`. */
+/** Who the emails come from, from the variables of the deployment. */
+export function sender(): string {
+  return `${env.SENDER_NAME ?? "Réservations"} <${env.SENDER_EMAIL ?? "reservations@localhost"}>`;
+}
+
+/** The address of the site without a trailing slash, where the links of the emails land; `null` while unset. */
+export function siteUrl(): string | null {
+  const url = env.SITE_URL ?? "";
+  return url === "" ? null : url.replace(/\/+$/u, "");
+}
+
+/** One of the site's own emails, in plain text, to one address. */
+export const siteEmail = v.object({ to: v.string(), subject: v.string(), text: v.string() });
+
+/**
+ * Sends one of the site's own emails (a notification), after the mutation that asked for it: scheduled by
+ * `notify`, so that the mutation stays one transaction and nothing leaves when it fails. Same rules as `deliver`,
+ * except that a refusal drops the email with a line in the logs instead of throwing: the booking that caused it
+ * stands either way.
+ */
+export const send = internalMutation({
+  args: siteEmail,
+  returns: v.null(),
+  handler: async (ctx, email): Promise<null> => {
+    if (siteUrl() === null) {
+      console.warn(`SITE_URL is unset: the email « ${email.subject} » is dropped.`);
+      return null;
+    }
+    if (!isAllowedEmail(email.to, allowedDomains())) {
+      console.warn(
+        `${email.to} is outside ALLOWED_EMAIL_DOMAINS: the email « ${email.subject} » is dropped.`,
+      );
+      return null;
+    }
+    const apiKey = env.RESEND_API_KEY ?? "";
+    if (apiKey === "") {
+      await ctx.db.insert("devOutbox", {
+        to: [email.to],
+        subject: email.subject,
+        text: email.text,
+      });
+      return null;
+    }
+    await ctx.runMutation(components.resend.lib.sendEmail, {
+      options: { apiKey, testMode: false, initialBackoffMs: 30_000, retryAttempts: 5 },
+      from: sender(),
+      to: [email.to],
+      subject: email.subject,
+      text: email.text,
+    });
+    return null;
+  },
+});
+
+/** Schedules `send` to run once the calling mutation has committed. */
+export async function notify(
+  ctx: MutationCtx,
+  email: { to: string; subject: string; text: string },
+): Promise<void> {
+  await ctx.scheduler.runAfter(0, internal.email.send, email);
+}
+
+/**
+ * The last email kept for `to` on a backend without a Resend key, for the E2E tests: `convex run email:lastKept`.
+ * `containing`: the last one whose text holds it, such as the path of a link.
+ */
 export const lastKept = internalQuery({
-  args: { to: v.string() },
+  args: { to: v.string(), containing: v.optional(v.string()) },
   returns: v.union(v.object({ subject: v.string(), text: v.string() }), v.null()),
-  handler: async (ctx, { to }) => {
+  handler: async (ctx, { to, containing = "" }) => {
     const kept = await ctx.db.query("devOutbox").order("desc").take(50);
-    const email = kept.find((candidate) => candidate.to.includes(to));
+    const email = kept.find(
+      (candidate) => candidate.to.includes(to) && candidate.text.includes(containing),
+    );
     return email === undefined ? null : { subject: email.subject, text: email.text };
   },
 });

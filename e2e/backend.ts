@@ -33,9 +33,12 @@ export function openTestDay(restaurant: string, date: IsoDate): void {
   convexRun("testing:openDay", { restaurant, date });
 }
 
-/** The link of the last email the backend kept for `to` (it has no Resend key and sends nothing), if any. */
-function emailedLink(to: string): URL | null {
-  const email: unknown = JSON.parse(convexRun("email:lastKept", { to }));
+/**
+ * The link to `page` of the last email the backend kept for `to` (it has no Resend key and sends nothing), if any.
+ * Emails about bookings are kept for the same address: only an email that links to `page` counts.
+ */
+function emailedLink(to: string, page: string): URL | null {
+  const email: unknown = JSON.parse(convexRun("email:lastKept", { to, containing: `/${page}/` }));
   if (typeof email !== "object" || email === null || !("text" in email)) return null;
   const link = /^https?:\/\/\S+$/mu.exec(String(email.text))?.[0];
   return link === undefined ? null : new URL(link);
@@ -50,7 +53,7 @@ export async function emailedCode(to: string, page: "sign-up" | "reset-password"
   await expect
     .poll(
       () => {
-        const link = emailedLink(to);
+        const link = emailedLink(to, page);
         if (link === null || !link.pathname.includes(`/${page}/`)) return null;
         code = link.searchParams.get("code");
         return code;

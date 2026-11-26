@@ -3,6 +3,7 @@ import { setupConvexAuth } from "@convex-dev/auth/server";
 
 import { components, internal } from "./_generated/api.js";
 import { env } from "./_generated/server.js";
+import { sender } from "./email.ts";
 
 // Sign-in with a school address and a password (Convex Auth). An account is created at sign-up and can sign in
 // once its owner has opened the link sent to the address. `users.onSignIn` refuses an address outside the school
@@ -15,8 +16,6 @@ const SITE_URL =
   env.SITE_URL === undefined || env.SITE_URL === ""
     ? "https://site-url-unset.invalid"
     : env.SITE_URL;
-
-const SENDER = `${env.SENDER_NAME ?? "Réservations"} <${env.SENDER_EMAIL ?? "reservations@localhost"}>`;
 
 // `email.deliver` stands in for the Resend component's `sendEmail`: same arguments, same result. The cast is
 // needed because Convex Auth types the sender as a function of that component, by its mount path; it only ever
@@ -46,7 +45,7 @@ export const {
     sendEmail: deliver,
     // Empty on a development backend: `email.deliver` then keeps the emails instead of sending them.
     apiKey: env.RESEND_API_KEY ?? "",
-    from: SENDER,
+    from: sender(),
   },
   urls: {
     signUp: `${SITE_URL}/sign-up/confirm`,

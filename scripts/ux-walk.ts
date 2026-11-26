@@ -115,7 +115,7 @@ async function visit(page: Page, persona: Persona, name: string, path: string): 
 async function signUpCode(email: string): Promise<string> {
   for (let attempt = 0; attempt < 30; attempt++) {
     const kept: unknown = JSON.parse(
-      convex("run", "email:lastKept", JSON.stringify({ to: email })),
+      convex("run", "email:lastKept", JSON.stringify({ to: email, containing: "/sign-up/" })),
     );
     if (typeof kept === "object" && kept !== null && "text" in kept) {
       const link = /^https?:\/\/\S+$/mu.exec(String(kept.text))?.[0];

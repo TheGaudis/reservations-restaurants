@@ -3,6 +3,7 @@ import { ConvexError, v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel.js";
 import {
   activeBookingOf,
+  notifyWritten,
   observationOf,
   requireRoom,
   seatsOf,
@@ -88,7 +89,7 @@ export const add = staffMutation({
       person = typedIdentity(args.for);
     }
     await requireRoom(ctx, service, seats);
-    return await ctx.db.insert("bookings", {
+    const bookingId = await ctx.db.insert("bookings", {
       serviceId: service._id,
       ...person,
       observation,
@@ -96,8 +97,20 @@ export const add = staffMutation({
       detail: { mode: "menu", seats, guests: args.guests },
       total: totalOf(args.guests, service.detail.prices),
     });
+    if ("userId" in person && byOther(ctx, person)) {
+      await notifyWritten(ctx, bookingId, service, "addedByStaff");
+    }
+    return bookingId;
   },
 });
+
+/**
+ * Whether a booking belongs to an account other than the caller's: only then is its account emailed about what
+ * staff did. Staff who book, change or cancel for themselves through these pages know it already.
+ */
+function byOther(ctx: Ctx, booking: { userId?: Id<"users"> | undefined }): boolean {
+  return booking.userId !== undefined && booking.userId !== ctx.user._id;
+}
 
 /** An active booking, and its service still open: what staff may change or cancel. */
 async function changeableBooking(ctx: Ctx, bookingId: Id<"bookings">) {
@@ -137,6 +150,7 @@ export const update = staffMutation({
       detail: { mode: "menu", seats, guests: args.guests },
       total: totalOf(args.guests, service.detail.prices),
     });
+    if (byOther(ctx, booking)) await notifyWritten(ctx, booking._id, service, "changedByStaff");
     return null;
   },
 });
@@ -146,8 +160,9 @@ export const cancel = staffMutation({
   args: { bookingId: v.id("bookings") },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const { booking } = await changeableBooking(ctx, args.bookingId);
+    const { booking, service } = await changeableBooking(ctx, args.bookingId);
     await ctx.db.patch("bookings", booking._id, { status: "cancelled" });
+    if (byOther(ctx, booking)) await notifyWritten(ctx, booking._id, service, "cancelledByStaff");
     return null;
   },
 });
