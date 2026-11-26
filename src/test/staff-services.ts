@@ -3,11 +3,14 @@ import type { Account } from "@/features/staff/staff-booking-rules";
 import type {
   ItemsStaffService,
   MenuStaffService,
+  MissingPart,
   StaffBooking,
+  StaffListDay,
+  StaffService,
   StaffItem,
   StaffOrder,
 } from "@/features/staff/staff-service-query";
-import { FILLING } from "@/test/services";
+import { FILLING, itemsService, menuService } from "@/test/services";
 
 // Test doubles: only the backend mints ids, which are branded strings. Free of Vitest: stories import them too.
 const bookingId = (text: string) => text as StaffBooking["id"];
@@ -237,4 +240,52 @@ export function itemsStaffService(
     },
     bookings: orders,
   };
+}
+
+/**
+ * A draft of the Restaurant Pédagogique on Thursday 8 October 2026 as `services.forStaff` answers it: an empty menu
+ * and no seat unless `offer` fills them, and what it lacks for that.
+ */
+export function menuDraft(offer: { menu?: string; capacity?: number } = {}): MenuStaffService {
+  const base = staffService(menuService(0, "2026-10-08"), []);
+  const menu = offer.menu ?? "";
+  const capacity = offer.capacity ?? 0;
+  const missing: MissingPart[] = [];
+  if (menu === "") missing.push("menu");
+  if (capacity < 1) missing.push("capacity");
+  return {
+    ...base,
+    theme: "",
+    status: "draft",
+    missing,
+    detail: { ...base.detail, menu, capacity },
+  };
+}
+
+/** A takeaway draft of Aristide on Friday 9 October 2026, with `items` (none by default) and no order. */
+export function itemsDraft(items: StaffItem[] = []): ItemsStaffService {
+  return {
+    ...itemsStaffService(itemsService("2026-10-09", []), items, []),
+    status: "draft",
+    missing: items.length === 0 ? ["items"] : [],
+  };
+}
+
+/** A service as the staff list of days shows it, from what `services.forStaff` answers. */
+export function listed(service: StaffService): StaffListDay {
+  const { id, restaurant, date, theme, note, closesAt, status } = service;
+  const detail: StaffListDay["detail"] =
+    service.detail.mode === "menu"
+      ? { ...service.detail, seatsBooked: 0 }
+      : {
+          mode: "items",
+          items: service.detail.items.map((item) => ({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            left: item.stock - item.ordered,
+            optionGroups: item.optionGroups,
+          })),
+        };
+  return { id, restaurant, date, theme, note, closesAt, status, detail };
 }

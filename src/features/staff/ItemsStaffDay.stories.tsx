@@ -2,7 +2,7 @@ import { ItemsStaffDay } from "@/features/staff/ItemsStaffDay";
 import { TODAY } from "@/test/clock";
 import { RESTAURANTS } from "@/test/restaurants";
 import { itemsService } from "@/test/services";
-import { itemsStaffService } from "@/test/staff-services";
+import { itemsDraft, itemsStaffService, staffItem } from "@/test/staff-services";
 
 import preview from "../../../.storybook/preview";
 
@@ -25,3 +25,11 @@ export const WithItems = meta.story();
 
 /** A day just opened: no item yet, the way to add the first one. */
 export const NoItem = meta.story({ args: { service: itemsStaffService(itemsService(), [], []) } });
+
+/** A draft without items: what it lacks, « Publier » held back, and no order list. */
+export const Draft = meta.story({ args: { service: itemsDraft() } });
+
+/** A draft with an item: ready to publish. */
+export const DraftReady = meta.story({
+  args: { service: itemsDraft([staffItem("Lasagnes", { stock: 10 })]) },
+});

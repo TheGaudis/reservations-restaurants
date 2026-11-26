@@ -1,24 +1,36 @@
 import { expect, it } from "vitest";
 
-import type { Service } from "@/features/services/services-query";
 import { nextService } from "@/features/staff/next-service";
+import type { StaffListDay } from "@/features/staff/staff-service-query";
 import { aristideService, menuService } from "@/test/services";
 
-const cancelled = (service: Service): Service => ({ ...service, status: "cancelled" });
+const withStatus = (day: StaffListDay, status: StaffListDay["status"]): StaffListDay => ({
+  ...day,
+  status,
+});
 
-it.each<[string, Service[], Service | undefined]>([
-  ["nothing without services", [], undefined],
+it.each<[string, StaffListDay[], StaffListDay | undefined]>([
+  ["nothing without days", [], undefined],
   [
-    "the first service",
+    "the first day",
     [menuService(3, "2026-10-05"), aristideService()],
     menuService(3, "2026-10-05"),
   ],
   [
     "the first one not cancelled",
-    [cancelled(menuService(3, "2026-10-05")), aristideService()],
+    [withStatus(menuService(3, "2026-10-05"), "cancelled"), aristideService()],
     aristideService(),
   ],
-  ["nothing when every one is cancelled", [cancelled(aristideService())], undefined],
-])("%s", (_, services, expected) => {
-  expect(nextService(services)).toStrictEqual(expected);
+  [
+    "the first one published, past the drafts",
+    [withStatus(menuService(3, "2026-10-05"), "draft"), aristideService()],
+    aristideService(),
+  ],
+  [
+    "nothing when every one is cancelled or a draft",
+    [withStatus(menuService(3, "2026-10-05"), "draft"), withStatus(aristideService(), "cancelled")],
+    undefined,
+  ],
+])("%s", (_, days, expected) => {
+  expect(nextService(days)).toStrictEqual(expected);
 });

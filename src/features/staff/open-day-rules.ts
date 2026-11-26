@@ -5,7 +5,7 @@ import type { IsoDate } from "@/domain/paris";
 import { parsePrice, priceInput, type MenuPrices } from "@/domain/pricing";
 import { formatCents } from "@/intl/amounts";
 
-// The limits of `services.updateMenu`: a value the forms let through is one the server
+// The limits of `services.createDraft` and `services.updateMenu`: a value the forms let through is one the server
 // accepts.
 const MENU_MAX_LENGTH = 600;
 const SHORT_TEXT_MAX_LENGTH = 200;
@@ -28,7 +28,7 @@ export interface DayFieldValues {
   cutoffTime: string;
 }
 
-/** What a service offers, as the forms that open and edit one hold it. */
+/** What a service offers, as the form that edits one holds it. */
 export interface MenuFieldValues extends DayFieldValues {
   menu: string;
   /** `null`: the field is empty. */
@@ -38,21 +38,26 @@ export interface MenuFieldValues extends DayFieldValues {
 
 type ServiceMode = "menu" | "items";
 
-/**
- * What the form « Ouvrir un jour » holds. A takeaway day (`items`) takes the texts and the cutoff only; the menu,
- * seats and prices stay in the form, unused, so that switching back keeps them.
- */
-export interface OpenDayValues extends MenuFieldValues {
-  /** Slug of the restaurant that opens; `null` until the staff choose one. */
+/** What the form « Nouveau jour » holds: everything else is filled in on the draft. */
+export interface DraftValues {
+  /** Slug of the restaurant; `null` until the staff choose one. */
   restaurant: string | null;
   /** `""` until the staff choose a day. */
   date: IsoDate;
   mode: ServiceMode;
 }
 
-/** A field of either form, the prices by their path. */
+/** What `services.createDraft` receives. */
+export interface DraftInput {
+  restaurant: string;
+  date: IsoDate;
+  mode: ServiceMode;
+}
+
+/** A field of the forms that create a day and edit one, the prices by their path. */
 export type OpenDayField =
-  | Exclude<keyof OpenDayValues, "prices">
+  | keyof DraftValues
+  | Exclude<keyof MenuFieldValues, "prices">
   | "prices.student"
   | "prices.staff"
   | "prices.external";
@@ -75,11 +80,6 @@ export interface ItemsDayInput {
   note: string;
   closesAt: number;
 }
-
-/** What the form « Ouvrir un jour » sends, by `mode`. */
-export type OpenDayInput =
-  | ({ mode: "menu"; restaurant: string; date: IsoDate } & MenuInput)
-  | ({ mode: "items"; restaurant: string; date: IsoDate } & ItemsDayInput);
 
 const restaurantRequired = defineMessage({
   id: "staff.open.restaurant.required",
@@ -110,6 +110,11 @@ const tooLong = defineMessage<{ max: number }>({
   id: "staff.open.tooLong",
   defaultMessage: "{max, number} caractères au plus.",
   description: "ouvrir un jour : menu, thème ou note trop long",
+});
+const capacityInvalid = defineMessage({
+  id: "staff.edit.capacity.invalid",
+  defaultMessage: "Indiquez un nombre entier de couverts, ou 0 s'il n'est pas encore connu.",
+  description: "modifier un brouillon : capacité illisible ou négative",
 });
 const capacityRequired = defineMessage({
   id: "staff.open.capacity.required",
@@ -154,8 +159,16 @@ const cutoffTooEarly = defineMessage<{ days: number }>({
     "ouvrir un jour : fin des réservations placée trop longtemps avant le jour du service",
 });
 
-function capacityMessage(intl: IntlShape, capacity: number | null): string | undefined {
-  if (capacity === null || !Number.isInteger(capacity) || capacity < 1) {
+/** A draft may keep no seat (`null` or 0); a published day needs one at least. */
+function capacityMessage(
+  intl: IntlShape,
+  capacity: number | null,
+  draft: boolean,
+): string | undefined {
+  if (draft) {
+    if (capacity === null) return undefined;
+    if (!Number.isInteger(capacity) || capacity < 0) return intl.formatMessage(capacityInvalid);
+  } else if (capacity === null || !Number.isInteger(capacity) || capacity < 1) {
     return intl.formatMessage(capacityRequired);
   }
   if (capacity > CAPACITY_MAX) return intl.formatMessage(capacityTooHigh, { max: CAPACITY_MAX });
@@ -191,12 +204,17 @@ export function priceInputs(prices: MenuPrices): PriceInputs {
   };
 }
 
-/** Problems of what a service offers on `date` (`""`: not chosen yet, its cutoff is not checked). */
-function menuFieldProblems(intl: IntlShape, value: MenuFieldValues, date: IsoDate): Problems {
+/** Problems of what a service offers on `date`. A draft may keep an empty menu and no seat. */
+function menuFieldProblems(
+  intl: IntlShape,
+  value: MenuFieldValues,
+  date: IsoDate,
+  draft: boolean,
+): Problems {
   const fields: Problems = {};
-  if (value.menu.trim() === "") fields.menu = intl.formatMessage(menuRequired);
+  if (value.menu.trim() === "" && !draft) fields.menu = intl.formatMessage(menuRequired);
   else fields.menu = lengthMessage(intl, value.menu, MENU_MAX_LENGTH);
-  fields.capacity = capacityMessage(intl, value.capacity);
+  fields.capacity = capacityMessage(intl, value.capacity, draft);
   fields["prices.student"] = priceMessage(intl, value.prices.student);
   fields["prices.staff"] = priceMessage(intl, value.prices.staff);
   fields["prices.external"] = priceMessage(intl, value.prices.external);
@@ -229,14 +247,14 @@ function orNothing(fields: Problems): Problems | undefined {
 interface OpenDayContext {
   /** Today in Paris. */
   today: IsoDate;
-  /** Whether a restaurant already has a service on a day, cancelled ones included. */
+  /** Whether a restaurant already has a service on a day, drafts and cancelled ones included. */
   isOpen: (restaurant: string, iso: IsoDate) => boolean;
 }
 
-/** The message of each field the server would refuse, or `undefined` when the day can be sent. */
-export function openDayProblems(
+/** The message of each field the server would refuse, or `undefined` when the draft can be created. */
+export function draftProblems(
   intl: IntlShape,
-  value: OpenDayValues,
+  value: DraftValues,
   { today, isOpen }: OpenDayContext,
 ): Problems | undefined {
   const fields: Problems = {};
@@ -246,11 +264,13 @@ export function openDayProblems(
   else if (value.restaurant !== null && isOpen(value.restaurant, value.date)) {
     fields.date = intl.formatMessage(alreadyOpen);
   }
-  const offer =
-    value.mode === "menu"
-      ? menuFieldProblems(intl, value, value.date)
-      : dayFieldProblems(intl, value, value.date);
-  return orNothing({ ...fields, ...offer });
+  return orNothing(fields);
+}
+
+/** The draft to create; `null` while the restaurant or the day is missing. */
+export function draftInput(value: DraftValues): DraftInput | null {
+  if (value.restaurant === null || value.date === "") return null;
+  return { restaurant: value.restaurant, date: value.date, mode: value.mode };
 }
 
 /** The message of each field the server would refuse for a takeaway day on `date`, or `undefined`. */
@@ -272,44 +292,35 @@ export function itemsDayInput(value: DayFieldValues): ItemsDayInput | null {
 
 /**
  * The message of each field the server would refuse for a service on `date` whose active bookings hold `booked`
- * seats, or `undefined` when the change can be sent.
+ * seats, or `undefined` when the change can be sent. A `draft` may keep an empty menu and no seat.
  */
 export function editServiceProblems(
   intl: IntlShape,
   value: MenuFieldValues,
-  { date, booked }: { date: IsoDate; booked: number },
+  { date, booked, draft }: { date: IsoDate; booked: number; draft: boolean },
 ): Problems | undefined {
-  const fields = menuFieldProblems(intl, value, date);
+  const fields = menuFieldProblems(intl, value, date, draft);
   if (fields.capacity === undefined && value.capacity !== null && value.capacity < booked) {
     fields.capacity = intl.formatMessage(capacityBelowBooked, { booked });
   }
   return orNothing(fields);
 }
 
-/** What a service offers, texts trimmed and the cutoff as an instant; `null` while a field cannot be read. */
+/**
+ * What a service offers, texts trimmed and the cutoff as an instant; `null` while a field cannot be read. An empty
+ * capacity, which only a draft lets through, is no seat.
+ */
 export function menuInput(value: MenuFieldValues): MenuInput | null {
   const closesAt =
     value.cutoffDate === "" ? null : cutoffInstant(value.cutoffDate, value.cutoffTime);
   const prices = pricesOf(value.prices);
-  if (value.capacity === null || closesAt === null || prices === null) return null;
+  if (closesAt === null || prices === null) return null;
   return {
     menu: value.menu.trim(),
     theme: value.theme.trim(),
     note: value.note.trim(),
-    capacity: value.capacity,
+    capacity: value.capacity ?? 0,
     closesAt,
     prices,
   };
-}
-
-/** The day to send; `null` while a field cannot be read. */
-export function openDayInput(value: OpenDayValues): OpenDayInput | null {
-  if (value.restaurant === null || value.date === "") return null;
-  const day = { restaurant: value.restaurant, date: value.date };
-  if (value.mode === "items") {
-    const texts = itemsDayInput(value);
-    return texts === null ? null : { mode: "items", ...day, ...texts };
-  }
-  const menu = menuInput(value);
-  return menu === null ? null : { mode: "menu", ...day, ...menu };
 }

@@ -51,7 +51,7 @@ function Restaurants() {
       description={
         <FormattedMessage
           id="staff.restaurants.description"
-          defaultMessage="Le nom et la description s'affichent sur l'accueil et sur chaque service. Les tarifs par défaut remplissent « Ouvrir un jour »."
+          defaultMessage="Le nom et la description s'affichent sur l'accueil et sur chaque service. Les tarifs par défaut sont repris par chaque nouveau jour."
           description="sous le titre de la page des restaurants : où servent ces réglages"
         />
       }

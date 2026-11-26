@@ -553,7 +553,7 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
       `openItems`; `publish`, `unpublish` (no booking row, cancelled ones included), `discardDraft` (deletes the draft and its items);
       public queries leave drafts out, booking and order mutations refuse them, staff ones included; the reminder
       and the seed follow. A test per rule
-- [ ] Drafts, screens: `/staff/open` asks restaurant, date and mode and leads to the day's page; the edit pages
+- [x] Drafts, screens: `/staff/open` asks restaurant, date and mode and leads to the day's page; the edit pages
       accept an empty menu on a draft; the day page of a draft carries the banner, « Publier » with what is
       missing, « Supprimer le brouillon »; a published day without active booking offers « Repasser en
       brouillon »; drafts are marked in the strip. `pnpm ux:walk` and the E2E flows follow
@@ -629,6 +629,12 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-26: drafts, screens. `/staff/open` (« Nouveau jour ») only creates the draft; the menu, seats, prices and
+  « Reprendre un jour précédent » live on the edit page, which accepts an empty menu and 0 seats on a draft.
+  `OpenMenuForm` is gone (`CreateDraftForm`; its CSS module is now `DayForm.module.css`). The strip, `/staff` and the
+  form read `services.staffList` (`staffDaysQuery`, loaded by `loadStaffDays` for staff only). « Publier » is
+  disabled while `missing` is not empty. « Repasser en brouillon » shows when the day has no booking row at all.
 
 - 2026-11-26: drafts, backend. `openMenu` and `openItems` are gone: a day is `services.createDraft`, filled in with
   `updateMenu` or `items.add`, then `services.publish`. Backend tests open their days with `openMenuDay` and

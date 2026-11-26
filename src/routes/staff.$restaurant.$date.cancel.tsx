@@ -10,7 +10,7 @@ import { accentOf } from "@/features/restaurants/accent";
 import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaurant-query";
 import { PagePending } from "@/features/shell/PagePending";
 import { openDayRefusal, openDayRefusalMessage } from "@/features/staff/open-day-errors";
-import { dayKicker, noService } from "@/features/staff/staff-messages";
+import { dayKicker, draftDay, noService } from "@/features/staff/staff-messages";
 import {
   isMenuStaffService,
   loadStaffService,
@@ -143,7 +143,7 @@ function CancelServicePage() {
       })}
       title={intl.formatMessage(title)}
     >
-      {service === null || service.status === "cancelled" || service.date < today ? (
+      {service === null || service.status !== "open" || service.date < today ? (
         <>
           <Note tone="warning">
             {intl.formatMessage(
@@ -151,7 +151,9 @@ function CancelServicePage() {
                 ? noService
                 : service.status === "cancelled"
                   ? alreadyCancelled
-                  : past,
+                  : service.status === "draft"
+                    ? draftDay
+                    : past,
             )}
           </Note>
           <div className={styles["actions"]}>{back}</div>

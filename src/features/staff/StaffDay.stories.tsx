@@ -3,7 +3,7 @@ import { StaffDay } from "@/features/staff/StaffDay";
 import { TODAY } from "@/test/clock";
 import { RESTAURANTS } from "@/test/restaurants";
 import { menuService } from "@/test/services";
-import { staffService } from "@/test/staff-services";
+import { menuDraft, staffService } from "@/test/staff-services";
 
 import preview from "../../../.storybook/preview";
 
@@ -27,3 +27,14 @@ export const WithBookings = meta.story();
 
 /** A cancelled service. */
 export const Cancelled = meta.story({ args: { service: staffService(cancelled, []) } });
+
+/** A draft just created: no menu, no seat, what it lacks above « Publier », and no booking list. */
+export const Draft = meta.story({ args: { service: menuDraft() } });
+
+/** A filled-in draft, ready to publish. */
+export const DraftReady = meta.story({
+  args: { service: menuDraft({ menu: "Velouté, suprême de volaille, tarte fine", capacity: 24 }) },
+});
+
+/** A published day nobody booked: it can go back to draft. */
+export const NobodyBooked = meta.story({ args: { service: staffService(menuService(0), []) } });

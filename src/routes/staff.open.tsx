@@ -2,127 +2,89 @@ import { useConvexMutation } from "@convex-dev/react-query";
 import { api } from "@convex/_generated/api";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { defineMessage, FormattedMessage, useIntl } from "react-intl";
+import { defineMessage, useIntl } from "react-intl";
 import * as v from "valibot";
 
-import { addDays, isIsoDate } from "@/domain/dates";
-import { parisDate, type IsoDate } from "@/domain/paris";
+import { isIsoDate } from "@/domain/dates";
+import { parisDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery } from "@/features/restaurants/restaurant-query";
-import {
-  isMenuService,
-  servicesBetweenQuery,
-  servicesFromQuery,
-} from "@/features/services/services-query";
+import { PagePending } from "@/features/shell/PagePending";
+import { CreateDraftForm } from "@/features/staff/CreateDraftForm";
 import { openDayRefusal } from "@/features/staff/open-day-errors";
-import { OpenMenuForm } from "@/features/staff/OpenMenuForm";
+import { loadStaffDays, staffDaysQuery } from "@/features/staff/staff-service-query";
 import { formatLongDate } from "@/intl/dates";
 import { showToast } from "@/ui/feedback/toast";
 import { Page } from "@/ui/layout/Page";
 
-// `restaurant` and `date`: what a link asks to open (the page of a day without a service). A damaged value falls
+// `restaurant` and `date`: what a link asks to create (the page of a day without a service). A damaged value falls
 // back to none, and the form asks.
-
-/** How far back « Reprendre un jour précédent » looks. */
-const PAST_DAYS = 365;
-
-/** The past days whose menus can be taken again: a year up to yesterday. */
-function pastServicesQuery(today: IsoDate) {
-  return servicesBetweenQuery(addDays(today, -PAST_DAYS), addDays(today, -1));
-}
-const OpenDaySearch = v.object({
+const NewDaySearch = v.object({
   restaurant: v.fallback(v.optional(v.string()), undefined),
   date: v.fallback(v.optional(v.pipe(v.string(), v.check(isIsoDate))), undefined),
 });
 
 export const Route = createFileRoute("/staff/open")({
-  validateSearch: OpenDaySearch,
+  validateSearch: NewDaySearch,
   loader: async ({ context }) => {
-    const now = Date.now();
-    const today = parisDate(now);
+    const today = parisDate(Date.now());
     await Promise.all([
       context.queryClient.ensureQueryData(restaurantsQuery),
-      context.queryClient.ensureQueryData(servicesFromQuery(today)),
-      context.queryClient.ensureQueryData(pastServicesQuery(today)),
+      loadStaffDays(context.queryClient, today),
     ]);
-    return { today, now };
+    return { today };
   },
-  component: OpenDayPage,
+  pendingComponent: PagePending,
+  component: NewDayPage,
 });
 
-const opened = defineMessage<{ date: string }>({
+const title = defineMessage({
+  id: "staff.open.title",
+  defaultMessage: "Nouveau jour",
+  description: "titre de la page où l'équipe crée un jour, en brouillon",
+});
+const created = defineMessage<{ date: string }>({
   id: "staff.open.success",
-  defaultMessage: "Jour ouvert : {date}.",
-  description: "confirmation après l'ouverture d'un jour ; {date} : « jeudi 8 octobre 2026 »",
+  defaultMessage: "Brouillon créé : {date}.",
+  description:
+    "confirmation après la création d'un jour en brouillon ; {date} : « jeudi 8 octobre 2026 »",
 });
 
-function OpenDayPage() {
+function NewDayPage() {
   const intl = useIntl();
-  const { today, now } = Route.useLoaderData();
+  const { today } = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
-  const { data: services } = useSuspenseQuery(servicesFromQuery(today));
-  const { data: past } = useSuspenseQuery(pastServicesQuery(today));
-  const pastServices = past.filter(isMenuService).toReversed();
-  /** The latest menu day of a restaurant, past or coming: the seats it usually opens with. */
-  const usualCapacity = (restaurant: string) => {
-    const latest = [...past, ...services]
-      .filter(isMenuService)
-      .findLast((service) => service.restaurant === restaurant);
-    return latest === undefined ? null : latest.detail.capacity;
-  };
+  const { data: days } = useSuspenseQuery(staffDaysQuery(today));
   const isOpen = (restaurant: string, iso: string) =>
-    services.some((service) => service.restaurant === restaurant && service.date === iso);
+    days.some((day) => day.restaurant === restaurant && day.date === iso);
   const preselected = restaurants.find((restaurant) => restaurant.slug === search.restaurant);
   const initialRestaurant = preselected === undefined ? null : preselected.slug;
   const createDraft = useMutation({ mutationFn: useConvexMutation(api.services.createDraft) });
-  const updateMenu = useMutation({ mutationFn: useConvexMutation(api.services.updateMenu) });
-  const updateItemsDay = useMutation({
-    mutationFn: useConvexMutation(api.services.updateItemsDay),
-  });
-  const publish = useMutation({ mutationFn: useConvexMutation(api.services.publish) });
   return (
     <Page
       accent={initialRestaurant === null ? undefined : accentOf(initialRestaurant)}
-      title={
-        <FormattedMessage
-          id="staff.open.title"
-          defaultMessage="Ouvrir un jour"
-          description="titre de la page où l'équipe ouvre un jour de service"
-        />
-      }
+      title={intl.formatMessage(title)}
     >
-      <OpenMenuForm
+      <CreateDraftForm
         // A link to another day starts the form again.
         key={`${initialRestaurant ?? ""} ${search.date ?? ""}`}
         restaurants={restaurants}
         initialRestaurant={initialRestaurant}
         today={today}
-        now={now}
         initialDate={search.date !== undefined && search.date >= today ? search.date : ""}
         isOpen={isOpen}
-        usualCapacity={usualCapacity}
-        pastServices={pastServices}
-        onSubmit={async (day) => {
+        onSubmit={async (draft) => {
           try {
-            if (day.mode === "menu") {
-              const { mode, restaurant, date, ...menu } = day;
-              const serviceId = await createDraft.mutateAsync({ restaurant, date, mode });
-              await updateMenu.mutateAsync({ serviceId, ...menu });
-              await publish.mutateAsync({ serviceId });
-            } else {
-              const { mode, restaurant, date, ...texts } = day;
-              const serviceId = await createDraft.mutateAsync({ restaurant, date, mode });
-              await updateItemsDay.mutateAsync({ serviceId, ...texts });
-            }
+            await createDraft.mutateAsync(draft);
           } catch (error) {
             return openDayRefusal(error);
           }
-          showToast(intl.formatMessage(opened, { date: formatLongDate(day.date) }));
+          showToast(intl.formatMessage(created, { date: formatLongDate(draft.date) }));
           void navigate({
             to: "/staff/$restaurant/$date",
-            params: { restaurant: day.restaurant, date: day.date },
+            params: { restaurant: draft.restaurant, date: draft.date },
           });
           return null;
         }}

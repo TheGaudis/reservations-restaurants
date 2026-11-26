@@ -22,7 +22,7 @@ async function pdfPages(page: Page): Promise<{ width: number; height: number }[]
 // Sessions are checked against the real clock of the backend.
 test.use({ fixedTime: null });
 
-test("a staff member opens a day, books on it from the public page, finds the booking on the staff page, edits the day, books for others, prints the sheets and cancels the day, then runs a takeaway day", async ({
+test("a staff member creates a day as a draft and publishes it, books on it from the public page, finds the booking on the staff page, edits the day, books for others, prints the sheets and cancels the day, then runs a takeaway day", async ({
   page,
   consoleLog,
 }) => {
@@ -40,20 +40,41 @@ test("a staff member opens a day, books on it from the public page, finds the bo
   await expect(page).toHaveURL(/\/staff$/u);
 
   const staffNav = page.getByRole("navigation", { name: "Espace équipe" });
-  await staffNav.getByRole("link", { name: "Ouvrir un jour" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Ouvrir un jour" })).toBeVisible();
+  await staffNav.getByRole("link", { name: "Nouveau jour" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Nouveau jour" })).toBeVisible();
 
   // An empty form is refused field by field, the restaurant first.
-  await page.getByRole("button", { name: "Ouvrir ce jour" }).click();
+  await page.getByRole("button", { name: "Créer le brouillon" }).click();
   await expect(page.getByText("Choisissez le restaurant.")).toBeVisible();
-  await expect(page.getByText("Indiquez le menu du jour.")).toBeVisible();
-  await expect(page.getByText("Indiquez un nombre de couverts supérieur à 0.")).toBeVisible();
+  await expect(page.getByText("Choisissez le jour du service.")).toBeVisible();
 
-  // The day of the run, asked as the page of a day without a service would.
+  // The day of the run, asked as the page of a day without a service would. It starts as a draft.
   await page.goto(`./staff/open?restaurant=pedagogique&date=${day}`);
   await expect(page.getByRole("radio", { name: "Restaurant Pédagogique" })).toBeChecked();
-  await expect(page.getByRole("textbox", { name: "Élève", exact: true })).toHaveValue("4,95");
   await expect(page.getByRole("button", { name: "Date", exact: true })).toHaveText(longDay);
+  await page.getByRole("button", { name: "Créer le brouillon" }).click();
+  await expect(page.getByText(`Brouillon créé : ${longDay}.`)).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}$`, "u"));
+  const main = page.getByRole("main");
+  const draft = main.getByRole("region", { name: "Brouillon : invisible pour les usagers" });
+  await expect(draft.getByText("Ajoutez le menu")).toBeVisible();
+  await expect(draft.getByRole("button", { name: "Publier" })).toBeDisabled();
+  await expect(main.getByRole("link", { name: "Voir la page publique" })).toHaveCount(0);
+  const strip = page.getByRole("navigation", { name: "Jours à venir" });
+  await expect(
+    strip.getByRole("link", { name: `${longDay}, Restaurant Pédagogique : brouillon` }),
+  ).toHaveAttribute("aria-current", "page");
+
+  // Nobody else sees a draft: its public page is that of a day without service.
+  await page.goto(`./pedagogique/${day}`);
+  await expect(main.getByText("Le restaurant n'ouvre pas ce jour-là.")).toBeVisible();
+  await main.getByRole("link", { name: "Gérer" }).click();
+  await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}$`, "u"));
+
+  // Filled in from the edit page, then published.
+  await main.getByRole("link", { name: "Modifier le service" }).click();
+  await expect(main.getByRole("heading", { level: 1, name: "Modifier le service" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Élève", exact: true })).toHaveValue("4,95");
   await expect(page.getByRole("button", { name: "Jour", exact: true })).toHaveText(longDay);
   await expect(page.getByLabel("Heure")).toHaveValue("10:00");
   await page
@@ -61,27 +82,30 @@ test("a staff member opens a day, books on it from the public page, finds the bo
     .fill("Velouté de potimarron\nSuprême de volaille\nTarte fine aux pommes");
   await page.getByRole("textbox", { name: "Thème du jour (optionnel)" }).fill("Automne");
   await page.getByRole("textbox", { name: "Nombre de couverts disponibles" }).fill("24");
-  await page.getByRole("button", { name: "Ouvrir ce jour" }).click();
-
-  await expect(page.getByText(`Jour ouvert : ${longDay}.`)).toBeVisible();
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Service enregistré.")).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}$`, "u"));
-  const main = page.getByRole("main");
+  await draft.getByRole("button", { name: "Publier" }).click();
+  await expect(page.getByText("Jour publié : les usagers le voient.")).toBeVisible();
+  await expect(draft).toHaveCount(0);
   await expect(main.getByRole("heading", { level: 1, name: longDay })).toBeVisible();
   await expect(main.getByText("0 / 24 réservé")).toBeVisible();
   await expect(main.getByText("Aucune réservation pour l'instant.")).toBeVisible();
   await expect(main.getByText("Suprême de volaille")).toBeVisible();
   await expect(main.getByText(`Le ${longDay} à 10:00`)).toBeVisible();
   await expect(
-    page
-      .getByRole("navigation", { name: "Jours à venir" })
-      .getByRole("link", { name: `${longDay}, Restaurant Pédagogique : 0 / 24 réservé` }),
+    strip.getByRole("link", { name: `${longDay}, Restaurant Pédagogique : 0 / 24 réservé` }),
   ).toHaveAttribute("aria-current", "page");
 
-  // The same day cannot be opened twice.
+  // Nobody booked yet: the day can go back to draft, and be published again.
+  await main.getByRole("button", { name: "Repasser en brouillon" }).click();
+  await expect(draft.getByText("Il est prêt", { exact: false })).toBeVisible();
+  await draft.getByRole("button", { name: "Publier" }).click();
+  await expect(main.getByText("0 / 24 réservé")).toBeVisible();
+
+  // The same day cannot be created twice.
   await page.goto(`./staff/open?restaurant=pedagogique&date=${day}`);
-  await page.getByRole("textbox", { name: "Menu du jour" }).fill("Autre menu");
-  await page.getByRole("textbox", { name: "Nombre de couverts disponibles" }).fill("10");
-  await page.getByRole("button", { name: "Ouvrir ce jour" }).click();
+  await page.getByRole("button", { name: "Créer le brouillon" }).click();
   await expect(
     page.getByText("Ce restaurant a déjà un service ce jour-là. Choisissez un autre jour."),
   ).toBeVisible();
@@ -204,6 +228,18 @@ test("a staff member opens a day, books on it from the public page, finds the bo
   await expect(main.getByText("Ce service est annulé.")).toBeVisible();
   await page.goto("./me");
   await expect(main.getByText("Service annulé")).toBeVisible();
+  // A takeaway draft of Aristide the same day, discarded: the day is free again.
+  await page.goto(`./staff/open?restaurant=aristide&date=${day}`);
+  await page.getByRole("radio", { name: "Plats à emporter" }).click();
+  await page.getByRole("button", { name: "Créer le brouillon" }).click();
+  await expect(draft.getByText("Ajoutez au moins un plat")).toBeVisible();
+  await draft.getByRole("button", { name: "Supprimer le brouillon" }).click();
+  await draft
+    .getByRole("button", { name: "Supprimer ce brouillon et tout ce qu'il contient ?" })
+    .click();
+  await expect(page.getByText("Brouillon supprimé.")).toBeVisible();
+  await expect(page).toHaveURL(/\/staff$/u);
+
   // A takeaway day of Aristide, the same day: an order typed by hand, changed, printed, then cancelled.
   openTestDay("aristide", day, "items");
   await page.goto(`./staff/aristide/${day}`);

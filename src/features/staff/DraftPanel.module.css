@@ -1,0 +1,37 @@
+/* The top of a draft's page: framed in dashes, as the draft is in the strip, in the warning colour. */
+.panel {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--warning-soft);
+  border: var(--border-width) dashed var(--warning);
+  border-left: var(--alert-bar) solid var(--warning);
+  border-radius: var(--radius);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.missing {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--fs-md);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}

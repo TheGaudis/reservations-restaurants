@@ -15,7 +15,13 @@ export const noService = defineMessage({
     "page d'un jour côté équipe (modifier, ajouter une réservation) : aucun service à cette date",
 });
 
-/** On a page of the staff area that `items` mode does not have yet. */
+/** On a page of a day that takes bookings, printed lists or a cancellation: a draft has none of them. */
+export const draftDay = defineMessage({
+  id: "staff.draft.notYet",
+  defaultMessage: "Ce jour est encore un brouillon : publiez-le d'abord, depuis sa page.",
+  description:
+    "pages d'un jour côté équipe (ajouter une réservation, modifier une réservation, imprimer, annuler le service) ouvertes sur un brouillon",
+});
 
 export const removedAccountText = defineMessage({
   id: "staff.bookings.removedAccount",

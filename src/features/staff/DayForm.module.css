@@ -1,4 +1,4 @@
-/* Body of « Ouvrir un jour »: the fields one under the other, the button below. */
+/* Body of the forms that create a day and edit one: the fields one under the other, the button below. */
 .form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -67,4 +67,9 @@
   .cutoff {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* A line above the first field, as on a draft. */
+.form > .hint:first-child {
+  margin-bottom: var(--space-3);
 }

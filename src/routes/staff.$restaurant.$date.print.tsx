@@ -8,7 +8,7 @@ import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaur
 import { PagePending } from "@/features/shell/PagePending";
 import { ItemsPrintSheets } from "@/features/staff/ItemsPrintSheets";
 import { PrintSheets } from "@/features/staff/PrintSheets";
-import { dayKicker, noService } from "@/features/staff/staff-messages";
+import { dayKicker, draftDay, noService } from "@/features/staff/staff-messages";
 import {
   isMenuStaffService,
   loadStaffService,
@@ -57,7 +57,9 @@ function PrintPage() {
   const { restaurant: slug, date } = Route.useParams();
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: found } = useSuspenseQuery(staffServiceQuery(slug, date));
-  const service = found;
+  // A draft has nothing to print.
+  const service = found === null || found.status === "draft" ? null : found;
+  const draft = found !== null && found.status === "draft";
   const restaurant = restaurants.find((candidate) => candidate.slug === slug);
   const restaurantName = restaurant === undefined ? slug : restaurant.name;
   return (
@@ -74,7 +76,9 @@ function PrintPage() {
           <div className={styles["content"]}>
             {service === null || service.status === "cancelled" ? (
               <Note tone="warning">
-                {intl.formatMessage(service === null ? noService : cancelledService)}
+                {intl.formatMessage(
+                  draft ? draftDay : service === null ? noService : cancelledService,
+                )}
               </Note>
             ) : (
               <p className={styles["hint"]}>

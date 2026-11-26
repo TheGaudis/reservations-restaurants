@@ -6,7 +6,7 @@ import { intl } from "@/intl/intl";
 import { Note } from "@/ui/feedback/Alert";
 import { withFieldGroup } from "@/ui/form/app-form";
 
-import styles from "@/features/staff/OpenMenuForm.module.css";
+import styles from "@/features/staff/DayForm.module.css";
 
 const themePlaceholder = defineMessage({
   id: "staff.open.theme.placeholder",

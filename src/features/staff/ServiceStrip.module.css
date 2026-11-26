@@ -65,7 +65,20 @@
   color: var(--text-muted);
 }
 
-.day[data-cancelled] .seats {
+.day[data-status="cancelled"] .seats {
   font-weight: var(--fw-semibold);
   color: var(--danger);
+}
+
+/* A draft: dashed, on the page background, and said in words. */
+.day[data-status="draft"] {
+  background: var(--bg);
+  border-style: dashed;
+  border-top-style: dashed;
+}
+
+.day[data-status="draft"] .seats {
+  font-weight: var(--fw-semibold);
+  font-style: italic;
+  color: var(--text);
 }

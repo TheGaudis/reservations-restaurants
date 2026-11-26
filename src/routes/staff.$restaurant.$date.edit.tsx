@@ -8,10 +8,12 @@ import { isIsoDate } from "@/domain/dates";
 import { parisDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaurant-query";
+import { isMenuService } from "@/features/services/services-query";
 import { PagePending } from "@/features/shell/PagePending";
 import { EditItemsDayForm } from "@/features/staff/EditItemsDayForm";
 import { EditServiceForm } from "@/features/staff/EditServiceForm";
 import { openDayRefusal } from "@/features/staff/open-day-errors";
+import { pastServicesQuery } from "@/features/staff/past-services";
 import { dayKicker, noService } from "@/features/staff/staff-messages";
 import {
   isMenuStaffService,
@@ -27,18 +29,20 @@ import { Page } from "@/ui/layout/Page";
 
 import styles from "@/features/staff/StaffDay.module.css";
 
-// Changes what a service offers. Its staff page is the way here and back.
+// Changes what a service offers, a draft or a published day. Its staff page is the way here and back.
 export const Route = createFileRoute("/staff/$restaurant/$date/edit")({
   beforeLoad: ({ params }) => {
     if (!isIsoDate(params.date)) throw notFound();
   },
   loader: async ({ context, params }) => {
     const now = Date.now();
+    const today = parisDate(now);
     await Promise.all([
       loadRestaurant(context.queryClient, params.restaurant),
       loadStaffService(context.queryClient, params.restaurant, params.date),
+      context.queryClient.ensureQueryData(pastServicesQuery(today)),
     ]);
-    return { today: parisDate(now), now };
+    return { today, now };
   },
   pendingComponent: PagePending,
   component: EditServicePage,
@@ -67,6 +71,11 @@ function EditServicePage() {
   const navigate = Route.useNavigate();
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: service } = useSuspenseQuery(staffServiceQuery(slug, date));
+  const { data: past } = useSuspenseQuery(pastServicesQuery(today));
+  const pastServices = past
+    .filter(isMenuService)
+    .filter((candidate) => candidate.restaurant === slug)
+    .toReversed();
   const updateMenu = useMutation({ mutationFn: useConvexMutation(api.services.updateMenu) });
   const updateItemsDay = useMutation({
     mutationFn: useConvexMutation(api.services.updateItemsDay),
@@ -104,6 +113,7 @@ function EditServicePage() {
           {isMenuStaffService(service) ? (
             <EditServiceForm
               service={service}
+              pastServices={pastServices}
               today={today}
               now={now}
               onSubmit={async (change) => {

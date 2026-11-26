@@ -308,7 +308,7 @@ describe("pages reserved to an account or a role", () => {
     ["/me", "user", "Mon compte"],
     ["/staff", "user", "Accès réservé"],
     ["/staff", "staff", "Aucun service à venir"],
-    ["/staff/open", "staff", "Ouvrir un jour"],
+    ["/staff/open", "staff", "Nouveau jour"],
     ["/staff/aristide/open", "staff", "Page introuvable"],
     ["/staff/pedagogique", "staff", "Page introuvable"],
     ["/staff/aristide/2026-02-31", "staff", "Page introuvable"],

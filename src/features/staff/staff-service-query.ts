@@ -27,22 +27,52 @@ export function isMenuStaffService(service: StaffService): service is MenuStaffS
   return service.detail.mode === "menu";
 }
 
+/** What a draft still lacks before it can be published. */
+export type MissingPart = StaffService["missing"][number];
+
+/** The days staff browse from `from` on, drafts included, in date order. */
+export function staffDaysQuery(from: IsoDate) {
+  return liveQuery(api.services.staffList, { from });
+}
+
+/** A day of the staff list: what the public reads of it, with the drafts. */
+export type StaffListDay = FunctionReturnType<typeof api.services.staffList>[number];
+
 /**
- * Loader step of a staff page: preloads the staff view of a service for a staff account only. Links preload on
- * intent, so a visitor or a user runs this too: for them it does nothing, and the page's guard says why. A failure is
- * left to the page, which reads the same query.
+ * Loader steps of a staff page preload a staff query for a staff account only. Links preload on intent, so a
+ * visitor or a user runs them too: for them they do nothing, and the page's guard says why. A failure is left to
+ * the page, which reads the same query.
  */
+async function isStaffSession(queryClient: QueryClient): Promise<boolean> {
+  const me = await queryClient.ensureQueryData(meQuery);
+  return me !== null && hasRole(me.role, "staff");
+}
+
+/** Loader step: the staff view of a service. */
 export async function loadStaffService(
   queryClient: QueryClient,
   restaurant: string,
   date: IsoDate,
 ): Promise<void> {
-  const me = await queryClient.ensureQueryData(meQuery);
-  if (me === null || !hasRole(me.role, "staff")) return;
+  if (!(await isStaffSession(queryClient))) return;
   try {
     await queryClient.ensureQueryData(staffServiceQuery(restaurant, date));
   } catch {
     // Read again by the page.
+  }
+}
+
+/** Loader step: the staff list of days from `from` on; `null` for someone who is not staff, or on a failure. */
+export async function loadStaffDays(
+  queryClient: QueryClient,
+  from: IsoDate,
+): Promise<StaffListDay[] | null> {
+  if (!(await isStaffSession(queryClient))) return null;
+  try {
+    return await queryClient.ensureQueryData(staffDaysQuery(from));
+  } catch {
+    // Read again by the page.
+    return null;
   }
 }
 

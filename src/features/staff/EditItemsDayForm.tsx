@@ -20,7 +20,7 @@ import { useAppForm } from "@/ui/form/app-form";
 import { setFormError, setServerErrors } from "@/ui/form/errors";
 import { Form } from "@/ui/form/Form";
 
-import styles from "@/features/staff/OpenMenuForm.module.css";
+import styles from "@/features/staff/DayForm.module.css";
 
 const DAY_TEXT_FIELDS = { theme: "theme", note: "note" } as const;
 const CUTOFF_FIELDS = { cutoffDate: "cutoffDate", cutoffTime: "cutoffTime" } as const;

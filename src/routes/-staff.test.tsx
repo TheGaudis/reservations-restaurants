@@ -1,16 +1,22 @@
 import type { QueryClient } from "@tanstack/react-query";
+import { ConvexError } from "convex/values";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { MenuService } from "@/features/services/services-query";
-import { staffServiceQuery } from "@/features/staff/staff-service-query";
+import { serviceQuery, type MenuService } from "@/features/services/services-query";
+import { staffServiceQuery, type StaffService } from "@/features/staff/staff-service-query";
 import { TEST_NOW } from "@/test/clock";
+import { mockMutations } from "@/test/mutations";
 import { renderRoute } from "@/test/render";
 import { aristideService, itemsService, menuService } from "@/test/services";
-import { sessionCache } from "@/test/session";
+import { sessionCache, withDrafts } from "@/test/session";
 import {
+  itemsDraft,
   itemsStaffService,
+  listed,
+  menuDraft,
   SAMPLE_BOOKINGS,
   staffBooking,
+  staffItem,
   staffService,
 } from "@/test/staff-services";
 
@@ -167,7 +173,7 @@ describe("staff home", () => {
     await expect.element(main.getByText("Aristide", { exact: true })).toBeVisible();
   });
 
-  it("says when no service is coming, and leads to the form that opens a day", async () => {
+  it("says when no service is coming, and leads to the form that creates a day", async () => {
     const { screen, router } = await renderRoute(
       "/staff",
       sessionCache("staff", [cancelled(aristideService())]),
@@ -175,8 +181,29 @@ describe("staff home", () => {
     await expect
       .element(screen.getByRole("heading", { level: 1, name: "Aucun service à venir" }))
       .toBeVisible();
-    await screen.getByRole("main").getByRole("link", { name: "Ouvrir un jour" }).click();
+    await expect
+      .element(
+        screen.getByText("Aucun des deux restaurants n'a de jour ouvert à partir d'aujourd'hui."),
+      )
+      .toBeVisible();
+    await screen.getByRole("main").getByRole("link", { name: "Nouveau jour" }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/staff/open");
+  });
+
+  it("shows the drafts in the strip when no day is published yet", async () => {
+    const draft = menuDraft();
+    const cache = withDrafts(sessionCache("staff"), [listed(draft)]);
+    cache.setQueryData(staffServiceQuery("pedagogique", "2026-10-08").queryKey, draft);
+    const { screen, router } = await renderRoute("/staff", cache);
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Aucun service à venir" }))
+      .toBeVisible();
+    await expect.element(screen.getByText(/Aucun jour n'est encore publié/u)).toBeVisible();
+    const strip = screen.getByRole("navigation", { name: "Jours à venir" });
+    await strip
+      .getByRole("link", { name: "jeudi 8 octobre 2026, Restaurant Pédagogique : brouillon" })
+      .click();
+    await expect.poll(() => router.state.location.pathname).toBe("/staff/pedagogique/2026-10-08");
   });
 });
 
@@ -238,13 +265,13 @@ describe("staff page of a day", () => {
     await expect.element(screen.getByText("Ce service est annulé.")).toBeVisible();
   });
 
-  it("offers to open a coming day that has no service, for its restaurant", async () => {
+  it("offers to create a coming day that has no service, for its restaurant", async () => {
     const cache = withStaffView(sessionCache("staff"), "aristide", "2026-10-06", null);
     const { screen, router } = await renderRoute("/staff/aristide/2026-10-06", cache);
     await expect
       .element(screen.getByText("Ce restaurant n'est pas ouvert ce jour-là."))
       .toBeVisible();
-    await screen.getByRole("main").getByRole("link", { name: "Ouvrir ce jour" }).click();
+    await screen.getByRole("main").getByRole("link", { name: "Créer ce jour" }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/staff/open");
     expect(router.state.location.search).toEqual({ restaurant: "aristide", date: "2026-10-06" });
     await expect.element(screen.getByRole("radio", { name: "Aristide" })).toBeChecked();
@@ -253,14 +280,14 @@ describe("staff page of a day", () => {
       .toHaveTextContent("mardi 6 octobre 2026");
   });
 
-  it("does not offer to open a past day", async () => {
+  it("does not offer to create a past day", async () => {
     const cache = withStaffView(sessionCache("staff"), "aristide", "2026-10-02", null);
     const { screen } = await renderRoute("/staff/aristide/2026-10-02", cache);
     await expect
       .element(screen.getByText("Ce restaurant n'est pas ouvert ce jour-là."))
       .toBeVisible();
     await expect
-      .element(screen.getByRole("main").getByRole("link", { name: "Ouvrir ce jour" }))
+      .element(screen.getByRole("main").getByRole("link", { name: "Créer ce jour" }))
       .not.toBeInTheDocument();
   });
 
@@ -276,48 +303,18 @@ describe("staff page of a day", () => {
   });
 });
 
-describe("page that opens a day", () => {
+describe("page that creates a day", () => {
   const date = (screen: Awaited<ReturnType<typeof renderRoute>>["screen"]) =>
     screen.getByRole("button", { name: "Date", exact: true });
 
   it("asks for the restaurant when the link names none", async () => {
     const { screen } = await renderRoute("/staff/open", sessionCache("staff"));
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Nouveau jour" }))
+      .toBeVisible();
     await expect.element(screen.getByRole("radio", { name: "Aristide" })).not.toBeChecked();
-    await expect
-      .element(screen.getByRole("radio", { name: "Restaurant Pédagogique" }))
-      .not.toBeChecked();
-    await screen.getByRole("button", { name: "Ouvrir ce jour" }).click();
+    await screen.getByRole("button", { name: "Créer le brouillon" }).click();
     await expect.element(screen.getByText("Choisissez le restaurant.")).toBeVisible();
-  });
-
-  it("takes the seats of the restaurant's latest day, its prices, and offers its past menus", async () => {
-    const past = { ...menuService(3, "2026-09-28"), theme: "Bretagne" };
-    const services = [
-      past,
-      { ...menuService(3, "2026-10-06"), detail: { ...menuService().detail, capacity: 26 } },
-    ];
-    const { screen } = await renderRoute(
-      "/staff/open?restaurant=pedagogique",
-      sessionCache("staff", services),
-    );
-    await expect
-      .element(screen.getByRole("radio", { name: "Restaurant Pédagogique" }))
-      .toBeChecked();
-    await expect.element(date(screen)).toHaveTextContent("Choisir le jour");
-    await expect
-      .element(screen.getByRole("textbox", { name: "Nombre de couverts disponibles" }))
-      .toHaveValue("26");
-    await expect.element(screen.getByLabelText("Heure")).toHaveValue("10:00");
-    await expect
-      .element(screen.getByRole("textbox", { name: "Élève", exact: true }))
-      .toHaveValue("4,95");
-    await screen.getByText("Reprendre un jour précédent").click();
-    await screen
-      .getByRole("button", { name: /^Reprendre le menu du lundi 28 septembre 2026/u })
-      .click();
-    await expect
-      .element(screen.getByRole("textbox", { name: "Thème du jour (optionnel)" }))
-      .toHaveValue("Bretagne");
   });
 
   it.each([
@@ -329,19 +326,185 @@ describe("page that opens a day", () => {
     await expect.element(date(screen)).toHaveTextContent(day);
   });
 
-  it("refuses a day that is already open before sending anything", async () => {
-    const cache = sessionCache("staff", [menuService(3, "2026-10-08")]);
+  it("refuses a day the restaurant already has, a draft included, before sending anything", async () => {
+    const calls = mockMutations();
+    const cache = withDrafts(sessionCache("staff"), [listed(menuDraft())]);
     const { screen } = await renderRoute(
       "/staff/open?restaurant=pedagogique&date=2026-10-08",
       cache,
     );
-    await screen.getByRole("button", { name: "Ouvrir ce jour" }).click();
+    await screen.getByRole("button", { name: "Créer le brouillon" }).click();
     await expect
       .element(
         screen.getByText("Ce restaurant a déjà un service ce jour-là. Choisissez un autre jour."),
       )
       .toBeVisible();
-    await expect.element(screen.getByText("Indiquez le menu du jour.")).toBeVisible();
+    expect(calls).toStrictEqual([]);
+  });
+
+  it("creates the draft and leads to its page", async () => {
+    const calls = mockMutations();
+    const cache = sessionCache("staff");
+    cache.setQueryData(staffServiceQuery("aristide", "2026-10-09").queryKey, itemsDraft());
+    const { screen, router } = await renderRoute(
+      "/staff/open?restaurant=aristide&date=2026-10-09",
+      cache,
+    );
+    await screen.getByRole("radio", { name: "Plats à emporter" }).click();
+    await screen.getByRole("button", { name: "Créer le brouillon" }).click();
+    await expect
+      .poll(() => calls)
+      .toEqual([
+        ["services:createDraft", { restaurant: "aristide", date: "2026-10-09", mode: "items" }],
+      ]);
+    await expect.poll(() => router.state.location.pathname).toBe("/staff/aristide/2026-10-09");
+    await expect.element(screen.getByText("Brouillon : invisible pour les usagers")).toBeVisible();
+  });
+});
+
+describe("the page of a draft", () => {
+  const day = "/staff/pedagogique/2026-10-08";
+  const withDraft = (draft: StaffService) => {
+    const cache = withDrafts(sessionCache("staff"), [listed(draft)]);
+    cache.setQueryData(staffServiceQuery(draft.restaurant, draft.date).queryKey, draft);
+    return cache;
+  };
+
+  it("says it is a draft and what it lacks, without bookings, printing, cancelling nor public page", async () => {
+    const { screen } = await renderRoute(day, withDraft(menuDraft()));
+    const main = screen.getByRole("main");
+    const panel = main.getByRole("region", { name: "Brouillon : invisible pour les usagers" });
+    await expect.element(panel.getByText("Ajoutez le menu")).toBeVisible();
+    await expect.element(panel.getByText("Indiquez le nombre de couverts")).toBeVisible();
+    await expect.element(panel.getByRole("button", { name: "Publier" })).toBeDisabled();
+    for (const name of [
+      "Ajouter une réservation",
+      "Imprimer",
+      "Annuler le service",
+      "Voir la page publique",
+    ]) {
+      await expect.element(main.getByRole("link", { name })).not.toBeInTheDocument();
+    }
+    await expect
+      .element(main.getByRole("region", { name: "Réservations" }))
+      .not.toBeInTheDocument();
+    await expect.element(main.getByText("Pas encore indiqué")).toBeVisible();
+    await expect.element(main.getByRole("link", { name: "Modifier le service" })).toBeVisible();
+  });
+
+  it("marks the draft in the strip", async () => {
+    const { screen } = await renderRoute(day, withDraft(menuDraft()));
+    await expect
+      .element(
+        screen
+          .getByRole("navigation", { name: "Jours à venir" })
+          .getByRole("link", { name: "jeudi 8 octobre 2026, Restaurant Pédagogique : brouillon" }),
+      )
+      .toHaveAttribute("aria-current", "page");
+  });
+
+  it("publishes a draft that lacks nothing", async () => {
+    const calls = mockMutations();
+    const draft = menuDraft({ menu: "Velouté", capacity: 24 });
+    const { screen } = await renderRoute(day, withDraft(draft));
+    await screen.getByRole("button", { name: "Publier" }).click();
+    await expect.poll(() => calls).toEqual([["services:publish", { serviceId: draft.id }]]);
+    await expect.element(screen.getByText("Jour publié : les usagers le voient.")).toBeVisible();
+  });
+
+  it("shows a refusal of the server under the buttons", async () => {
+    mockMutations(() => {
+      throw new ConvexError({ code: "pastDate" });
+    });
+    const { screen } = await renderRoute(
+      day,
+      withDraft(menuDraft({ menu: "Velouté", capacity: 24 })),
+    );
+    await screen.getByRole("button", { name: "Publier" }).click();
+    await expect
+      .element(screen.getByRole("alert"))
+      .toHaveTextContent("Choisissez la date d'aujourd'hui ou une date ultérieure.");
+  });
+
+  it("discards a draft after a second tap, and leads back to the staff area", async () => {
+    const calls = mockMutations();
+    const draft = menuDraft();
+    const { screen, router } = await renderRoute(day, withDraft(draft));
+    await screen.getByRole("button", { name: "Supprimer le brouillon" }).click();
+    await screen
+      .getByRole("button", { name: "Supprimer ce brouillon et tout ce qu'il contient ?" })
+      .click();
+    await expect.poll(() => calls).toEqual([["services:discardDraft", { serviceId: draft.id }]]);
+    await expect.poll(() => router.state.location.pathname).toBe("/staff");
+  });
+
+  it("manages the items of a takeaway draft, without orders", async () => {
+    const draft = itemsDraft([staffItem("Lasagnes", { stock: 10 })]);
+    const { screen } = await renderRoute("/staff/aristide/2026-10-09", withDraft(draft));
+    const main = screen.getByRole("main");
+    await expect.element(main.getByRole("button", { name: "Publier" })).toBeEnabled();
+    await expect.element(main.getByRole("link", { name: "Modifier Lasagnes" })).toBeVisible();
+    await expect.element(main.getByRole("link", { name: "Ajouter un plat" })).toBeVisible();
+    await expect.element(main.getByRole("link", { name: "Modifier le jour" })).toBeVisible();
+    await expect.element(main.getByRole("region", { name: "Commandes" })).not.toBeInTheDocument();
+  });
+
+  it("lets the edit page keep an empty menu, and offers the menus of past days", async () => {
+    const cache = withDraft(menuDraft());
+    const { screen } = await renderRoute(`${day}/edit`, cache);
+    await expect.element(screen.getByRole("textbox", { name: "Menu du jour" })).toHaveValue("");
+    await expect.element(screen.getByText(/Ce jour est un brouillon/u)).toBeVisible();
+  });
+
+  it.each([
+    ["adding a booking", "add"],
+    ["printing", "print"],
+    ["cancelling", "cancel"],
+  ])("says that %s waits for the draft to be published", async (_, page) => {
+    const { screen } = await renderRoute(`${day}/${page}`, withDraft(menuDraft()));
+    await expect
+      .element(
+        screen.getByText("Ce jour est encore un brouillon : publiez-le d'abord, depuis sa page."),
+      )
+      .toBeVisible();
+  });
+
+  it("shows the public page of a draft as a day without service, with the way to its staff page for staff", async () => {
+    const cache = withDraft(menuDraft());
+    cache.setQueryData(serviceQuery("pedagogique", "2026-10-08").queryKey, null);
+    const { screen, router } = await renderRoute("/pedagogique/2026-10-08", cache);
+    await expect.element(screen.getByText("Le restaurant n'ouvre pas ce jour-là.")).toBeVisible();
+    await screen.getByRole("link", { name: "Gérer" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe(day);
+  });
+});
+
+describe("a published day nobody booked", () => {
+  it("can go back to draft", async () => {
+    const calls = mockMutations();
+    const cache = sessionCache("staff", [menuService(0)]);
+    cache.setQueryData(
+      staffServiceQuery("pedagogique", "2026-10-06").queryKey,
+      staffService(menuService(0), []),
+    );
+    const { screen } = await renderRoute("/staff/pedagogique/2026-10-06", cache);
+    await screen.getByRole("button", { name: "Repasser en brouillon" }).click();
+    await expect
+      .poll(() => calls)
+      .toEqual([["services:unpublish", { serviceId: menuService(0).id }]]);
+  });
+
+  it("cannot once somebody booked, even if they cancelled since", async () => {
+    const cache = sessionCache("staff", [menuService(0)]);
+    cache.setQueryData(
+      staffServiceQuery("pedagogique", "2026-10-06").queryKey,
+      staffService(menuService(0), [staffBooking("Zoé Petit", { status: "cancelled" })]),
+    );
+    const { screen } = await renderRoute("/staff/pedagogique/2026-10-06", cache);
+    await expect.element(screen.getByRole("link", { name: "Modifier le service" })).toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: "Repasser en brouillon" }))
+      .not.toBeInTheDocument();
   });
 });
 

@@ -8,6 +8,12 @@ import { formatLongDate } from "@/intl/dates";
 
 import styles from "@/features/staff/StaffServiceSummary.module.css";
 
+const capacityText = defineMessage<{ capacity: number }>({
+  id: "staff.service.capacity.value",
+  defaultMessage: "{capacity, plural, =0 {Pas encore indiqué} one {# couvert} other {# couverts}}",
+  description: "fiche d'un brouillon côté équipe : nombre de couverts proposés",
+});
+
 const cutoffMoment = defineMessage<{ date: string; time: string }>({
   id: "staff.service.cutoff.value",
   defaultMessage: "Le {date} à {time}",
@@ -31,8 +37,9 @@ function Block({ label, children }: BlockProps) {
 }
 
 /**
- * What a service was opened with, read-only: what is served, when its bookings close, its prices. A takeaway day
- * shows its texts and its cutoff: its items are listed above.
+ * What a service was opened with, read-only: what is served, when its bookings close, its prices; on a draft, its
+ * seats too, which a published day shows with its bookings. A takeaway day shows its texts and its cutoff: its items
+ * are listed above.
  */
 export function StaffServiceSummary({ service }: { service: StaffService }) {
   const intl = useIntl();
@@ -53,7 +60,7 @@ export function StaffServiceSummary({ service }: { service: StaffService }) {
           <p className={styles["text"]}>{service.theme}</p>
         </Block>
       )}
-      {detail.mode === "menu" ? (
+      {detail.mode === "menu" && detail.menu !== "" ? (
         <Block
           label={
             <FormattedMessage
@@ -79,6 +86,21 @@ export function StaffServiceSummary({ service }: { service: StaffService }) {
           <p className={styles["text"]}>{service.note}</p>
         </Block>
       )}
+      {detail.mode === "menu" && service.status === "draft" ? (
+        <Block
+          label={
+            <FormattedMessage
+              id="staff.service.capacity"
+              defaultMessage="Couverts disponibles"
+              description="fiche d'un brouillon côté équipe : surtitre du nombre de couverts, que la page d'un jour publié montre avec les réservations"
+            />
+          }
+        >
+          <p className={styles["text"]}>
+            {intl.formatMessage(capacityText, { capacity: detail.capacity })}
+          </p>
+        </Block>
+      ) : null}
       <Block
         label={
           <FormattedMessage

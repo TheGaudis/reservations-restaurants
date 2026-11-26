@@ -5,11 +5,11 @@ import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restaurant-query";
-import { servicesFromQuery } from "@/features/services/services-query";
 import { ItemsStaffDay } from "@/features/staff/ItemsStaffDay";
 import { ServiceStrip } from "@/features/staff/ServiceStrip";
 import {
   isMenuStaffService,
+  staffDaysQuery,
   staffServiceQuery,
   type StaffService,
 } from "@/features/staff/staff-service-query";
@@ -28,7 +28,7 @@ const nextKicker = defineMessage<{ restaurant: string }>({
 });
 
 interface StaffDayScreenProps {
-  /** Today in Paris: the strip lists the days from it on. */
+  /** Today in Paris: the strip lists the days from it on, drafts included. */
   today: IsoDate;
   restaurant: string;
   date: IsoDate;
@@ -38,13 +38,13 @@ interface StaffDayScreenProps {
 
 /**
  * The staff screen of one day, shared by `/staff` and `/staff/:restaurant/:date`: the coming days as a strip, then
- * the service, or a way to open the day when the restaurant does not open it. Rendered for staff only: the parent
+ * the service, or a way to create the day when the restaurant does not open it. Rendered for staff only: the parent
  * route guards it.
  */
 export function StaffDayScreen({ today, restaurant: slug, date, context }: StaffDayScreenProps) {
   const intl = useIntl();
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
-  const { data: services } = useSuspenseQuery(servicesFromQuery(today));
+  const { data: days } = useSuspenseQuery(staffDaysQuery(today));
   const { data: service } = useSuspenseQuery(staffServiceQuery(slug, date));
   const restaurant = restaurants.find((candidate) => candidate.slug === slug);
   if (restaurant === undefined) throw notFound();
@@ -55,7 +55,7 @@ export function StaffDayScreen({ today, restaurant: slug, date, context }: Staff
   return (
     <>
       <ServiceStrip
-        services={services}
+        services={days}
         restaurants={restaurants}
         current={service === null ? undefined : service.id}
       />
@@ -72,9 +72,9 @@ export function StaffDayScreen({ today, restaurant: slug, date, context }: Staff
             <div className={styles["actions"]}>
               <ButtonLink to="/staff/open" search={{ restaurant: slug, date }} variant="primary">
                 <FormattedMessage
-                  id="staff.service.open"
-                  defaultMessage="Ouvrir ce jour"
-                  description="page d'un jour côté équipe : lien vers l'ouverture de ce jour"
+                  id="staff.service.create"
+                  defaultMessage="Créer ce jour"
+                  description="page d'un jour côté équipe sans service : lien vers la création d'un brouillon pour ce jour"
                 />
               </ButtonLink>
             </div>
@@ -103,34 +103,54 @@ function ServiceDay({ restaurant, service, today, kicker }: ServiceDayProps) {
   );
 }
 
-/** `/staff` when no service is coming: the strip's way to open a day, said again in words. */
-export function NoUpcomingService() {
+const noneTitle = defineMessage({
+  id: "staff.next.none.title",
+  defaultMessage: "Aucun service à venir",
+  description:
+    "titre de l'accueil de l'équipe quand aucun jour n'est publié à partir d'aujourd'hui",
+});
+const noneText = defineMessage({
+  id: "staff.next.none.text",
+  defaultMessage: "Aucun des deux restaurants n'a de jour ouvert à partir d'aujourd'hui.",
+  description: "accueil de l'équipe sans service à venir ni brouillon",
+});
+const draftsOnlyText = defineMessage({
+  id: "staff.next.none.drafts",
+  defaultMessage:
+    "Aucun jour n'est encore publié. Les brouillons, invisibles pour les usagers, sont dans la bande ci-dessus.",
+  description: "accueil de l'équipe sans service publié à venir, mais avec des brouillons",
+});
+const createDay = defineMessage({
+  id: "staff.next.none.create",
+  defaultMessage: "Nouveau jour",
+  description: "accueil de l'équipe sans service à venir : lien vers la création d'un jour",
+});
+
+interface NoUpcomingServiceProps {
+  /** Today in Paris. */
+  today: IsoDate;
+}
+
+/**
+ * `/staff` when no published service is coming: the strip still shows the drafts and the cancelled days, then the
+ * way to create a day, said again in words.
+ */
+export function NoUpcomingService({ today }: NoUpcomingServiceProps) {
+  const intl = useIntl();
+  const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
+  const { data: days } = useSuspenseQuery(staffDaysQuery(today));
+  const drafts = days.some((day) => day.status === "draft");
   return (
-    <Page
-      title={
-        <FormattedMessage
-          id="staff.next.none.title"
-          defaultMessage="Aucun service à venir"
-          description="titre de l'accueil de l'équipe quand aucun jour n'est ouvert à partir d'aujourd'hui"
-        />
-      }
-    >
-      <p className={styles["empty"]}>
-        <FormattedMessage
-          id="staff.next.none.text"
-          defaultMessage="Aucun des deux restaurants n'a de jour ouvert à partir d'aujourd'hui."
-          description="accueil de l'équipe sans service à venir"
-        />
-      </p>
-      <div className={styles["actions"]}>
-        <ButtonLink to="/staff/open" variant="primary">
-          <FormattedMessage
-            id="staff.next.none.open"
-            defaultMessage="Ouvrir un jour"
-            description="accueil de l'équipe sans service à venir : lien vers l'ouverture d'un jour"
-          />
-        </ButtonLink>
-      </div>
-    </Page>
+    <>
+      <ServiceStrip services={days} restaurants={restaurants} />
+      <Page title={intl.formatMessage(noneTitle)}>
+        <p className={styles["empty"]}>{intl.formatMessage(drafts ? draftsOnlyText : noneText)}</p>
+        <div className={styles["actions"]}>
+          <ButtonLink to="/staff/open" variant="primary">
+            {intl.formatMessage(createDay)}
+          </ButtonLink>
+        </div>
+      </Page>
+    </>
   );
 }

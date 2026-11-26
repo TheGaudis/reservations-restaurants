@@ -11,6 +11,7 @@ import {
   type Service,
 } from "@/features/services/services-query";
 import { meQuery, type Me, type Role } from "@/features/session/me";
+import { staffDaysQuery, type StaffListDay } from "@/features/staff/staff-service-query";
 import { account } from "@/test/accounts";
 import { TODAY } from "@/test/clock";
 import { testQueryClient } from "@/test/render";
@@ -28,7 +29,8 @@ export function fillService(
 
 /**
  * A query cache holding what the routes preload: who is signed in (`null`: nobody), the restaurants, the services
- * from `TODAY` on and of the year before, the page of each of `services`, and the bookings of the account when someone is signed in. A test that renders a route which reads « today » freezes the clock at `TEST_NOW`.
+ * from `TODAY` on and of the year before, the page of each of `services`, the bookings of the account when someone is
+ * signed in, and for staff the same days as the staff list (`withDrafts` adds drafts to it). A test that renders a route which reads « today » freezes the clock at `TEST_NOW`.
  */
 export function sessionCache(
   who: Role | null,
@@ -39,11 +41,12 @@ export function sessionCache(
   queryClient.setQueryData(meQuery.queryKey, who === null ? null : account(who));
   queryClient.setQueryData(restaurantsQuery.queryKey, RESTAURANTS);
   if (who !== null) queryClient.setQueryData(myBookingsQuery.queryKey, bookings);
-  queryClient.setQueryData(
-    servicesFromQuery(TODAY).queryKey,
-    services.filter((service) => service.date >= TODAY),
-  );
-  // The year before today, which « Ouvrir un jour » offers to take menus from.
+  const coming = services.filter((service) => service.date >= TODAY);
+  queryClient.setQueryData(servicesFromQuery(TODAY).queryKey, coming);
+  if (who === "staff" || who === "admin") {
+    queryClient.setQueryData(staffDaysQuery(TODAY).queryKey, coming);
+  }
+  // The year before today, whose menus a draft can take again.
   queryClient.setQueryData(
     servicesBetweenQuery(addDays(TODAY, -365), addDays(TODAY, -1)).queryKey,
     services.filter((service) => service.date < TODAY),
@@ -57,5 +60,13 @@ export function sessionCache(
 /** Changes the signed-in account of `queryClient`, as `users.me` would answer after a profile change. */
 export function patchMe(queryClient: QueryClient, patch: Partial<Me>): QueryClient {
   queryClient.setQueryData(meQuery.queryKey, (me) => (me ? { ...me, ...patch } : me));
+  return queryClient;
+}
+
+/** Adds `drafts` to the staff list of days of `queryClient`, in date order. */
+export function withDrafts(queryClient: QueryClient, drafts: StaffListDay[]): QueryClient {
+  queryClient.setQueryData(staffDaysQuery(TODAY).queryKey, (days) =>
+    [...(days ?? []), ...drafts].toSorted((a, b) => a.date.localeCompare(b.date)),
+  );
   return queryClient;
 }

@@ -3,6 +3,7 @@ import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 import { cutoffParts } from "@/domain/cutoff";
 import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
+import type { MenuService } from "@/features/services/services-query";
 import { MenuServiceFields } from "@/features/staff/MenuServiceFields";
 import {
   editRefusalMessage,
@@ -16,12 +17,13 @@ import {
   type MenuFieldValues,
   type MenuInput,
 } from "@/features/staff/open-day-rules";
+import { PastMenuPicker } from "@/features/staff/PastMenuPicker";
 import type { MenuStaffService } from "@/features/staff/staff-service-query";
 import { useAppForm } from "@/ui/form/app-form";
 import { setFormError, setServerErrors } from "@/ui/form/errors";
 import { Form } from "@/ui/form/Form";
 
-import styles from "@/features/staff/OpenMenuForm.module.css";
+import styles from "@/features/staff/DayForm.module.css";
 
 const MENU_FIELDS = {
   menu: "menu",
@@ -40,6 +42,13 @@ const bookedHelp = defineMessage<{ booked: number }>({
   description: "modifier un service : aide sous la capacité quand des couverts sont réservés",
 });
 
+const draftHelp = defineMessage({
+  id: "staff.edit.draft.help",
+  defaultMessage:
+    "Ce jour est un brouillon : le menu et les couverts peuvent attendre, ils ne sont demandés qu'à la publication.",
+  description: "modifier un brouillon : aide en haut du formulaire",
+});
+
 /** The fields of the form, as the service stands. */
 function valuesOf(service: MenuStaffService): MenuFieldValues {
   const cutoff = cutoffParts(service.closesAt);
@@ -55,8 +64,13 @@ function valuesOf(service: MenuStaffService): MenuFieldValues {
 }
 
 interface EditServiceFormProps {
-  /** An open service, as staff see it: its bookings tell how low the seats may go and whether prices may change. */
+  /**
+   * A draft or an open service, as staff see it: its bookings tell how low the seats may go and whether prices may
+   * change.
+   */
   service: MenuStaffService;
+  /** Past services of the restaurant, most recent first: a draft can take their menus again. */
+  pastServices: readonly MenuService[];
   /** Today in Paris. */
   today: IsoDate;
   /** The instant the page was loaded at: a cutoff before it is already past. */
@@ -67,16 +81,24 @@ interface EditServiceFormProps {
 
 /**
  * Changes what a `menu` service offers. Its day stays. The seats cannot go below those booked; the prices are shown
- * without fields once a booking exists, since its amount was computed with them.
+ * without fields once a booking exists, since its amount was computed with them. A draft may keep an empty menu and
+ * no seat, and offers the menus of past days.
  */
-export function EditServiceForm({ service, today, now, onSubmit }: EditServiceFormProps) {
+export function EditServiceForm({
+  service,
+  pastServices,
+  today,
+  now,
+  onSubmit,
+}: EditServiceFormProps) {
   const intl = useIntl();
   const booked = service.totals.seats;
+  const draft = service.status === "draft";
   const form = useAppForm({
     defaultValues: valuesOf(service),
     validators: {
       onDynamic: ({ value }) => {
-        const fields = editServiceProblems(intl, value, { date: service.date, booked });
+        const fields = editServiceProblems(intl, value, { date: service.date, booked, draft });
         return fields === undefined ? undefined : { fields };
       },
     },
@@ -97,6 +119,17 @@ export function EditServiceForm({ service, today, now, onSubmit }: EditServiceFo
   });
   return (
     <Form form={form} className={styles["form"]}>
+      {draft ? <p className={styles["hint"]}>{intl.formatMessage(draftHelp)}</p> : null}
+      {draft && pastServices.length > 0 ? (
+        <PastMenuPicker
+          services={pastServices}
+          onPick={(past) => {
+            form.setFieldValue("menu", past.detail.menu);
+            form.setFieldValue("theme", past.theme);
+            form.setFieldValue("note", past.note);
+          }}
+        />
+      ) : null}
       <MenuServiceFields
         form={form}
         fields={MENU_FIELDS}
@@ -104,6 +137,7 @@ export function EditServiceForm({ service, today, now, onSubmit }: EditServiceFo
         now={now}
         accent={accentOf(service.restaurant)}
         capacityHelp={booked === 0 ? undefined : intl.formatMessage(bookedHelp, { booked })}
+        capacityMin={draft ? 0 : 1}
         lockedPrices={service.totals.bookings === 0 ? null : service.detail.prices}
         pricesHelp={
           service.totals.bookings === 0 ? (

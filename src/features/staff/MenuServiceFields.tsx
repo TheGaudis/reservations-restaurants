@@ -9,7 +9,7 @@ import { PriceList } from "@/features/staff/PriceList";
 import { intl } from "@/intl/intl";
 import { withFieldGroup } from "@/ui/form/app-form";
 
-import styles from "@/features/staff/OpenMenuForm.module.css";
+import styles from "@/features/staff/DayForm.module.css";
 
 const menuPlaceholder = defineMessage({
   id: "staff.open.menu.placeholder",
@@ -70,6 +70,8 @@ interface MenuServiceFieldsProps {
   accent: "r1" | "r2" | undefined;
   /** Under the seats: how many are already booked, when it matters. */
   capacityHelp: ReactNode;
+  /** The fewest seats the field steps down to: 0 on a draft, 1 once published. */
+  capacityMin: number;
   /** Prices that can no longer change, shown instead of their fields; `null`: the fields. */
   lockedPrices: MenuPrices | null;
   /** Under the prices. */
@@ -81,18 +83,19 @@ const menuProps: MenuServiceFieldsProps = {
   now: 0,
   accent: undefined,
   capacityHelp: null,
+  capacityMin: 1,
   lockedPrices: null,
   pricesHelp: null,
 };
 
 /**
- * What a `menu` service offers, shared by the forms that open and edit one: the menu and its texts, the seats, when
+ * What a `menu` service offers, as the form that edits one shows it: the menu and its texts, the seats, when
  * the online bookings close, and the prices.
  */
 export const MenuServiceFields = withFieldGroup({
   defaultValues: menuDefaults,
   props: menuProps,
-  render: ({ group, today, now, accent, capacityHelp, lockedPrices, pricesHelp }) => (
+  render: ({ group, today, now, accent, capacityHelp, capacityMin, lockedPrices, pricesHelp }) => (
     <>
       <group.AppField name="menu">
         {(field) => (
@@ -113,7 +116,7 @@ export const MenuServiceFields = withFieldGroup({
       <group.AppField name="capacity">
         {(field) => (
           <field.NumberField
-            min={1}
+            min={capacityMin}
             max={CAPACITY_MAX}
             enterKeyHint="done"
             decrementLabel={intl.formatMessage(capacityDecrement)}

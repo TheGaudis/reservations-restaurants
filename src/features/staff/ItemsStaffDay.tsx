@@ -7,6 +7,7 @@ import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
+import { DraftPanel } from "@/features/staff/DraftPanel";
 import { itemRefusalMessage } from "@/features/staff/item-errors";
 import { choiceTallies } from "@/features/staff/order-tallies";
 import { staffBookingRefusal } from "@/features/staff/staff-booking-errors";
@@ -17,6 +18,7 @@ import type {
 } from "@/features/staff/staff-service-query";
 import { StaffOrderList } from "@/features/staff/StaffOrderList";
 import { StaffServiceSummary } from "@/features/staff/StaffServiceSummary";
+import { UnpublishButton } from "@/features/staff/UnpublishButton";
 import { formatCents } from "@/intl/amounts";
 import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
@@ -103,16 +105,11 @@ interface ItemsStaffDayProps {
 
 /**
  * The staff page of a takeaway day: its items with the portions ordered out of the stock, in the order of the list,
- * each with a way to move it and to change it; then what the day was opened with.
+ * each with a way to move it and to change it; then the orders; then what the day was opened with. A draft has no
+ * order: its page says what it lacks, and offers to publish or discard it; its items change as on a published day.
  */
 export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaffDayProps) {
   const intl = useIntl();
-  const cancel = useMutation({
-    mutationFn: useConvexMutation(api.staffBookings.cancel),
-    onError: (error) => {
-      showToast(staffBookingRefusal(intl, error).message, "error");
-    },
-  });
   const move = useMutation({
     mutationFn: useConvexMutation(api.items.move),
     onError: (error) => {
@@ -120,11 +117,14 @@ export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaff
     },
   });
   const open = service.status === "open";
+  const draft = service.status === "draft";
+  /** Items change on a draft and on a published day, not on a cancelled one. */
+  const editable = open || draft;
   const params = { restaurant: restaurant.slug, date: service.date };
   const { items } = service.detail;
   return (
     <Page accent={accentOf(restaurant.slug)} kicker={kicker} title={formatLongDate(service.date)}>
-      {open ? null : (
+      {service.status === "cancelled" ? (
         <Note tone="warning">
           <FormattedMessage
             id="staff.service.cancelled"
@@ -132,10 +132,14 @@ export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaff
             description="fiche d'un service côté équipe : service annulé"
           />
         </Note>
+      ) : null}
+      {draft ? (
+        <DraftPanel service={service} />
+      ) : (
+        <p className={dayStyles["empty"]}>
+          {intl.formatMessage(ordersText, { orders: service.totals.bookings })}
+        </p>
       )}
-      <p className={dayStyles["empty"]}>
-        {intl.formatMessage(ordersText, { orders: service.totals.bookings })}
-      </p>
       <Section
         title={
           <FormattedMessage
@@ -158,7 +162,7 @@ export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaff
             {items.map((item, index) => (
               <li key={item.id} className={styles["row"]}>
                 <ItemSummary item={item} orders={service.bookings} />
-                {open ? (
+                {editable ? (
                   <div className={styles["tools"]}>
                     <IconButton
                       aria-label={intl.formatMessage(moveUp, { name: item.name })}
@@ -196,7 +200,7 @@ export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaff
             ))}
           </ol>
         )}
-        {open ? (
+        {editable ? (
           <div className={dayStyles["actions"]}>
             <ButtonLink to="/staff/$restaurant/$date/items/new" params={params} variant="primary">
               <FormattedMessage
@@ -208,56 +212,7 @@ export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaff
           </div>
         ) : null}
       </Section>
-      <Section
-        title={
-          <FormattedMessage
-            id="staff.orders.title"
-            defaultMessage="Commandes"
-            description="page d'un jour de plats à emporter côté équipe : titre de la liste des commandes"
-          />
-        }
-      >
-        <StaffOrderList
-          orders={service.bookings}
-          actions={
-            open
-              ? {
-                  restaurant: restaurant.slug,
-                  date: service.date,
-                  cancelling: cancel.isPending ? cancel.variables.bookingId : null,
-                  onCancel: (order, name) => {
-                    cancel.mutate(
-                      { bookingId: order.id },
-                      {
-                        onSuccess: () => {
-                          showToast(intl.formatMessage(orderCancelled, { name }));
-                        },
-                      },
-                    );
-                  },
-                }
-              : null
-          }
-        />
-        {open ? (
-          <div className={dayStyles["actions"]}>
-            <ButtonLink to="/staff/$restaurant/$date/add" params={params} variant="primary">
-              <FormattedMessage
-                id="staff.orders.add"
-                defaultMessage="Ajouter une commande"
-                description="page d'un jour de plats à emporter côté équipe : lien vers la saisie d'une commande pour quelqu'un"
-              />
-            </ButtonLink>
-            <ButtonLink to="/staff/$restaurant/$date/print" params={params}>
-              <FormattedMessage
-                id="staff.service.print"
-                defaultMessage="Imprimer"
-                description="page d'un service côté équipe : lien vers les feuilles à imprimer pour la salle et la cuisine"
-              />
-            </ButtonLink>
-          </div>
-        ) : null}
-      </Section>
+      {draft ? null : <Orders restaurant={restaurant} service={service} />}
       <Section
         title={
           <FormattedMessage
@@ -269,7 +224,7 @@ export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaff
       >
         <StaffServiceSummary service={service} />
         <div className={dayStyles["actions"]}>
-          {open ? (
+          {editable ? (
             <ButtonLink to="/staff/$restaurant/$date/edit" params={params} variant="primary">
               <FormattedMessage
                 id="staff.service.edit.items"
@@ -278,13 +233,18 @@ export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaff
               />
             </ButtonLink>
           ) : null}
-          <ButtonLink to="/$restaurant/$date" params={params}>
-            <FormattedMessage
-              id="staff.service.public"
-              defaultMessage="Voir la page publique"
-              description="page d'un jour côté équipe : lien vers la page du jour que voient les usagers"
-            />
-          </ButtonLink>
+          {open && service.bookings.length === 0 && service.date >= today ? (
+            <UnpublishButton serviceId={service.id} />
+          ) : null}
+          {draft ? null : (
+            <ButtonLink to="/$restaurant/$date" params={params}>
+              <FormattedMessage
+                id="staff.service.public"
+                defaultMessage="Voir la page publique"
+                description="page d'un jour côté équipe : lien vers la page du jour que voient les usagers"
+              />
+            </ButtonLink>
+          )}
           {open && service.date >= today ? (
             <ButtonLink to="/staff/$restaurant/$date/cancel" params={params} variant="danger">
               <FormattedMessage
@@ -297,6 +257,76 @@ export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaff
         </div>
       </Section>
     </Page>
+  );
+}
+
+interface OrdersProps {
+  restaurant: Restaurant;
+  service: ItemsStaffService;
+}
+
+/** The orders of a published takeaway day, with the ways to add, change, cancel and print them. */
+function Orders({ restaurant, service }: OrdersProps) {
+  const intl = useIntl();
+  const cancel = useMutation({
+    mutationFn: useConvexMutation(api.staffBookings.cancel),
+    onError: (error) => {
+      showToast(staffBookingRefusal(intl, error).message, "error");
+    },
+  });
+  const open = service.status === "open";
+  const params = { restaurant: restaurant.slug, date: service.date };
+  return (
+    <Section
+      title={
+        <FormattedMessage
+          id="staff.orders.title"
+          defaultMessage="Commandes"
+          description="page d'un jour de plats à emporter côté équipe : titre de la liste des commandes"
+        />
+      }
+    >
+      <StaffOrderList
+        orders={service.bookings}
+        actions={
+          open
+            ? {
+                restaurant: restaurant.slug,
+                date: service.date,
+                cancelling: cancel.isPending ? cancel.variables.bookingId : null,
+                onCancel: (order, name) => {
+                  cancel.mutate(
+                    { bookingId: order.id },
+                    {
+                      onSuccess: () => {
+                        showToast(intl.formatMessage(orderCancelled, { name }));
+                      },
+                    },
+                  );
+                },
+              }
+            : null
+        }
+      />
+      {open ? (
+        <div className={dayStyles["actions"]}>
+          <ButtonLink to="/staff/$restaurant/$date/add" params={params} variant="primary">
+            <FormattedMessage
+              id="staff.orders.add"
+              defaultMessage="Ajouter une commande"
+              description="page d'un jour de plats à emporter côté équipe : lien vers la saisie d'une commande pour quelqu'un"
+            />
+          </ButtonLink>
+          <ButtonLink to="/staff/$restaurant/$date/print" params={params}>
+            <FormattedMessage
+              id="staff.service.print"
+              defaultMessage="Imprimer"
+              description="page d'un service côté équipe : lien vers les feuilles à imprimer pour la salle et la cuisine"
+            />
+          </ButtonLink>
+        </div>
+      ) : null}
+    </Section>
   );
 }
 

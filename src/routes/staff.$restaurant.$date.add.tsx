@@ -10,7 +10,7 @@ import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaur
 import { PagePending } from "@/features/shell/PagePending";
 import { staffBookingRefusal } from "@/features/staff/staff-booking-errors";
 import { bookingOf, personOf } from "@/features/staff/staff-booking-rules";
-import { dayKicker, noService } from "@/features/staff/staff-messages";
+import { dayKicker, draftDay, noService } from "@/features/staff/staff-messages";
 import {
   isMenuStaffService,
   loadStaffService,
@@ -114,6 +114,8 @@ function AddBookingPage() {
         <Note tone="warning">
           {intl.formatMessage(service === null ? noService : cancelledService)}
         </Note>
+      ) : service.status === "draft" ? (
+        <Note tone="warning">{intl.formatMessage(draftDay)}</Note>
       ) : !isMenuStaffService(service) ? (
         <StaffOrderForm
           service={service}

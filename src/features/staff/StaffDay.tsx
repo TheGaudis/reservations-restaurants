@@ -7,11 +7,13 @@ import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
+import { DraftPanel } from "@/features/staff/DraftPanel";
 import { ServiceTotals } from "@/features/staff/ServiceTotals";
 import { staffBookingRefusal } from "@/features/staff/staff-booking-errors";
 import type { MenuStaffService } from "@/features/staff/staff-service-query";
 import { StaffBookingList } from "@/features/staff/StaffBookingList";
 import { StaffServiceSummary } from "@/features/staff/StaffServiceSummary";
+import { UnpublishButton } from "@/features/staff/UnpublishButton";
 import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
@@ -52,16 +54,13 @@ interface StaffDayProps {
   today: IsoDate;
 }
 
-/** The staff page of a service: totals first, then the bookings, then what the service was opened with. */
+/**
+ * The staff page of a service: totals first, then the bookings, then what the service was opened with. A draft has
+ * no booking: its page says what it lacks, and offers to publish or discard it.
+ */
 export function StaffDay({ restaurant, service, kicker, today }: StaffDayProps) {
-  const intl = useIntl();
-  const cancel = useMutation({
-    mutationFn: useConvexMutation(api.staffBookings.cancel),
-    onError: (error) => {
-      showToast(staffBookingRefusal(intl, error).message, "error");
-    },
-  });
   const open = service.status === "open";
+  const draft = service.status === "draft";
   return (
     <Page accent={accentOf(restaurant.slug)} kicker={kicker} title={formatLongDate(service.date)}>
       {service.status === "cancelled" ? (
@@ -73,6 +72,86 @@ export function StaffDay({ restaurant, service, kicker, today }: StaffDayProps) 
           />
         </Note>
       ) : null}
+      {draft ? (
+        <DraftPanel service={service} />
+      ) : (
+        <Bookings restaurant={restaurant} service={service} />
+      )}
+      <Section
+        title={
+          <FormattedMessage
+            id="staff.service.details"
+            defaultMessage="Le service"
+            description="page d'un service côté équipe : titre de ce que le service propose (menu, fin des réservations, tarifs)"
+          />
+        }
+      >
+        <StaffServiceSummary service={service} />
+        <div className={styles["actions"]}>
+          {open || draft ? (
+            <ButtonLink
+              to="/staff/$restaurant/$date/edit"
+              params={{ restaurant: restaurant.slug, date: service.date }}
+              variant="primary"
+            >
+              <FormattedMessage
+                id="staff.service.edit"
+                defaultMessage="Modifier le service"
+                description="page d'un service côté équipe : lien vers la modification du menu, des couverts, des prix et de la fin des réservations"
+              />
+            </ButtonLink>
+          ) : null}
+          {open && service.bookings.length === 0 && service.date >= today ? (
+            <UnpublishButton serviceId={service.id} />
+          ) : null}
+          {draft ? null : (
+            <ButtonLink
+              to="/$restaurant/$date"
+              params={{ restaurant: restaurant.slug, date: service.date }}
+            >
+              <FormattedMessage
+                id="staff.service.public"
+                defaultMessage="Voir la page publique"
+                description="page d'un jour côté équipe : lien vers la page du jour que voient les usagers"
+              />
+            </ButtonLink>
+          )}
+          {open && service.date >= today ? (
+            <ButtonLink
+              to="/staff/$restaurant/$date/cancel"
+              params={{ restaurant: restaurant.slug, date: service.date }}
+              variant="danger"
+            >
+              <FormattedMessage
+                id="staff.service.cancel"
+                defaultMessage="Annuler le service"
+                description="page d'un jour côté équipe : lien vers la confirmation de l'annulation du service"
+              />
+            </ButtonLink>
+          ) : null}
+        </div>
+      </Section>
+    </Page>
+  );
+}
+
+interface BookingsProps {
+  restaurant: Restaurant;
+  service: MenuStaffService;
+}
+
+/** The totals and the bookings of a published service, with the ways to add, change, cancel and print them. */
+function Bookings({ restaurant, service }: BookingsProps) {
+  const intl = useIntl();
+  const cancel = useMutation({
+    mutationFn: useConvexMutation(api.staffBookings.cancel),
+    onError: (error) => {
+      showToast(staffBookingRefusal(intl, error).message, "error");
+    },
+  });
+  const open = service.status === "open";
+  return (
+    <>
       <ServiceTotals capacity={service.detail.capacity} totals={service.totals} />
       <Section
         title={
@@ -131,55 +210,6 @@ export function StaffDay({ restaurant, service, kicker, today }: StaffDayProps) 
           </div>
         ) : null}
       </Section>
-      <Section
-        title={
-          <FormattedMessage
-            id="staff.service.details"
-            defaultMessage="Le service"
-            description="page d'un service côté équipe : titre de ce que le service propose (menu, fin des réservations, tarifs)"
-          />
-        }
-      >
-        <StaffServiceSummary service={service} />
-        <div className={styles["actions"]}>
-          {open ? (
-            <ButtonLink
-              to="/staff/$restaurant/$date/edit"
-              params={{ restaurant: restaurant.slug, date: service.date }}
-              variant="primary"
-            >
-              <FormattedMessage
-                id="staff.service.edit"
-                defaultMessage="Modifier le service"
-                description="page d'un service côté équipe : lien vers la modification du menu, des couverts, des prix et de la fin des réservations"
-              />
-            </ButtonLink>
-          ) : null}
-          <ButtonLink
-            to="/$restaurant/$date"
-            params={{ restaurant: restaurant.slug, date: service.date }}
-          >
-            <FormattedMessage
-              id="staff.service.public"
-              defaultMessage="Voir la page publique"
-              description="page d'un jour côté équipe : lien vers la page du jour que voient les usagers"
-            />
-          </ButtonLink>
-          {open && service.date >= today ? (
-            <ButtonLink
-              to="/staff/$restaurant/$date/cancel"
-              params={{ restaurant: restaurant.slug, date: service.date }}
-              variant="danger"
-            >
-              <FormattedMessage
-                id="staff.service.cancel"
-                defaultMessage="Annuler le service"
-                description="page d'un jour côté équipe : lien vers la confirmation de l'annulation du service"
-              />
-            </ButtonLink>
-          ) : null}
-        </div>
-      </Section>
-    </Page>
+    </>
   );
 }

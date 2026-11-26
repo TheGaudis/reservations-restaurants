@@ -123,7 +123,9 @@ function UnknownRestaurant() {
   );
 }
 
+/** A day without service, or with a draft, which only staff know of: they get the way to its staff page. */
 function NoService({ restaurant, date }: { restaurant: Restaurant; date: IsoDate }) {
+  const { data: me } = useSuspenseQuery(meQuery);
   return (
     <Page
       back={<BackHome />}
@@ -139,17 +141,19 @@ function NoService({ restaurant, date }: { restaurant: Restaurant; date: IsoDate
         />
       </p>
       <HomeAction />
+      {me !== null && hasRole(me.role, "staff") ? (
+        <div>
+          <ManageLink restaurant={restaurant.slug} date={date} />
+        </div>
+      ) : null}
     </Page>
   );
 }
 
 /** For staff: the staff page of the same day, with its bookings. */
-function ManageLink({ service }: { service: Service }) {
+function ManageLink({ restaurant, date }: { restaurant: string; date: IsoDate }) {
   return (
-    <ButtonLink
-      to="/staff/$restaurant/$date"
-      params={{ restaurant: service.restaurant, date: service.date }}
-    >
+    <ButtonLink to="/staff/$restaurant/$date" params={{ restaurant, date }}>
       <FormattedMessage
         id="service.manage"
         defaultMessage="Gérer"
@@ -169,7 +173,9 @@ function OneService({ restaurant, service }: { restaurant: Restaurant; service: 
       back={
         <div className={styles["top"]}>
           <BackHome />
-          {me !== null && hasRole(me.role, "staff") ? <ManageLink service={service} /> : null}
+          {me !== null && hasRole(me.role, "staff") ? (
+            <ManageLink restaurant={service.restaurant} date={service.date} />
+          ) : null}
         </div>
       }
       accent={accentOf(restaurant.slug)}

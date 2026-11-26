@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
+import type { MenuService } from "@/features/services/services-query";
 import { EditServiceForm } from "@/features/staff/EditServiceForm";
 import type { OpenDayRefusal } from "@/features/staff/open-day-errors";
 import type { MenuInput } from "@/features/staff/open-day-rules";
@@ -8,11 +9,22 @@ import type { MenuStaffService } from "@/features/staff/staff-service-query";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderWithProviders } from "@/test/render";
 import { menuService } from "@/test/services";
-import { staffService } from "@/test/staff-services";
+import { menuDraft, staffService } from "@/test/staff-services";
 
 /** Tuesday 6 October 2026, 30 seats; the sample bookings hold 6 of them. */
 const BOOKED = staffService(menuService());
 const EMPTY = staffService(menuService(0), []);
+
+/** Past days of the restaurant, most recent first. */
+const PAST: MenuService[] = [
+  {
+    ...menuService(10, "2026-10-01"),
+    theme: "Bretagne",
+    note: "Service à 12 h 15",
+    detail: { ...menuService().detail, menu: "Galettes, far breton" },
+  },
+  menuService(10, "2026-09-29"),
+];
 
 async function renderForm(
   service: MenuStaffService,
@@ -22,6 +34,7 @@ async function renderForm(
   await renderWithProviders(
     <EditServiceForm
       service={service}
+      pastServices={PAST}
       today={TODAY}
       now={TEST_NOW}
       onSubmit={(change) => {
@@ -126,5 +139,45 @@ describe("EditServiceForm", () => {
       .toHaveAccessibleDescription(
         "Des couverts ont été réservés entre-temps : indiquez au moins le nombre de couverts réservés.",
       );
+  });
+
+  it("saves a draft with an empty menu and no seat", async () => {
+    const { sent } = await renderForm(menuDraft());
+    await expect
+      .element(
+        page.getByText(/Ce jour est un brouillon : le menu et les couverts peuvent attendre/u),
+      )
+      .toBeVisible();
+    await expect.element(menu()).toHaveValue("");
+    await expect.element(capacity()).toHaveValue("0");
+    await userEvent.click(submit());
+    await expect.poll(() => sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ menu: "", capacity: 0 });
+  });
+
+  it("takes the menu, theme and note of a past day on a draft", async () => {
+    await renderForm(menuDraft());
+    await userEvent.click(page.getByText("Reprendre un jour précédent"));
+    await userEvent.click(
+      page.getByRole("button", {
+        name: "Reprendre le menu du jeudi 1er octobre 2026 : Galettes, far breton",
+      }),
+    );
+    await expect.element(menu()).toHaveValue("Galettes, far breton");
+    await expect
+      .element(page.getByRole("textbox", { name: "Thème du jour (optionnel)" }))
+      .toHaveValue("Bretagne");
+    await expect
+      .element(page.getByRole("textbox", { name: "Note (optionnelle)" }))
+      .toHaveValue("Service à 12 h 15");
+  });
+
+  it("offers no past menu and needs a menu on a published day", async () => {
+    const { sent } = await renderForm(EMPTY);
+    await expect.element(page.getByText("Reprendre un jour précédent")).not.toBeInTheDocument();
+    await userEvent.clear(menu());
+    await userEvent.click(submit());
+    await expect.element(menu()).toHaveAccessibleDescription("Indiquez le menu du jour.");
+    expect(sent).toStrictEqual([]);
   });
 });

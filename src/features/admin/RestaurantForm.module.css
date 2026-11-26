@@ -1,4 +1,4 @@
-/* The fields one under the other, the button below, as in « Ouvrir un jour ». */
+/* The fields one under the other, the button below, as in the form that edits a day. */
 .form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

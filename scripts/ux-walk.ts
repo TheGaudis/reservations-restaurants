@@ -235,7 +235,9 @@ async function walkStaff(browser: Browser, day: string): Promise<void> {
   await page.emulateMedia({ media: null });
   await visit(page, "staff", "edit-service", `./staff/pedagogique/${day}/edit`);
   await visit(page, "staff", "day-without-service", `./staff/aristide/${day}`);
+  await menuDraft(page, addDays(day, 2));
   await openTakeawayDay(page, day);
+  await visit(page, "staff", "next-service-with-drafts", "./staff");
   await visit(page, "staff", "public-service", `./pedagogique/${day}`);
   await visit(page, "staff", "users", "./staff/users");
   await visit(page, "staff", "restaurants", "./staff/restaurants");
@@ -325,16 +327,53 @@ async function addBookings(page: Page, day: string): Promise<void> {
   });
 }
 
-/** Opens a takeaway day of Aristide on `day`, adds two items, one with an option, and opens one to change it. */
+/**
+ * Creates a menu draft of the Restaurant Pédagogique on `day`, fills it in from its edit page and publishes it, then
+ * turns it back into a draft and publishes it again. Another day is left as a draft for the strip.
+ */
+async function menuDraft(page: Page, day: string): Promise<void> {
+  const main = page.getByRole("main");
+  const draft = main.getByRole("region", { name: "Brouillon : invisible pour les usagers" });
+  await page.goto(new URL(`staff/open?restaurant=pedagogique&date=${day}`, BASE_URL).href);
+  await main.getByRole("button", { name: "Créer le brouillon" }).click();
+  await page.waitForURL(new RegExp(`/staff/pedagogique/${day}$`, "u"));
+  await draft.waitFor();
+  await capture(page, "staff", "menu-draft");
+  await main.getByRole("link", { name: "Modifier le service" }).click();
+  await main.getByRole("heading", { level: 1, name: "Modifier le service" }).waitFor();
+  await capture(page, "staff", "menu-draft-edit");
+  await main.getByRole("textbox", { name: "Menu du jour" }).fill("Burrata, osso buco, tiramisu");
+  await main.getByRole("textbox", { name: "Nombre de couverts disponibles" }).fill("24");
+  await main.getByRole("button", { name: "Enregistrer" }).click();
+  await page.waitForURL(new RegExp(`/staff/pedagogique/${day}$`, "u"));
+  await draft.getByText("Il est prêt", { exact: false }).waitFor();
+  await capture(page, "staff", "menu-draft-ready");
+  await draft.getByRole("button", { name: "Publier" }).click();
+  await main.getByRole("button", { name: "Repasser en brouillon" }).waitFor();
+  await capture(page, "staff", "menu-published-nobody-booked");
+  // A draft left for the strip and for its public page.
+  const left = addDays(day, 1);
+  await page.goto(new URL(`staff/open?restaurant=pedagogique&date=${left}`, BASE_URL).href);
+  await main.getByRole("button", { name: "Créer le brouillon" }).click();
+  await page.waitForURL(new RegExp(`/staff/pedagogique/${left}$`, "u"));
+  await draft.waitFor();
+  await visit(page, "staff", "add-booking-on-draft", `./staff/pedagogique/${left}/add`);
+  await visit(page, "staff", "public-page-of-draft", `./pedagogique/${left}`);
+}
+
+/**
+ * Creates a takeaway draft of Aristide on `day`, adds two items, one with an option, opens one to change it, and
+ * publishes the day.
+ */
 async function openTakeawayDay(page: Page, day: string): Promise<void> {
   const main = page.getByRole("main");
   await page.goto(new URL(`staff/open?restaurant=aristide&date=${day}`, BASE_URL).href);
   await main.getByRole("radio", { name: "Plats à emporter" }).click();
   await capture(page, "staff", "open-takeaway-day");
-  await main.getByRole("button", { name: "Ouvrir ce jour" }).click();
+  await main.getByRole("button", { name: "Créer le brouillon" }).click();
   await page.waitForURL(new RegExp(`/staff/aristide/${day}$`, "u"));
   await main.getByText("Aucun plat pour le moment", { exact: false }).waitFor();
-  await capture(page, "staff", "takeaway-day-empty");
+  await capture(page, "staff", "takeaway-draft-empty");
   await main.getByRole("link", { name: "Ajouter un plat" }).click();
   await main.getByRole("heading", { level: 1, name: "Ajouter un plat" }).waitFor();
   await main.getByRole("textbox", { name: "Nom du plat" }).fill("Lasagnes maison");
@@ -354,10 +393,14 @@ async function openTakeawayDay(page: Page, day: string): Promise<void> {
   await main.getByRole("button", { name: "Ajouter le plat" }).click();
   await page.waitForURL(new RegExp(`/staff/aristide/${day}$`, "u"));
   await main.getByText("Cookie aux noix").waitFor();
-  await capture(page, "staff", "takeaway-day");
+  await capture(page, "staff", "takeaway-draft");
   await main.getByRole("link", { name: "Modifier Lasagnes maison" }).click();
   await main.getByRole("heading", { level: 1, name: "Modifier un plat" }).waitFor();
   await capture(page, "staff", "edit-item");
+  await page.goto(new URL(`staff/aristide/${day}`, BASE_URL).href);
+  await main.getByRole("button", { name: "Publier" }).click();
+  await main.getByRole("region", { name: "Commandes" }).waitFor();
+  await capture(page, "staff", "takeaway-day");
   await addOrder(page, day);
   await visit(page, "staff", "edit-takeaway-day", `./staff/aristide/${day}/edit`);
   await visit(page, "staff", "public-takeaway-day", `./aristide/${day}`);

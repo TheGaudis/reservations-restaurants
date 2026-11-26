@@ -40,7 +40,7 @@
   color: var(--text-muted);
 }
 
-/* One option group: a tinted box, as the groups of « Ouvrir un jour ». */
+/* One option group: a tinted box, as the groups of the form that edits a day. */
 .group {
   min-width: 0;
   margin: 0;

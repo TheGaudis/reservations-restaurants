@@ -31,8 +31,8 @@ export function StaffNav({ admin }: { admin: boolean }) {
       <Link to="/staff/open" className={styles["link"]}>
         <FormattedMessage
           id="staff.nav.open"
-          defaultMessage="Ouvrir un jour"
-          description="lien de la navigation de l'équipe vers le formulaire d'ouverture d'un jour"
+          defaultMessage="Nouveau jour"
+          description="lien de la navigation de l'équipe vers le formulaire qui crée un jour, en brouillon"
         />
       </Link>
       {admin ? (

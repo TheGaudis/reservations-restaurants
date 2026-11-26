@@ -1243,6 +1243,18 @@
     "defaultMessage": "Annuler le service ?",
     "description": "titre de la page qui confirme l'annulation d'un service"
   },
+  "staff.draft.discard": {
+    "defaultMessage": "Supprimer le brouillon",
+    "description": "page d'un brouillon côté équipe : bouton qui supprime le brouillon, à confirmer d'un second appui"
+  },
+  "staff.draft.discard.confirm": {
+    "defaultMessage": "Supprimer ce brouillon et tout ce qu'il contient ?",
+    "description": "page d'un brouillon côté équipe : ce que confirme le second appui sur « Supprimer le brouillon »"
+  },
+  "staff.draft.discard.done": {
+    "defaultMessage": "Brouillon supprimé.",
+    "description": "confirmation après la suppression d'un brouillon"
+  },
   "staff.draft.error.hasBookings": {
     "defaultMessage": "Des personnes ont réservé ce jour : il ne peut plus redevenir un brouillon ni être supprimé.",
     "description": "repasser en brouillon ou supprimer un brouillon refusé : une réservation, même annulée, existe sur ce jour"
@@ -1259,6 +1271,46 @@
     "defaultMessage": "Ce jour est encore un brouillon.",
     "description": "repasser en brouillon ou annuler un service refusé : le jour est déjà un brouillon"
   },
+  "staff.draft.missing": {
+    "defaultMessage": "Avant de le publier :",
+    "description": "page d'un brouillon côté équipe : au-dessus de la liste de ce qui manque"
+  },
+  "staff.draft.missing.capacity": {
+    "defaultMessage": "Indiquez le nombre de couverts",
+    "description": "page d'un brouillon côté équipe : le nombre de couverts manque"
+  },
+  "staff.draft.missing.items": {
+    "defaultMessage": "Ajoutez au moins un plat",
+    "description": "page d'un brouillon de plats à emporter côté équipe : aucun plat"
+  },
+  "staff.draft.missing.menu": {
+    "defaultMessage": "Ajoutez le menu",
+    "description": "page d'un brouillon côté équipe : le menu du jour manque"
+  },
+  "staff.draft.notYet": {
+    "defaultMessage": "Ce jour est encore un brouillon : publiez-le d'abord, depuis sa page.",
+    "description": "pages d'un jour côté équipe (ajouter une réservation, modifier une réservation, imprimer, annuler le service) ouvertes sur un brouillon"
+  },
+  "staff.draft.publish": {
+    "defaultMessage": "Publier",
+    "description": "page d'un brouillon côté équipe : bouton qui rend le jour visible et ouvert aux réservations"
+  },
+  "staff.draft.publish.done": {
+    "defaultMessage": "Jour publié : les usagers le voient.",
+    "description": "confirmation après la publication d'un brouillon"
+  },
+  "staff.draft.publish.pending": {
+    "defaultMessage": "Publication…",
+    "description": "page d'un brouillon côté équipe : bouton « Publier » pendant l'envoi"
+  },
+  "staff.draft.ready": {
+    "defaultMessage": "Il est prêt : une fois publié, les usagers le voient et peuvent réserver.",
+    "description": "page d'un brouillon côté équipe : rien ne manque pour le publier"
+  },
+  "staff.draft.title": {
+    "defaultMessage": "Brouillon : invisible pour les usagers",
+    "description": "haut de la page d'un jour encore en brouillon, côté équipe"
+  },
   "staff.edit.cancelled": {
     "defaultMessage": "Ce service est annulé : il ne peut plus être modifié.",
     "description": "modifier un service : le service est annulé"
@@ -1270,6 +1322,14 @@
   "staff.edit.capacity.help": {
     "defaultMessage": "{booked, plural, one {# couvert déjà réservé} other {# couverts déjà réservés}}.",
     "description": "modifier un service : aide sous la capacité quand des couverts sont réservés"
+  },
+  "staff.edit.capacity.invalid": {
+    "defaultMessage": "Indiquez un nombre entier de couverts, ou 0 s'il n'est pas encore connu.",
+    "description": "modifier un brouillon : capacité illisible ou négative"
+  },
+  "staff.edit.draft.help": {
+    "defaultMessage": "Ce jour est un brouillon : le menu et les couverts peuvent attendre, ils ne sont demandés qu'à la publication.",
+    "description": "modifier un brouillon : aide en haut du formulaire"
   },
   "staff.edit.error.capacityBelowBooked": {
     "defaultMessage": "Des couverts ont été réservés entre-temps : indiquez au moins le nombre de couverts réservés.",
@@ -1660,8 +1720,8 @@
     "description": "lien de la navigation de l'équipe vers son accueil, le prochain service"
   },
   "staff.nav.open": {
-    "defaultMessage": "Ouvrir un jour",
-    "description": "lien de la navigation de l'équipe vers le formulaire d'ouverture d'un jour"
+    "defaultMessage": "Nouveau jour",
+    "description": "lien de la navigation de l'équipe vers le formulaire qui crée un jour, en brouillon"
   },
   "staff.nav.restaurants": {
     "defaultMessage": "Restaurants",
@@ -1675,17 +1735,21 @@
     "defaultMessage": "Prochain service · {restaurant}",
     "description": "surtitre de l'accueil de l'équipe, au-dessus de la date du prochain service"
   },
-  "staff.next.none.open": {
-    "defaultMessage": "Ouvrir un jour",
-    "description": "accueil de l'équipe sans service à venir : lien vers l'ouverture d'un jour"
+  "staff.next.none.create": {
+    "defaultMessage": "Nouveau jour",
+    "description": "accueil de l'équipe sans service à venir : lien vers la création d'un jour"
+  },
+  "staff.next.none.drafts": {
+    "defaultMessage": "Aucun jour n'est encore publié. Les brouillons, invisibles pour les usagers, sont dans la bande ci-dessus.",
+    "description": "accueil de l'équipe sans service publié à venir, mais avec des brouillons"
   },
   "staff.next.none.text": {
     "defaultMessage": "Aucun des deux restaurants n'a de jour ouvert à partir d'aujourd'hui.",
-    "description": "accueil de l'équipe sans service à venir"
+    "description": "accueil de l'équipe sans service à venir ni brouillon"
   },
   "staff.next.none.title": {
     "defaultMessage": "Aucun service à venir",
-    "description": "titre de l'accueil de l'équipe quand aucun jour n'est ouvert à partir d'aujourd'hui"
+    "description": "titre de l'accueil de l'équipe quand aucun jour n'est publié à partir d'aujourd'hui"
   },
   "staff.open.capacity.decrement": {
     "defaultMessage": "Diminuer le nombre de couverts",
@@ -1749,7 +1813,7 @@
   },
   "staff.open.date.label": {
     "defaultMessage": "Date",
-    "description": "ouvrir un jour : libellé du jour du service"
+    "description": "nouveau jour : libellé du jour du service"
   },
   "staff.open.date.past": {
     "defaultMessage": "Choisissez la date d'aujourd'hui ou une date ultérieure.",
@@ -1757,11 +1821,15 @@
   },
   "staff.open.date.placeholder": {
     "defaultMessage": "Choisir le jour",
-    "description": "ouvrir un jour : bouton de la date tant qu'aucun jour n'est choisi"
+    "description": "nouveau jour : bouton de la date tant qu'aucun jour n'est choisi"
   },
   "staff.open.date.required": {
     "defaultMessage": "Choisissez le jour du service.",
     "description": "ouvrir un jour : aucune date choisie"
+  },
+  "staff.open.draft.help": {
+    "defaultMessage": "Le jour est créé en brouillon : invisible pour les usagers tant qu'il n'est pas publié. Le menu, les couverts ou les plats se complètent ensuite, sur sa page.",
+    "description": "nouveau jour : aide au-dessus du bouton, le jour reste un brouillon jusqu'à sa publication"
   },
   "staff.open.error.forbidden": {
     "defaultMessage": "Votre compte n'a plus le droit d'ouvrir un jour.",
@@ -1803,10 +1871,6 @@
     "defaultMessage": "Le jour n'a pas pu être ouvert. Vérifiez votre connexion, puis réessayez.",
     "description": "ouverture d'un jour : erreur inattendue ou serveur injoignable"
   },
-  "staff.open.items.help": {
-    "defaultMessage": "Les plats, leurs prix, leurs quantités et leurs options s'ajoutent ensuite, sur la page du jour.",
-    "description": "ouvrir un jour de plats à emporter : aide au-dessus du bouton, les plats viennent après"
-  },
   "staff.open.menu.label": {
     "defaultMessage": "Menu du jour",
     "description": "ouvrir un jour : libellé du menu"
@@ -1821,15 +1885,15 @@
   },
   "staff.open.mode.items": {
     "defaultMessage": "Plats à emporter",
-    "description": "ouvrir un jour : choix de plats à emporter, commandés à la portion"
+    "description": "nouveau jour : choix de plats à emporter, commandés à la portion"
   },
   "staff.open.mode.label": {
     "defaultMessage": "Type de journée",
-    "description": "ouvrir un jour : libellé du choix entre un menu sur place et des plats à emporter"
+    "description": "nouveau jour : libellé du choix entre un menu sur place et des plats à emporter"
   },
   "staff.open.mode.menu": {
     "defaultMessage": "Menu sur place",
-    "description": "ouvrir un jour : choix d'un menu servi sur place, réservé par couverts"
+    "description": "nouveau jour : choix d'un menu servi sur place, réservé par couverts"
   },
   "staff.open.note.help": {
     "defaultMessage": "Affichée sur la fiche du jour : un horaire, une consigne.",
@@ -1852,8 +1916,8 @@
     "description": "ouvrir un jour : thème et menu d'un jour passé, sur une ligne"
   },
   "staff.open.pending": {
-    "defaultMessage": "Ouverture en cours…",
-    "description": "ouvrir un jour : bouton pendant l'envoi"
+    "defaultMessage": "Création…",
+    "description": "nouveau jour : bouton pendant l'envoi"
   },
   "staff.open.price.external": {
     "defaultMessage": "Extérieur",
@@ -1875,29 +1939,25 @@
     "defaultMessage": "Indiquez un prix de {max} au plus.",
     "description": "ouvrir ou modifier un jour : prix au-dessus du maximum ; {max} : « 1 000,00 € »"
   },
-  "staff.open.prices.help": {
-    "defaultMessage": "Repris des tarifs du restaurant. Le jour garde ces prix, même si le restaurant change ses tarifs.",
-    "description": "ouvrir un jour : aide sous les prix, préremplis avec les tarifs du restaurant"
-  },
   "staff.open.prices.title": {
     "defaultMessage": "Tarifs de ce jour",
     "description": "ouvrir un jour : titre du groupe des prix d'un couvert"
   },
   "staff.open.restaurant.label": {
     "defaultMessage": "Restaurant",
-    "description": "ouvrir un jour : libellé du choix du restaurant"
+    "description": "nouveau jour : libellé du choix du restaurant"
   },
   "staff.open.restaurant.required": {
     "defaultMessage": "Choisissez le restaurant.",
     "description": "ouvrir un jour : aucun restaurant choisi"
   },
   "staff.open.submit": {
-    "defaultMessage": "Ouvrir ce jour",
-    "description": "ouvrir un jour : bouton d'envoi"
+    "defaultMessage": "Créer le brouillon",
+    "description": "nouveau jour : bouton d'envoi, qui crée le jour en brouillon"
   },
   "staff.open.success": {
-    "defaultMessage": "Jour ouvert : {date}.",
-    "description": "confirmation après l'ouverture d'un jour ; {date} : « jeudi 8 octobre 2026 »"
+    "defaultMessage": "Brouillon créé : {date}.",
+    "description": "confirmation après la création d'un jour en brouillon ; {date} : « jeudi 8 octobre 2026 »"
   },
   "staff.open.theme.label": {
     "defaultMessage": "Thème du jour (optionnel)",
@@ -1908,8 +1968,8 @@
     "description": "ouvrir un jour : exemple de thème"
   },
   "staff.open.title": {
-    "defaultMessage": "Ouvrir un jour",
-    "description": "titre de la page où l'équipe ouvre un jour de service"
+    "defaultMessage": "Nouveau jour",
+    "description": "titre de la page où l'équipe crée un jour, en brouillon"
   },
   "staff.open.tooLong": {
     "defaultMessage": "{max, number} caractères au plus.",
@@ -2140,7 +2200,7 @@
     "description": "titre de la page qui montre les feuilles imprimables d'un service"
   },
   "staff.restaurants.description": {
-    "defaultMessage": "Le nom et la description s'affichent sur l'accueil et sur chaque service. Les tarifs par défaut remplissent « Ouvrir un jour ».",
+    "defaultMessage": "Le nom et la description s'affichent sur l'accueil et sur chaque service. Les tarifs par défaut sont repris par chaque nouveau jour.",
     "description": "sous le titre de la page des restaurants : où servent ces réglages"
   },
   "staff.restaurants.description.help": {
@@ -2223,6 +2283,18 @@
     "defaultMessage": "Ce service est annulé.",
     "description": "fiche d'un service côté équipe : service annulé"
   },
+  "staff.service.capacity": {
+    "defaultMessage": "Couverts disponibles",
+    "description": "fiche d'un brouillon côté équipe : surtitre du nombre de couverts, que la page d'un jour publié montre avec les réservations"
+  },
+  "staff.service.capacity.value": {
+    "defaultMessage": "{capacity, plural, =0 {Pas encore indiqué} one {# couvert} other {# couverts}}",
+    "description": "fiche d'un brouillon côté équipe : nombre de couverts proposés"
+  },
+  "staff.service.create": {
+    "defaultMessage": "Créer ce jour",
+    "description": "page d'un jour côté équipe sans service : lien vers la création d'un brouillon pour ce jour"
+  },
   "staff.service.cutoff": {
     "defaultMessage": "Fin des réservations en ligne",
     "description": "fiche d'un service côté équipe : surtitre du moment où les réservations ferment"
@@ -2255,10 +2327,6 @@
     "defaultMessage": "Note",
     "description": "fiche d'un service côté équipe : surtitre de la note"
   },
-  "staff.service.open": {
-    "defaultMessage": "Ouvrir ce jour",
-    "description": "page d'un jour côté équipe : lien vers l'ouverture de ce jour"
-  },
   "staff.service.prices": {
     "defaultMessage": "Tarifs de ce jour",
     "description": "fiche d'un service côté équipe : surtitre des tarifs copiés à l'ouverture"
@@ -2279,13 +2347,25 @@
     "defaultMessage": "Thème du jour",
     "description": "fiche d'un service côté équipe : surtitre du thème"
   },
+  "staff.service.unpublish": {
+    "defaultMessage": "Repasser en brouillon",
+    "description": "page d'un jour publié sans aucune réservation, côté équipe : bouton qui le cache de nouveau aux usagers"
+  },
+  "staff.service.unpublish.done": {
+    "defaultMessage": "Le jour est repassé en brouillon : les usagers ne le voient plus.",
+    "description": "confirmation après le retour d'un jour publié en brouillon"
+  },
   "staff.strip.day.cancelled": {
     "defaultMessage": "Annulé",
     "description": "état d'un service annulé, sur la bande des prochains services"
   },
+  "staff.strip.day.draft": {
+    "defaultMessage": "Brouillon",
+    "description": "jour encore en brouillon, invisible pour les usagers, sur la bande des prochains jours"
+  },
   "staff.strip.day.label": {
-    "defaultMessage": "{date}, {restaurant} : {status, select, cancelled {annulé} takeaway {plats à emporter} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}",
-    "description": "nom accessible d'un jour de la bande des prochains services (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés ») ; {status} : cancelled, takeaway ou open"
+    "defaultMessage": "{date}, {restaurant} : {status, select, draft {brouillon} cancelled {annulé} takeaway {plats à emporter} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}",
+    "description": "nom accessible d'un jour de la bande des prochains services (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés ») ; {status} : draft, cancelled, takeaway ou open"
   },
   "staff.strip.day.seats": {
     "defaultMessage": "{booked, number} / {capacity, number}",
