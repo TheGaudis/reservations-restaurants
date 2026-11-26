@@ -33,13 +33,15 @@ export const selection = v.object({ groupId: v.string(), choiceIds: v.array(v.st
 /** How a menu day works: one menu eaten on site, booked by the seat. */
 export const menuServiceDetail = v.object({
   mode: v.literal("menu"),
-  /** The dishes, as free text. */
+  /** The dishes, as free text. Empty, and `capacity` 0, only on a draft not filled in yet. */
   menu: v.string(),
   /** Seats on offer. The seats taken are not stored: they are the sum of the active bookings (`seats.ts`). */
   capacity: v.number(),
   /** The restaurant's prices on the day the service opened. */
   prices,
 });
+
+export const serviceStatus = v.union(v.literal("draft"), v.literal("open"), v.literal("cancelled"));
 
 /** A takeaway day: what it sells is its rows of `items`. */
 export const itemsServiceDetail = v.object({ mode: v.literal("items") });
@@ -73,8 +75,8 @@ export default defineSchema({
     defaultPrices: prices,
   }).index("by_slug", ["slug"]),
 
-  // One restaurant open on one day. At most one per restaurant and day, cancelled ones included: Convex has no
-  // unique constraint, the mutation that opens a day checks the index.
+  // One restaurant open on one day. At most one per restaurant and day, drafts and cancelled ones included: Convex
+  // has no unique constraint, the mutation that creates a day checks the index.
   services: defineTable({
     restaurantId: v.id("restaurants"),
     /** The day of the meal. */
@@ -85,8 +87,12 @@ export default defineSchema({
     note: v.string(),
     /** Instant from which a `user` can no longer book, edit or cancel. Staff still can. */
     closesAt: v.number(),
-    /** A cancelled service stays in the table, and its day cannot be opened again. */
-    status: v.union(v.literal("open"), v.literal("cancelled")),
+    /**
+     * A day starts as a `draft`: staff alone see it, nobody books on it, and it is deleted when discarded, as long
+     * as no booking row ever pointed at it. Publishing makes it `open`. A cancelled service stays in the table, and
+     * its day cannot be opened again.
+     */
+    status: serviceStatus,
     /** When the reminders of its bookings were sent, the evening before (`reminders.ts`). Absent until then. */
     remindedAt: v.optional(v.number()),
     detail: v.union(menuServiceDetail, itemsServiceDetail),

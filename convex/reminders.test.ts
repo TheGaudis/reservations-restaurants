@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { api, internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
 import { sentEmails } from "./auth.helpers.js";
-import { backend, signedIn, type Backend } from "./test.setup.ts";
+import { backend, signedIn, type Backend, openMenuDay } from "./test.setup.ts";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -21,7 +21,7 @@ async function bookedOn(opened: string, date: string, names: string[] = ["Ana Pe
   const t = backend();
   await t.mutation(internal.seed.restaurants);
   const staff = await signedIn(t, "staff", "Florian Durand");
-  const serviceId = await staff.as.mutation(api.services.openMenu, {
+  const serviceId = await openMenuDay(staff.as, {
     restaurant: "pedagogique",
     date,
     menu: "Velouté, volaille, tarte",
@@ -122,7 +122,7 @@ describe("the reminders", () => {
     });
     // Aristide: cancelled tomorrow, and open the day after.
     const open = async (date: string): Promise<Id<"services">> =>
-      await staff.as.mutation(api.services.openMenu, {
+      await openMenuDay(staff.as, {
         restaurant: "aristide",
         date,
         menu: "Menu",

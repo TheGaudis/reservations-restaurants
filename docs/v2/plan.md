@@ -549,8 +549,8 @@ if possible, two or three students try it.
 
 From the UX review of the staff area on 26 November 2026 (Quentin's picks are in design § 2, § 7 and § 9).
 
-- [ ] Drafts, backend: `draft` status; `services.createDraft` (restaurant, date, mode) replaces `openMenu` and
-      `openItems`; `publish`, `unpublish` (no active booking), `discardDraft` (deletes the draft and its items);
+- [x] Drafts, backend: `draft` status; `services.createDraft` (restaurant, date, mode) replaces `openMenu` and
+      `openItems`; `publish`, `unpublish` (no booking row, cancelled ones included), `discardDraft` (deletes the draft and its items);
       public queries leave drafts out, booking and order mutations refuse them, staff ones included; the reminder
       and the seed follow. A test per rule
 - [ ] Drafts, screens: `/staff/open` asks restaurant, date and mode and leads to the day's page; the edit pages
@@ -629,6 +629,13 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-26: drafts, backend. `openMenu` and `openItems` are gone: a day is `services.createDraft`, filled in with
+  `updateMenu` or `items.add`, then `services.publish`. Backend tests open their days with `openMenuDay` and
+  `openItemsDay` of `convex/test.setup.ts`; the second marks the day open by hand, since publishing needs an item.
+  Any booking or order mutation answers `serviceNotFound` on a draft, for staff too. `unpublish` is refused by any
+  booking row, cancelled ones included (design § 2 says why). `forStaff` returns `missing` (what a draft lacks);
+  staff list their days with `services.staffList`, drafts included.
 
 - 2026-11-26, night: staff orders. `staffOrders.add` and `staffOrders.update` (staff mutations, same person rules
   as `staffBookings`; the stock applies, the cutoff does not); staff cancel an order with `staffBookings.cancel`.

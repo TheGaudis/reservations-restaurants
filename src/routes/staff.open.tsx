@@ -76,8 +76,12 @@ function OpenDayPage() {
     services.some((service) => service.restaurant === restaurant && service.date === iso);
   const preselected = restaurants.find((restaurant) => restaurant.slug === search.restaurant);
   const initialRestaurant = preselected === undefined ? null : preselected.slug;
-  const openMenu = useMutation({ mutationFn: useConvexMutation(api.services.openMenu) });
-  const openItems = useMutation({ mutationFn: useConvexMutation(api.services.openItems) });
+  const createDraft = useMutation({ mutationFn: useConvexMutation(api.services.createDraft) });
+  const updateMenu = useMutation({ mutationFn: useConvexMutation(api.services.updateMenu) });
+  const updateItemsDay = useMutation({
+    mutationFn: useConvexMutation(api.services.updateItemsDay),
+  });
+  const publish = useMutation({ mutationFn: useConvexMutation(api.services.publish) });
   return (
     <Page
       accent={initialRestaurant === null ? undefined : accentOf(initialRestaurant)}
@@ -103,11 +107,14 @@ function OpenDayPage() {
         onSubmit={async (day) => {
           try {
             if (day.mode === "menu") {
-              const { mode: _, ...menu } = day;
-              await openMenu.mutateAsync(menu);
+              const { mode, restaurant, date, ...menu } = day;
+              const serviceId = await createDraft.mutateAsync({ restaurant, date, mode });
+              await updateMenu.mutateAsync({ serviceId, ...menu });
+              await publish.mutateAsync({ serviceId });
             } else {
-              const { mode: _, ...texts } = day;
-              await openItems.mutateAsync(texts);
+              const { mode, restaurant, date, ...texts } = day;
+              const serviceId = await createDraft.mutateAsync({ restaurant, date, mode });
+              await updateItemsDay.mutateAsync({ serviceId, ...texts });
             }
           } catch (error) {
             return openDayRefusal(error);

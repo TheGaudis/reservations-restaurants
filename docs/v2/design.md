@@ -64,7 +64,7 @@ export default defineSchema({
     openedBy: v.optional(v.id("users")), // import: absent
     openedByName: v.optional(v.string()), // import: name typed in the old site
     closesAt: v.number(), // cutoff instant; defaults to 10:00 on the service day
-    status: v.union(v.literal("open"), v.literal("cancelled")),
+    status: v.union(v.literal("draft"), v.literal("open"), v.literal("cancelled")),
     detail: v.union(
       v.object({
         mode: v.literal("menu"),
@@ -150,8 +150,9 @@ export default defineSchema({
   restaurant, a date and a mode, nothing else; staff fill it in and publish it from its staff page. Publishing is
   refused without a menu (`menu` mode) or without an item (`items` mode). To everyone but staff a draft does not
   exist: public queries leave it out and answer `null` for its day, and nobody books on it, staff included. A
-  published day goes back to draft only while it has no active booking. A draft still holds its date: the
-  restaurant cannot open that day twice.
+  published day goes back to draft only while no booking points at it, active or cancelled: a draft can be
+  deleted, and a day somebody ever booked on must never be (decided without Quentin on 26 November 2026). A draft
+  still holds its date: the restaurant cannot open that day twice.
 - A discarded draft is deleted, with its items, and its date is free again. It is the one deletion: a day that was
   ever published is cancelled, never deleted. Quentin may replace it with an archive later, to offer an undo.
 - A service records who created it (`openedBy`) and who follows it (`followers`, account ids). The creator

@@ -1,12 +1,12 @@
 import { ConvexError, v, type Infer } from "convex/values";
 
 import { parisDate, parisInstant } from "../src/domain/paris.ts";
-import type { Doc } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server.js";
 import { publicQuery, staffMutation, staffQuery } from "./functions.ts";
 import { notifyBooking } from "./notifications.ts";
 import { mayOpenItems } from "./restaurants.ts";
-import { guests, optionGroup, prices } from "./schema.ts";
+import { guests, optionGroup, prices, serviceStatus } from "./schema.ts";
 import {
   activeBookings,
   itemsOf,
@@ -20,7 +20,15 @@ import {
 } from "./seats.ts";
 
 // What anyone may read of a service. Of its bookings, only the seats or portions they take. The `returns` validator
-// makes Convex refuse a result that carries another field.
+// makes Convex refuse a result that carries another field. A draft is not part of it: to everyone but staff it does
+// not exist.
+
+/** A service that is not a draft: the only kind a public query or a booking ever sees. */
+export type PublishedService = Doc<"services"> & { status: "open" | "cancelled" };
+
+export function isPublished(service: Doc<"services">): service is PublishedService {
+  return service.status !== "draft";
+}
 
 const publicItem = v.object({
   id: v.id("items"),
@@ -31,14 +39,13 @@ const publicItem = v.object({
   optionGroups: v.array(optionGroup),
 });
 
-const publicService = v.object({
+const dayFields = {
   id: v.id("services"),
   restaurant: v.string(),
   date: v.string(),
   theme: v.string(),
   note: v.string(),
   closesAt: v.number(),
-  status: v.union(v.literal("open"), v.literal("cancelled")),
   detail: v.union(
     v.object({
       mode: v.literal("menu"),
@@ -49,7 +56,15 @@ const publicService = v.object({
     }),
     v.object({ mode: v.literal("items"), items: v.array(publicItem) }),
   ),
+};
+
+const publicService = v.object({
+  ...dayFields,
+  status: v.union(v.literal("open"), v.literal("cancelled")),
 });
+
+/** A day of the staff list: what the public reads of it, and drafts too. */
+const staffListDay = v.object({ ...dayFields, status: serviceStatus });
 
 /** The items of a takeaway day with the portions each has left, in the order of its list. */
 async function itemsLeft(
@@ -91,11 +106,8 @@ async function publicDetail(
   };
 }
 
-async function publicView(
-  ctx: QueryCtx,
-  restaurant: Doc<"restaurants">,
-  service: Doc<"services">,
-): Promise<Infer<typeof publicService>> {
+/** What a list of days shows of a service, its status aside. */
+async function dayView(ctx: QueryCtx, restaurant: Doc<"restaurants">, service: Doc<"services">) {
   return {
     id: service._id,
     restaurant: restaurant.slug,
@@ -103,41 +115,83 @@ async function publicView(
     theme: service.theme,
     note: service.note,
     closesAt: service.closesAt,
-    status: service.status,
     detail: await publicDetail(ctx, service),
   };
+}
+
+async function publicView(
+  ctx: QueryCtx,
+  restaurant: Doc<"restaurants">,
+  service: PublishedService,
+): Promise<Infer<typeof publicService>> {
+  return { ...(await dayView(ctx, restaurant, service)), status: service.status };
 }
 
 /** A restaurant opens at most once a day: a year of days answers any calendar and bounds what a caller can ask. */
 const LIST_MAX_PER_RESTAURANT = 366;
 
+const listArgs = v.object({
+  from: v.string(),
+  to: v.optional(v.string()),
+  restaurant: v.optional(v.string()),
+});
+
+/** The services of one restaurant or of both, from the day `from` on, up to `to`, each with its restaurant. */
+async function servicesBetween(ctx: QueryCtx, args: Infer<typeof listArgs>) {
+  const restaurants = await ctx.db.query("restaurants").withIndex("by_slug").collect();
+  const wanted = restaurants.filter(
+    (restaurant) => args.restaurant === undefined || restaurant.slug === args.restaurant,
+  );
+  const perRestaurant = await Promise.all(
+    wanted.map(async (restaurant) => {
+      const services = await ctx.db
+        .query("services")
+        .withIndex("by_restaurant_date", (q) => {
+          const from = q.eq("restaurantId", restaurant._id).gte("date", args.from);
+          return args.to === undefined ? from : from.lte("date", args.to);
+        })
+        .take(LIST_MAX_PER_RESTAURANT);
+      return services.map((service) => ({ restaurant, service }));
+    }),
+  );
+  return perRestaurant.flat();
+}
+
+const byDay = (a: { date: string; restaurant: string }, b: { date: string; restaurant: string }) =>
+  a.date.localeCompare(b.date) || a.restaurant.localeCompare(b.restaurant);
+
 /**
- * Services from the day `from` on, up to the day `to` when given, of one restaurant or of both, in date order.
- * The client passes the Paris date: a query that read the clock would not be refreshed when the day changes.
+ * Services from the day `from` on, up to the day `to` when given, of one restaurant or of both, in date order;
+ * drafts left out. The client passes the Paris date: a query that read the clock would not be refreshed when the
+ * day changes.
  */
 export const list = publicQuery({
-  args: { from: v.string(), to: v.optional(v.string()), restaurant: v.optional(v.string()) },
+  args: listArgs,
   returns: v.array(publicService),
   handler: async (ctx, args) => {
-    const restaurants = await ctx.db.query("restaurants").withIndex("by_slug").collect();
-    const wanted = restaurants.filter(
-      (restaurant) => args.restaurant === undefined || restaurant.slug === args.restaurant,
+    const found = await servicesBetween(ctx, args);
+    const views = await Promise.all(
+      found.map(({ restaurant, service }) =>
+        isPublished(service) ? publicView(ctx, restaurant, service) : null,
+      ),
     );
-    const perRestaurant = await Promise.all(
-      wanted.map(async (restaurant) => {
-        const services = await ctx.db
-          .query("services")
-          .withIndex("by_restaurant_date", (q) => {
-            const from = q.eq("restaurantId", restaurant._id).gte("date", args.from);
-            return args.to === undefined ? from : from.lte("date", args.to);
-          })
-          .take(LIST_MAX_PER_RESTAURANT);
-        return await Promise.all(services.map((service) => publicView(ctx, restaurant, service)));
-      }),
+    return views.filter((view) => view !== null).toSorted(byDay);
+  },
+});
+
+/** The days staff browse: `list`, drafts included. */
+export const staffList = staffQuery({
+  args: listArgs,
+  returns: v.array(staffListDay),
+  handler: async (ctx, args) => {
+    const found = await servicesBetween(ctx, args);
+    const views = await Promise.all(
+      found.map(async ({ restaurant, service }) => ({
+        ...(await dayView(ctx, restaurant, service)),
+        status: service.status,
+      })),
     );
-    return perRestaurant
-      .flat()
-      .toSorted((a, b) => a.date.localeCompare(b.date) || a.restaurant.localeCompare(b.restaurant));
+    return views.toSorted(byDay);
   },
 });
 
@@ -159,13 +213,17 @@ async function serviceOn(
   return service === null ? null : { restaurant, service };
 }
 
-/** The service of a restaurant on a day, or `null` when the restaurant does not exist or is not open that day. */
+/**
+ * The service of a restaurant on a day, or `null` when the restaurant does not exist or is not open that day; a
+ * draft is not open.
+ */
 export const get = publicQuery({
   args: { restaurant: v.string(), date: v.string() },
   returns: v.union(publicService, v.null()),
   handler: async (ctx, args) => {
     const found = await serviceOn(ctx, args.restaurant, args.date);
-    return found === null ? null : await publicView(ctx, found.restaurant, found.service);
+    if (found === null || !isPublished(found.service)) return null;
+    return await publicView(ctx, found.restaurant, found.service);
   },
 });
 
@@ -188,6 +246,8 @@ const staffBooking = v.object({ ...person, seats: v.number(), guests });
 
 const staffOrder = v.object({ ...person, lines: v.array(orderLineView) });
 
+const missingPart = v.union(v.literal("menu"), v.literal("capacity"), v.literal("items"));
+
 const serviceFields = {
   id: v.id("services"),
   restaurant: v.string(),
@@ -195,7 +255,9 @@ const serviceFields = {
   theme: v.string(),
   note: v.string(),
   closesAt: v.number(),
-  status: v.union(v.literal("open"), v.literal("cancelled")),
+  status: serviceStatus,
+  /** What a draft still lacks to be published; empty once it has all it needs, and on a published day. */
+  missing: v.array(missingPart),
 };
 
 const staffService = v.union(
@@ -240,6 +302,19 @@ const staffService = v.union(
   }),
 );
 
+/** What a draft lacks to be published: a menu and seats (`menu` mode), an item (`items` mode). */
+async function missingParts(
+  ctx: QueryCtx,
+  service: Doc<"services">,
+): Promise<Infer<typeof missingPart>[]> {
+  const menu = menuOf(service);
+  if (menu === null) return (await itemsOf(ctx, service._id)).length === 0 ? ["items"] : [];
+  const missing: Infer<typeof missingPart>[] = [];
+  if (menu.menu === "") missing.push("menu");
+  if (menu.capacity < 1) missing.push("capacity");
+  return missing;
+}
+
 /** The name and class of a booking's person: from its account, or as staff typed them; `null` for a removed account. */
 async function personOf(
   ctx: QueryCtx,
@@ -281,6 +356,7 @@ export const forStaff = staffQuery({
       note: service.note,
       closesAt: service.closesAt,
       status: service.status,
+      missing: service.status === "draft" ? await missingParts(ctx, service) : [],
     };
     const observations = active.filter((booking) => booking.observation !== "").length;
     const personFields = async (booking: Doc<"bookings">) => ({
@@ -354,27 +430,39 @@ export const PRICE_MAX = 100_000;
 const DEFAULT_CUTOFF_HOUR = 10;
 const CUTOFF_MAX_ADVANCE_MS = 60 * 24 * 3600 * 1000;
 
-/** Data of the `ConvexError` a refused opening or change of a service throws; the form shows a sentence per `code`. */
-export type OpenServiceError = {
-  code:
-    | "restaurantNotFound"
-    | "serviceNotFound"
-    | "serviceCancelled"
-    | "wrongMode"
-    | "modeNotAllowed"
-    | "invalidDate"
-    | "pastDate"
-    | "alreadyOpen"
-    | "menuRequired"
-    | "textTooLong"
-    | "invalidCapacity"
-    | "capacityBelowBooked"
-    | "invalidPrices"
-    | "pricesLocked"
-    | "invalidCutoff";
-};
+/** What a draft still lacks to be published. */
+export type MissingPart = Infer<typeof missingPart>;
 
-function refuseOpening(code: OpenServiceError["code"]): never {
+/** Data of the `ConvexError` a refused creation or change of a service throws; the form shows a sentence per `code`. */
+export type OpenServiceError =
+  | {
+      code:
+        | "restaurantNotFound"
+        | "serviceNotFound"
+        | "serviceCancelled"
+        | "wrongMode"
+        | "modeNotAllowed"
+        | "invalidDate"
+        | "pastDate"
+        | "alreadyOpen"
+        | "menuRequired"
+        | "textTooLong"
+        | "invalidCapacity"
+        | "capacityBelowBooked"
+        | "invalidPrices"
+        | "pricesLocked"
+        | "invalidCutoff"
+        /** Publishing or discarding a service that is not a draft. */
+        | "notDraft"
+        /** Unpublishing or cancelling a draft. */
+        | "notPublished"
+        /** Unpublishing or discarding a day that a booking, active or cancelled, points at. */
+        | "hasBookings";
+    }
+  /** Publishing a draft that lacks `missing`. */
+  | { code: "incomplete"; missing: MissingPart[] };
+
+function refuseOpening(code: Exclude<OpenServiceError["code"], "incomplete">): never {
   throw new ConvexError<OpenServiceError>({ code });
 }
 
@@ -396,16 +484,21 @@ function dayTexts(args: { theme: string; note: string }) {
   return { theme, note };
 }
 
-/** The trimmed texts of a menu service, refused when the menu is missing or one of them is too long. */
-function menuTexts(args: { menu: string; theme: string; note: string }) {
+/**
+ * The trimmed texts of a menu service, refused when one of them is too long, or when the menu is missing on a
+ * published day.
+ */
+function menuTexts(args: { menu: string; theme: string; note: string }, draft: boolean) {
   const menu = args.menu.trim();
-  if (menu === "") refuseOpening("menuRequired");
+  if (menu === "" && !draft) refuseOpening("menuRequired");
   if (menu.length > MENU_MAX_LENGTH) refuseOpening("textTooLong");
   return { menu, ...dayTexts(args) };
 }
 
-function checkCapacity(capacity: number): void {
-  if (!Number.isInteger(capacity) || capacity < 1 || capacity > CAPACITY_MAX) {
+/** Seats of a service: a whole number up to the maximum, at least one once published. */
+function checkCapacity(capacity: number, draft: boolean): void {
+  const least = draft ? 0 : 1;
+  if (!Number.isInteger(capacity) || capacity < least || capacity > CAPACITY_MAX) {
     refuseOpening("invalidCapacity");
   }
 }
@@ -434,8 +527,8 @@ function cutoffOf(date: string, midday: number, given: number | undefined): numb
 }
 
 /**
- * The restaurant of `slug` and noon on `date`, for a day that can be opened: a calendar day from today on that
- * the restaurant has not opened yet, cancelled days included.
+ * The restaurant of `slug`, for a day that can be created: a calendar day from today on that the restaurant has
+ * no service on yet, drafts and cancelled days included.
  */
 async function newDay(ctx: QueryCtx, slug: string, date: string) {
   const restaurant = await ctx.db
@@ -443,97 +536,82 @@ async function newDay(ctx: QueryCtx, slug: string, date: string) {
     .withIndex("by_slug", (q) => q.eq("slug", slug))
     .unique();
   if (restaurant === null) refuseOpening("restaurantNotFound");
-  const midday = middayOf(date);
-  if (midday === null) refuseOpening("invalidDate");
+  if (middayOf(date) === null) refuseOpening("invalidDate");
   if (date < parisDate(Date.now())) refuseOpening("pastDate");
   const existing = await ctx.db
     .query("services")
     .withIndex("by_restaurant_date", (q) => q.eq("restaurantId", restaurant._id).eq("date", date))
     .first();
   if (existing !== null) refuseOpening("alreadyOpen");
-  return { restaurant, midday };
+  return restaurant;
+}
+
+/** The seats of a restaurant's latest menu day that had some, by date; 0 when it never had one. */
+async function usualCapacity(ctx: QueryCtx, restaurantId: Id<"restaurants">): Promise<number> {
+  const services = ctx.db
+    .query("services")
+    .withIndex("by_restaurant_date", (q) => q.eq("restaurantId", restaurantId))
+    .order("desc");
+  for await (const service of services) {
+    const menu = menuOf(service);
+    if (menu !== null && menu.capacity > 0) return menu.capacity;
+  }
+  return 0;
 }
 
 /**
- * Opens a day of a restaurant: one menu, a number of seats, and the prices it is sold at, copied from the
- * restaurant when not given. One service per restaurant and day; cancelled ones count, a cancelled day is not
- * reopened here.
+ * Creates a day of a restaurant as a draft, which staff fill in and publish from its page: in `menu` mode an empty
+ * menu, the seats of the restaurant's latest menu day and its default prices; in `items` mode no item. Bookings
+ * close at 10:00 in Paris on the day. One service per restaurant and day; drafts and cancelled ones count.
  */
-export const openMenu = staffMutation({
+export const createDraft = staffMutation({
   args: {
     restaurant: v.string(),
     date: v.string(),
-    menu: v.string(),
-    theme: v.string(),
-    note: v.string(),
-    capacity: v.number(),
-    /** Instant after which users can no longer book, edit or cancel. Unset: 10:00 in Paris on the day. */
-    closesAt: v.optional(v.number()),
-    /** Unset: the restaurant's default prices. */
-    prices: v.optional(prices),
-  },
-  handler: async (ctx, args) => {
-    const { restaurant, midday } = await newDay(ctx, args.restaurant, args.date);
-    const { menu, theme, note } = menuTexts(args);
-    checkCapacity(args.capacity);
-    const servicePrices = args.prices ?? restaurant.defaultPrices;
-    checkPrices(servicePrices);
-    const closesAt = cutoffOf(args.date, midday, args.closesAt);
-
-    return await ctx.db.insert("services", {
-      restaurantId: restaurant._id,
-      date: args.date,
-      theme,
-      note,
-      closesAt,
-      status: "open",
-      detail: { mode: "menu", menu, capacity: args.capacity, prices: servicePrices },
-    });
-  },
-});
-
-/**
- * Opens a takeaway day: items sold by the portion, each with its price and stock, added afterwards
- * (`items.ts`). Only a restaurant that may open in `items` mode (`ITEMS_RESTAURANTS`).
- */
-export const openItems = staffMutation({
-  args: {
-    restaurant: v.string(),
-    date: v.string(),
-    theme: v.string(),
-    note: v.string(),
-    /** Instant after which users can no longer order, edit or cancel. Unset: 10:00 in Paris on the day. */
-    closesAt: v.optional(v.number()),
+    mode: v.union(v.literal("menu"), v.literal("items")),
   },
   returns: v.id("services"),
   handler: async (ctx, args) => {
-    const { restaurant, midday } = await newDay(ctx, args.restaurant, args.date);
-    if (!mayOpenItems(restaurant.slug)) refuseOpening("modeNotAllowed");
-    const { theme, note } = dayTexts(args);
-    const closesAt = cutoffOf(args.date, midday, args.closesAt);
+    const restaurant = await newDay(ctx, args.restaurant, args.date);
+    if (args.mode === "items" && !mayOpenItems(restaurant.slug)) refuseOpening("modeNotAllowed");
+    const detail: Doc<"services">["detail"] =
+      args.mode === "items"
+        ? { mode: "items" }
+        : {
+            mode: "menu",
+            menu: "",
+            capacity: await usualCapacity(ctx, restaurant._id),
+            prices: restaurant.defaultPrices,
+          };
     return await ctx.db.insert("services", {
       restaurantId: restaurant._id,
       date: args.date,
-      theme,
-      note,
-      closesAt,
-      status: "open",
-      detail: { mode: "items" },
+      theme: "",
+      note: "",
+      closesAt: parisInstant(args.date, DEFAULT_CUTOFF_HOUR),
+      status: "draft",
+      detail,
     });
   },
 });
+
+/** A service staff may change: it exists and is not cancelled. */
+async function changeableService(ctx: QueryCtx, serviceId: Id<"services">) {
+  const service = await ctx.db.get("services", serviceId);
+  if (service === null) refuseOpening("serviceNotFound");
+  if (service.status === "cancelled") refuseOpening("serviceCancelled");
+  const midday = middayOf(service.date);
+  if (midday === null) refuseOpening("invalidDate");
+  return { service, midday };
+}
 
 /** Changes the texts and the cutoff of a takeaway day; its items change through `items.ts`. */
 export const updateItemsDay = staffMutation({
   args: { serviceId: v.id("services"), theme: v.string(), note: v.string(), closesAt: v.number() },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const service = await ctx.db.get("services", args.serviceId);
-    if (service === null) refuseOpening("serviceNotFound");
-    if (service.status === "cancelled") refuseOpening("serviceCancelled");
+    const { service, midday } = await changeableService(ctx, args.serviceId);
     if (service.detail.mode !== "items") refuseOpening("wrongMode");
-    const midday = middayOf(service.date);
-    if (midday === null) refuseOpening("invalidDate");
     const { theme, note } = dayTexts(args);
     const closesAt = cutoffOf(service.date, midday, args.closesAt);
     await ctx.db.patch("services", service._id, { theme, note, closesAt });
@@ -545,9 +623,10 @@ const samePrices = (a: Infer<typeof prices>, b: Infer<typeof prices>) =>
   a.student === b.student && a.staff === b.staff && a.external === b.external;
 
 /**
- * Changes what a service offers: its texts, its seats, its prices and its cutoff; not its day. The seats cannot
- * go below those already booked, read in the same transaction as the change. The prices cannot change once a
- * booking holds seats: its amount was computed with them.
+ * Changes what a service offers: its texts, its seats, its prices and its cutoff; not its day. A draft may keep an
+ * empty menu and no seat; a published day may not. The seats cannot go below those already booked, read in the
+ * same transaction as the change. The prices cannot change once a booking holds seats: its amount was computed
+ * with them.
  */
 export const updateMenu = staffMutation({
   args: {
@@ -561,16 +640,13 @@ export const updateMenu = staffMutation({
   },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const service = await ctx.db.get("services", args.serviceId);
-    if (service === null) refuseOpening("serviceNotFound");
-    if (service.status === "cancelled") refuseOpening("serviceCancelled");
+    const { service, midday } = await changeableService(ctx, args.serviceId);
     const current = menuOf(service);
     if (current === null) refuseOpening("wrongMode");
-    const midday = middayOf(service.date);
-    if (midday === null) refuseOpening("invalidDate");
+    const draft = service.status === "draft";
 
-    const { menu, theme, note } = menuTexts(args);
-    checkCapacity(args.capacity);
+    const { menu, theme, note } = menuTexts(args, draft);
+    checkCapacity(args.capacity, draft);
     checkPrices(args.prices);
     const closesAt = cutoffOf(service.date, midday, args.closesAt);
 
@@ -592,10 +668,81 @@ export const updateMenu = staffMutation({
   },
 });
 
+/** Whether any booking, active or cancelled, points at a service. */
+async function everBooked(ctx: QueryCtx, serviceId: Id<"services">): Promise<boolean> {
+  const booking = await ctx.db
+    .query("bookings")
+    .withIndex("by_service", (q) => q.eq("serviceId", serviceId))
+    .first();
+  return booking !== null;
+}
+
+/** The draft `serviceId`, refused when it is anything else. */
+async function draftOf(ctx: QueryCtx, serviceId: Id<"services">): Promise<Doc<"services">> {
+  const service = await ctx.db.get("services", serviceId);
+  if (service === null) refuseOpening("serviceNotFound");
+  if (service.status === "cancelled") refuseOpening("serviceCancelled");
+  if (service.status !== "draft") refuseOpening("notDraft");
+  return service;
+}
+
+/**
+ * Publishes a draft: from now on everyone sees the day and can book on it. Refused on a past day, and while the
+ * draft lacks something (`missingParts`), which the refusal lists.
+ */
+export const publish = staffMutation({
+  args: { serviceId: v.id("services") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const service = await draftOf(ctx, args.serviceId);
+    if (service.date < parisDate(Date.now())) refuseOpening("pastDate");
+    const missing = await missingParts(ctx, service);
+    if (missing.length > 0)
+      throw new ConvexError<OpenServiceError>({ code: "incomplete", missing });
+    await ctx.db.patch("services", service._id, { status: "open" });
+    return null;
+  },
+});
+
+/**
+ * Turns a published day back into a draft, hidden from everyone but staff. Only while no booking, active or
+ * cancelled, points at it: a draft can be deleted, and a day somebody booked on never is. Not on a past day.
+ */
+export const unpublish = staffMutation({
+  args: { serviceId: v.id("services") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const service = await ctx.db.get("services", args.serviceId);
+    if (service === null) refuseOpening("serviceNotFound");
+    if (service.status === "cancelled") refuseOpening("serviceCancelled");
+    if (service.status === "draft") refuseOpening("notPublished");
+    if (service.date < parisDate(Date.now())) refuseOpening("pastDate");
+    if (await everBooked(ctx, service._id)) refuseOpening("hasBookings");
+    await ctx.db.patch("services", service._id, { status: "draft" });
+    return null;
+  },
+});
+
+/**
+ * Deletes a draft and its items: its day is free again. The one deletion of the app, so it checks again that no
+ * booking points at the service, whatever its status says.
+ */
+export const discardDraft = staffMutation({
+  args: { serviceId: v.id("services") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const service = await draftOf(ctx, args.serviceId);
+    if (await everBooked(ctx, service._id)) refuseOpening("hasBookings");
+    for (const item of await itemsOf(ctx, service._id)) await ctx.db.delete("items", item._id);
+    await ctx.db.delete("services", service._id);
+    return null;
+  },
+});
+
 /**
  * Cancels a service and, in the same transaction, each of its active bookings: nothing is deleted, the seats are
- * freed and the day cannot be opened again. A past day stays as it was served. Returns how many bookings it
- * cancelled.
+ * freed and the day cannot be opened again. A past day stays as it was served; a draft is discarded instead.
+ * Returns how many bookings it cancelled.
  */
 export const cancel = staffMutation({
   args: { serviceId: v.id("services") },
@@ -604,6 +751,7 @@ export const cancel = staffMutation({
     const service = await ctx.db.get("services", args.serviceId);
     if (service === null) refuseOpening("serviceNotFound");
     if (service.status === "cancelled") refuseOpening("serviceCancelled");
+    if (service.status === "draft") refuseOpening("notPublished");
     if (service.date < parisDate(Date.now())) refuseOpening("pastDate");
     const active = await activeBookings(ctx, service._id);
     for (const booking of active) {

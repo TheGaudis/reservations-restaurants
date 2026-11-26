@@ -5,7 +5,7 @@ import type { IsoDate } from "@/domain/paris";
 import { parsePrice, priceInput, type MenuPrices } from "@/domain/pricing";
 import { formatCents } from "@/intl/amounts";
 
-// The limits of `services.openMenu` and `services.updateMenu`: a value the forms let through is one the server
+// The limits of `services.updateMenu`: a value the forms let through is one the server
 // accepts.
 const MENU_MAX_LENGTH = 600;
 const SHORT_TEXT_MAX_LENGTH = 200;
@@ -76,7 +76,7 @@ export interface ItemsDayInput {
   closesAt: number;
 }
 
-/** What `services.openMenu` or `services.openItems` receives, by `mode`. */
+/** What the form « Ouvrir un jour » sends, by `mode`. */
 export type OpenDayInput =
   | ({ mode: "menu"; restaurant: string; date: IsoDate } & MenuInput)
   | ({ mode: "items"; restaurant: string; date: IsoDate } & ItemsDayInput);

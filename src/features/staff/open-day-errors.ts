@@ -103,6 +103,29 @@ const unexpected = defineMessage({
   description: "ouverture d'un jour : erreur inattendue ou serveur injoignable",
 });
 
+const notDraft = defineMessage({
+  id: "staff.draft.error.notDraft",
+  defaultMessage: "Ce jour est déjà publié.",
+  description: "publier ou supprimer un brouillon refusé : le jour n'est plus un brouillon",
+});
+const notPublished = defineMessage({
+  id: "staff.draft.error.notPublished",
+  defaultMessage: "Ce jour est encore un brouillon.",
+  description: "repasser en brouillon ou annuler un service refusé : le jour est déjà un brouillon",
+});
+const hasBookings = defineMessage({
+  id: "staff.draft.error.hasBookings",
+  defaultMessage:
+    "Des personnes ont réservé ce jour : il ne peut plus redevenir un brouillon ni être supprimé.",
+  description:
+    "repasser en brouillon ou supprimer un brouillon refusé : une réservation, même annulée, existe sur ce jour",
+});
+const incomplete = defineMessage({
+  id: "staff.draft.error.incomplete",
+  defaultMessage: "Il manque encore quelque chose à ce jour : complétez-le avant de le publier.",
+  description: "publication d'un brouillon refusée : le menu, les couverts ou les plats manquent",
+});
+
 interface Refusal {
   message: MessageDescriptor;
   /** The limit the sentence names. */
@@ -132,6 +155,10 @@ const REFUSALS: Record<OpenDayRefusal, Refusal> = {
     values: { days: CUTOFF_MAX_ADVANCE_DAYS },
     field: "cutoffDate",
   },
+  notDraft: { message: notDraft, field: null },
+  notPublished: { message: notPublished, field: null },
+  hasBookings: { message: hasBookings, field: null },
+  incomplete: { message: incomplete, field: null },
   unauthenticated: { message: unauthenticated, field: null },
   forbidden: { message: forbidden, field: null },
   unexpected: { message: unexpected, field: null },
@@ -141,7 +168,7 @@ function isRefusal(code: unknown): code is OpenDayRefusal {
   return typeof code === "string" && Object.hasOwn(REFUSALS, code);
 }
 
-/** The refusal behind what `services.openMenu` threw. */
+/** The refusal behind what a mutation of `services.ts` threw. */
 export function openDayRefusal(error: unknown): OpenDayRefusal {
   if (!(error instanceof ConvexError)) return "unexpected";
   const data: unknown = error.data;

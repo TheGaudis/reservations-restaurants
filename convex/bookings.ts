@@ -57,13 +57,16 @@ export function observationOf(text: string): string {
   return observation;
 }
 
-/** The service a user may still write a booking on: open, and before its cutoff unless staff. */
+/**
+ * The service a user may still write a booking on: open, and before its cutoff unless staff. Every mutation that
+ * writes a booking or an order goes through here. A draft does not exist for a booking, staff's included.
+ */
 export async function writableService(
   ctx: Ctx,
   serviceId: Id<"services">,
 ): Promise<Doc<"services">> {
   const service = await ctx.db.get("services", serviceId);
-  if (service === null) refuse({ code: "serviceNotFound" });
+  if (service === null || service.status === "draft") refuse({ code: "serviceNotFound" });
   if (service.status === "cancelled") refuse({ code: "serviceCancelled" });
   if (!isStaff(ctx.user) && Date.now() >= service.closesAt) refuse({ code: "tooLate" });
   return service;
@@ -188,7 +191,8 @@ export const mine = userQuery({
     const rows = await Promise.all(
       bookings.map(async (booking) => {
         const service = await ctx.db.get("services", booking.serviceId);
-        if (service === null) return null;
+        // No booking points at a draft; checked anyway, since a draft must never reach a user.
+        if (service === null || service.status === "draft") return null;
         const restaurant = await ctx.db.get("restaurants", service.restaurantId);
         if (restaurant === null) return null;
         return {

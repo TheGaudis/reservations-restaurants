@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
 import { sentEmails } from "./auth.helpers.js";
-import { backend, signedIn, type Backend } from "./test.setup.ts";
+import { backend, signedIn, type Backend, openMenuDay, openItemsDay } from "./test.setup.ts";
 
 // Monday 5 October 2026, 9:30 in Paris. The takeaway day below is on Tuesday 6 and closes at 10:00 that day.
 const NOW = Date.parse("2026-10-05T07:30:00.000Z");
@@ -48,7 +48,7 @@ async function withDay(stock = 10) {
   const t = backend();
   await t.mutation(internal.seed.restaurants);
   const staff = await signedIn(t, "staff", "Florian Durand");
-  const serviceId = await staff.as.mutation(api.services.openItems, {
+  const serviceId = await openItemsDay(t, staff.as, {
     ...DAY,
     theme: "",
     note: "",
@@ -211,8 +211,8 @@ describe("orders.order", () => {
   });
 
   it("refuses an item of another day", async () => {
-    const { ana, staff, serviceId } = await withDay();
-    const otherDay = await staff.as.mutation(api.services.openItems, {
+    const { t, ana, staff, serviceId } = await withDay();
+    const otherDay = await openItemsDay(t, staff.as, {
       ...DAY,
       date: "2026-10-07",
       theme: "",
@@ -302,7 +302,7 @@ describe("orders.order", () => {
 
   it("refuses an order on a menu day, and seats on a takeaway day", async () => {
     const { ana, staff, serviceId, bowl } = await withDay();
-    const menuDay = await staff.as.mutation(api.services.openMenu, {
+    const menuDay = await openMenuDay(staff.as, {
       restaurant: "pedagogique",
       date: DAY.date,
       menu: "Velouté",

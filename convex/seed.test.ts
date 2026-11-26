@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { api, internal } from "./_generated/api.js";
-import { backend, signedIn } from "./test.setup.ts";
+import { backend, signedIn, openMenuDay } from "./test.setup.ts";
 
 // Monday 5 October 2026, 9:30 in Paris.
 const NOW = Date.parse("2026-10-05T07:30:00.000Z");
@@ -88,7 +88,7 @@ it("adds a takeaway day to a backend seeded before items mode, once", async () =
   await t.mutation(internal.seed.restaurants);
   const staff = await signedIn(t, "staff");
   const menuDay = { restaurant: "aristide", menu: "Menu", theme: "", note: "", capacity: 10 };
-  await staff.as.mutation(api.services.openMenu, { ...menuDay, date: "2026-10-09" });
+  await openMenuDay(staff.as, { ...menuDay, date: "2026-10-09" });
   expect(await t.mutation(internal.seed.itemsDemo)).toBe("2026-10-10");
   expect(await t.mutation(internal.seed.itemsDemo)).toBeNull();
   const modes = (await t.query(api.services.list, { from: "2026-10-05" })).map((service) => [

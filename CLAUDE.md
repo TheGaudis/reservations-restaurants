@@ -80,7 +80,8 @@ A base component that no v2 screen uses goes away with its tests.
 - Capacity and stock: seats and portions taken are never stored. They are the sum of the active bookings
   (`convex/seats.ts`), and the mutation that writes a booking reads that sum in the same transaction before it
   writes. No count is computed on the client.
-- Cancelling sets a status. Bookings and services are not deleted.
+- Cancelling sets a status. Bookings and services are not deleted. The one exception: a draft service that no
+  booking row ever pointed at is deleted when discarded (`services.discardDraft`), with its items.
 - Money is integer cents. Prices are copied restaurant → service → booking, never read live from the parent.
 - Reference time is Europe/Paris (`domain/paris.ts`); business days are ISO strings; never `new Date()` or
   `Date.now()` during render.

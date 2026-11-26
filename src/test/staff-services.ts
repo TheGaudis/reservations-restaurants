@@ -85,6 +85,7 @@ export function staffService(
     note: service.note,
     closesAt: service.closesAt,
     status: service.status,
+    missing: [],
     detail: {
       mode: "menu",
       menu: service.detail.menu,
@@ -228,6 +229,7 @@ export function itemsStaffService(
     note: service.note,
     closesAt: service.closesAt,
     status: service.status,
+    missing: [],
     detail: { mode: "items", items },
     totals: {
       bookings: active.length,

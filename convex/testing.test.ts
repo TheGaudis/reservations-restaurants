@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 
 import { api, internal } from "./_generated/api.js";
-import { backend, signedIn } from "./test.setup.ts";
+import { backend, signedIn, openMenuDay, openItemsDay } from "./test.setup.ts";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -14,8 +14,8 @@ it("removes the test accounts, the far-future services and their bookings, and n
   await t.mutation(internal.seed.restaurants);
   const staff = await signedIn(t, "staff", "Florian Durand");
   const opening = { restaurant: "pedagogique", menu: "Menu", theme: "", note: "", capacity: 10 };
-  const real = await staff.as.mutation(api.services.openMenu, { ...opening, date: "2026-10-06" });
-  const farAway = await staff.as.mutation(api.services.openMenu, {
+  const real = await openMenuDay(staff.as, { ...opening, date: "2026-10-06" });
+  const farAway = await openMenuDay(staff.as, {
     ...opening,
     date: "3021-05-04",
     closesAt: Date.parse("3021-05-04T08:00:00.000Z"),
@@ -50,8 +50,8 @@ it("removes the items of a far-future takeaway day with it", async () => {
   await t.mutation(internal.seed.restaurants);
   const staff = await signedIn(t, "staff", "Florian Durand");
   const day = { restaurant: "aristide", theme: "", note: "" };
-  const real = await staff.as.mutation(api.services.openItems, { ...day, date: "2026-10-06" });
-  const farAway = await staff.as.mutation(api.services.openItems, {
+  const real = await openItemsDay(t, staff.as, { ...day, date: "2026-10-06" });
+  const farAway = await openItemsDay(t, staff.as, {
     ...day,
     date: "3021-05-04",
     closesAt: Date.parse("3021-05-04T08:00:00.000Z"),

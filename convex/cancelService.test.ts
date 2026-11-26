@@ -2,7 +2,7 @@ import { ConvexError } from "convex/values";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api, internal } from "./_generated/api.js";
-import { backend, signedIn } from "./test.setup.ts";
+import { backend, signedIn, openMenuDay } from "./test.setup.ts";
 
 // Monday 5 October 2026, 9:30 in Paris. The service below is on Tuesday 6.
 const NOW = Date.parse("2026-10-05T07:30:00.000Z");
@@ -24,7 +24,7 @@ async function withBookings() {
   const t = backend();
   await t.mutation(internal.seed.restaurants);
   const staff = await signedIn(t, "staff", "Florian Durand");
-  const serviceId = await staff.as.mutation(api.services.openMenu, {
+  const serviceId = await openMenuDay(staff.as, {
     ...DAY,
     menu: "Velouté, volaille, tarte",
     theme: "",

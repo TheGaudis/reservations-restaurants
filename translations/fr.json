@@ -1243,6 +1243,22 @@
     "defaultMessage": "Annuler le service ?",
     "description": "titre de la page qui confirme l'annulation d'un service"
   },
+  "staff.draft.error.hasBookings": {
+    "defaultMessage": "Des personnes ont réservé ce jour : il ne peut plus redevenir un brouillon ni être supprimé.",
+    "description": "repasser en brouillon ou supprimer un brouillon refusé : une réservation, même annulée, existe sur ce jour"
+  },
+  "staff.draft.error.incomplete": {
+    "defaultMessage": "Il manque encore quelque chose à ce jour : complétez-le avant de le publier.",
+    "description": "publication d'un brouillon refusée : le menu, les couverts ou les plats manquent"
+  },
+  "staff.draft.error.notDraft": {
+    "defaultMessage": "Ce jour est déjà publié.",
+    "description": "publier ou supprimer un brouillon refusé : le jour n'est plus un brouillon"
+  },
+  "staff.draft.error.notPublished": {
+    "defaultMessage": "Ce jour est encore un brouillon.",
+    "description": "repasser en brouillon ou annuler un service refusé : le jour est déjà un brouillon"
+  },
   "staff.edit.cancelled": {
     "defaultMessage": "Ce service est annulé : il ne peut plus être modifié.",
     "description": "modifier un service : le service est annulé"

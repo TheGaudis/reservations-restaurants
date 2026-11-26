@@ -3,7 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api, internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
-import { backend, itemsView, signedIn, type Backend } from "./test.setup.ts";
+import {
+  backend,
+  itemsView,
+  signedIn,
+  type Backend,
+  openMenuDay,
+  openItemsDay,
+} from "./test.setup.ts";
 
 // Monday 5 October 2026, 9:30 in Paris. The takeaway day below is on Tuesday 6.
 const NOW = Date.parse("2026-10-05T07:30:00.000Z");
@@ -36,7 +43,7 @@ async function withDay() {
   const t = backend();
   await t.mutation(internal.seed.restaurants);
   const staff = await signedIn(t, "staff", "Florian Durand");
-  const serviceId = await staff.as.mutation(api.services.openItems, DAY);
+  const serviceId = await openItemsDay(t, staff.as, DAY);
   return { t, staff, serviceId };
 }
 
@@ -82,8 +89,13 @@ describe("access", () => {
     ) => Promise<unknown>,
   ][] = [
     [
-      "services.openItems",
-      (as) => as.mutation(api.services.openItems, { ...DAY, date: "2026-10-07" }),
+      "services.createDraft",
+      (as) =>
+        as.mutation(api.services.createDraft, {
+          restaurant: "aristide",
+          date: "2026-10-07",
+          mode: "items",
+        }),
     ],
     [
       "services.updateItemsDay",
@@ -121,8 +133,8 @@ describe("access", () => {
   );
 });
 
-describe("services.openItems", () => {
-  it("opens a takeaway day without items, closing at 10:00 in Paris", async () => {
+describe("takeaway days", () => {
+  it("publishes a takeaway day without items, closing at 10:00 in Paris", async () => {
     const { t, serviceId } = await withDay();
     expect(await t.query(api.services.get, { restaurant: "aristide", date: DAY.date })).toEqual({
       id: serviceId,
@@ -133,20 +145,6 @@ describe("services.openItems", () => {
       closesAt: Date.parse("2026-10-06T08:00:00.000Z"),
       status: "open",
       detail: { mode: "items", items: [] },
-    });
-  });
-
-  it("refuses the restaurant pédagogique, which only opens in menu mode", async () => {
-    const { staff } = await withDay();
-    await expect(
-      staff.as.mutation(api.services.openItems, { ...DAY, restaurant: "pedagogique" }),
-    ).rejects.toMatchObject({ data: { code: "modeNotAllowed" } });
-  });
-
-  it("refuses a day already open", async () => {
-    const { staff } = await withDay();
-    await expect(staff.as.mutation(api.services.openItems, DAY)).rejects.toMatchObject({
-      data: { code: "alreadyOpen" },
     });
   });
 
@@ -271,7 +269,7 @@ describe("items", () => {
 
   it("refuses items on a menu day and on a cancelled day", async () => {
     const { staff, serviceId } = await withDay();
-    const menuDay = await staff.as.mutation(api.services.openMenu, {
+    const menuDay = await openMenuDay(staff.as, {
       restaurant: "pedagogique",
       date: DAY.date,
       menu: "Velouté",

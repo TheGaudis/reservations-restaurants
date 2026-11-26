@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { api, internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
-import { backend, menuDetail, signedIn, type Backend } from "./test.setup.ts";
+import { backend, menuDetail, signedIn, type Backend, openMenuDay } from "./test.setup.ts";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -230,9 +230,9 @@ describe("updateRestaurant", () => {
     try {
       const { t, admin } = await withRestaurants();
       const day = { restaurant: "pedagogique", menu: "Menu", theme: "", note: "", capacity: 10 };
-      await admin.as.mutation(api.services.openMenu, { ...day, date: "2026-10-06" });
+      await openMenuDay(admin.as, { ...day, date: "2026-10-06" });
       await admin.as.mutation(api.admin.updateRestaurant, PEDAGOGIQUE_CHANGE);
-      await admin.as.mutation(api.services.openMenu, { ...day, date: "2026-10-07" });
+      await openMenuDay(admin.as, { ...day, date: "2026-10-07" });
       const pricesOn = async (date: string) =>
         menuDetail(await t.query(api.services.get, { restaurant: "pedagogique", date })).prices;
       expect(await pricesOn("2026-10-06")).toEqual({ student: 495, staff: 610, external: 990 });

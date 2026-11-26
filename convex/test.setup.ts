@@ -3,6 +3,7 @@ import { convexTest } from "convex-test";
 import type { AnyDataModel, GenericMutationCtx } from "convex/server";
 import { vi } from "vitest";
 
+import { api } from "./_generated/api.js";
 import type { Doc, Id } from "./_generated/dataModel.js";
 import {
   registerCore,
@@ -108,4 +109,65 @@ export function itemsView<View extends { detail: { mode: string } }>(
   ): candidate is Extract<View, { detail: { mode: "items" } }> => candidate.detail.mode === "items";
   if (view === null || !isItemsView(view)) throw new Error("Not a takeaway day");
   return view;
+}
+
+type Session = Awaited<ReturnType<typeof sessionOf>>;
+
+/**
+ * A published `menu` day, created the way staff do it: a draft, filled in, then published. Unset, the cutoff and
+ * the prices stay those the draft started with.
+ */
+export async function openMenuDay(
+  as: Session,
+  day: {
+    restaurant: string;
+    date: string;
+    menu: string;
+    theme: string;
+    note: string;
+    capacity: number;
+    closesAt?: number;
+    prices?: { student: number; staff: number; external: number };
+  },
+): Promise<Id<"services">> {
+  const { restaurant, date, closesAt, prices, ...offer } = day;
+  const serviceId = await as.mutation(api.services.createDraft, { restaurant, date, mode: "menu" });
+  const draft = menuView(await as.query(api.services.forStaff, { restaurant, date }));
+  await as.mutation(api.services.updateMenu, {
+    serviceId,
+    ...offer,
+    closesAt: closesAt ?? draft.closesAt,
+    prices: prices ?? draft.detail.prices,
+  });
+  await as.mutation(api.services.publish, { serviceId });
+  return serviceId;
+}
+
+/**
+ * A takeaway day marked published before it has an item, which `services.publish` refuses: the tests of items and
+ * orders add their own afterwards.
+ */
+export async function openItemsDay(
+  t: Backend,
+  as: Session,
+  day: { restaurant: string; date: string; theme?: string; note?: string; closesAt?: number },
+): Promise<Id<"services">> {
+  const { restaurant, date } = day;
+  const serviceId = await as.mutation(api.services.createDraft, {
+    restaurant,
+    date,
+    mode: "items",
+  });
+  if (day.theme !== undefined || day.note !== undefined || day.closesAt !== undefined) {
+    const draft = await as.query(api.services.forStaff, { restaurant, date });
+    if (draft === null) throw new Error("The draft is missing");
+    await as.mutation(api.services.updateItemsDay, {
+      serviceId,
+      theme: day.theme ?? "",
+      note: day.note ?? "",
+      closesAt: day.closesAt ?? draft.closesAt,
+    });
+  }
+  await t.run((ctx) => ctx.db.patch("services", serviceId, { status: "open" }));
+  return serviceId;
 }

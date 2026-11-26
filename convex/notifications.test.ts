@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api, internal } from "./_generated/api.js";
 import { sentEmails } from "./auth.helpers.js";
-import { backend, signedIn, type Backend } from "./test.setup.ts";
+import { backend, signedIn, type Backend, openMenuDay } from "./test.setup.ts";
 
 // Monday 5 October 2026, 9:30 in Paris. The service below is on Tuesday 6 and closes at 10:00 that day.
 const NOW = Date.parse("2026-10-05T07:30:00.000Z");
@@ -27,7 +27,7 @@ async function withService() {
   const staff = await signedIn(t, "staff", "Florian Durand");
   const ana = await signedIn(t, "user", "Ana Petit");
   const bo = await signedIn(t, "user", "Bo Roux");
-  const serviceId = await staff.as.mutation(api.services.openMenu, {
+  const serviceId = await openMenuDay(staff.as, {
     ...DAY,
     menu: "Velouté, volaille, tarte",
     theme: "",
