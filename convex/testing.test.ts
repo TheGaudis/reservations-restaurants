@@ -99,6 +99,9 @@ it("adds an account only on the test domain, and the purge removes it", async ()
   expect(await as.query(api.admin.accounts, {})).toContainEqual(
     expect.objectContaining({ id, email: "ana@e2e.example", role: "user" }),
   );
+  expect(
+    await t.mutation(internal.testing.addAccount, { email: "ana@e2e.example", name: "Autre" }),
+  ).toBe(id);
   expect(await t.mutation(internal.testing.purge)).toEqual({ users: 1, services: 0, bookings: 0 });
 });
 

@@ -238,6 +238,7 @@ async function walkStaff(browser: Browser, day: string): Promise<void> {
   await menuDraft(page, addDays(day, 2));
   await openTakeawayDay(page, day);
   await visit(page, "staff", "next-service-with-drafts", "./staff");
+  await followedDays(page, day);
   await visit(page, "staff", "public-service", `./pedagogique/${day}`);
   await visit(page, "staff", "users", "./staff/users");
   await visit(page, "staff", "restaurants", "./staff/restaurants");
@@ -359,6 +360,35 @@ async function menuDraft(page: Page, day: string): Promise<void> {
   await draft.waitFor();
   await visit(page, "staff", "add-booking-on-draft", `./staff/pedagogique/${left}/add`);
   await visit(page, "staff", "public-page-of-draft", `./pedagogique/${left}`);
+}
+
+/**
+ * Follows the day of the walk, which the test helper opened without opener, adds a colleague to it, then lists the
+ * followed days and the days of one restaurant. The colleague is a staff account nobody signs in to.
+ */
+async function followedDays(page: Page, day: string): Promise<void> {
+  const colleague = "Florian Durand";
+  convex(
+    "run",
+    "testing:addAccount",
+    JSON.stringify({ email: `ux-walk.florian@${TEST_DOMAIN}`, name: colleague, role: "staff" }),
+  );
+  const main = page.getByRole("main");
+  await page.goto(new URL(`staff/pedagogique/${day}`, BASE_URL).href);
+  await main.getByRole("button", { name: "Suivre ce jour" }).click();
+  await main.getByRole("button", { name: "Ne plus suivre" }).waitFor();
+  await main.getByText("Ajouter ou retirer un collègue").click();
+  await main.getByRole("button", { name: `Ajouter ${colleague} au suivi du jour` }).click();
+  await main.getByRole("button", { name: `Retirer ${colleague} du suivi du jour` }).waitFor();
+  await capture(page, "staff", "followed-day-colleague-added");
+  await visit(page, "staff", "my-days", "./staff?days=mine");
+  await visit(page, "staff", "days-of-a-restaurant", "./staff?at=aristide");
+  await visit(
+    page,
+    "staff",
+    "my-days-of-a-restaurant",
+    `./staff/aristide/${day}?days=mine&at=aristide`,
+  );
 }
 
 /**

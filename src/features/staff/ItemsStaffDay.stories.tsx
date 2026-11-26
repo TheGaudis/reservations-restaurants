@@ -1,8 +1,16 @@
+import { DayFollowers } from "@/features/staff/DayFollowers";
 import { ItemsStaffDay } from "@/features/staff/ItemsStaffDay";
 import { TODAY } from "@/test/clock";
 import { RESTAURANTS } from "@/test/restaurants";
 import { itemsService } from "@/test/services";
-import { itemsDraft, itemsStaffService, staffItem } from "@/test/staff-services";
+import {
+  itemsDraft,
+  itemsStaffService,
+  staffItem,
+  followedBy,
+  STAFF_ACCOUNTS,
+  STAFF_ME,
+} from "@/test/staff-services";
 
 import preview from "../../../.storybook/preview";
 
@@ -16,6 +24,17 @@ const meta = preview.meta({
     service: itemsStaffService(itemsService()),
     kicker: "Aristide",
     today: TODAY,
+    followers: (
+      <DayFollowers
+        service={followedBy(
+          itemsStaffService(itemsService()),
+          ["florian.durand@lycee.example"],
+          "Florian Durand",
+        )}
+        me={STAFF_ME}
+        accounts={STAFF_ACCOUNTS}
+      />
+    ),
   },
   globals: { accent: "r2" },
 });

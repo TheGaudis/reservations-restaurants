@@ -6,6 +6,7 @@ import type {
   MissingPart,
   StaffBooking,
   StaffListDay,
+  StaffAccount,
   StaffService,
   StaffItem,
   StaffOrder,
@@ -304,4 +305,42 @@ export function staffDay(
   }: Partial<Pick<StaffListDay, "following" | "openerName">> = {},
 ): StaffListDay {
   return { ...service, following, openerName };
+}
+
+const staffAccountId = (text: string) => text as StaffAccount["id"];
+
+/**
+ * Staff accounts as `services.staffAccounts` lists them, by name: the one `account("staff")` of `@/test/accounts`
+ * signs in with, and colleagues, two of them namesakes.
+ */
+export const STAFF_ACCOUNTS: StaffAccount[] = [
+  { id: staffAccountId("staff-id"), name: "Camille Martin", email: "staff@example.test" },
+  {
+    id: staffAccountId("account-florian"),
+    name: "Florian Durand",
+    email: "florian.durand@lycee.example",
+  },
+  { id: staffAccountId("account-zoe"), name: "Zoé Petit", email: "zoe.petit@lycee.example" },
+  { id: staffAccountId("account-zoe-2"), name: "Zoé Petit", email: "z.petit@lycee.example" },
+];
+
+/** The id of the staff account signed in, `account("staff")`. */
+export const STAFF_ME = staffAccountId("staff-id");
+
+/**
+ * `service` opened by `openerName` and followed by the `STAFF_ACCOUNTS` whose addresses are `followers`, in name order;
+ * `following` says whether `STAFF_ME` is one of them.
+ */
+export function followedBy<Day extends StaffService>(
+  service: Day,
+  followers: string[],
+  openerName: string | null,
+): Day {
+  const chosen = STAFF_ACCOUNTS.filter((candidate) => followers.includes(candidate.email));
+  return {
+    ...service,
+    openerName,
+    followers: chosen.map(({ id, name }) => ({ id, name })),
+    following: chosen.some((candidate) => candidate.id === STAFF_ME),
+  };
 }

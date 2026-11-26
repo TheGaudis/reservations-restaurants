@@ -20,12 +20,19 @@ const dayLabel = defineMessage<{
   status: string;
   booked: number;
   capacity: number;
+  followed: string;
 }>({
   id: "staff.strip.day.label",
   defaultMessage:
-    "{date}, {restaurant} : {status, select, draft {brouillon} cancelled {annulé} takeaway {plats à emporter} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}",
+    "{date}, {restaurant} : {status, select, draft {brouillon} cancelled {annulé} takeaway {plats à emporter} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}{followed, select, yes {, suivi par vous} other {}}",
   description:
-    "nom accessible d'un jour de la bande des prochains services (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés ») ; {status} : draft, cancelled, takeaway ou open",
+    "nom accessible d'un jour de la bande des prochains services (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés, suivi par vous ») ; {status} : draft, cancelled, takeaway ou open ; {followed} : yes quand le compte suit le jour",
+});
+
+const followedText = defineMessage({
+  id: "staff.strip.day.followed",
+  defaultMessage: "Suivi",
+  description: "marque d'un jour que le compte suit, sur la bande des prochains jours",
 });
 
 const cancelledText = defineMessage({
@@ -124,9 +131,15 @@ function StripDay({ service, restaurantName, current }: StripDayProps) {
         restaurant: restaurantName,
         status,
         ...counts,
+        followed: service.following ? "yes" : "no",
       })}
     >
-      <span className={styles["date"]}>{formatShortDate(service.date)}</span>
+      <span className={styles["top"]}>
+        <span className={styles["date"]}>{formatShortDate(service.date)}</span>
+        {service.following ? (
+          <span className={styles["followed"]}>{intl.formatMessage(followedText)}</span>
+        ) : null}
+      </span>
       <span className={styles["restaurant"]}>{restaurantName}</span>
       <span className={styles["seats"]}>{shown}</span>
     </Link>

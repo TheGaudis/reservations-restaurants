@@ -1,19 +1,23 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { notFound } from "@tanstack/react-router";
+import { notFound, useSearch } from "@tanstack/react-router";
 import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
 import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restaurant-query";
+import { meQuery } from "@/features/session/me";
+import { DayFollowers } from "@/features/staff/DayFollowers";
 import { ItemsStaffDay } from "@/features/staff/ItemsStaffDay";
-import { ServiceStrip } from "@/features/staff/ServiceStrip";
+import { filterDays, knownFilters, type DayFilters } from "@/features/staff/next-service";
 import {
   isMenuStaffService,
+  staffAccountsQuery,
   staffDaysQuery,
   staffServiceQuery,
   type StaffService,
 } from "@/features/staff/staff-service-query";
 import { StaffDay } from "@/features/staff/StaffDay";
+import { StaffDays } from "@/features/staff/StaffDays";
 import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
@@ -26,6 +30,22 @@ const nextKicker = defineMessage<{ restaurant: string }>({
   defaultMessage: "Prochain service · {restaurant}",
   description: "surtitre de l'accueil de l'équipe, au-dessus de la date du prochain service",
 });
+const nextFollowedKicker = defineMessage<{ restaurant: string }>({
+  id: "staff.next.kicker.followed",
+  defaultMessage: "Prochain jour suivi · {restaurant}",
+  description:
+    "surtitre de l'accueil de l'équipe quand le prochain service est un jour que le compte suit",
+});
+
+/** The filters of the list of days, from the URL of the staff area, without a restaurant that does not exist. */
+export function useDayFilters(): DayFilters {
+  const search = useSearch({ from: "/staff" });
+  const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
+  return knownFilters(
+    search,
+    restaurants.map((restaurant) => restaurant.slug),
+  );
+}
 
 interface StaffDayScreenProps {
   /** Today in Paris: the strip lists the days from it on, drafts included. */
@@ -46,17 +66,22 @@ export function StaffDayScreen({ today, restaurant: slug, date, context }: Staff
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: days } = useSuspenseQuery(staffDaysQuery(today));
   const { data: service } = useSuspenseQuery(staffServiceQuery(slug, date));
+  const filters = useDayFilters();
   const restaurant = restaurants.find((candidate) => candidate.slug === slug);
   if (restaurant === undefined) throw notFound();
-  const kicker =
-    context === "next"
-      ? intl.formatMessage(nextKicker, { restaurant: restaurant.name })
-      : restaurant.name;
+  let kicker = restaurant.name;
+  if (context === "next") {
+    const following = service !== null && service.following;
+    kicker = intl.formatMessage(following ? nextFollowedKicker : nextKicker, {
+      restaurant: restaurant.name,
+    });
+  }
   return (
     <>
-      <ServiceStrip
-        services={days}
+      <StaffDays
+        days={days}
         restaurants={restaurants}
+        filters={filters}
         current={service === null ? undefined : service.id}
       />
       {service === null ? (
@@ -94,12 +119,18 @@ interface ServiceDayProps {
   kicker: string;
 }
 
-/** The staff page of a service of either mode. */
+/** The staff page of a service of either mode, with who follows it. */
 function ServiceDay({ restaurant, service, today, kicker }: ServiceDayProps) {
+  const { data: me } = useSuspenseQuery(meQuery);
+  const { data: accounts } = useSuspenseQuery(staffAccountsQuery);
+  // The parent route renders the staff area for a signed-in staff account only.
+  if (me === null) return null;
+  const followers = <DayFollowers service={service} me={me.id} accounts={accounts} />;
+  const props = { restaurant, today, kicker, followers };
   return isMenuStaffService(service) ? (
-    <StaffDay restaurant={restaurant} service={service} today={today} kicker={kicker} />
+    <StaffDay {...props} service={service} />
   ) : (
-    <ItemsStaffDay restaurant={restaurant} service={service} today={today} kicker={kicker} />
+    <ItemsStaffDay {...props} service={service} />
   );
 }
 
@@ -120,6 +151,12 @@ const draftsOnlyText = defineMessage({
     "Aucun jour n'est encore publié. Les brouillons, invisibles pour les usagers, sont dans la bande ci-dessus.",
   description: "accueil de l'équipe sans service publié à venir, mais avec des brouillons",
 });
+const noneFiltered = defineMessage({
+  id: "staff.next.none.filtered",
+  defaultMessage: "Aucun jour publié à venir parmi les jours choisis.",
+  description:
+    "accueil de l'équipe filtré (« Mes jours » ou un restaurant) sans jour publié à venir parmi les jours qui restent",
+});
 const createDay = defineMessage({
   id: "staff.next.none.create",
   defaultMessage: "Nouveau jour",
@@ -139,12 +176,17 @@ export function NoUpcomingService({ today }: NoUpcomingServiceProps) {
   const intl = useIntl();
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: days } = useSuspenseQuery(staffDaysQuery(today));
-  const drafts = days.some((day) => day.status === "draft");
+  const filters = useDayFilters();
+  const filtered = filters.days !== undefined || filters.at !== undefined;
+  let text = intl.formatMessage(filtered ? noneFiltered : noneText);
+  if (filterDays(days, filters).some((day) => day.status === "draft")) {
+    text = intl.formatMessage(draftsOnlyText);
+  }
   return (
     <>
-      <ServiceStrip services={days} restaurants={restaurants} />
+      <StaffDays days={days} restaurants={restaurants} filters={filters} />
       <Page title={intl.formatMessage(noneTitle)}>
-        <p className={styles["empty"]}>{intl.formatMessage(drafts ? draftsOnlyText : noneText)}</p>
+        <p className={styles["empty"]}>{text}</p>
         <div className={styles["actions"]}>
           <ButtonLink to="/staff/open" variant="primary">
             {intl.formatMessage(createDay)}

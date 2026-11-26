@@ -560,7 +560,7 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 - [x] Followed days, backend: `openedBy` and `followers` on `services` (optional: the cloud rows have neither);
       `services.follow`, `unfollow` (oneself or a colleague), `staffAccounts`; `forStaff` and a staff list of days return the opener's name,
       the followers and whether the caller follows; none of it in a public answer
-- [ ] Followed days, screens: « Ouvert par … » and the followers on the day page, with « Suivre » and a picker of
+- [x] Followed days, screens: « Ouvert par … » and the followers on the day page, with « Suivre » and a picker of
       staff accounts; followed days marked; « Mes jours » and restaurant filters in the URL; `/staff` opens on the
       next followed day when there is one
 - [ ] How staff browse days: variants compared in a private page (improved strip, list by week, month calendar,
@@ -629,6 +629,15 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-26: followed days, screens. The filters are search params of the `/staff` layout (`days=mine`, `at=<slug>`,
+  valibot with `v.fallback`), kept on every link inside the staff area by `retainSearchParams`; a link that must drop
+  them sets them to `undefined`. The rule of the day `/staff` opens on is `landingDay` (`next-service.ts`,
+  replacing `nextService`); `knownFilters` drops an unknown restaurant. `StaffDays` (filters + strip + empty
+  state) replaces the bare `ServiceStrip` on the day screens; `DayFollowers` is passed to `StaffDay` and
+  `ItemsStaffDay` as their `followers` slot, at the end of « Le service ». A colleague without a name yet shows by
+  address. `testing:addAccount` returns the existing account for an address already taken, so `pnpm ux:walk`
+  can add its colleague on every run. The strip itself is unchanged apart from the « Suivi » label.
 
 - 2026-11-26: followed days, backend. `services.follow` and `services.unfollow` take `{ serviceId, accountId }`
   for oneself or a colleague, on a day of any status, past ones included; no `setFollowers`, the picker adds or

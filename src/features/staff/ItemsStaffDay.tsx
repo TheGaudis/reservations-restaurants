@@ -101,6 +101,8 @@ interface ItemsStaffDayProps {
   kicker: ReactNode;
   /** Today in Paris: a past service is not cancelled. */
   today: IsoDate;
+  /** Who opened the day and who follows it (`DayFollowers`), at the end of what the day offers. */
+  followers: ReactNode;
 }
 
 /**
@@ -108,7 +110,13 @@ interface ItemsStaffDayProps {
  * each with a way to move it and to change it; then the orders; then what the day was opened with. A draft has no
  * order: its page says what it lacks, and offers to publish or discard it; its items change as on a published day.
  */
-export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaffDayProps) {
+export function ItemsStaffDay({
+  restaurant,
+  service,
+  kicker,
+  today,
+  followers,
+}: ItemsStaffDayProps) {
   const intl = useIntl();
   const move = useMutation({
     mutationFn: useConvexMutation(api.items.move),
@@ -255,6 +263,7 @@ export function ItemsStaffDay({ restaurant, service, kicker, today }: ItemsStaff
             </ButtonLink>
           ) : null}
         </div>
+        {followers}
       </Section>
     </Page>
   );

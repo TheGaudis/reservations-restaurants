@@ -83,3 +83,18 @@ export function accountSearchQuery(text: string) {
 
 /** An order of a takeaway day as staff see it: its person, lines with their choices, remark and amount. */
 export type StaffOrder = ItemsStaffService["bookings"][number];
+
+/** The staff and admin accounts that can follow a day, by name, for the picker of a day's followers. */
+export const staffAccountsQuery = liveQuery(api.services.staffAccounts, {});
+
+export type StaffAccount = FunctionReturnType<typeof api.services.staffAccounts>[number];
+
+/** Loader step: the accounts the page of a day offers as followers. */
+export async function loadStaffAccounts(queryClient: QueryClient): Promise<void> {
+  if (!(await isStaffSession(queryClient))) return;
+  try {
+    await queryClient.ensureQueryData(staffAccountsQuery);
+  } catch {
+    // Read again by the page.
+  }
+}

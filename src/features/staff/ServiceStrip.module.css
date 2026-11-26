@@ -45,9 +45,26 @@
   border-color: var(--accent);
 }
 
+.top {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
 .date {
   font-size: var(--fs-md);
   font-weight: var(--fw-semibold);
+}
+
+/* A day the account follows: a small label, in words, beside its date. */
+.followed {
+  padding: 0 var(--space-1);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-ink);
+  border: var(--border-width) solid var(--accent);
+  border-radius: var(--radius-sm);
 }
 
 .date::first-letter {

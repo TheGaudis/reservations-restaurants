@@ -1,9 +1,16 @@
 import type { MenuService } from "@/features/services/services-query";
+import { DayFollowers } from "@/features/staff/DayFollowers";
 import { StaffDay } from "@/features/staff/StaffDay";
 import { TODAY } from "@/test/clock";
 import { RESTAURANTS } from "@/test/restaurants";
 import { menuService } from "@/test/services";
-import { menuDraft, staffService } from "@/test/staff-services";
+import {
+  menuDraft,
+  staffService,
+  followedBy,
+  STAFF_ACCOUNTS,
+  STAFF_ME,
+} from "@/test/staff-services";
 
 import preview from "../../../.storybook/preview";
 
@@ -19,6 +26,17 @@ const meta = preview.meta({
     service: staffService(menuService()),
     kicker: "Prochain service · Restaurant Pédagogique",
     today: TODAY,
+    followers: (
+      <DayFollowers
+        service={followedBy(
+          staffService(menuService()),
+          ["florian.durand@lycee.example"],
+          "Florian Durand",
+        )}
+        me={STAFF_ME}
+        accounts={STAFF_ACCOUNTS}
+      />
+    ),
   },
 });
 

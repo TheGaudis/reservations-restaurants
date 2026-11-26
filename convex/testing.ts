@@ -56,7 +56,8 @@ export const purge = internalMutation({
 
 /**
  * A confirmed account of the test domain, with a name, that nobody can sign in to: what an admin sees in the list
- * of accounts, without a sign-up (each sign-up counts against the rate limit of Convex Auth).
+ * of accounts, without a sign-up (each sign-up counts against the rate limit of Convex Auth). An address already
+ * taken returns its account unchanged: a script can run again.
  */
 export const addAccount = internalMutation({
   args: { email: v.string(), name: v.string(), role: v.optional(role) },
@@ -65,6 +66,11 @@ export const addAccount = internalMutation({
     const email = args.email.toLowerCase();
     if (!email.endsWith(TEST_DOMAIN))
       throw new Error(`A test account is on ${TEST_DOMAIN}: ${email}`);
+    const existing = await ctx.db
+      .query("users")
+      .withIndex("by_email", (q) => q.eq("email", email))
+      .first();
+    if (existing !== null) return existing._id;
     return await ctx.db.insert("users", {
       name: args.name,
       email,

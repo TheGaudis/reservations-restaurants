@@ -52,13 +52,15 @@ interface StaffDayProps {
   kicker: ReactNode;
   /** Today in Paris: a past service is not cancelled. */
   today: IsoDate;
+  /** Who opened the day and who follows it (`DayFollowers`), at the end of what the day offers. */
+  followers: ReactNode;
 }
 
 /**
  * The staff page of a service: totals first, then the bookings, then what the service was opened with. A draft has
  * no booking: its page says what it lacks, and offers to publish or discard it.
  */
-export function StaffDay({ restaurant, service, kicker, today }: StaffDayProps) {
+export function StaffDay({ restaurant, service, kicker, today, followers }: StaffDayProps) {
   const open = service.status === "open";
   const draft = service.status === "draft";
   return (
@@ -130,6 +132,7 @@ export function StaffDay({ restaurant, service, kicker, today }: StaffDayProps) 
             </ButtonLink>
           ) : null}
         </div>
+        {followers}
       </Section>
     </Page>
   );

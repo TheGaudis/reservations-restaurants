@@ -4,7 +4,11 @@ import { isIsoDate } from "@/domain/dates";
 import { parisDate } from "@/domain/paris";
 import { loadRestaurant } from "@/features/restaurants/restaurant-query";
 import { PagePending } from "@/features/shell/PagePending";
-import { loadStaffDays, loadStaffService } from "@/features/staff/staff-service-query";
+import {
+  loadStaffAccounts,
+  loadStaffDays,
+  loadStaffService,
+} from "@/features/staff/staff-service-query";
 import { StaffDayScreen } from "@/features/staff/StaffDayScreen";
 
 // The staff page of any day, the same screen as `/staff`. An unknown restaurant or a segment that is not a
@@ -19,6 +23,7 @@ export const Route = createFileRoute("/staff/$restaurant/$date/")({
       loadRestaurant(context.queryClient, params.restaurant),
       loadStaffDays(context.queryClient, today),
       loadStaffService(context.queryClient, params.restaurant, params.date),
+      loadStaffAccounts(context.queryClient),
     ]);
     return { today };
   },

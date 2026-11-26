@@ -1243,6 +1243,38 @@
     "defaultMessage": "Annuler le service ?",
     "description": "titre de la page qui confirme l'annulation d'un service"
   },
+  "staff.days.empty.mine": {
+    "defaultMessage": "Aucun jour suivi à venir.",
+    "description": "bande des jours côté équipe filtrée sur « Mes jours », vide"
+  },
+  "staff.days.empty.restaurant": {
+    "defaultMessage": "Aucun jour à venir dans ce restaurant.",
+    "description": "bande des jours côté équipe filtrée sur un restaurant, vide"
+  },
+  "staff.days.empty.showAll": {
+    "defaultMessage": "Voir tous les jours",
+    "description": "lien qui retire les filtres de la bande des jours côté équipe"
+  },
+  "staff.days.filter.all": {
+    "defaultMessage": "Tous",
+    "description": "filtre de la bande des jours côté équipe : tous les jours, suivis ou non"
+  },
+  "staff.days.filter.mine": {
+    "defaultMessage": "Mes jours",
+    "description": "filtre de la bande des jours côté équipe : seulement les jours que l'on suit"
+  },
+  "staff.days.filter.restaurant": {
+    "defaultMessage": "Restaurant",
+    "description": "nom accessible du choix du restaurant, au-dessus de la bande des jours côté équipe"
+  },
+  "staff.days.filter.restaurant.all": {
+    "defaultMessage": "Tous",
+    "description": "filtre de la bande des jours côté équipe : les deux restaurants"
+  },
+  "staff.days.filter.which": {
+    "defaultMessage": "Jours affichés",
+    "description": "nom accessible du choix entre les jours suivis et tous les jours, au-dessus de la bande des jours"
+  },
   "staff.draft.discard": {
     "defaultMessage": "Supprimer le brouillon",
     "description": "page d'un brouillon côté équipe : bouton qui supprime le brouillon, à confirmer d'un second appui"
@@ -1422,6 +1454,74 @@
   "staff.editOrder.title": {
     "defaultMessage": "Modifier une commande",
     "description": "titre de la page où l'équipe modifie la commande à emporter de quelqu'un"
+  },
+  "staff.follow.add": {
+    "defaultMessage": "Ajouter",
+    "description": "liste des collègues d'un jour côté équipe : bouton qui fait suivre le jour au collègue"
+  },
+  "staff.follow.add.label": {
+    "defaultMessage": "Ajouter {name} au suivi du jour",
+    "description": "nom accessible du bouton « Ajouter » d'un collègue dans la liste de suivi d'un jour"
+  },
+  "staff.follow.colleagues": {
+    "defaultMessage": "Ajouter ou retirer un collègue",
+    "description": "page d'un jour côté équipe : bouton qui déplie la liste de l'équipe, pour faire suivre le jour à un collègue"
+  },
+  "staff.follow.colleagues.none": {
+    "defaultMessage": "Aucun autre compte de l'équipe.",
+    "description": "liste des collègues qui peuvent suivre un jour, vide"
+  },
+  "staff.follow.error.accountNotFound": {
+    "defaultMessage": "Ce compte n'existe plus.",
+    "description": "ajout d'un collègue au suivi d'un jour refusé : le compte a disparu"
+  },
+  "staff.follow.error.forbidden": {
+    "defaultMessage": "Votre compte ne fait plus partie de l'équipe.",
+    "description": "suivi d'un jour refusé : le compte n'est plus de l'équipe"
+  },
+  "staff.follow.error.notStaff": {
+    "defaultMessage": "Ce compte ne fait plus partie de l'équipe.",
+    "description": "ajout d'un collègue au suivi d'un jour refusé : le compte n'est plus de l'équipe"
+  },
+  "staff.follow.error.serviceNotFound": {
+    "defaultMessage": "Ce jour n'existe plus.",
+    "description": "suivi d'un jour refusé : le jour a été supprimé"
+  },
+  "staff.follow.error.unauthenticated": {
+    "defaultMessage": "Vous n'êtes plus connecté. Reconnectez-vous, puis recommencez.",
+    "description": "suivi d'un jour refusé : la session a expiré"
+  },
+  "staff.follow.error.unexpected": {
+    "defaultMessage": "La demande n'a pas abouti. Vérifiez votre connexion, puis réessayez.",
+    "description": "suivi d'un jour : erreur inattendue ou serveur injoignable"
+  },
+  "staff.follow.follow": {
+    "defaultMessage": "Suivre ce jour",
+    "description": "page d'un jour côté équipe : bouton qui ajoute le jour à « Mes jours »"
+  },
+  "staff.follow.followedBy": {
+    "defaultMessage": "Suivi par {names}",
+    "description": "page d'un jour côté équipe : les membres de l'équipe qui suivent le jour (« Suivi par Florian Durand et Zoé Petit »)"
+  },
+  "staff.follow.nobody": {
+    "defaultMessage": "Personne ne suit ce jour.",
+    "description": "page d'un jour côté équipe : aucun membre de l'équipe ne suit le jour"
+  },
+  "staff.follow.openedBy": {
+    "defaultMessage": "Ouvert par {name}",
+    "description": "page d'un jour côté équipe : qui a créé le jour (« Ouvert par Florian Durand »)"
+  },
+  "staff.follow.remove": {
+    "defaultMessage": "Retirer",
+    "description": "liste des collègues d'un jour côté équipe : bouton qui retire le collègue du suivi du jour"
+  },
+  "staff.follow.remove.label": {
+    "defaultMessage": "Retirer {name} du suivi du jour",
+    "description": "nom accessible du bouton « Retirer » d'un collègue dans la liste de suivi d'un jour"
+  },
+  "staff.follow.unfollow": {
+    "defaultMessage": "Ne plus suivre",
+    "description": "page d'un jour côté équipe : bouton qui retire le jour de « Mes jours »"
   },
   "staff.item.cancelled": {
     "defaultMessage": "Ce service est annulé : ses plats ne changent plus.",
@@ -1735,6 +1835,10 @@
     "defaultMessage": "Prochain service · {restaurant}",
     "description": "surtitre de l'accueil de l'équipe, au-dessus de la date du prochain service"
   },
+  "staff.next.kicker.followed": {
+    "defaultMessage": "Prochain jour suivi · {restaurant}",
+    "description": "surtitre de l'accueil de l'équipe quand le prochain service est un jour que le compte suit"
+  },
   "staff.next.none.create": {
     "defaultMessage": "Nouveau jour",
     "description": "accueil de l'équipe sans service à venir : lien vers la création d'un jour"
@@ -1742,6 +1846,10 @@
   "staff.next.none.drafts": {
     "defaultMessage": "Aucun jour n'est encore publié. Les brouillons, invisibles pour les usagers, sont dans la bande ci-dessus.",
     "description": "accueil de l'équipe sans service publié à venir, mais avec des brouillons"
+  },
+  "staff.next.none.filtered": {
+    "defaultMessage": "Aucun jour publié à venir parmi les jours choisis.",
+    "description": "accueil de l'équipe filtré (« Mes jours » ou un restaurant) sans jour publié à venir parmi les jours qui restent"
   },
   "staff.next.none.text": {
     "defaultMessage": "Aucun des deux restaurants n'a de jour ouvert à partir d'aujourd'hui.",
@@ -2363,9 +2471,13 @@
     "defaultMessage": "Brouillon",
     "description": "jour encore en brouillon, invisible pour les usagers, sur la bande des prochains jours"
   },
+  "staff.strip.day.followed": {
+    "defaultMessage": "Suivi",
+    "description": "marque d'un jour que le compte suit, sur la bande des prochains jours"
+  },
   "staff.strip.day.label": {
-    "defaultMessage": "{date}, {restaurant} : {status, select, draft {brouillon} cancelled {annulé} takeaway {plats à emporter} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}",
-    "description": "nom accessible d'un jour de la bande des prochains services (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés ») ; {status} : draft, cancelled, takeaway ou open"
+    "defaultMessage": "{date}, {restaurant} : {status, select, draft {brouillon} cancelled {annulé} takeaway {plats à emporter} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}{followed, select, yes {, suivi par vous} other {}}",
+    "description": "nom accessible d'un jour de la bande des prochains services (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés, suivi par vous ») ; {status} : draft, cancelled, takeaway ou open ; {followed} : yes quand le compte suit le jour"
   },
   "staff.strip.day.seats": {
     "defaultMessage": "{booked, number} / {capacity, number}",

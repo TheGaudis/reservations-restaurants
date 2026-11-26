@@ -1,28 +1,100 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { nextService } from "@/features/staff/next-service";
-import type { StaffListDay } from "@/features/staff/staff-service-query";
-import { aristideService, menuService } from "@/test/services";
-import { staffDay } from "@/test/staff-services";
+import {
+  filterDays,
+  knownFilters,
+  landingDay,
+  type DayFilters,
+} from "@/features/staff/next-service";
 
-const first = staffDay(menuService(3, "2026-10-05"));
-const second = staffDay(aristideService());
+interface Day {
+  id: string;
+  restaurant: string;
+  status: "draft" | "open" | "cancelled";
+  following: boolean;
+}
 
-const withStatus = (day: StaffListDay, status: StaffListDay["status"]): StaffListDay => ({
-  ...day,
-  status,
+const day = (
+  id: string,
+  restaurant: string,
+  status: Day["status"] = "open",
+  following = false,
+): Day => ({ id, restaurant, status, following });
+
+// In date order, as `services.staffList` answers.
+const cancelledFollowed = day("cancelled-followed", "pedagogique", "cancelled", true);
+const draftFollowed = day("draft-followed", "pedagogique", "draft", true);
+const pedagogique = day("pedagogique", "pedagogique");
+const aristide = day("aristide", "aristide");
+const aristideFollowed = day("aristide-followed", "aristide", "open", true);
+const pedagogiqueFollowed = day("pedagogique-followed", "pedagogique", "open", true);
+
+const ALL = [
+  cancelledFollowed,
+  draftFollowed,
+  pedagogique,
+  aristide,
+  aristideFollowed,
+  pedagogiqueFollowed,
+];
+const NONE_FOLLOWED = [pedagogique, aristide];
+
+describe("landingDay", () => {
+  it.each<[string, Day[], DayFilters, Day | undefined]>([
+    ["nothing without days", [], {}, undefined],
+    ["no filter: the first published day the caller follows", ALL, {}, aristideFollowed],
+    ["no filter, nothing followed: the first published day", NONE_FOLLOWED, {}, pedagogique],
+    [
+      "no filter: past the drafts and the cancelled days, even followed",
+      [cancelledFollowed, draftFollowed, pedagogique],
+      {},
+      pedagogique,
+    ],
+    ["mine: the first published day followed", ALL, { days: "mine" }, aristideFollowed],
+    ["mine, nothing followed: nothing", NONE_FOLLOWED, { days: "mine" }, undefined],
+    ["a restaurant: its first published day, followed or not", ALL, { at: "aristide" }, aristide],
+    [
+      "mine in a restaurant: its first published day followed",
+      ALL,
+      { days: "mine", at: "pedagogique" },
+      pedagogiqueFollowed,
+    ],
+    [
+      "nothing when every day left is cancelled or a draft",
+      [cancelledFollowed, draftFollowed],
+      {},
+      undefined,
+    ],
+  ])("%s", (_, days, filters, expected) => {
+    expect(landingDay(days, filters)).toStrictEqual(expected);
+  });
 });
 
-it.each<[string, StaffListDay[], StaffListDay | undefined]>([
-  ["nothing without days", [], undefined],
-  ["the first day", [first, second], first],
-  ["the first one not cancelled", [withStatus(first, "cancelled"), second], second],
-  ["the first one published, past the drafts", [withStatus(first, "draft"), second], second],
-  [
-    "nothing when every one is cancelled or a draft",
-    [withStatus(first, "draft"), withStatus(second, "cancelled")],
-    undefined,
-  ],
-])("%s", (_, days, expected) => {
-  expect(nextService(days)).toStrictEqual(expected);
+describe("filterDays", () => {
+  it.each<[string, DayFilters, Day[]]>([
+    ["every day without a filter", {}, ALL],
+    [
+      "the followed days, drafts and cancelled ones included",
+      { days: "mine" },
+      [cancelledFollowed, draftFollowed, aristideFollowed, pedagogiqueFollowed],
+    ],
+    ["the days of a restaurant", { at: "aristide" }, [aristide, aristideFollowed]],
+    ["both at once", { days: "mine", at: "aristide" }, [aristideFollowed]],
+  ])("%s", (_, filters, expected) => {
+    expect(filterDays(ALL, filters)).toStrictEqual(expected);
+  });
+});
+
+describe("knownFilters", () => {
+  it.each<[string, DayFilters, DayFilters]>([
+    [
+      "keeps a known restaurant",
+      { days: "mine", at: "aristide" },
+      { days: "mine", at: "aristide" },
+    ],
+    ["drops an unknown one", { days: "mine", at: "ailleurs" }, { days: "mine", at: undefined }],
+    ["keeps no filter", {}, {}],
+  ])("%s", (_, filters, expected) => {
+    expect(knownFilters(filters, ["pedagogique", "aristide"])).toStrictEqual(expected);
+  });
 });

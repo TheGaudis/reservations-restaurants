@@ -62,8 +62,18 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   await expect(main.getByRole("link", { name: "Voir la page publique" })).toHaveCount(0);
   const strip = page.getByRole("navigation", { name: "Jours à venir" });
   await expect(
-    strip.getByRole("link", { name: `${longDay}, Restaurant Pédagogique : brouillon` }),
+    strip.getByRole("link", {
+      name: `${longDay}, Restaurant Pédagogique : brouillon, suivi par vous`,
+    }),
   ).toHaveAttribute("aria-current", "page");
+
+  // Its creator follows it: « Mes jours » keeps it, and the filter stays from page to page.
+  await expect(main.getByRole("button", { name: "Ne plus suivre" })).toBeVisible();
+  await page.getByRole("button", { name: "Mes jours" }).click();
+  await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}\\?days=mine$`, "u"));
+  await expect(strip.getByRole("link", { name: longDay })).toBeVisible();
+  await staffNav.getByRole("link", { name: "Prochain service" }).click();
+  await expect(page).toHaveURL(/\/staff\?days=mine$/u);
 
   // Nobody else sees a draft: its public page is that of a day without service.
   await page.goto(`./pedagogique/${day}`);
