@@ -1,12 +1,16 @@
 import type { Service } from "@/features/services/services-query";
+import type { Account } from "@/features/staff/staff-booking-rules";
 import type { StaffBooking, StaffService } from "@/features/staff/staff-service-query";
 
 // Test doubles: only the backend mints ids, which are branded strings. Free of Vitest: stories import them too.
 const bookingId = (text: string) => text as StaffBooking["id"];
+const accountId = (text: string) => text as NonNullable<StaffBooking["accountId"]>;
 
 const PRICES = { student: 495, staff: 610, external: 990 };
 
 interface BookingOptions {
+  /** A name typed by staff, without an account. */
+  typed?: boolean;
   className?: string | null;
   guests?: StaffBooking["guests"];
   observation?: string;
@@ -21,11 +25,13 @@ export function staffBooking(
     guests = { students: 1, staff: 0, externals: 0 },
     observation = "",
     status = "active",
+    typed = false,
   }: BookingOptions = {},
 ): StaffBooking {
   return {
     id: bookingId(`booking-${name ?? "removed"}-${status}`),
     status,
+    accountId: typed ? null : accountId(`account-${name ?? "removed"}`),
     name,
     className,
     observation,
@@ -91,3 +97,19 @@ export function staffService(
     bookings,
   };
 }
+
+/** Accounts as `staffBookings.searchAccounts` lists them, by name. */
+export const SAMPLE_ACCOUNTS: Account[] = [
+  {
+    id: accountId("account-Camille Martin"),
+    name: "Camille Martin",
+    className: "2 MHR",
+    email: "camille.martin@lycee.example",
+  },
+  {
+    id: accountId("account-Camille Roux"),
+    name: "Camille Roux",
+    className: null,
+    email: "c.roux@lycee.example",
+  },
+];

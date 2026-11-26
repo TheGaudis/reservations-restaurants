@@ -23,7 +23,9 @@ import { Route as StaffOpenRouteImport } from './routes/staff.open'
 import { Route as StaffRestaurantsRouteImport } from './routes/staff.restaurants'
 import { Route as StaffUsersRouteImport } from './routes/staff.users'
 import { Route as StaffRestaurantDateIndexRouteImport } from './routes/staff.$restaurant.$date.index'
+import { Route as StaffRestaurantDateAddRouteImport } from './routes/staff.$restaurant.$date.add'
 import { Route as StaffRestaurantDateEditRouteImport } from './routes/staff.$restaurant.$date.edit'
+import { Route as StaffRestaurantDateBookingsBookingIdRouteImport } from './routes/staff.$restaurant.$date.bookings.$bookingId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -96,11 +98,22 @@ const StaffRestaurantDateIndexRoute =
     path: '/$restaurant/$date/',
     getParentRoute: () => StaffRoute,
   } as any)
+const StaffRestaurantDateAddRoute = StaffRestaurantDateAddRouteImport.update({
+  id: '/$restaurant/$date/add',
+  path: '/$restaurant/$date/add',
+  getParentRoute: () => StaffRoute,
+} as any)
 const StaffRestaurantDateEditRoute = StaffRestaurantDateEditRouteImport.update({
   id: '/$restaurant/$date/edit',
   path: '/$restaurant/$date/edit',
   getParentRoute: () => StaffRoute,
 } as any)
+const StaffRestaurantDateBookingsBookingIdRoute =
+  StaffRestaurantDateBookingsBookingIdRouteImport.update({
+    id: '/$restaurant/$date/bookings/$bookingId',
+    path: '/$restaurant/$date/bookings/$bookingId',
+    getParentRoute: () => StaffRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -116,8 +129,10 @@ export interface FileRoutesByFullPath {
   '/reset-password/': typeof ResetPasswordIndexRoute
   '/sign-up/': typeof SignUpIndexRoute
   '/staff/': typeof StaffIndexRoute
+  '/staff/$restaurant/$date/add': typeof StaffRestaurantDateAddRoute
   '/staff/$restaurant/$date/edit': typeof StaffRestaurantDateEditRoute
   '/staff/$restaurant/$date/': typeof StaffRestaurantDateIndexRoute
+  '/staff/$restaurant/$date/bookings/$bookingId': typeof StaffRestaurantDateBookingsBookingIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -132,8 +147,10 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordIndexRoute
   '/sign-up': typeof SignUpIndexRoute
   '/staff': typeof StaffIndexRoute
+  '/staff/$restaurant/$date/add': typeof StaffRestaurantDateAddRoute
   '/staff/$restaurant/$date/edit': typeof StaffRestaurantDateEditRoute
   '/staff/$restaurant/$date': typeof StaffRestaurantDateIndexRoute
+  '/staff/$restaurant/$date/bookings/$bookingId': typeof StaffRestaurantDateBookingsBookingIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -150,8 +167,10 @@ export interface FileRoutesById {
   '/reset-password/': typeof ResetPasswordIndexRoute
   '/sign-up/': typeof SignUpIndexRoute
   '/staff/': typeof StaffIndexRoute
+  '/staff/$restaurant/$date/add': typeof StaffRestaurantDateAddRoute
   '/staff/$restaurant/$date/edit': typeof StaffRestaurantDateEditRoute
   '/staff/$restaurant/$date/': typeof StaffRestaurantDateIndexRoute
+  '/staff/$restaurant/$date/bookings/$bookingId': typeof StaffRestaurantDateBookingsBookingIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -169,8 +188,10 @@ export interface FileRouteTypes {
     | '/reset-password/'
     | '/sign-up/'
     | '/staff/'
+    | '/staff/$restaurant/$date/add'
     | '/staff/$restaurant/$date/edit'
     | '/staff/$restaurant/$date/'
+    | '/staff/$restaurant/$date/bookings/$bookingId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -185,8 +206,10 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/sign-up'
     | '/staff'
+    | '/staff/$restaurant/$date/add'
     | '/staff/$restaurant/$date/edit'
     | '/staff/$restaurant/$date'
+    | '/staff/$restaurant/$date/bookings/$bookingId'
   id:
     | '__root__'
     | '/'
@@ -202,8 +225,10 @@ export interface FileRouteTypes {
     | '/reset-password/'
     | '/sign-up/'
     | '/staff/'
+    | '/staff/$restaurant/$date/add'
     | '/staff/$restaurant/$date/edit'
     | '/staff/$restaurant/$date/'
+    | '/staff/$restaurant/$date/bookings/$bookingId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -318,11 +343,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffRestaurantDateIndexRouteImport
       parentRoute: typeof StaffRoute
     }
+    '/staff/$restaurant/$date/add': {
+      id: '/staff/$restaurant/$date/add'
+      path: '/$restaurant/$date/add'
+      fullPath: '/staff/$restaurant/$date/add'
+      preLoaderRoute: typeof StaffRestaurantDateAddRouteImport
+      parentRoute: typeof StaffRoute
+    }
     '/staff/$restaurant/$date/edit': {
       id: '/staff/$restaurant/$date/edit'
       path: '/$restaurant/$date/edit'
       fullPath: '/staff/$restaurant/$date/edit'
       preLoaderRoute: typeof StaffRestaurantDateEditRouteImport
+      parentRoute: typeof StaffRoute
+    }
+    '/staff/$restaurant/$date/bookings/$bookingId': {
+      id: '/staff/$restaurant/$date/bookings/$bookingId'
+      path: '/$restaurant/$date/bookings/$bookingId'
+      fullPath: '/staff/$restaurant/$date/bookings/$bookingId'
+      preLoaderRoute: typeof StaffRestaurantDateBookingsBookingIdRouteImport
       parentRoute: typeof StaffRoute
     }
   }
@@ -333,8 +372,10 @@ interface StaffRouteChildren {
   StaffRestaurantsRoute: typeof StaffRestaurantsRoute
   StaffUsersRoute: typeof StaffUsersRoute
   StaffIndexRoute: typeof StaffIndexRoute
+  StaffRestaurantDateAddRoute: typeof StaffRestaurantDateAddRoute
   StaffRestaurantDateEditRoute: typeof StaffRestaurantDateEditRoute
   StaffRestaurantDateIndexRoute: typeof StaffRestaurantDateIndexRoute
+  StaffRestaurantDateBookingsBookingIdRoute: typeof StaffRestaurantDateBookingsBookingIdRoute
 }
 
 const StaffRouteChildren: StaffRouteChildren = {
@@ -342,8 +383,11 @@ const StaffRouteChildren: StaffRouteChildren = {
   StaffRestaurantsRoute: StaffRestaurantsRoute,
   StaffUsersRoute: StaffUsersRoute,
   StaffIndexRoute: StaffIndexRoute,
+  StaffRestaurantDateAddRoute: StaffRestaurantDateAddRoute,
   StaffRestaurantDateEditRoute: StaffRestaurantDateEditRoute,
   StaffRestaurantDateIndexRoute: StaffRestaurantDateIndexRoute,
+  StaffRestaurantDateBookingsBookingIdRoute:
+    StaffRestaurantDateBookingsBookingIdRoute,
 }
 
 const StaffRouteWithChildren = StaffRoute._addFileChildren(StaffRouteChildren)

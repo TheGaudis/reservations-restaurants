@@ -739,9 +739,129 @@
     "defaultMessage": "{names} · Menu servi sur place ou plats à emporter, selon le jour",
     "description": "sous-titre de la carte de présentation : les noms des restaurants (« Aristide et Restaurant Pédagogique »), puis ce qu'ils servent"
   },
+  "staff.addBooking.cancelled": {
+    "defaultMessage": "Ce service est annulé : il ne prend plus de réservation.",
+    "description": "ajouter une réservation : le service est annulé"
+  },
+  "staff.addBooking.submit": {
+    "defaultMessage": "Ajouter la réservation",
+    "description": "bouton d'envoi d'une réservation saisie par l'équipe"
+  },
+  "staff.addBooking.success": {
+    "defaultMessage": "Réservation ajoutée pour {name}.",
+    "description": "confirmation après une réservation saisie par l'équipe"
+  },
+  "staff.addBooking.title": {
+    "defaultMessage": "Ajouter une réservation",
+    "description": "titre de la page où l'équipe saisit une réservation pour quelqu'un"
+  },
+  "staff.booking.account.change": {
+    "defaultMessage": "Saisir un nom à la place",
+    "description": "réservation saisie par l'équipe : bouton qui retire le compte choisi"
+  },
+  "staff.booking.account.help": {
+    "defaultMessage": "La personne voit cette réservation dans son compte et peut la modifier jusqu'à l'heure limite.",
+    "description": "réservation d'un compte saisie par l'équipe : ce que la personne en voit"
+  },
+  "staff.booking.account.kicker": {
+    "defaultMessage": "Pour le compte de",
+    "description": "réservation saisie par l'équipe : surtitre du compte de la personne"
+  },
+  "staff.booking.account.removed": {
+    "defaultMessage": "Compte supprimé",
+    "description": "réservation modifiée par l'équipe : à la place du nom, quand le compte n'existe plus"
+  },
+  "staff.booking.accounts.intro": {
+    "defaultMessage": "Ou réservez pour un compte : la personne verra la réservation et pourra la modifier.",
+    "description": "réservation saisie par l'équipe : phrase au-dessus des comptes trouvés"
+  },
+  "staff.booking.accounts.label": {
+    "defaultMessage": "Comptes correspondants",
+    "description": "réservation saisie par l'équipe : nom de la liste des comptes trouvés"
+  },
+  "staff.booking.accounts.pick": {
+    "defaultMessage": "Réserver pour le compte de {name}",
+    "description": "réservation saisie par l'équipe : nom accessible du bouton qui choisit un compte"
+  },
+  "staff.booking.className.label": {
+    "defaultMessage": "Classe ou service (facultatif)",
+    "description": "réservation saisie par l'équipe : libellé de la classe de la personne"
+  },
+  "staff.booking.error.accountAlreadyBooked": {
+    "defaultMessage": "Ce compte a déjà une réservation pour ce service : modifiez-la dans la liste du jour.",
+    "description": "réservation saisie par l'équipe refusée : le compte choisi a déjà réservé"
+  },
+  "staff.booking.error.accountNotFound": {
+    "defaultMessage": "Ce compte n'existe plus. Choisissez-en un autre ou saisissez le nom.",
+    "description": "réservation saisie par l'équipe refusée : le compte choisi a disparu"
+  },
+  "staff.booking.error.classTooLong": {
+    "defaultMessage": "Cette classe est trop longue.",
+    "description": "réservation saisie par l'équipe refusée : classe au-delà de la longueur acceptée"
+  },
+  "staff.booking.error.identityFromAccount": {
+    "defaultMessage": "Le nom de cette réservation vient du compte de la personne.",
+    "description": "modification par l'équipe refusée : nom saisi pour une réservation liée à un compte"
+  },
+  "staff.booking.error.nameRequired": {
+    "defaultMessage": "Indiquez le nom de la personne.",
+    "description": "réservation saisie par l'équipe refusée : nom vide"
+  },
+  "staff.booking.error.nameTooLong": {
+    "defaultMessage": "Ce nom est trop long.",
+    "description": "réservation saisie par l'équipe refusée : nom au-delà de la longueur acceptée"
+  },
+  "staff.booking.name.help": {
+    "defaultMessage": "Les comptes dont le nom ou l'adresse correspond s'affichent dessous.",
+    "description": "réservation saisie par l'équipe : aide sous le nom, qui sert aussi à chercher un compte"
+  },
+  "staff.booking.name.label": {
+    "defaultMessage": "Nom et prénom",
+    "description": "réservation saisie par l'équipe : libellé du nom de la personne"
+  },
+  "staff.booking.name.required": {
+    "defaultMessage": "Indiquez le nom de la personne.",
+    "description": "réservation saisie par l'équipe : nom laissé vide"
+  },
+  "staff.booking.observation.label": {
+    "defaultMessage": "Remarque (facultatif)",
+    "description": "réservation saisie par l'équipe : libellé de l'observation"
+  },
+  "staff.booking.observation.placeholder": {
+    "defaultMessage": "Ex. table partagée, allergie…",
+    "description": "réservation saisie par l'équipe : exemple du champ observation"
+  },
+  "staff.booking.seats.legend": {
+    "defaultMessage": "Nombre de personnes ({max, number} au maximum)",
+    "description": "réservation saisie par l'équipe : légende des compteurs ; {max} : places que la réservation peut occuper"
+  },
+  "staff.booking.tooLong": {
+    "defaultMessage": "{max, number} caractères au plus.",
+    "description": "réservation saisie par l'équipe : nom ou classe trop long"
+  },
+  "staff.bookings.cancel": {
+    "defaultMessage": "Annuler",
+    "description": "liste des réservations côté équipe : bouton qui annule une réservation, à confirmer d'un second appui"
+  },
+  "staff.bookings.cancel.confirm": {
+    "defaultMessage": "Annuler la réservation de {name} ?",
+    "description": "liste des réservations côté équipe : ce que confirme le second appui sur « Annuler », avec le nom de la personne"
+  },
+  "staff.bookings.cancel.done": {
+    "defaultMessage": "Réservation de {name} annulée.",
+    "description": "confirmation après l'annulation d'une réservation par l'équipe"
+  },
   "staff.bookings.cancelled": {
     "defaultMessage": "{count, plural, one {# réservation annulée} other {# réservations annulées}}",
     "description": "liste des réservations côté équipe : titre repliable des réservations annulées"
+  },
+  "staff.bookings.edit": {
+    "defaultMessage": "Modifier",
+    "description": "liste des réservations côté équipe : lien vers la modification d'une réservation"
+  },
+  "staff.bookings.edit.label": {
+    "defaultMessage": "Modifier la réservation de {name}",
+    "description": "liste des réservations côté équipe : nom accessible du lien « Modifier » d'une ligne"
   },
   "staff.bookings.empty": {
     "defaultMessage": "Aucune réservation pour l'instant.",
@@ -801,11 +921,11 @@
   },
   "staff.edit.kicker": {
     "defaultMessage": "{restaurant} · {date}",
-    "description": "surtitre de la modification d'un service : restaurant et jour (« Restaurant Pédagogique · mardi 6 octobre 2026 »)"
+    "description": "surtitre des pages d'un jour côté équipe (modifier le service, ajouter une réservation) : restaurant et jour (« Restaurant Pédagogique · mardi 6 octobre 2026 »)"
   },
   "staff.edit.none": {
     "defaultMessage": "Ce restaurant n'est pas ouvert ce jour-là.",
-    "description": "modifier un service : aucun service à cette date"
+    "description": "page d'un jour côté équipe (modifier, ajouter une réservation) : aucun service à cette date"
   },
   "staff.edit.pending": {
     "defaultMessage": "Enregistrement…",
@@ -830,6 +950,26 @@
   "staff.edit.title": {
     "defaultMessage": "Modifier le service",
     "description": "titre de la page où l'équipe modifie un service"
+  },
+  "staff.editBooking.cancelled": {
+    "defaultMessage": "Ce service est annulé : ses réservations ne se modifient plus.",
+    "description": "modifier une réservation : le service est annulé"
+  },
+  "staff.editBooking.gone": {
+    "defaultMessage": "Cette réservation n'existe plus ou a été annulée.",
+    "description": "modifier une réservation : elle n'est pas, ou plus, active sur ce service"
+  },
+  "staff.editBooking.submit": {
+    "defaultMessage": "Enregistrer",
+    "description": "bouton d'envoi de la modification d'une réservation par l'équipe"
+  },
+  "staff.editBooking.success": {
+    "defaultMessage": "Réservation modifiée.",
+    "description": "confirmation après la modification d'une réservation par l'équipe"
+  },
+  "staff.editBooking.title": {
+    "defaultMessage": "Modifier une réservation",
+    "description": "titre de la page où l'équipe modifie la réservation de quelqu'un"
   },
   "staff.nav.kicker": {
     "defaultMessage": "Équipe",
@@ -1098,6 +1238,10 @@
   "staff.restaurants.title": {
     "defaultMessage": "Restaurants",
     "description": "titre de la page où un administrateur modifie les textes et les tarifs des restaurants"
+  },
+  "staff.service.addBooking": {
+    "defaultMessage": "Ajouter une réservation",
+    "description": "page d'un service côté équipe : lien vers la saisie d'une réservation pour quelqu'un"
   },
   "staff.service.bookings": {
     "defaultMessage": "Réservations",

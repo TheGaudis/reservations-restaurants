@@ -8,7 +8,8 @@ import { guests, prices } from "./schema.ts";
 import { seatsBooked } from "./seats.ts";
 
 // A booking counts people by price. The mutation that writes one first reads the seats the service's active
-// bookings take, in the same transaction, so two simultaneous bookings never exceed the capacity.
+// bookings take, in the same transaction, so two simultaneous bookings never exceed the capacity. The helpers below
+// are shared with the bookings staff write for other people (`staffBookings.ts`).
 
 const OBSERVATION_MAX_LENGTH = 300;
 
@@ -23,14 +24,14 @@ export type BookingError =
   | { code: "observationTooLong" }
   | { code: "full"; remaining: number };
 
-function refuse(error: BookingError): never {
+export function refuse(error: BookingError): never {
   throw new ConvexError<BookingError>(error);
 }
 
 type Guests = Infer<typeof guests>;
-type Ctx = MutationCtx & { user: Doc<"users"> };
+export type Ctx = MutationCtx & { user: Doc<"users"> };
 
-function seatsOf(counts: Guests): number {
+export function seatsOf(counts: Guests): number {
   const values = [counts.students, counts.staff, counts.externals];
   if (values.some((count) => !Number.isInteger(count) || count < 0))
     refuse({ code: "invalidGuests" });
@@ -40,7 +41,7 @@ function seatsOf(counts: Guests): number {
 }
 
 /** Total in cents at the prices the service copied when it opened. */
-function totalOf(counts: Guests, servicePrices: Infer<typeof prices>): number {
+export function totalOf(counts: Guests, servicePrices: Infer<typeof prices>): number {
   return (
     counts.students * servicePrices.student +
     counts.staff * servicePrices.staff +
@@ -48,14 +49,17 @@ function totalOf(counts: Guests, servicePrices: Infer<typeof prices>): number {
   );
 }
 
-function observationOf(text: string): string {
+export function observationOf(text: string): string {
   const observation = text.trim();
   if (observation.length > OBSERVATION_MAX_LENGTH) refuse({ code: "observationTooLong" });
   return observation;
 }
 
 /** The service a user may still write a booking on: open, and before its cutoff unless staff. */
-async function writableService(ctx: Ctx, serviceId: Id<"services">): Promise<Doc<"services">> {
+export async function writableService(
+  ctx: Ctx,
+  serviceId: Id<"services">,
+): Promise<Doc<"services">> {
   const service = await ctx.db.get("services", serviceId);
   if (service === null) refuse({ code: "serviceNotFound" });
   if (service.status === "cancelled") refuse({ code: "serviceCancelled" });
@@ -64,24 +68,34 @@ async function writableService(ctx: Ctx, serviceId: Id<"services">): Promise<Doc
 }
 
 /** Refuses when the service has no room for `extra` more seats. Capacity applies to everyone, staff included. */
-async function requireRoom(ctx: Ctx, service: Doc<"services">, extra: number): Promise<void> {
+export async function requireRoom(
+  ctx: Ctx,
+  service: Doc<"services">,
+  extra: number,
+): Promise<void> {
   if (extra <= 0) return;
   const remaining = service.detail.capacity - (await seatsBooked(ctx, service._id));
   if (extra > remaining) refuse({ code: "full", remaining: Math.max(0, remaining) });
 }
 
-async function ownActiveBooking(
-  ctx: Ctx,
+/** The active booking of the account `userId` on a service: there is at most one. */
+export async function activeBookingOf(
+  ctx: MutationCtx,
   serviceId: Id<"services">,
+  userId: Id<"users">,
 ): Promise<Doc<"bookings"> | null> {
-  const mine = await ctx.db
+  const theirs = await ctx.db
     .query("bookings")
-    .withIndex("by_user", (q) => q.eq("userId", ctx.user._id))
+    .withIndex("by_user", (q) => q.eq("userId", userId))
     .collect();
-  const booking = mine.find(
+  const booking = theirs.find(
     (candidate) => candidate.serviceId === serviceId && candidate.status === "active",
   );
   return booking ?? null;
+}
+
+function ownActiveBooking(ctx: Ctx, serviceId: Id<"services">): Promise<Doc<"bookings"> | null> {
+  return activeBookingOf(ctx, serviceId, ctx.user._id);
 }
 
 /** Books seats on a service for the caller. The profile must have a name: staff read it on their lists. */

@@ -1,0 +1,201 @@
+import { ConvexError, v } from "convex/values";
+
+import type { Doc, Id } from "./_generated/dataModel.js";
+import {
+  activeBookingOf,
+  observationOf,
+  requireRoom,
+  seatsOf,
+  totalOf,
+  writableService,
+  type BookingError,
+  type Ctx,
+} from "./bookings.ts";
+import { staffMutation, staffQuery } from "./functions.ts";
+import { guests } from "./schema.ts";
+import { CLASS_MAX_LENGTH, NAME_MAX_LENGTH } from "./users.ts";
+
+// Bookings staff write for other people: someone without an account under a typed name, or an account, which then
+// sees and changes the booking as its own. The cutoff does not apply to staff; the capacity does, read in the same
+// transaction as the write, and an account keeps one active booking per service.
+
+/** Data of the `ConvexError` a refused staff booking throws: those of any booking, and those of the person. */
+export type StaffBookingError =
+  | BookingError
+  | {
+      code:
+        | "nameRequired"
+        | "nameTooLong"
+        | "classTooLong"
+        | "accountNotFound"
+        | "accountAlreadyBooked"
+        | "identityFromAccount";
+    };
+
+function refuse(error: StaffBookingError): never {
+  throw new ConvexError<StaffBookingError>(error);
+}
+
+/** Who a booking is for when it has no account: what staff typed. */
+const typedPerson = v.object({ name: v.string(), className: v.string() });
+
+/** The trimmed name and class staff typed; an empty class is left out. */
+function typedIdentity(person: { name: string; className: string }): {
+  name: string;
+  className?: string;
+} {
+  const name = person.name.trim();
+  const className = person.className.trim();
+  if (name === "") refuse({ code: "nameRequired" });
+  if (name.length > NAME_MAX_LENGTH) refuse({ code: "nameTooLong" });
+  if (className.length > CLASS_MAX_LENGTH) refuse({ code: "classTooLong" });
+  return className === "" ? { name } : { name, className };
+}
+
+/** An account a booking can be attached to: one that signed in once and has a name, so staff can read it. */
+async function bookableAccount(ctx: Ctx, userId: Id<"users">): Promise<Doc<"users">> {
+  const account = await ctx.db.get("users", userId);
+  if (account === null || account.email === "" || account.name === "") {
+    refuse({ code: "accountNotFound" });
+  }
+  return account;
+}
+
+/**
+ * Adds a booking for someone else, after the cutoff too: `for` is either an account or a typed name, and the
+ * validator refuses both at once. The total is computed at the service's prices, as for one's own booking.
+ */
+export const add = staffMutation({
+  args: {
+    serviceId: v.id("services"),
+    for: v.union(v.object({ account: v.id("users") }), typedPerson),
+    guests,
+    observation: v.string(),
+  },
+  returns: v.id("bookings"),
+  handler: async (ctx, args) => {
+    const seats = seatsOf(args.guests);
+    const observation = observationOf(args.observation);
+    const service = await writableService(ctx, args.serviceId);
+    let person: { userId: Id<"users"> } | { name: string; className?: string };
+    if ("account" in args.for) {
+      const account = await bookableAccount(ctx, args.for.account);
+      if ((await activeBookingOf(ctx, service._id, account._id)) !== null) {
+        refuse({ code: "accountAlreadyBooked" });
+      }
+      person = { userId: account._id };
+    } else {
+      person = typedIdentity(args.for);
+    }
+    await requireRoom(ctx, service, seats);
+    return await ctx.db.insert("bookings", {
+      serviceId: service._id,
+      ...person,
+      observation,
+      status: "active",
+      detail: { mode: "menu", seats, guests: args.guests },
+      total: totalOf(args.guests, service.detail.prices),
+    });
+  },
+});
+
+/** An active booking, and its service still open: what staff may change or cancel. */
+async function changeableBooking(ctx: Ctx, bookingId: Id<"bookings">) {
+  const booking = await ctx.db.get("bookings", bookingId);
+  if (booking === null || booking.status !== "active") refuse({ code: "bookingNotFound" });
+  const service = await writableService(ctx, booking.serviceId);
+  return { booking, service };
+}
+
+/**
+ * Changes anyone's booking: the people and the observation, and for a booking without an account the typed name
+ * and class (`typed`). A booking of an account reads them from the account and refuses `typed`.
+ */
+export const update = staffMutation({
+  args: {
+    bookingId: v.id("bookings"),
+    guests,
+    observation: v.string(),
+    typed: v.optional(typedPerson),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const seats = seatsOf(args.guests);
+    const observation = observationOf(args.observation);
+    const { booking, service } = await changeableBooking(ctx, args.bookingId);
+    let identity: { name: string; className: string | undefined } | null = null;
+    if (args.typed !== undefined) {
+      if (booking.userId !== undefined) refuse({ code: "identityFromAccount" });
+      const typed = typedIdentity(args.typed);
+      // An emptied class removes the field.
+      identity = { name: typed.name, className: typed.className };
+    }
+    await requireRoom(ctx, service, seats - booking.detail.seats);
+    await ctx.db.patch("bookings", booking._id, {
+      ...identity,
+      observation,
+      detail: { mode: "menu", seats, guests: args.guests },
+      total: totalOf(args.guests, service.detail.prices),
+    });
+    return null;
+  },
+});
+
+/** Cancels anyone's booking, after the cutoff too, and frees its seats. The booking stays, marked cancelled. */
+export const cancel = staffMutation({
+  args: { bookingId: v.id("bookings") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const { booking } = await changeableBooking(ctx, args.bookingId);
+    await ctx.db.patch("bookings", booking._id, { status: "cancelled" });
+    return null;
+  },
+});
+
+const SEARCH_MIN_LENGTH = 2;
+const SEARCH_MAX_RESULTS = 8;
+
+/** Lowercase, without accents: « Zoé » is found by « zoe ». */
+function folded(text: string): string {
+  return text
+    .normalize("NFD")
+    .replaceAll(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+}
+
+/**
+ * The accounts a booking can be attached to whose name or address contains `text`, by name: what the picker of
+ * the form shows, and nothing else. Nothing under two characters.
+ */
+export const searchAccounts = staffQuery({
+  args: { text: v.string() },
+  returns: v.array(
+    v.object({
+      id: v.id("users"),
+      name: v.string(),
+      className: v.union(v.string(), v.null()),
+      email: v.string(),
+    }),
+  ),
+  handler: async (ctx, args) => {
+    const needle = folded(args.text.trim());
+    if (needle.length < SEARCH_MIN_LENGTH) return [];
+    // A school's worth of accounts, and Convex has no substring index: a scan.
+    const users = await ctx.db.query("users").collect();
+    return users
+      .filter(
+        (user) =>
+          user.email !== "" &&
+          user.name !== "" &&
+          (folded(user.name).includes(needle) || user.email.includes(needle)),
+      )
+      .toSorted((a, b) => a.name.localeCompare(b.name, "fr"))
+      .slice(0, SEARCH_MAX_RESULTS)
+      .map((user) => ({
+        id: user._id,
+        name: user.name,
+        className: user.className ?? null,
+        email: user.email,
+      }));
+  },
+});

@@ -15,3 +15,17 @@ export const Empty = meta.story({ args: { bookings: [] } });
 export const RemovedAccount = meta.story({
   args: { bookings: [staffBooking(null, { className: null })] },
 });
+
+/** An open service: each active booking can be changed or cancelled. */
+export const WithActions = meta.story({
+  args: {
+    actions: {
+      restaurant: "pedagogique",
+      date: "2026-10-06",
+      cancelling: null,
+      onCancel: () => {
+        // Nothing to cancel in a story.
+      },
+    },
+  },
+});

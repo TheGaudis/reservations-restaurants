@@ -74,8 +74,16 @@ async function actionsOf(page: Page): Promise<string[]> {
   return actions;
 }
 
-/** Saves the page as it is now at both widths, under `persona/NN-name`. */
-async function capture(page: Page, persona: Persona, name: string): Promise<void> {
+/**
+ * Saves the page as it is now at both widths, under `persona/NN-name`. `before` runs at each width before the
+ * screenshot: a state that does not last, such as an armed confirmation.
+ */
+async function capture(
+  page: Page,
+  persona: Persona,
+  name: string,
+  before?: () => Promise<void>,
+): Promise<void> {
   const index = String(screens.filter((screen) => screen.persona === persona).length + 1).padStart(
     2,
     "0",
@@ -85,6 +93,7 @@ async function capture(page: Page, persona: Persona, name: string): Promise<void
   for (const size of WIDTHS) {
     await page.setViewportSize({ width: size.width, height: size.height });
     await page.waitForLoadState("networkidle");
+    if (before !== undefined) await before();
     const file = join(persona, `${index}-${name}-${size.name}.png`);
     await page.screenshot({ path: join(OUT_DIR, file), fullPage: true, animations: "disabled" });
     files.push(file);
@@ -185,12 +194,56 @@ async function walkStaff(browser: Browser, day: string): Promise<void> {
   await visit(page, "staff", "next-service", "./staff");
   await visit(page, "staff", "open-day", "./staff/open?restaurant=pedagogique");
   await visit(page, "staff", "service", `./staff/pedagogique/${day}`);
+  await addBookings(page, day);
   await visit(page, "staff", "edit-service", `./staff/pedagogique/${day}/edit`);
   await visit(page, "staff", "day-without-service", `./staff/aristide/${day}`);
   await visit(page, "staff", "public-service", `./pedagogique/${day}`);
   await visit(page, "staff", "users", "./staff/users");
   await visit(page, "staff", "restaurants", "./staff/restaurants");
   await page.close();
+}
+
+/** Adds a booking by hand, looks for an account, changes a booking and arms the cancellation of one. */
+async function addBookings(page: Page, day: string): Promise<void> {
+  const main = page.getByRole("main");
+  await main.getByRole("link", { name: "Ajouter une réservation" }).click();
+  await main.getByRole("heading", { level: 1, name: "Ajouter une réservation" }).waitFor();
+  await capture(page, "staff", "add-booking");
+  // The user of the walk, found by name.
+  await main.getByRole("textbox", { name: "Nom et prénom" }).fill("Camille");
+  await main.getByRole("region", { name: "Comptes correspondants" }).waitFor();
+  await capture(page, "staff", "add-booking-accounts");
+  await main
+    .getByRole("button", { name: /^Réserver pour le compte de/u })
+    .first()
+    .click();
+  await capture(page, "staff", "add-booking-account-picked");
+  await main.getByRole("button", { name: "Saisir un nom à la place" }).click();
+  await main.getByRole("textbox", { name: "Nom et prénom" }).fill("Zoé Petit");
+  await main.getByRole("textbox", { name: "Classe ou service (facultatif)" }).fill("1 CAP");
+  await main.getByRole("button", { name: "Augmenter : Élèves" }).click();
+  await main.getByRole("button", { name: "Augmenter : Extérieurs" }).click();
+  await main.getByRole("textbox", { name: "Remarque (facultatif)" }).fill("Sans gluten");
+  await main.getByRole("button", { name: "Ajouter la réservation" }).click();
+  await page.waitForURL(new RegExp(`/staff/pedagogique/${day}$`, "u"));
+  await main.getByText("Zoé Petit").waitFor();
+  await capture(page, "staff", "service-with-bookings");
+  await main.getByRole("link", { name: "Modifier la réservation de Zoé Petit" }).click();
+  await main.getByRole("heading", { level: 1, name: "Modifier une réservation" }).waitFor();
+  await capture(page, "staff", "edit-booking");
+  await page.goto(new URL(`staff/pedagogique/${day}`, BASE_URL).href);
+  await main.getByText("Zoé Petit").waitFor();
+  // The armed confirmation lasts 4 s: armed again at each width.
+  await capture(page, "staff", "service-cancel-booking", async () => {
+    const armed = main.getByRole("button", { name: "Annuler la réservation de Zoé Petit ?" });
+    if (!(await armed.isVisible())) {
+      await main
+        .getByRole("listitem")
+        .filter({ hasText: "Zoé Petit" })
+        .getByRole("button", { name: "Annuler" })
+        .click();
+    }
+  });
 }
 
 function writeIndex(): void {

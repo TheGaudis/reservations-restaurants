@@ -164,6 +164,19 @@ choices made without Quentin.
 - « Reprendre un jour précédent » lists the eight latest days of the chosen restaurant within the year before
   today, folded under one line above the menu; a pick copies the menu, the theme and the note, nothing else.
 - Prices above 1 000 € are refused (`invalidPrices`), as a typo guard.
+- Adding a booking by hand is a page, `/staff/:restaurant/:date/add`; changing one is
+  `/staff/:restaurant/:date/bookings/:id`, reached by « Modifier » on its row. One field, « Nom et prénom »,
+  both types the name and looks for accounts (name or address, two characters at least, accents ignored, eight at
+  most, only accounts that confirmed their address and have a name); a pick attaches the booking to the account,
+  « Saisir un nom à la place » goes back. The search shows staff each account's address, to tell namesakes apart.
+- A typed booking carries a name and an optional class, no contact (the import will add one). The same typed name
+  may be booked twice on a service; an account keeps one active booking, so a staff booking for an account that
+  already booked is refused, the staff member's own included. Staff cannot rename an account's booking nor move
+  it to another account: they cancel it and add another. Who typed a booking is not recorded yet.
+- The counters of a booking by hand start empty: no tier is assumed. Staff change and cancel the bookings of a
+  past service too, as they edit a past service.
+- Cancelling one booking is the two-tap button of the row: the first tap turns it into « Confirmer ? » with
+  « Annuler la réservation de … ? » under it, for 4 seconds.
 
 ## Needed from Quentin
 
@@ -308,7 +321,7 @@ if possible, two or three students try it.
 - [x] `/staff` opens on the next service, with the other upcoming days as a strip; `/staff/open` takes the
       restaurant as a field; `/staff/:restaurant` removed; public service pages link staff to the staff page
 - [x] Service screen: totals per tier, bookings list with observations, edit the service, change the cutoff
-- [ ] Add a booking by hand (free text or an account), edit and cancel any booking, after the cutoff too
+- [x] Add a booking by hand (free text or an account), edit and cancel any booking, after the cutoff too
 - [ ] Cancel a service with confirmation and count of affected bookings
 - [ ] Print layout for `menu` mode; PDF test (v1: `src/features/print/`, `src/domain/print.ts`, `e2e/print-pdf.spec.ts`)
 

@@ -33,3 +33,8 @@ export async function loadStaffService(
     // Read again by the page.
   }
 }
+
+/** The accounts whose name or address contains `text`, for the form that attaches a booking to one. */
+export function accountSearchQuery(text: string) {
+  return liveQuery(api.staffBookings.searchAccounts, { text });
+}

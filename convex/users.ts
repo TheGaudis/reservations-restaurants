@@ -8,8 +8,10 @@ import { allowedDomains, isAllowedEmail, type DomainError } from "./domains.ts";
 import { publicQuery, userMutation } from "./functions.ts";
 import { role, tier } from "./schema.ts";
 
-const NAME_MAX_LENGTH = 80;
-const CLASS_MAX_LENGTH = 40;
+/** Longest name, of a profile or typed by staff on a booking. */
+export const NAME_MAX_LENGTH = 80;
+/** Longest class or department, of a profile or typed by staff on a booking. */
+export const CLASS_MAX_LENGTH = 40;
 
 const signInMethod = v.object({ name: v.literal("emailPassword"), profile: v.object({}) });
 

@@ -1,18 +1,29 @@
+import { useConvexMutation } from "@convex-dev/react-query";
+import { api } from "@convex/_generated/api";
+import { useMutation } from "@tanstack/react-query";
 import { useId, type ReactNode } from "react";
-import { FormattedMessage } from "react-intl";
+import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
 import { accentOf } from "@/features/restaurants/accent";
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
 import { ServiceTotals } from "@/features/staff/ServiceTotals";
+import { staffBookingRefusal } from "@/features/staff/staff-booking-errors";
 import type { StaffService } from "@/features/staff/staff-service-query";
 import { StaffBookingList } from "@/features/staff/StaffBookingList";
 import { StaffServiceSummary } from "@/features/staff/StaffServiceSummary";
 import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
+import { showToast } from "@/ui/feedback/toast";
 import { Page } from "@/ui/layout/Page";
 
 import styles from "@/features/staff/StaffDay.module.css";
+
+const bookingCancelled = defineMessage<{ name: string }>({
+  id: "staff.bookings.cancel.done",
+  defaultMessage: "Réservation de {name} annulée.",
+  description: "confirmation après l'annulation d'une réservation par l'équipe",
+});
 
 interface SectionProps {
   title: ReactNode;
@@ -40,6 +51,14 @@ interface StaffDayProps {
 
 /** The staff page of a service: totals first, then the bookings, then what the service was opened with. */
 export function StaffDay({ restaurant, service, kicker }: StaffDayProps) {
+  const intl = useIntl();
+  const cancel = useMutation({
+    mutationFn: useConvexMutation(api.staffBookings.cancel),
+    onError: (error) => {
+      showToast(staffBookingRefusal(intl, error).message, "error");
+    },
+  });
+  const open = service.status === "open";
   return (
     <Page accent={accentOf(restaurant.slug)} kicker={kicker} title={formatLongDate(service.date)}>
       {service.status === "cancelled" ? (
@@ -61,7 +80,43 @@ export function StaffDay({ restaurant, service, kicker }: StaffDayProps) {
           />
         }
       >
-        <StaffBookingList bookings={service.bookings} />
+        <StaffBookingList
+          bookings={service.bookings}
+          actions={
+            open
+              ? {
+                  restaurant: restaurant.slug,
+                  date: service.date,
+                  cancelling: cancel.isPending ? cancel.variables.bookingId : null,
+                  onCancel: (booking, name) => {
+                    cancel.mutate(
+                      { bookingId: booking.id },
+                      {
+                        onSuccess: () => {
+                          showToast(intl.formatMessage(bookingCancelled, { name }));
+                        },
+                      },
+                    );
+                  },
+                }
+              : null
+          }
+        />
+        {open ? (
+          <div className={styles["actions"]}>
+            <ButtonLink
+              to="/staff/$restaurant/$date/add"
+              params={{ restaurant: restaurant.slug, date: service.date }}
+              variant="primary"
+            >
+              <FormattedMessage
+                id="staff.service.addBooking"
+                defaultMessage="Ajouter une réservation"
+                description="page d'un service côté équipe : lien vers la saisie d'une réservation pour quelqu'un"
+              />
+            </ButtonLink>
+          </div>
+        ) : null}
       </Section>
       <Section
         title={
@@ -74,7 +129,7 @@ export function StaffDay({ restaurant, service, kicker }: StaffDayProps) {
       >
         <StaffServiceSummary service={service} />
         <div className={styles["actions"]}>
-          {service.status === "open" ? (
+          {open ? (
             <ButtonLink
               to="/staff/$restaurant/$date/edit"
               params={{ restaurant: restaurant.slug, date: service.date }}

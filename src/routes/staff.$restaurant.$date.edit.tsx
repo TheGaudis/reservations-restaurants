@@ -11,6 +11,7 @@ import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaur
 import { PagePending } from "@/features/shell/PagePending";
 import { EditServiceForm } from "@/features/staff/EditServiceForm";
 import { openDayRefusal } from "@/features/staff/open-day-errors";
+import { dayKicker, noService } from "@/features/staff/staff-messages";
 import { loadStaffService, staffServiceQuery } from "@/features/staff/staff-service-query";
 import { cancelAction } from "@/intl/common-messages";
 import { formatLongDate } from "@/intl/dates";
@@ -38,12 +39,6 @@ export const Route = createFileRoute("/staff/$restaurant/$date/edit")({
   component: EditServicePage,
 });
 
-const kicker = defineMessage<{ restaurant: string; date: string }>({
-  id: "staff.edit.kicker",
-  defaultMessage: "{restaurant} · {date}",
-  description:
-    "surtitre de la modification d'un service : restaurant et jour (« Restaurant Pédagogique · mardi 6 octobre 2026 »)",
-});
 const title = defineMessage({
   id: "staff.edit.title",
   defaultMessage: "Modifier le service",
@@ -53,11 +48,6 @@ const saved = defineMessage({
   id: "staff.edit.success",
   defaultMessage: "Service enregistré.",
   description: "confirmation après la modification d'un service",
-});
-const noService = defineMessage({
-  id: "staff.edit.none",
-  defaultMessage: "Ce restaurant n'est pas ouvert ce jour-là.",
-  description: "modifier un service : aucun service à cette date",
 });
 const cancelledService = defineMessage({
   id: "staff.edit.cancelled",
@@ -84,7 +74,7 @@ function EditServicePage() {
   return (
     <Page
       accent={accentOf(slug)}
-      kicker={intl.formatMessage(kicker, {
+      kicker={intl.formatMessage(dayKicker, {
         restaurant: restaurant === undefined ? slug : restaurant.name,
         date: formatLongDate(date),
       })}

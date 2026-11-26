@@ -7,7 +7,7 @@ import { TEST_NOW } from "@/test/clock";
 import { renderRoute } from "@/test/render";
 import { aristideService, menuService } from "@/test/services";
 import { sessionCache } from "@/test/session";
-import { staffBooking, staffService } from "@/test/staff-services";
+import { SAMPLE_BOOKINGS, staffBooking, staffService } from "@/test/staff-services";
 
 // The loaders read « today » and « now » from the clock.
 beforeEach(() => {
@@ -399,6 +399,97 @@ describe("page that edits a service", () => {
       queryClient.getQueryState(staffServiceQuery("pedagogique", "2026-10-06").queryKey),
     ).toBeUndefined();
   });
+});
+
+describe("bookings by hand", () => {
+  const day = "/staff/pedagogique/2026-10-06";
+  const withBookings = (service: Service, bookings = SAMPLE_BOOKINGS) => {
+    const cache = sessionCache("staff", [service]);
+    cache.setQueryData(
+      staffServiceQuery("pedagogique", "2026-10-06").queryKey,
+      staffService(service, bookings),
+    );
+    return cache;
+  };
+
+  it("adds a booking from the staff page of the day, and leads back to it", async () => {
+    const { screen, router } = await renderRoute(day, withBookings(menuService()));
+    await screen.getByRole("link", { name: "Ajouter une réservation" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe(`${day}/add`);
+    const main = screen.getByRole("main");
+    await expect
+      .element(main.getByRole("heading", { level: 1, name: "Ajouter une réservation" }))
+      .toBeVisible();
+    await expect
+      .element(main.getByText("Restaurant Pédagogique · mardi 6 octobre 2026"))
+      .toBeVisible();
+    await expect.element(main.getByRole("textbox", { name: "Nom et prénom" })).toHaveValue("");
+    await main.getByRole("link", { name: "Annuler" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe(day);
+  });
+
+  it("changes a booking from its row", async () => {
+    const typed = staffBooking("Zoé Petit", { typed: true, className: "1 CAP" });
+    const { screen, router } = await renderRoute(day, withBookings(menuService(), [typed]));
+    await screen.getByRole("link", { name: "Modifier la réservation de Zoé Petit" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe(`${day}/bookings/${typed.id}`);
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Modifier une réservation" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("textbox", { name: "Nom et prénom" }))
+      .toHaveValue("Zoé Petit");
+  });
+
+  it("arms the cancellation of a booking, naming the person", async () => {
+    const { screen } = await renderRoute(day, withBookings(menuService()));
+    const row = screen.getByRole("listitem").filter({ hasText: "Zoé Petit" });
+    await row.getByRole("button", { name: "Annuler" }).click();
+    await expect
+      .element(row.getByRole("button", { name: "Annuler la réservation de Zoé Petit ?" }))
+      .toBeVisible();
+  });
+
+  it("offers neither on a cancelled service", async () => {
+    const { screen } = await renderRoute(day, withBookings(cancelled(menuService())));
+    await expect.element(screen.getByText("Ce service est annulé.")).toBeVisible();
+    await expect
+      .element(screen.getByRole("link", { name: "Ajouter une réservation" }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("link", { name: /^Modifier la réservation/u }))
+      .not.toBeInTheDocument();
+  });
+
+  it("says that a cancelled service takes no booking", async () => {
+    const { screen } = await renderRoute(`${day}/add`, withBookings(cancelled(menuService())));
+    await expect
+      .element(screen.getByText("Ce service est annulé : il ne prend plus de réservation."))
+      .toBeVisible();
+  });
+
+  it("says when the booking to change is gone", async () => {
+    const { screen } = await renderRoute(`${day}/bookings/unknown`, withBookings(menuService()));
+    await expect
+      .element(screen.getByText("Cette réservation n'existe plus ou a été annulée."))
+      .toBeVisible();
+  });
+
+  it.each(["add", "bookings/booking-Zoé Petit-active"])(
+    "tells a user that %s is reserved, without asking the server for the bookings",
+    async (path) => {
+      const { screen, queryClient } = await renderRoute(
+        `${day}/${path}`,
+        sessionCache("user", [menuService()]),
+      );
+      await expect
+        .element(screen.getByRole("heading", { level: 1, name: "Accès réservé" }))
+        .toBeVisible();
+      expect(
+        queryClient.getQueryState(staffServiceQuery("pedagogique", "2026-10-06").queryKey),
+      ).toBeUndefined();
+    },
+  );
 });
 
 describe("public page of a service", () => {

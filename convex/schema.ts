@@ -70,14 +70,19 @@ export default defineSchema({
     }),
   }).index("by_restaurant_date", ["restaurantId", "date"]),
 
-  // At most one active booking per account and service; the booking mutation checks it.
+  // At most one active booking per account and service; the mutations that write a booking check it.
   bookings: defineTable({
     serviceId: v.id("services"),
+    // An account or a name typed by staff, never both: the mutations that write a booking see to it.
     /**
-     * The account that booked. Its name, class and address are read from it when the booking is shown, never
-     * copied here. Nobody else reads or changes the booking through the site yet.
+     * The account the booking is for, which sees and changes it as its own. Its name, class and address are read
+     * from it when the booking is shown, never copied here. Absent for someone without an account.
      */
-    userId: v.id("users"),
+    userId: v.optional(v.id("users")),
+    /** Without an account: the name staff typed. */
+    name: v.optional(v.string()),
+    /** Without an account: the class or department staff typed, when they gave one. */
+    className: v.optional(v.string()),
     /** Free text for the staff (an allergy, a shared table). Empty when there is none. */
     observation: v.string(),
     /** Cancelling sets this and frees the seats; the booking stays. */

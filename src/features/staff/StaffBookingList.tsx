@@ -1,6 +1,9 @@
 import { defineMessage, FormattedMessage, useIntl, type IntlShape } from "react-intl";
 
+import type { IsoDate } from "@/domain/paris";
 import type { StaffBooking } from "@/features/staff/staff-service-query";
+import { ButtonLink } from "@/ui/button/ButtonLink";
+import { ConfirmButton } from "@/ui/button/ConfirmButton";
 
 import styles from "@/features/staff/StaffBookingList.module.css";
 
@@ -29,6 +32,18 @@ const cancelledSummary = defineMessage<{ count: number }>({
   defaultMessage: "{count, plural, one {# réservation annulée} other {# réservations annulées}}",
   description: "liste des réservations côté équipe : titre repliable des réservations annulées",
 });
+const cancelDetail = defineMessage<{ name: string }>({
+  id: "staff.bookings.cancel.confirm",
+  defaultMessage: "Annuler la réservation de {name} ?",
+  description:
+    "liste des réservations côté équipe : ce que confirme le second appui sur « Annuler », avec le nom de la personne",
+});
+const editLabel = defineMessage<{ name: string }>({
+  id: "staff.bookings.edit.label",
+  defaultMessage: "Modifier la réservation de {name}",
+  description:
+    "liste des réservations côté équipe : nom accessible du lien « Modifier » d'une ligne",
+});
 const removedAccount = defineMessage({
   id: "staff.bookings.removedAccount",
   defaultMessage: "Compte supprimé",
@@ -48,13 +63,28 @@ function guestsText(intl: IntlShape, guests: StaffBooking["guests"]): string {
     .join(" · ");
 }
 
-function BookingRow({ booking }: { booking: StaffBooking }) {
+/** What a list of an open service lets staff do with each active booking. */
+interface BookingActions {
+  restaurant: string;
+  date: IsoDate;
+  onCancel: (booking: StaffBooking, name: string) => void;
+  /** The booking whose cancellation is being sent. */
+  cancelling: StaffBooking["id"] | null;
+}
+
+interface BookingRowProps {
+  booking: StaffBooking;
+  actions: BookingActions | null;
+}
+
+function BookingRow({ booking, actions }: BookingRowProps) {
   const intl = useIntl();
+  const name = booking.name ?? intl.formatMessage(removedAccount);
   return (
     <li className={styles["row"]}>
       <div className={styles["who"]}>
         <span className={styles["name"]} data-missing={booking.name === null || undefined}>
-          {booking.name ?? intl.formatMessage(removedAccount)}
+          {name}
         </span>
         {booking.className === null ? null : (
           <span className={styles["class"]}>{booking.className}</span>
@@ -69,12 +99,52 @@ function BookingRow({ booking }: { booking: StaffBooking }) {
       {booking.observation === "" ? null : (
         <p className={styles["observation"]}>{booking.observation}</p>
       )}
+      {actions === null ? null : (
+        <div className={styles["actions"]}>
+          <ButtonLink
+            to="/staff/$restaurant/$date/bookings/$bookingId"
+            params={{ restaurant: actions.restaurant, date: actions.date, bookingId: booking.id }}
+            size="small"
+            aria-label={intl.formatMessage(editLabel, { name })}
+          >
+            <FormattedMessage
+              id="staff.bookings.edit"
+              defaultMessage="Modifier"
+              description="liste des réservations côté équipe : lien vers la modification d'une réservation"
+            />
+          </ButtonLink>
+          <ConfirmButton
+            size="small"
+            detail={intl.formatMessage(cancelDetail, { name })}
+            showDetail
+            busy={actions.cancelling === booking.id}
+            onConfirm={() => {
+              actions.onCancel(booking, name);
+            }}
+          >
+            <FormattedMessage
+              id="staff.bookings.cancel"
+              defaultMessage="Annuler"
+              description="liste des réservations côté équipe : bouton qui annule une réservation, à confirmer d'un second appui"
+            />
+          </ConfirmButton>
+        </div>
+      )}
     </li>
   );
 }
 
-/** The bookings of a service for the dining room, by name, observations inline; the cancelled ones folded away. */
-export function StaffBookingList({ bookings }: { bookings: readonly StaffBooking[] }) {
+interface StaffBookingListProps {
+  bookings: readonly StaffBooking[];
+  /** Edit and cancel on each active booking; `null` for a cancelled service. */
+  actions?: BookingActions | null | undefined;
+}
+
+/**
+ * The bookings of a service for the dining room, by name, observations inline, each with « Modifier » and
+ * « Annuler » when `actions` are given; the cancelled ones folded away.
+ */
+export function StaffBookingList({ bookings, actions = null }: StaffBookingListProps) {
   const intl = useIntl();
   const active = bookings.filter((booking) => booking.status === "active");
   const cancelled = bookings.filter((booking) => booking.status === "cancelled");
@@ -91,7 +161,7 @@ export function StaffBookingList({ bookings }: { bookings: readonly StaffBooking
       ) : (
         <ul className={styles["list"]}>
           {active.map((booking) => (
-            <BookingRow key={booking.id} booking={booking} />
+            <BookingRow key={booking.id} booking={booking} actions={actions} />
           ))}
         </ul>
       )}
@@ -100,7 +170,7 @@ export function StaffBookingList({ bookings }: { bookings: readonly StaffBooking
           <summary>{intl.formatMessage(cancelledSummary, { count: cancelled.length })}</summary>
           <ul className={styles["list"]}>
             {cancelled.map((booking) => (
-              <BookingRow key={booking.id} booking={booking} />
+              <BookingRow key={booking.id} booking={booking} actions={null} />
             ))}
           </ul>
         </details>

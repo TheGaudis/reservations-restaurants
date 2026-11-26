@@ -1,0 +1,84 @@
+/* The person, the people, the remark, one under the other; the button below. */
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.form > button[type="submit"] {
+  justify-self: start;
+  margin-top: var(--space-3);
+}
+
+/* The accounts found by the typed name, right under it. */
+.results {
+  display: grid;
+  gap: var(--space-2);
+  margin: calc(var(--space-1) * -1) 0 var(--space-3);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A whole row to tap, the name above its class and address. */
+.pick {
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  padding-block: var(--space-2);
+  text-align: start;
+}
+
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* The account the booking is for, in place of the name fields. */
+.card {
+  display: grid;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--tint);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+
+.kicker {
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+}
+
+.change {
+  justify-self: start;
+}

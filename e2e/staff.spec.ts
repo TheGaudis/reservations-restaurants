@@ -8,8 +8,9 @@ import { expect, test } from "./fixtures";
 // Sessions are checked against the real clock of the backend.
 test.use({ fixedTime: null });
 
-test("a staff member opens a day, books on it from the public page, finds the booking on the staff page and edits the day", async ({
+test("a staff member opens a day, books on it from the public page, finds the booking on the staff page, edits the day and books for others", async ({
   page,
+  consoleLog,
 }) => {
   const email = `staff.${randomUUID()}@e2e.example`;
   const day = unusedDay();
@@ -105,4 +106,47 @@ test("a staff member opens a day, books on it from the public page, finds the bo
   await expect(main.getByText("1 / 30 réservé")).toBeVisible();
   await expect(main.getByText("Gratin dauphinois")).toBeVisible();
   await expect(main.getByText(`Le ${longDay} à 09:30`)).toBeVisible();
+
+  // A booking typed for someone without an account.
+  await main.getByRole("link", { name: "Ajouter une réservation" }).click();
+  await expect(
+    main.getByRole("heading", { level: 1, name: "Ajouter une réservation" }),
+  ).toBeVisible();
+  await main.getByRole("textbox", { name: "Nom et prénom" }).fill("Zoé Petit");
+  await main.getByRole("textbox", { name: "Classe ou service (facultatif)" }).fill("1 CAP");
+  await main.getByRole("textbox", { name: /^Élèves/u }).fill("2");
+  await main.getByRole("textbox", { name: "Remarque (facultatif)" }).fill("Sans gluten");
+  await main.getByRole("button", { name: "Ajouter la réservation" }).click();
+  await expect(page.getByText("Réservation ajoutée pour Zoé Petit.")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}$`, "u"));
+  await expect(main.getByText("3 / 30 réservés")).toBeVisible();
+  await expect(bookings.getByText("Sans gluten")).toBeVisible();
+
+  // An account found by its name keeps one booking per service. The Convex client logs the refusal.
+  consoleLog.allow(/accountAlreadyBooked/u);
+  await main.getByRole("link", { name: "Ajouter une réservation" }).click();
+  await main.getByRole("textbox", { name: "Nom et prénom" }).fill("Dominique Lamb");
+  await main.getByRole("button", { name: "Réserver pour le compte de Dominique Lambert" }).click();
+  await main.getByRole("textbox", { name: /^Élèves/u }).fill("1");
+  await main.getByRole("button", { name: "Ajouter la réservation" }).click();
+  await expect(
+    main.getByText(
+      "Ce compte a déjà une réservation pour ce service : modifiez-la dans la liste du jour.",
+    ),
+  ).toBeVisible();
+  await main.getByRole("link", { name: "Annuler" }).click();
+
+  // Changed, then cancelled from its row, the booking frees its seats and stays in the list.
+  await main.getByRole("link", { name: "Modifier la réservation de Zoé Petit" }).click();
+  await expect(main.getByRole("textbox", { name: "Nom et prénom" })).toHaveValue("Zoé Petit");
+  await main.getByRole("textbox", { name: /^Élèves/u }).fill("3");
+  await main.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page.getByText("Réservation modifiée.")).toBeVisible();
+  await expect(main.getByText("4 / 30 réservés")).toBeVisible();
+  const zoe = bookings.getByRole("listitem").filter({ hasText: "Zoé Petit" });
+  await zoe.getByRole("button", { name: "Annuler" }).click();
+  await zoe.getByRole("button", { name: "Annuler la réservation de Zoé Petit ?" }).click();
+  await expect(page.getByText("Réservation de Zoé Petit annulée.")).toBeVisible();
+  await expect(main.getByText("1 / 30 réservé")).toBeVisible();
+  await expect(bookings.getByText("1 réservation annulée")).toBeVisible();
 });

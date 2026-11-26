@@ -112,11 +112,13 @@ export const get = publicQuery({
 });
 
 // What staff read of a service: everything it was opened with, its bookings with the name and class of each
-// account (read from the account, never copied), and the totals of the active ones.
+// person (read from the account, never copied, or as staff typed them), and the totals of the active ones.
 
 const staffBooking = v.object({
   id: v.id("bookings"),
   status: v.union(v.literal("active"), v.literal("cancelled")),
+  /** The account the booking is for; `null` for a name typed by staff. */
+  accountId: v.union(v.id("users"), v.null()),
   /** `null` when the account was removed since. */
   name: v.union(v.string(), v.null()),
   className: v.union(v.string(), v.null()),
@@ -147,6 +149,20 @@ const staffService = v.object({
   bookings: v.array(staffBooking),
 });
 
+/** The name and class of a booking's person: from its account, or as staff typed them; `null` for a removed account. */
+async function personOf(
+  ctx: QueryCtx,
+  booking: Doc<"bookings">,
+): Promise<{ name: string | null; className: string | null }> {
+  if (booking.userId === undefined) {
+    return { name: booking.name ?? null, className: booking.className ?? null };
+  }
+  const user = await ctx.db.get("users", booking.userId);
+  return user === null
+    ? { name: null, className: null }
+    : { name: user.name, className: user.className ?? null };
+}
+
 /**
  * The service of a restaurant on a day as staff see it, or `null` when the restaurant does not exist or is not
  * open that day.
@@ -164,12 +180,12 @@ export const forStaff = staffQuery({
       .collect();
     const bookings = await Promise.all(
       all.map(async (booking): Promise<Infer<typeof staffBooking>> => {
-        const user = await ctx.db.get("users", booking.userId);
+        const person = await personOf(ctx, booking);
         return {
           id: booking._id,
           status: booking.status,
-          name: user === null ? null : user.name,
-          className: user === null ? null : (user.className ?? null),
+          accountId: booking.userId ?? null,
+          ...person,
           observation: booking.observation,
           seats: booking.detail.seats,
           guests: booking.detail.guests,
