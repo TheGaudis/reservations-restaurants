@@ -182,6 +182,15 @@ choices made without Quentin.
   counts the active bookings and their seats, says that nothing is deleted and the day cannot be opened again,
   and, until the emails of phase 8, that nobody is told: staff tell the people themselves.
 - On `/me`, a booking of a cancelled service reads « Service annulé », even one its person had cancelled before.
+- Printing is a page, `/staff/:restaurant/:date/print`, reached by « Imprimer » beside « Ajouter une
+  réservation »: it previews the two sheets on screen, and its « Imprimer » button calls the browser's print.
+  Printed, the page shows the sheets alone, A4 portrait, each on its own page, with the school and the page
+  number in the bottom margin. Dining room: a box to tick, the name and class, the seats, the seats by tier (a
+  dash for none), the observation, in alphabetical order (accounts removed since last). Kitchen: four large
+  numbers (seats, students, staff, externals), then the observations with their name and seats. Both carry the
+  restaurant, the day, the theme, the menu, the seats booked out of capacity, the tiers and « Imprimé le … »
+  (day and time, without the year). No column to fill in by hand (v1 had « N° table » and « Chef de rang »): to
+  ask Florian with the print layouts. The in-document printing of v1 (`src/ui/print/`) is gone.
 
 ## Needed from Quentin
 
@@ -328,7 +337,7 @@ if possible, two or three students try it.
 - [x] Service screen: totals per tier, bookings list with observations, edit the service, change the cutoff
 - [x] Add a booking by hand (free text or an account), edit and cancel any booking, after the cutoff too
 - [x] Cancel a service with confirmation and count of affected bookings
-- [ ] Print layout for `menu` mode; PDF test (v1: `src/features/print/`, `src/domain/print.ts`, `e2e/print-pdf.spec.ts`)
+- [x] Print layout for `menu` mode; PDF test (v1: `src/features/print/`, `src/domain/print.ts`, `e2e/print-pdf.spec.ts`)
 
 **Checkpoint 5.** Quentin runs a full day as staff. Second moment to show Florian.
 
@@ -388,6 +397,12 @@ if possible, two or three students try it.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-26, night: phase 5 built; checkpoint 5 waits for Quentin. The print sheets are tested in Chromium only
+  (`e2e/staff.spec.ts`: two A4 portrait pages from `page.pdf()`, the frame of the site hidden in print media);
+  Safari on an iPad could not be tested here, and it ignores named pages and margin boxes: the sheets should still
+  come out one per page there, without the footer line. Trap: `body > :not(.app-root)` hides the whole app in
+  print, since `.app-root` sits inside `#root`.
 
 - 2026-11-26, night: E2E checks of phase 4b. A first booking from a signed-out visit counts six screens
   (`e2e/first-booking.spec.ts`, the rule is in its comment; the path is an annotation of the test), and on a

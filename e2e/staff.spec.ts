@@ -1,14 +1,28 @@
 import { randomUUID } from "node:crypto";
 
+import type { Page } from "@playwright/test";
+
 import { formatLongDate } from "@/intl/dates";
 
 import { convexRun, createAccount, unusedDay } from "./backend";
 import { expect, test } from "./fixtures";
 
+// A4 portrait in PDF points (1/72 in): 210 × 297 mm.
+const A4_PORTRAIT = { width: 595, height: 842 };
+
+/** The size of each page of the PDF Chromium prints of the page, read from its `/MediaBox` entries. */
+async function pdfPages(page: Page): Promise<{ width: number; height: number }[]> {
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString("latin1");
+  return [...pdf.matchAll(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)\s*\]/gu)].map((match) => ({
+    width: Math.round(Number(match[1])),
+    height: Math.round(Number(match[2])),
+  }));
+}
+
 // Sessions are checked against the real clock of the backend.
 test.use({ fixedTime: null });
 
-test("a staff member opens a day, books on it from the public page, finds the booking on the staff page, edits the day, books for others and cancels the day", async ({
+test("a staff member opens a day, books on it from the public page, finds the booking on the staff page, edits the day, books for others, prints the sheets and cancels the day", async ({
   page,
   consoleLog,
 }) => {
@@ -143,6 +157,28 @@ test("a staff member opens a day, books on it from the public page, finds the bo
   await main.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Réservation modifiée.")).toBeVisible();
   await expect(main.getByText("4 / 30 réservés")).toBeVisible();
+
+  // The two sheets to print, each on an A4 page, without the frame of the site.
+  await main.getByRole("link", { name: "Imprimer" }).click();
+  await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}/print$`, "u"));
+  const room = main.getByRole("region", { name: "Salle · Restaurant Pédagogique" });
+  const kitchen = main.getByRole("region", { name: "Cuisine · Restaurant Pédagogique" });
+  const rows = room.getByRole("row");
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(1)).toContainText("Dominique Lambert");
+  await expect(rows.nth(2)).toContainText("Zoé Petit");
+  await expect(room.getByText("4 / 30 couverts réservés")).toBeVisible();
+  await expect(room.getByText(/^Imprimé le /u)).toBeVisible();
+  await expect(kitchen.getByText("Observations (1)")).toBeVisible();
+  await expect(kitchen.getByText("Sans gluten")).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("banner")).toBeHidden();
+  await expect(page.getByRole("navigation", { name: "Espace équipe" })).toBeHidden();
+  await expect(main.getByRole("button", { name: "Imprimer" })).toBeHidden();
+  await expect(room).toBeVisible();
+  expect(await pdfPages(page)).toStrictEqual([A4_PORTRAIT, A4_PORTRAIT]);
+  await page.emulateMedia({ media: null });
+  await main.getByRole("link", { name: "Retour au service" }).click();
   const zoe = bookings.getByRole("listitem").filter({ hasText: "Zoé Petit" });
   await zoe.getByRole("button", { name: "Annuler" }).click();
   await zoe.getByRole("button", { name: "Annuler la réservation de Zoé Petit ?" }).click();

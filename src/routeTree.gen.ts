@@ -26,6 +26,7 @@ import { Route as StaffRestaurantDateIndexRouteImport } from './routes/staff.$re
 import { Route as StaffRestaurantDateAddRouteImport } from './routes/staff.$restaurant.$date.add'
 import { Route as StaffRestaurantDateCancelRouteImport } from './routes/staff.$restaurant.$date.cancel'
 import { Route as StaffRestaurantDateEditRouteImport } from './routes/staff.$restaurant.$date.edit'
+import { Route as StaffRestaurantDatePrintRouteImport } from './routes/staff.$restaurant.$date.print'
 import { Route as StaffRestaurantDateBookingsBookingIdRouteImport } from './routes/staff.$restaurant.$date.bookings.$bookingId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -115,6 +116,12 @@ const StaffRestaurantDateEditRoute = StaffRestaurantDateEditRouteImport.update({
   path: '/$restaurant/$date/edit',
   getParentRoute: () => StaffRoute,
 } as any)
+const StaffRestaurantDatePrintRoute =
+  StaffRestaurantDatePrintRouteImport.update({
+    id: '/$restaurant/$date/print',
+    path: '/$restaurant/$date/print',
+    getParentRoute: () => StaffRoute,
+  } as any)
 const StaffRestaurantDateBookingsBookingIdRoute =
   StaffRestaurantDateBookingsBookingIdRouteImport.update({
     id: '/$restaurant/$date/bookings/$bookingId',
@@ -139,6 +146,7 @@ export interface FileRoutesByFullPath {
   '/staff/$restaurant/$date/add': typeof StaffRestaurantDateAddRoute
   '/staff/$restaurant/$date/cancel': typeof StaffRestaurantDateCancelRoute
   '/staff/$restaurant/$date/edit': typeof StaffRestaurantDateEditRoute
+  '/staff/$restaurant/$date/print': typeof StaffRestaurantDatePrintRoute
   '/staff/$restaurant/$date/': typeof StaffRestaurantDateIndexRoute
   '/staff/$restaurant/$date/bookings/$bookingId': typeof StaffRestaurantDateBookingsBookingIdRoute
 }
@@ -158,6 +166,7 @@ export interface FileRoutesByTo {
   '/staff/$restaurant/$date/add': typeof StaffRestaurantDateAddRoute
   '/staff/$restaurant/$date/cancel': typeof StaffRestaurantDateCancelRoute
   '/staff/$restaurant/$date/edit': typeof StaffRestaurantDateEditRoute
+  '/staff/$restaurant/$date/print': typeof StaffRestaurantDatePrintRoute
   '/staff/$restaurant/$date': typeof StaffRestaurantDateIndexRoute
   '/staff/$restaurant/$date/bookings/$bookingId': typeof StaffRestaurantDateBookingsBookingIdRoute
 }
@@ -179,6 +188,7 @@ export interface FileRoutesById {
   '/staff/$restaurant/$date/add': typeof StaffRestaurantDateAddRoute
   '/staff/$restaurant/$date/cancel': typeof StaffRestaurantDateCancelRoute
   '/staff/$restaurant/$date/edit': typeof StaffRestaurantDateEditRoute
+  '/staff/$restaurant/$date/print': typeof StaffRestaurantDatePrintRoute
   '/staff/$restaurant/$date/': typeof StaffRestaurantDateIndexRoute
   '/staff/$restaurant/$date/bookings/$bookingId': typeof StaffRestaurantDateBookingsBookingIdRoute
 }
@@ -201,6 +211,7 @@ export interface FileRouteTypes {
     | '/staff/$restaurant/$date/add'
     | '/staff/$restaurant/$date/cancel'
     | '/staff/$restaurant/$date/edit'
+    | '/staff/$restaurant/$date/print'
     | '/staff/$restaurant/$date/'
     | '/staff/$restaurant/$date/bookings/$bookingId'
   fileRoutesByTo: FileRoutesByTo
@@ -220,6 +231,7 @@ export interface FileRouteTypes {
     | '/staff/$restaurant/$date/add'
     | '/staff/$restaurant/$date/cancel'
     | '/staff/$restaurant/$date/edit'
+    | '/staff/$restaurant/$date/print'
     | '/staff/$restaurant/$date'
     | '/staff/$restaurant/$date/bookings/$bookingId'
   id:
@@ -240,6 +252,7 @@ export interface FileRouteTypes {
     | '/staff/$restaurant/$date/add'
     | '/staff/$restaurant/$date/cancel'
     | '/staff/$restaurant/$date/edit'
+    | '/staff/$restaurant/$date/print'
     | '/staff/$restaurant/$date/'
     | '/staff/$restaurant/$date/bookings/$bookingId'
   fileRoutesById: FileRoutesById
@@ -377,6 +390,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffRestaurantDateEditRouteImport
       parentRoute: typeof StaffRoute
     }
+    '/staff/$restaurant/$date/print': {
+      id: '/staff/$restaurant/$date/print'
+      path: '/$restaurant/$date/print'
+      fullPath: '/staff/$restaurant/$date/print'
+      preLoaderRoute: typeof StaffRestaurantDatePrintRouteImport
+      parentRoute: typeof StaffRoute
+    }
     '/staff/$restaurant/$date/bookings/$bookingId': {
       id: '/staff/$restaurant/$date/bookings/$bookingId'
       path: '/$restaurant/$date/bookings/$bookingId'
@@ -395,6 +415,7 @@ interface StaffRouteChildren {
   StaffRestaurantDateAddRoute: typeof StaffRestaurantDateAddRoute
   StaffRestaurantDateCancelRoute: typeof StaffRestaurantDateCancelRoute
   StaffRestaurantDateEditRoute: typeof StaffRestaurantDateEditRoute
+  StaffRestaurantDatePrintRoute: typeof StaffRestaurantDatePrintRoute
   StaffRestaurantDateIndexRoute: typeof StaffRestaurantDateIndexRoute
   StaffRestaurantDateBookingsBookingIdRoute: typeof StaffRestaurantDateBookingsBookingIdRoute
 }
@@ -407,6 +428,7 @@ const StaffRouteChildren: StaffRouteChildren = {
   StaffRestaurantDateAddRoute: StaffRestaurantDateAddRoute,
   StaffRestaurantDateCancelRoute: StaffRestaurantDateCancelRoute,
   StaffRestaurantDateEditRoute: StaffRestaurantDateEditRoute,
+  StaffRestaurantDatePrintRoute: StaffRestaurantDatePrintRoute,
   StaffRestaurantDateIndexRoute: StaffRestaurantDateIndexRoute,
   StaffRestaurantDateBookingsBookingIdRoute:
     StaffRestaurantDateBookingsBookingIdRoute,

@@ -118,6 +118,16 @@ export function StaffDay({ restaurant, service, kicker, today }: StaffDayProps) 
                 description="page d'un service côté équipe : lien vers la saisie d'une réservation pour quelqu'un"
               />
             </ButtonLink>
+            <ButtonLink
+              to="/staff/$restaurant/$date/print"
+              params={{ restaurant: restaurant.slug, date: service.date }}
+            >
+              <FormattedMessage
+                id="staff.service.print"
+                defaultMessage="Imprimer"
+                description="page d'un service côté équipe : lien vers les feuilles à imprimer pour la salle et la cuisine"
+              />
+            </ButtonLink>
           </div>
         ) : null}
       </Section>

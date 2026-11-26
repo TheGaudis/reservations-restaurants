@@ -562,6 +562,68 @@ describe("cancelling a service", () => {
   });
 });
 
+describe("printing the sheets of a service", () => {
+  const day = "/staff/pedagogique/2026-10-06";
+
+  it("shows the dining room by name and the kitchen's totals and observations, printed now", async () => {
+    const { screen, router } = await renderRoute(
+      day,
+      withStaffView(
+        sessionCache("staff", [menuService()]),
+        "pedagogique",
+        "2026-10-06",
+        menuService(),
+      ),
+    );
+    await screen.getByRole("link", { name: "Imprimer" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe(`${day}/print`);
+    const room = screen.getByRole("region", { name: "Salle · Restaurant Pédagogique" });
+    const rows = room.getByRole("row");
+    // A header, then the three active sample bookings by name.
+    await expect.element(rows).toHaveLength(4);
+    for (const [index, name] of ["Alex Durand", "Émile Roux", "Zoé Petit"].entries()) {
+      await expect.element(rows.nth(index + 1).getByText(name)).toBeVisible();
+    }
+    await expect.element(room.getByText("Bruno Leroy")).not.toBeInTheDocument();
+    await expect.element(room.getByText("6 / 30 couverts réservés")).toBeVisible();
+    await expect.element(room.getByText("2 élèves · 2 personnels · 2 extérieurs")).toBeVisible();
+    await expect.element(room.getByText("Imprimé le lundi 5 octobre à 9 h 30")).toBeVisible();
+    const kitchen = screen.getByRole("region", { name: "Cuisine · Restaurant Pédagogique" });
+    await expect.element(kitchen.getByText("Observations (2)")).toBeVisible();
+    await expect.element(kitchen.getByText("Sans gluten pour les deux invités")).toBeVisible();
+    await expect.element(kitchen.getByText("Allergie aux noix")).toBeVisible();
+    await screen.getByRole("link", { name: "Retour au service" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe(day);
+  });
+
+  it("prints nothing for a cancelled service", async () => {
+    const cache = withStaffView(
+      sessionCache("staff", [cancelled(menuService())]),
+      "pedagogique",
+      "2026-10-06",
+      cancelled(menuService()),
+    );
+    const { screen } = await renderRoute(`${day}/print`, cache);
+    await expect
+      .element(screen.getByText("Ce service est annulé : il n'y a rien à imprimer."))
+      .toBeVisible();
+    await expect.element(screen.getByRole("button", { name: "Imprimer" })).not.toBeInTheDocument();
+  });
+
+  it("tells a user that it is reserved, without asking the server for the bookings", async () => {
+    const { screen, queryClient } = await renderRoute(
+      `${day}/print`,
+      sessionCache("user", [menuService()]),
+    );
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Accès réservé" }))
+      .toBeVisible();
+    expect(
+      queryClient.getQueryState(staffServiceQuery("pedagogique", "2026-10-06").queryKey),
+    ).toBeUndefined();
+  });
+});
+
 describe("public page of a service", () => {
   it("links staff to the staff page of the day", async () => {
     const { screen, router } = await renderRoute(

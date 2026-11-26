@@ -300,6 +300,7 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 /staff/:restaurant/:date/add   add a booking by hand: a typed name, or an account found by that name
 /staff/:restaurant/:date/bookings/:id
                                change anyone's booking
+/staff/:restaurant/:date/print the two sheets to print (dining room, kitchen), previewed on screen
 /staff/open                    open a day (the restaurant is a field of the form)
 /staff/users                   (admin) roles
 /staff/restaurants             (admin) texts, default prices

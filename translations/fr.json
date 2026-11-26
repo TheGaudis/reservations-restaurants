@@ -1271,6 +1271,122 @@
     "defaultMessage": "Élève",
     "description": "tarif d'un menu pour un élève, côté équipe"
   },
+  "staff.print.action": {
+    "defaultMessage": "Imprimer",
+    "description": "page d'impression d'un service : bouton qui ouvre l'impression du navigateur"
+  },
+  "staff.print.back": {
+    "defaultMessage": "Retour au service",
+    "description": "page d'impression d'un service : lien vers la page du jour"
+  },
+  "staff.print.cancelled": {
+    "defaultMessage": "Ce service est annulé : il n'y a rien à imprimer.",
+    "description": "imprimer les feuilles d'un service annulé"
+  },
+  "staff.print.hint": {
+    "defaultMessage": "Deux feuilles, chacune sur sa page : la liste de la salle, puis les totaux et les observations pour la cuisine.",
+    "description": "page d'impression d'un service : ce qui sera imprimé"
+  },
+  "staff.print.kicker": {
+    "defaultMessage": "{sheet} · {restaurant}",
+    "description": "feuilles imprimées : surtitre (« Salle · Restaurant Pédagogique »)"
+  },
+  "staff.print.kitchen.externals": {
+    "defaultMessage": "{count, plural, one {extérieur} other {extérieurs}}",
+    "description": "feuille de la cuisine : sous le nombre de couverts au tarif extérieur"
+  },
+  "staff.print.kitchen.noObservation": {
+    "defaultMessage": "Aucune observation.",
+    "description": "feuille de la cuisine : aucune réservation ne porte d'observation"
+  },
+  "staff.print.kitchen.observationSeats": {
+    "defaultMessage": "{seats, plural, one {# couvert} other {# couverts}}",
+    "description": "feuille de la cuisine : couverts de la réservation qui porte une observation"
+  },
+  "staff.print.kitchen.observations": {
+    "defaultMessage": "Observations ({count, number})",
+    "description": "feuille de la cuisine : titre des observations des réservations"
+  },
+  "staff.print.kitchen.seats": {
+    "defaultMessage": "{count, plural, one {couvert} other {couverts}}",
+    "description": "feuille de la cuisine : sous le nombre total de couverts"
+  },
+  "staff.print.kitchen.staff": {
+    "defaultMessage": "{count, plural, one {personnel} other {personnels}}",
+    "description": "feuille de la cuisine : sous le nombre de couverts au tarif personnel"
+  },
+  "staff.print.kitchen.students": {
+    "defaultMessage": "{count, plural, one {élève} other {élèves}}",
+    "description": "feuille de la cuisine : sous le nombre de couverts au tarif élève"
+  },
+  "staff.print.kitchen.title": {
+    "defaultMessage": "Cuisine",
+    "description": "feuille imprimée pour la cuisine : son nom, en tête de la feuille"
+  },
+  "staff.print.printedAt": {
+    "defaultMessage": "Imprimé le {when}",
+    "description": "feuilles imprimées : quand elles l'ont été (« Imprimé le jeudi 26 novembre à 14 h 05 »)"
+  },
+  "staff.print.removedAccount": {
+    "defaultMessage": "Compte supprimé",
+    "description": "feuilles imprimées : à la place du nom, quand le compte n'existe plus"
+  },
+  "staff.print.room.column.arrived": {
+    "defaultMessage": "Arrivé",
+    "description": "feuille de la salle : colonne des cases à cocher à l'arrivée"
+  },
+  "staff.print.room.column.externals": {
+    "defaultMessage": "Ext.",
+    "description": "feuille de la salle : colonne des extérieurs"
+  },
+  "staff.print.room.column.name": {
+    "defaultMessage": "Nom",
+    "description": "feuille de la salle : colonne"
+  },
+  "staff.print.room.column.observation": {
+    "defaultMessage": "Observation",
+    "description": "feuille de la salle : colonne"
+  },
+  "staff.print.room.column.seats": {
+    "defaultMessage": "Couverts",
+    "description": "feuille de la salle : colonne"
+  },
+  "staff.print.room.column.staff": {
+    "defaultMessage": "Pers.",
+    "description": "feuille de la salle : colonne des personnels"
+  },
+  "staff.print.room.column.students": {
+    "defaultMessage": "Élèves",
+    "description": "feuille de la salle : colonne"
+  },
+  "staff.print.room.empty": {
+    "defaultMessage": "Aucune réservation.",
+    "description": "feuille de la salle : aucune réservation active"
+  },
+  "staff.print.room.noCount": {
+    "defaultMessage": "–",
+    "description": "feuille de la salle : aucun couvert à ce tarif"
+  },
+  "staff.print.room.title": {
+    "defaultMessage": "Salle",
+    "description": "feuille imprimée pour la salle : son nom, en tête de la feuille"
+  },
+  "staff.print.room.toTick": {
+    "defaultMessage": "À cocher",
+    "description": "feuille de la salle : texte masqué de la case à cocher de chaque réservation"
+  },
+  "staff.print.seatsBooked": {
+    "defaultMessage": "{seats, number} / {capacity, number} {seats, plural, one {couvert réservé} other {couverts réservés}}",
+    "description": "feuilles imprimées : couverts réservés sur la capacité (« 22 / 30 couverts réservés »)"
+  },
+  "staff.print.tiers": {
+    "defaultMessage": "{students, plural, one {# élève} other {# élèves}} · {staff, plural, one {# personnel} other {# personnels}} · {externals, plural, one {# extérieur} other {# extérieurs}}",
+    "description": "feuilles imprimées : couverts par tarif (« 12 élèves · 6 personnels · 4 extérieurs »)"
+  },
+  "staff.print.title": {
+    "defaultMessage": "Imprimer les feuilles du service",
+    "description": "titre de la page qui montre les feuilles imprimables d'un service"
+  },
   "staff.restaurants.title": {
     "defaultMessage": "Restaurants",
     "description": "titre de la page où un administrateur modifie les textes et les tarifs des restaurants"
@@ -1326,6 +1442,10 @@
   "staff.service.prices": {
     "defaultMessage": "Tarifs de ce jour",
     "description": "fiche d'un service côté équipe : surtitre des tarifs copiés à l'ouverture"
+  },
+  "staff.service.print": {
+    "defaultMessage": "Imprimer",
+    "description": "page d'un service côté équipe : lien vers les feuilles à imprimer pour la salle et la cuisine"
   },
   "staff.service.public": {
     "defaultMessage": "Voir la page publique",

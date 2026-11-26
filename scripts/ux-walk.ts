@@ -195,6 +195,14 @@ async function walkStaff(browser: Browser, day: string): Promise<void> {
   await visit(page, "staff", "open-day", "./staff/open?restaurant=pedagogique");
   await visit(page, "staff", "service", `./staff/pedagogique/${day}`);
   await addBookings(page, day);
+  await visit(page, "staff", "print", `./staff/pedagogique/${day}/print`);
+  // The sheets as Chromium prints them.
+  await page.emulateMedia({ media: "print" });
+  await page.pdf({ path: join(OUT_DIR, "staff", "print.pdf"), preferCSSPageSize: true });
+  // And the page in print media at the width of A4, to look at without a PDF reader.
+  await page.setViewportSize({ width: 794, height: 1123 });
+  await page.screenshot({ path: join(OUT_DIR, "staff", "print-media.png"), fullPage: true });
+  await page.emulateMedia({ media: null });
   await visit(page, "staff", "edit-service", `./staff/pedagogique/${day}/edit`);
   await visit(page, "staff", "day-without-service", `./staff/aristide/${day}`);
   await visit(page, "staff", "public-service", `./pedagogique/${day}`);
