@@ -146,6 +146,17 @@ export default defineSchema({
   sum in the same transaction.
 - Cancelling sets `status` and frees the seats; it deletes nothing. Cancelling a service sets its active bookings
   to `cancelled` in the same transaction; a past service is not cancelled.
+- A day starts as a draft (decided 26 November 2026): `status` is `draft`, `open` or `cancelled`. A draft needs a
+  restaurant, a date and a mode, nothing else; staff fill it in and publish it from its staff page. Publishing is
+  refused without a menu (`menu` mode) or without an item (`items` mode). To everyone but staff a draft does not
+  exist: public queries leave it out and answer `null` for its day, and nobody books on it, staff included. A
+  published day goes back to draft only while it has no active booking. A draft still holds its date: the
+  restaurant cannot open that day twice.
+- A discarded draft is deleted, with its items, and its date is free again. It is the one deletion: a day that was
+  ever published is cancelled, never deleted. Quentin may replace it with an archive later, to offer an undo.
+- A service records who created it (`openedBy`) and who follows it (`followers`, account ids). The creator
+  follows it from the start; any staff member follows or unfollows a day, and adds or removes a colleague.
+  Following gives no right: every staff member still edits every day. It only says which days are « mine ».
 - A booking of an account does not copy the person's name, class or address (decided 25 November 2026): they are
   read from the account, so a corrected name shows everywhere and personal data lives in one place. A past booking
   shows the current name and class. Only a booking without an account carries a typed name.
@@ -244,7 +255,9 @@ The server checks the role in every Convex function, through one shared helper. 
 | Edit or cancel one's own booking | no | before `closesAt` | yes | yes |
 | Add a booking for someone else, as free text or attached to an account | no | no | yes | yes |
 | Edit or cancel someone else's booking | no | no | yes | yes |
-| Open or edit a service; manage its items; change `closesAt` | no | no | yes | yes |
+| Read a draft service and its items | no | no | yes | yes |
+| Read `followers` | no | no | yes | yes |
+| Create, edit, publish or discard a draft; edit a service; follow a day; manage its items; change `closesAt` | no | no | yes | yes |
 | Cancel a service | no | no | yes | yes |
 | Print the lists | no | no | yes | yes |
 | Edit a restaurant's name, description and default prices | no | no | no | yes |
@@ -305,7 +318,7 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 /staff/:restaurant/:date/bookings/:id
                                change anyone's booking
 /staff/:restaurant/:date/print the two sheets to print (dining room, kitchen), previewed on screen
-/staff/open                    open a day (the restaurant is a field of the form)
+/staff/open                    create a day as a draft: restaurant, date and mode. It leads to the day's staff page
 /staff/users                   (admin) roles
 /staff/restaurants             (admin) texts, default prices
 ```
@@ -324,6 +337,11 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
   options on a phone. A takeaway day in the agenda lists its items with their price and « N restants » or
   « Épuisé », no tier prices, and « Commander » leads to that page; the service page of an order shows its lines,
   their choices and the total to pay on site (decided without Quentin on 26 November 2026, plan « Phase 6 »).
+- The staff page of a draft says so at its top (« Brouillon : invisible pour les usagers »), with « Publier » and
+  what is still missing, and « Supprimer le brouillon ». Days the staff member follows are marked wherever days
+  are listed, « Mes jours » and the restaurant are filters kept in the URL, and `/staff` opens on their next
+  followed day when there is one. How staff browse days (strip, list by week, calendar) is not settled: variants
+  are being compared (plan « Phase 5b »).
 - Staff pages are a separate area because they show other people's bookings; public pages are the same for
   every role except the link to the staff page.
 - Not kept: `/:restaurant` and its calendar. A short text about each restaurant sits below the agenda.

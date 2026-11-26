@@ -545,6 +545,33 @@ if possible, two or three students try it.
 
 **Checkpoint 5.** Quentin runs a full day as staff. Second moment to show Florian.
 
+## Phase 5b: drafts, followed days, planning
+
+From the UX review of the staff area on 26 November 2026 (Quentin's picks are in design § 2, § 7 and § 9).
+
+- [ ] Drafts, backend: `draft` status; `services.createDraft` (restaurant, date, mode) replaces `openMenu` and
+      `openItems`; `publish`, `unpublish` (no active booking), `discardDraft` (deletes the draft and its items);
+      public queries leave drafts out, booking and order mutations refuse them, staff ones included; the reminder
+      and the seed follow. A test per rule
+- [ ] Drafts, screens: `/staff/open` asks restaurant, date and mode and leads to the day's page; the edit pages
+      accept an empty menu on a draft; the day page of a draft carries the banner, « Publier » with what is
+      missing, « Supprimer le brouillon »; a published day without active booking offers « Repasser en
+      brouillon »; drafts are marked in the strip. `pnpm ux:walk` and the E2E flows follow
+- [ ] Followed days, backend: `openedBy` and `followers` on `services` (optional: the cloud rows have neither);
+      `services.follow`, `unfollow`, `setFollowers`; `forStaff` and a staff list of days return the opener's name,
+      the followers and whether the caller follows; none of it in a public answer
+- [ ] Followed days, screens: « Ouvert par … » and the followers on the day page, with « Suivre » and a picker of
+      staff accounts; followed days marked; « Mes jours » and restaurant filters in the URL; `/staff` opens on the
+      next followed day when there is one
+- [ ] How staff browse days: variants compared in a private page (improved strip, list by week, month calendar,
+      each with drafts, followed days, past days and the days nothing is open), Quentin picks, then the build
+- [ ] Left from the review, not scheduled: copy the items of a past takeaway day; create several drafts at once;
+      the toast covers the buttons on a phone; « Ajouter une réservation » below a long list; whether online
+      booking is still open, stated at the top of the day page; « Annuler le service » looks routine; an order
+      count on the takeaway cards of the strip; an undo for discard and cancel
+
+**Checkpoint 5b.** Quentin prepares a takeaway day as a draft, publishes it, and finds his days.
+
 ## Phase 6: `items` mode
 
 - [x] UX pass (see « UX pass » below): a takeaway day in the agenda beside menu days, the order form with options on a phone, what
