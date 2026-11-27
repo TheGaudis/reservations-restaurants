@@ -58,6 +58,7 @@ const updated = defineMessage({
 // The order page of a takeaway day, which also changes the account's order. The loader fixes « today » and
 // « now »: rendering never reads the clock. A visitor is sent to sign in and back by the guard.
 export const Route = createFileRoute("/$restaurant/$date_/book")({
+  staticData: { liveCounts: true },
   beforeLoad: ({ params }) => {
     if (!isIsoDate(params.date)) throw notFound();
   },

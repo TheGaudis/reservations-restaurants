@@ -43,4 +43,8 @@ declare module "@tanstack/react-router" {
   interface Register {
     router: ReturnType<typeof createAppRouter>;
   }
+  interface StaticDataRouteOption {
+    /** The page shows seats or portions left, which follow the bookings live: the foot of the page says so. */
+    liveCounts?: true;
+  }
 }

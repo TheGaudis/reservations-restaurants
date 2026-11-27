@@ -41,6 +41,7 @@ import styles from "@/routes/-service.module.css";
 // The page of one service: what it serves, its prices, the seats left, until when, and booking in `menu` mode,
 // which then shows the booking; in `items` mode, the way to the order page, then the order. The loader fixes « today » and « now »: rendering never reads the clock.
 export const Route = createFileRoute("/$restaurant/$date")({
+  staticData: { liveCounts: true },
   // A segment that is not a calendar day is a 404.
   beforeLoad: ({ params }) => {
     if (!isIsoDate(params.date)) throw notFound();

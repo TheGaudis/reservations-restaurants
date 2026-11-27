@@ -969,7 +969,7 @@
   },
   "shell.footer.note": {
     "defaultMessage": "Les places restantes se mettent à jour en direct, sans recharger la page.",
-    "description": "pied de page : les jauges suivent les réservations en temps réel"
+    "description": "pied de page des pages qui montrent des places ou des portions restantes : elles suivent les réservations en temps réel"
   },
   "shell.footer.signature": {
     "defaultMessage": "Lycée professionnel Aristide Briand · Restaurants pédagogiques",

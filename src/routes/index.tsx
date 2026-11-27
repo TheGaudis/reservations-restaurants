@@ -41,6 +41,7 @@ const ALL = "";
 // suspense queries, and the router's pending and error components cover the rest. The loader also fixes « today »
 // and « now », so that rendering never reads the clock.
 export const Route = createFileRoute("/")({
+  staticData: { liveCounts: true },
   // `restaurant`: the slug of the only restaurant whose services are listed. A slug that is not one shows all.
   validateSearch: v.object({
     restaurant: v.fallback(v.optional(v.string()), undefined),

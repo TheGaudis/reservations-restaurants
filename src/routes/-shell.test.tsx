@@ -3,10 +3,11 @@ import { ConvexError } from "convex/values";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-query";
+import type { Role } from "@/features/session/me";
 import { myBooking } from "@/test/bookings";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderRoute } from "@/test/render";
-import { menuService } from "@/test/services";
+import { itemsService, menuService } from "@/test/services";
 import { fillService, sessionCache } from "@/test/session";
 
 // The loaders read « today » and « now » from the clock; the test of the minute tick moves the intervals too.
@@ -228,5 +229,28 @@ describe("profile the backend refuses", () => {
   ])("says so for %s", async (_, error, message) => {
     const screen = await save(error);
     await expect.element(screen.getByText(message)).toBeVisible();
+  });
+});
+
+describe("the foot of a page", () => {
+  const LIVE = "Les places restantes se mettent à jour en direct, sans recharger la page.";
+
+  it.each<[string, string, Role | null, boolean]>([
+    ["the home page", "/", null, true],
+    ["a menu day", "/pedagogique/2026-10-06", null, true],
+    ["a takeaway day", "/aristide/2026-10-08", null, true],
+    ["the order page", "/aristide/2026-10-08/book", "user", true],
+    ["the account page", "/me", "user", false],
+    ["the sign-in page", "/sign-in", null, false],
+    ["a page not found", "/nowhere/at/all", null, false],
+    ["a day that is not a date", "/pedagogique/someday", null, false],
+    ["the staff planning", "/staff", "staff", false],
+  ])("on %s (%s, signed in as %s), says that counts follow live: %s", async (_, url, who, said) => {
+    const { screen } = await renderRoute(url, sessionCache(who, [menuService(), itemsService()]));
+    // Once the page has its title, the foot is final.
+    await expect
+      .element(screen.getByRole("main").getByRole("heading", { level: 1 }))
+      .toBeInTheDocument();
+    expect(screen.getByRole("contentinfo").getByText(LIVE).elements()).toHaveLength(said ? 1 : 0);
   });
 });
