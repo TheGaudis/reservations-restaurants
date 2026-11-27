@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Fragment, useId } from "react";
+import { useId } from "react";
 import type { IntlShape } from "react-intl";
 import { useIntl } from "react-intl";
 
@@ -8,12 +8,13 @@ import { accentOf } from "@/features/restaurants/accent";
 import {
   agendaRowId,
   cutoffWhen,
-  fewSeatsLeft,
   isQuiet,
+  itemsShown,
   itemStock,
   needsYear,
   ownCount,
   priceShown,
+  seatsShown,
   showsCutoff,
   type AgendaEntry,
   type Offer,
@@ -25,18 +26,21 @@ import {
   cutoffDayBeforeText,
   cutoffOtherText,
   cutoffSameDayText,
-  fewSeatsText,
-  fromPriceText,
+  externalPriceText,
   fullText,
   itemFewText,
   itemSoldOutText,
+  moreItemsText,
   onSiteText,
   orderedText,
   ordersClosedText,
   orderText,
   rowLabel,
+  seatsText,
   soldOutText,
   soonText,
+  staffPriceText,
+  studentPriceText,
   takeawayText,
 } from "@/features/services/agenda-messages";
 import type { PublicItem, Service } from "@/features/services/services-query";
@@ -49,7 +53,7 @@ import styles from "@/features/services/AgendaRow.module.css";
 
 interface AgendaRowProps {
   entry: AgendaEntry;
-  /** The account's tier, whose price the row shows; `null`: the lowest price, « dès ». */
+  /** The account's tier, whose price the row shows; `null`: the three prices. */
   tier: Tier | null;
   today: IsoDate;
 }
@@ -98,13 +102,12 @@ export function AgendaRow({ entry, tier, today }: AgendaRowProps) {
         <>
           <span id={`${id}-what`} className={styles["what"]}>
             {service.theme === "" ? null : <span className={styles["theme"]}>{service.theme}</span>}
-            <span className={styles["menu"]}>
-              {service.detail.mode === "menu" ? (
-                service.detail.menu
-              ) : (
-                <ItemNames items={service.detail.items} />
-              )}
-            </span>
+            {service.detail.mode === "menu" ? (
+              <span className={styles["menu"]}>{service.detail.menu}</span>
+            ) : (
+              <ItemLines items={service.detail.items} />
+            )}
+            <TierPrices service={service} tier={tier} />
           </span>
           <span id={`${id}-facts`} className={styles["facts"]}>
             <Facts service={service} tier={tier} />
@@ -122,50 +125,75 @@ export function AgendaRow({ entry, tier, today }: AgendaRowProps) {
   );
 }
 
-/** The names of the items of a takeaway day in one sentence, each with its stock when low or out. */
-function ItemNames({ items }: { items: readonly PublicItem[] }) {
+/** The items of a takeaway day, one per line: name, stock when low or out, price. */
+function ItemLines({ items }: { items: readonly PublicItem[] }) {
   const intl = useIntl();
-  const parts = intl.formatListToParts(
-    items.map((item) => item.name),
-    { type: "conjunction" },
+  const { shown, more } = itemsShown(items);
+  return (
+    <span className={styles["items"]}>
+      {shown.map((item) => {
+        const stock = itemStock(item);
+        return (
+          <span
+            key={item.id}
+            className={styles["item"]}
+            data-sold-out={stock?.kind === "soldOut" || undefined}
+          >
+            <span className={styles["itemName"]}>{item.name}</span>
+            {stock === null ? null : (
+              <span className={styles["stock"]} data-stock={stock.kind}>
+                {stock.kind === "few"
+                  ? intl.formatMessage(itemFewText, { left: stock.left })
+                  : intl.formatMessage(itemSoldOutText)}
+              </span>
+            )}
+            <span className={styles["itemPrice"]}>{formatCents(item.price)}</span>
+          </span>
+        );
+      })}
+      {more === 0 ? null : (
+        <span className={styles["more"]}>{intl.formatMessage(moreItemsText, { count: more })}</span>
+      )}
+    </span>
   );
-  const literals = parts.filter((part) => part.type === "literal").map((part) => part.value);
-  return items.map((item, index) => {
-    const stock = itemStock(item);
-    return (
-      <Fragment key={item.id}>
-        <span data-sold-out={stock?.kind === "soldOut" || undefined}>
-          {item.name}
-          {stock === null ? null : (
-            <span className={styles["stock"]} data-stock={stock.kind}>
-              {stock.kind === "few"
-                ? intl.formatMessage(itemFewText, { left: stock.left })
-                : intl.formatMessage(itemSoldOutText)}
-            </span>
-          )}
-        </span>
-        {literals[index] ?? null}
-      </Fragment>
-    );
-  });
 }
 
-/** « 4,95 € » at the account's tier, « dès 1,50 € » otherwise; then the seats left, when few. */
+/** For whoever has no tier, the three prices of a menu on a line of their own. */
+function TierPrices({ service, tier }: { service: Service; tier: Tier | null }) {
+  const intl = useIntl();
+  const price = priceShown(service, tier);
+  if (price?.kind !== "tiers") return null;
+  const tiers = [
+    { label: studentPriceText, cents: price.student },
+    { label: staffPriceText, cents: price.staff },
+    { label: externalPriceText, cents: price.external },
+  ];
+  return (
+    <span className={styles["tiers"]}>
+      {tiers.map(({ label, cents }) => (
+        <span key={label.id} className={styles["tier"]}>
+          <span className={styles["tierName"]}>{intl.formatMessage(label)}</span>
+          <span className={styles["price"]}>{formatCents(cents)}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** The account's price on a menu day, then the seats left. */
 function Facts({ service, tier }: { service: Service; tier: Tier | null }) {
   const intl = useIntl();
   const price = priceShown(service, tier);
-  const few = fewSeatsLeft(service);
+  const seats = seatsShown(service);
   return (
     <>
-      {price === null ? null : (
-        <span className={styles["price"]}>
-          {price.kind === "tier"
-            ? formatCents(price.cents)
-            : intl.formatMessage(fromPriceText, { price: formatCents(price.cents) })}
+      {price?.kind === "tier" ? (
+        <span className={styles["price"]}>{formatCents(price.cents)}</span>
+      ) : null}
+      {seats === null ? null : (
+        <span className={styles["seats"]} data-few={seats.few || undefined}>
+          {intl.formatMessage(seatsText, { left: seats.left })}
         </span>
-      )}
-      {few === null ? null : (
-        <span className={styles["few"]}>{intl.formatMessage(fewSeatsText, { left: few })}</span>
       )}
     </>
   );

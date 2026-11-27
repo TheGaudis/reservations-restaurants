@@ -45,31 +45,53 @@ export const takeawayText = defineMessage({
   description: "un jour de plats à emporter, à côté du nom du restaurant dans l'agenda",
 });
 
-export const fromPriceText = defineMessage<{ price: string }>({
-  id: "agenda.price.from",
-  defaultMessage: "dès {price}",
+export const studentPriceText = defineMessage({
+  id: "agenda.price.student",
+  defaultMessage: "Élève",
   description:
-    "prix le plus bas d'un service, dans une ligne de l'agenda, pour un visiteur ou un jour de plats (« dès 4,95 € »)",
+    "devant le prix élève d'un menu, dans une ligne de l'agenda vue par un visiteur, qui voit les trois prix",
 });
 
-export const fewSeatsText = defineMessage<{ left: number }>({
-  id: "agenda.seats.few",
+export const staffPriceText = defineMessage({
+  id: "agenda.price.staff",
+  defaultMessage: "Personnel",
+  description:
+    "devant le prix personnel d'un menu, dans une ligne de l'agenda vue par un visiteur, qui voit les trois prix",
+});
+
+export const externalPriceText = defineMessage({
+  id: "agenda.price.external",
+  defaultMessage: "Extérieur",
+  description:
+    "devant le prix extérieur d'un menu, dans une ligne de l'agenda vue par un visiteur, qui voit les trois prix",
+});
+
+export const seatsText = defineMessage<{ left: number }>({
+  id: "agenda.seats",
   defaultMessage: "{left, plural, one {# place restante} other {# places restantes}}",
-  description: "places restantes d'un service de l'agenda, dites seulement quand il en reste peu",
+  description:
+    "places restantes d'un service de l'agenda, toujours dites, en couleur quand il en reste moins de la moitié",
 });
 
 export const itemFewText = defineMessage<{ left: number }>({
   id: "agenda.item.few",
-  defaultMessage: "({left, plural, one {# restant} other {# restants}})",
+  defaultMessage: "{left, plural, one {# restant} other {# restants}}",
   description:
-    "après le nom d'un plat dans une ligne de l'agenda, quand il en reste peu (« Lasagnes (2 restants) »)",
+    "à côté d'un plat dans une ligne de l'agenda, avant son prix, quand il en reste peu (« Lasagnes · 2 restants · 4,50 € »)",
 });
 
 export const itemSoldOutText = defineMessage({
   id: "agenda.item.soldOut",
-  defaultMessage: "(épuisé)",
+  defaultMessage: "épuisé",
   description:
-    "après le nom d'un plat épuisé dans une ligne de l'agenda (« Bowl végétarien (épuisé) »)",
+    "à côté d'un plat épuisé dans une ligne de l'agenda, avant son prix barré (« Bowl végétarien · épuisé »)",
+});
+
+export const moreItemsText = defineMessage<{ count: number }>({
+  id: "agenda.item.more",
+  defaultMessage: "{count, plural, one {et # autre plat} other {et # autres plats}}",
+  description:
+    "dernière ligne des plats d'un jour de l'agenda, quand ils sont trop nombreux pour être tous listés",
 });
 
 export const cutoffSameDayText = defineMessage<{ time: string }>({

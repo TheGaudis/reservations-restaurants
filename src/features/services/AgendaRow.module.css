@@ -86,7 +86,7 @@
   font-style: italic;
 }
 
-/* The menu or the items: three lines at most, the rest is on the page of the service. */
+/* The menu: three lines at most, the rest is on the page of the service. */
 .menu {
   display: -webkit-box;
   overflow: hidden;
@@ -98,20 +98,77 @@
   line-clamp: 3;
 }
 
-.menu [data-sold-out] {
-  color: var(--text-muted);
-  text-decoration: line-through;
+/* The items of a takeaway day, one per line: the name, cut short rather than wrapped, then its stock when low
+   or out, then its price, in columns shared by every line. */
+.items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  column-gap: var(--space-3);
+  font-size: var(--fs-md);
+  line-height: var(--lh-title);
+}
+
+.item,
+.more {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+
+.itemName {
+  grid-column: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .stock {
-  margin-inline-start: 0.25em;
+  grid-column: 2;
   font-size: var(--fs-sm);
   color: var(--warning);
-  text-decoration: none;
 }
 
-.menu [data-sold-out] .stock {
-  display: inline-block;
+.itemPrice {
+  grid-column: 3;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.item[data-sold-out] {
+  color: var(--text-muted);
+}
+
+.item[data-sold-out] :is(.itemName, .itemPrice) {
+  text-decoration: line-through;
+}
+
+.item[data-sold-out] .stock {
+  color: var(--text-muted);
+}
+
+.more {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* The three prices of a menu for whoever has no tier: each name beside its amount, never split from it. */
+.tiers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tier {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.tierName {
   color: var(--text-muted);
 }
 
@@ -131,7 +188,8 @@
   color: var(--text);
 }
 
-.few {
+/* Seats left: always said, stressed when fewer than half remain. */
+.seats[data-few] {
   font-weight: var(--fw-medium);
   color: var(--warning);
 }

@@ -12,7 +12,7 @@ test("the home page lists the seeded services, and one leads to its page", async
     .getByRole("region", { name: "Prochains services" })
     .getByRole("link", { name: /, sur place : réserver$/u })
     .first();
-  await expect(first.getByText(/^dès \d+,\d{2}\s€$/u)).toBeVisible();
+  await expect(first.getByText(/^Élève\d+,\d{2}\s€$/u)).toBeVisible();
   await expect(first.getByText(/^Jusqu'à /u)).toBeVisible();
 
   const [day = "", restaurant = ""] = ((await first.getAttribute("aria-label")) ?? "").split(", ");

@@ -74,9 +74,12 @@ describe("home page", () => {
     await expect
       .element(menu.getByText("Velouté de potimarron, suprême de volaille, tarte fine"))
       .toBeVisible();
-    // A visitor has no tier: the lowest price.
-    await expect.element(menu.getByText(/^dès 4,95\s€$/u)).toBeVisible();
-    await expect.element(menu.getByText("8 places restantes")).toBeVisible();
+    // A visitor has no tier: the three prices, each named.
+    await expect.element(menu.getByText(/^Élève4,95\s€$/u)).toBeVisible();
+    await expect.element(menu.getByText(/^Personnel6,10\s€$/u)).toBeVisible();
+    await expect.element(menu.getByText(/^Extérieur9,90\s€$/u)).toBeVisible();
+    // Fewer than half the seats left: stressed.
+    await expect.element(menu.getByText("8 places restantes")).toHaveAttribute("data-few");
     await expect.element(menu.getByText(/^Jusqu'à 10\sh\s00 le jour même$/u)).toBeVisible();
     await expect.element(menu.getByText("Réserver")).toBeVisible();
     // Read after the name of the row.
@@ -86,14 +89,15 @@ describe("home page", () => {
       name: "mercredi 7 octobre, Aristide, sur place : réserver",
     });
     await expect.element(aristide).toBeVisible();
-    // Most seats are free: the row does not count them.
-    await expect.element(aristide.getByText(/places restantes/u)).not.toBeInTheDocument();
+    // Most seats are free: counted all the same, without stress.
+    await expect.element(aristide.getByText("27 places restantes")).not.toHaveAttribute("data-few");
   });
 
-  it("shows the price of the account's tier", async () => {
+  it("shows the price of the account's tier, and only that one", async () => {
     const { screen } = await renderRoute("/", sessionCache("user", [menuService()]));
     const row = screen.getByRole("link", { name: /^mardi 6 octobre, Restaurant Pédagogique/u });
     await expect.element(row.getByText(/^4,95\s€$/u)).toBeVisible();
+    await expect.element(row.getByText(/6,10|9,90|Élève/u)).not.toBeInTheDocument();
   });
 
   it("names a week after its Monday from two weeks on, and a date without its year", async () => {
@@ -571,18 +575,16 @@ describe("account page", () => {
 describe("a takeaway day", () => {
   const takeaway = itemsService("2026-10-07");
 
-  it("names its items in its row, with their stock when low or out, and leads to its page", async () => {
+  it("lists its items in its row, each with its price and its stock when low or out, and leads to its page", async () => {
     const { screen, router } = await renderRoute("/", sessionCache(null, [takeaway]));
     const row = screen.getByRole("link", {
       name: "mercredi 7 octobre, Aristide, à emporter : commander",
     });
     await expect.element(row.getByText("À emporter")).toBeVisible();
-    await expect.element(row.getByText("Lasagnes(3 restants)")).toBeVisible();
-    await expect.element(row.getByText("(3 restants)")).toBeVisible();
-    await expect.element(row.getByText("Bowl végétarien(épuisé)")).toBeVisible();
-    await expect.element(row.getByText("Cookie", { exact: true })).toBeVisible();
-    await expect.element(row.getByText(/^dès 1,50\s€$/u)).toBeVisible();
-    await expect.element(row.getByText(/places restantes/u)).not.toBeInTheDocument();
+    await expect.element(row.getByText(/^Lasagnes3 restants4,50\s€$/u)).toBeVisible();
+    await expect.element(row.getByText(/^Bowl végétarienépuisé5,50\s€$/u)).toBeVisible();
+    await expect.element(row.getByText(/^Cookie1,50\s€$/u)).toBeVisible();
+    await expect.element(row.getByText(/places restantes|dès/u)).not.toBeInTheDocument();
     await expect.element(row.getByText("Commander")).toBeVisible();
     await row.click();
     await expect.poll(() => router.state.location.pathname).toBe("/aristide/2026-10-07");

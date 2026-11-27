@@ -130,29 +130,41 @@ export function byWeek(dates: readonly AgendaDate[], today: IsoDate): AgendaWeek
   return weeks;
 }
 
-/** The price a row shows: the account's tier, or the lowest one on offer (« dès »). */
-export type PriceShown = { kind: "tier"; cents: number } | { kind: "from"; cents: number } | null;
+/**
+ * The prices a row shows: on a menu day, the account's own (`tier`) or, for whoever has none, all three; on a
+ * takeaway day none, each item says its own.
+ */
+export type PriceShown =
+  | { kind: "tier"; cents: number }
+  | { kind: "tiers"; student: number; staff: number; external: number }
+  | null;
 
 export function priceShown(service: Pick<Service, "detail">, tier: Tier | null): PriceShown {
   const { detail } = service;
-  if (detail.mode === "menu") {
-    if (tier !== null) return { kind: "tier", cents: detail.prices[tier] };
-    return {
-      kind: "from",
-      cents: Math.min(detail.prices.student, detail.prices.staff, detail.prices.external),
-    };
-  }
-  const prices = detail.items.filter((item) => item.left > 0).map((item) => item.price);
-  return prices.length === 0 ? null : { kind: "from", cents: Math.min(...prices) };
+  if (detail.mode !== "menu") return null;
+  if (tier !== null) return { kind: "tier", cents: detail.prices[tier] };
+  return { kind: "tiers", ...detail.prices };
 }
 
-/** Seats left, when few enough to say so; `null` otherwise, and on a takeaway day. */
-export function fewSeatsLeft(service: Pick<Service, "detail">): number | null {
+/** Seats left on a menu day, always said, stressed when fewer than half remain; `null` on a takeaway day. */
+export function seatsShown(
+  service: Pick<Service, "detail">,
+): { left: number; few: boolean } | null {
   const { detail } = service;
   if (detail.mode !== "menu") return null;
-  return capacityClass(detail.capacity, detail.seatsBooked) === "almostFull"
-    ? remaining(detail.capacity, detail.seatsBooked)
-    : null;
+  return {
+    left: remaining(detail.capacity, detail.seatsBooked),
+    few: capacityClass(detail.capacity, detail.seatsBooked) !== "available",
+  };
+}
+
+/** Items a row lists one per line; beyond, one line counts the rest rather than hiding a single item behind it. */
+const ITEMS_SHOWN = 5;
+
+/** The items of a takeaway day a row lists, in their order, and how many more its page has. */
+export function itemsShown<T>(items: readonly T[]): { shown: T[]; more: number } {
+  if (items.length <= ITEMS_SHOWN) return { shown: [...items], more: 0 };
+  return { shown: items.slice(0, ITEMS_SHOWN - 1), more: items.length - ITEMS_SHOWN + 1 };
 }
 
 /** What a row says of the stock of an item beside its name: nothing while plenty is left. */

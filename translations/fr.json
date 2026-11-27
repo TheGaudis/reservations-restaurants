@@ -32,12 +32,16 @@
     "description": "nom du jour de demain en tête d'une date de l'agenda, devant la date courte"
   },
   "agenda.item.few": {
-    "defaultMessage": "({left, plural, one {# restant} other {# restants}})",
-    "description": "après le nom d'un plat dans une ligne de l'agenda, quand il en reste peu (« Lasagnes (2 restants) »)"
+    "defaultMessage": "{left, plural, one {# restant} other {# restants}}",
+    "description": "à côté d'un plat dans une ligne de l'agenda, avant son prix, quand il en reste peu (« Lasagnes · 2 restants · 4,50 € »)"
+  },
+  "agenda.item.more": {
+    "defaultMessage": "{count, plural, one {et # autre plat} other {et # autres plats}}",
+    "description": "dernière ligne des plats d'un jour de l'agenda, quand ils sont trop nombreux pour être tous listés"
   },
   "agenda.item.soldOut": {
-    "defaultMessage": "(épuisé)",
-    "description": "après le nom d'un plat épuisé dans une ligne de l'agenda (« Bowl végétarien (épuisé) »)"
+    "defaultMessage": "épuisé",
+    "description": "à côté d'un plat épuisé dans une ligne de l'agenda, avant son prix barré (« Bowl végétarien · épuisé »)"
   },
   "agenda.mode.onSite": {
     "defaultMessage": "Sur place",
@@ -95,17 +99,25 @@
     "defaultMessage": "Plats bientôt annoncés",
     "description": "ligne discrète d'un jour de plats de l'agenda dont les plats ne sont pas encore annoncés"
   },
-  "agenda.price.from": {
-    "defaultMessage": "dès {price}",
-    "description": "prix le plus bas d'un service, dans une ligne de l'agenda, pour un visiteur ou un jour de plats (« dès 4,95 € »)"
+  "agenda.price.external": {
+    "defaultMessage": "Extérieur",
+    "description": "devant le prix extérieur d'un menu, dans une ligne de l'agenda vue par un visiteur, qui voit les trois prix"
+  },
+  "agenda.price.staff": {
+    "defaultMessage": "Personnel",
+    "description": "devant le prix personnel d'un menu, dans une ligne de l'agenda vue par un visiteur, qui voit les trois prix"
+  },
+  "agenda.price.student": {
+    "defaultMessage": "Élève",
+    "description": "devant le prix élève d'un menu, dans une ligne de l'agenda vue par un visiteur, qui voit les trois prix"
   },
   "agenda.row.label": {
     "defaultMessage": "{date}, {restaurant}, {mode, select, menu {sur place} other {à emporter}} : {offer, select, book {réserver} order {commander} booked {réservé, {count, plural, one {# place} other {# places}}} ordered {commandé, {count, plural, one {# plat} other {# plats}}} closed {{mode, select, menu {réservations closes} other {commandes closes}}} full {complet} soldOut {épuisé} other {plats bientôt annoncés}}",
     "description": "nom accessible d'une ligne de l'agenda, toute la ligne étant un lien vers la page du service : date, restaurant, sur place ou à emporter, puis l'action ou l'état (« jeudi 3 décembre, Restaurant Pédagogique, sur place : réserver »)"
   },
-  "agenda.seats.few": {
+  "agenda.seats": {
     "defaultMessage": "{left, plural, one {# place restante} other {# places restantes}}",
-    "description": "places restantes d'un service de l'agenda, dites seulement quand il en reste peu"
+    "description": "places restantes d'un service de l'agenda, toujours dites, en couleur quand il en reste moins de la moitié"
   },
   "agenda.week.next": {
     "defaultMessage": "Semaine prochaine",

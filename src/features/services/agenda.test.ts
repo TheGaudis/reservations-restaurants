@@ -5,14 +5,15 @@ import {
   byWeek,
   cutoffWhen,
   dayName,
-  fewSeatsLeft,
   foldAgenda,
   isQuietDate,
+  itemsShown,
   itemStock,
   needsYear,
   offerOf,
   ownCount,
   priceShown,
+  seatsShown,
   showsCutoff,
   weekName,
   type AgendaDate,
@@ -131,23 +132,44 @@ describe("priceShown", () => {
   it.each([
     ["a menu, for a student", menuService(3), "student", { kind: "tier", cents: 495 }],
     ["a menu, for staff", menuService(3), "staff", { kind: "tier", cents: 610 }],
-    ["a menu, for a visitor", menuService(3), null, { kind: "from", cents: 495 }],
-    // The bowl, sold out, is cheaper than the lasagne but not on offer.
-    ["a takeaway day", itemsService(), "student", { kind: "from", cents: 150 }],
-    ["a takeaway day without items", itemsService("2026-10-08", []), null, null],
+    [
+      "a menu, for a visitor",
+      menuService(3),
+      null,
+      { kind: "tiers", student: 495, staff: 610, external: 990 },
+    ],
+    // Each item says its price.
+    ["a takeaway day", itemsService(), "student", null],
+    ["a takeaway day, for a visitor", itemsService(), null, null],
   ] as const)("%s", (_, service, tier, expected) => {
     expect(priceShown(service, tier)).toStrictEqual(expected);
   });
 });
 
-describe("fewSeatsLeft", () => {
+describe("seatsShown", () => {
   it.each([
-    ["most seats free", menuService(3), null],
-    ["fewer than half free", menuService(22), 8],
-    ["full", menuService(30), null],
+    ["most seats free", menuService(3), { left: 27, few: false }],
+    ["half free", menuService(15), { left: 15, few: false }],
+    ["fewer than half free", menuService(22), { left: 8, few: true }],
+    ["one left", menuService(29), { left: 1, few: true }],
+    ["full", menuService(30), { left: 0, few: true }],
     ["a takeaway day", itemsService(), null],
-  ])("%s: %s", (_, service, expected) => {
-    expect(fewSeatsLeft(service)).toStrictEqual(expected);
+  ])("%s: %j", (_, service, expected) => {
+    expect(seatsShown(service)).toStrictEqual(expected);
+  });
+});
+
+describe("itemsShown", () => {
+  const items = (count: number) => Array.from({ length: count }, (_, index) => index);
+  it.each([
+    ["none", 0, { shown: [], more: 0 }],
+    ["three", 3, { shown: [0, 1, 2], more: 0 }],
+    ["five, every one", 5, { shown: [0, 1, 2, 3, 4], more: 0 }],
+    // Never one line to hide one item: four, then the two others counted.
+    ["six", 6, { shown: [0, 1, 2, 3], more: 2 }],
+    ["nine", 9, { shown: [0, 1, 2, 3], more: 5 }],
+  ])("%s: %j", (_, count, expected) => {
+    expect(itemsShown(items(count))).toStrictEqual(expected);
   });
 });
 

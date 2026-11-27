@@ -57,7 +57,7 @@ export const FILLING = {
 };
 
 /** An item of a takeaway day as the public queries answer it. */
-function publicItem(
+export function publicItem(
   name: string,
   { price = 450, left = 10, optionGroups = [] }: Partial<Omit<PublicItem, "id" | "name">> = {},
 ): PublicItem {
