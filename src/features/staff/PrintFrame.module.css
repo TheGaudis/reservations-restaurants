@@ -1,0 +1,434 @@
+/* The frame and the tables of the printed sheets. On screen, a preview: each sheet a page of paper, as wide as the
+   paper, that scrolls sideways on a narrow screen. In print, each sheet starts a page. Sizes are the print tokens of
+   styles/print.css, in pt and mm. */
+.sheets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+@media print {
+  .sheets {
+    display: block;
+  }
+}
+
+.sheet {
+  box-sizing: border-box;
+  font-family: var(--font-body);
+  font-size: var(--print-fs-body);
+  line-height: var(--print-lh-body);
+  color: var(--text);
+  background: var(--surface);
+}
+
+@media screen {
+  .sheet {
+    width: 100%;
+    max-width: var(--print-sheet-width);
+    margin-inline: auto;
+    padding: var(--print-sheet-padding);
+    overflow-x: auto;
+    border: var(--border-width) solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+  }
+
+  /* The paper keeps a width its tables can be read at; the sheet scrolls. */
+  .sheet > * {
+    min-width: var(--print-sheet-min-width);
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .sheet {
+    padding: var(--space-4);
+  }
+}
+
+@media print {
+  .sheet + .sheet {
+    break-before: page;
+  }
+}
+
+.stripe {
+  height: var(--print-stripe);
+  margin-bottom: var(--print-space-6);
+  background: var(--ab-gradient);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--print-space-7);
+  padding-bottom: var(--print-space-5);
+  border-bottom: var(--print-rule) solid var(--border);
+}
+
+.logo {
+  width: auto;
+  height: var(--print-logo-height);
+}
+
+.school {
+  margin: 0;
+  font-size: var(--print-fs-caps);
+  font-weight: var(--fw-semibold);
+  line-height: var(--print-lh-school);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.printed {
+  margin: 0 0 0 auto;
+  font-size: var(--print-fs-date);
+  color: var(--text-muted);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--print-space-8);
+  margin: var(--print-space-7) 0 var(--print-space-1);
+}
+
+/* The restaurant, after a slanted mark of its colour. */
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--print-space-5);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--print-fs-h1);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-title);
+  color: var(--accent-ink);
+}
+
+.title::before {
+  content: "";
+  flex: 0 0 auto;
+  /* Room for the corners the slant pushes out. */
+  margin-inline: var(--print-space-2);
+  width: var(--print-mark-width);
+  height: var(--print-mark-height);
+  background: var(--accent-mark, var(--accent));
+  border-radius: var(--print-mark-radius);
+  transform: skewX(var(--print-mark-skew));
+}
+
+/* Which sheet this is: the one thing that tells two sheets of a day apart in a pile. */
+.sheetName {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: var(--print-space-2) var(--print-space-6);
+  font-family: var(--font-display);
+  font-size: var(--print-fs-h2);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  border: var(--print-rule-strong) solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+.date {
+  margin: 0 0 var(--print-space-6);
+  font-size: var(--print-fs-subtitle);
+  color: var(--text-muted);
+}
+
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+/* What is known of the day, side by side; the menu takes more room. */
+.infos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--print-space-3) var(--print-space-9);
+  margin: 0 0 var(--print-space-7);
+  padding: var(--print-space-5) var(--print-space-6);
+  border: var(--print-rule) solid var(--border);
+  border-radius: var(--radius-sm);
+  break-inside: avoid;
+}
+
+.info {
+  flex: 1 1 var(--print-meta-basis);
+  min-width: 0;
+}
+
+.info[data-wide] {
+  flex: 3 1 var(--print-meta-wide-basis);
+}
+
+.info dt,
+.total span,
+.signature p {
+  font-size: var(--print-fs-caps);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.info dt {
+  margin-bottom: var(--print-space-1);
+}
+
+.info dd {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.section {
+  margin: var(--print-space-8) 0 var(--print-space-3);
+  font-family: var(--font-display);
+  font-size: var(--print-fs-h2);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-title);
+  color: var(--accent-ink);
+  break-after: avoid;
+}
+
+/* The total stays with the end of its table, never alone at the top of a page. */
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--print-space-8);
+  margin: var(--print-space-7) 0 0;
+  padding: var(--print-space-5) var(--print-space-6);
+  background: var(--surface-alt);
+  border-left: var(--print-bar-strong) solid var(--accent);
+  border-radius: var(--radius-sm);
+  break-before: avoid;
+  break-inside: avoid;
+}
+
+.total b {
+  font-family: var(--font-display);
+  font-size: var(--print-fs-big);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.closing {
+  break-inside: avoid;
+}
+
+/* A last table on the left, the total and the signature on the right, one under the other. */
+.closing[data-split] {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--print-space-10);
+  align-items: start;
+  margin-top: var(--print-space-8);
+}
+
+.closing[data-split] :is(.section, .total) {
+  margin-top: 0;
+}
+
+/* No pull on the row above: a break value of the first row of a grid passes to the grid. */
+.closing[data-split] .total {
+  flex-direction: column;
+  break-before: auto;
+  gap: var(--print-space-2);
+}
+
+.closing[data-split] .total b {
+  text-align: start;
+}
+
+.closing[data-split] .signature {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--print-space-5);
+  margin-top: var(--print-space-7);
+}
+
+/* Each label, then its writing line on the same row. */
+.signature {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--print-space-10);
+  margin-top: var(--print-space-9);
+  break-inside: avoid;
+}
+
+.signature p {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--print-space-5);
+  margin: 0;
+  white-space: nowrap;
+}
+
+.signature p::after {
+  content: "";
+  flex: 1;
+  height: var(--print-sign-line);
+  border-bottom: var(--print-rule) solid var(--border-strong);
+}
+
+.note {
+  margin: 0;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+/* Tables: the head repeated on each page, a row never split across two. */
+.table {
+  width: 100%;
+  font-size: var(--print-fs-table);
+  border-collapse: collapse;
+}
+
+.table thead {
+  display: table-header-group;
+}
+
+.table tr {
+  break-inside: avoid;
+}
+
+.table th {
+  padding: var(--print-space-3) var(--print-space-4);
+  font-size: var(--print-fs-caps);
+  font-weight: var(--fw-semibold);
+  text-align: start;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  border-bottom: var(--print-rule-strong) solid var(--accent);
+}
+
+.table td {
+  padding: var(--print-space-3) var(--print-space-4);
+  vertical-align: top;
+  border-bottom: var(--print-rule) solid var(--border);
+}
+
+.table [data-align="end"] {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.table [data-align="center"] {
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.table .empty {
+  font-style: italic;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* Grid: every cell framed and centred vertically, the head on a tinted background, under a row of groups. */
+.table[data-variant="grid"] {
+  font-size: var(--print-fs-grid);
+  border: var(--print-rule) solid var(--border-strong);
+}
+
+.table[data-variant="grid"] th,
+.table[data-variant="grid"] td {
+  padding: var(--print-space-3);
+  vertical-align: middle;
+  border: var(--print-rule) solid var(--border-strong);
+}
+
+.table[data-variant="grid"] thead th {
+  background: var(--surface-alt);
+  border-bottom: var(--print-rule-strong) solid var(--accent);
+}
+
+.table thead .groups th {
+  font-size: var(--print-fs-groups);
+  color: var(--text-muted);
+  border-bottom: var(--print-rule) solid var(--border-strong);
+}
+
+/* After the grid rules, so that the bar on the left of a marked cell wins. */
+.table td[data-tone="muted"] {
+  color: var(--text-subtle);
+}
+
+.table td[data-tone="marked"] {
+  font-weight: var(--fw-medium);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  background: var(--surface-alt);
+  border-left: var(--print-bar) solid var(--accent);
+}
+
+.table .tick {
+  width: var(--print-col-tick);
+}
+
+.box {
+  display: block;
+  width: var(--print-box);
+  height: var(--print-box);
+  margin: 0 auto;
+  background: var(--surface);
+  border: var(--print-rule-strong) solid var(--text);
+  border-radius: var(--print-radius);
+}
+
+.person {
+  font-weight: var(--fw-semibold);
+}
+
+.person[data-missing] {
+  font-style: italic;
+  font-weight: var(--fw-regular);
+}
+
+/* The remarks the kitchen reads: whose on the left, the remark large enough to be read from a step away. */
+.remarks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.remark {
+  display: grid;
+  grid-template-columns: var(--print-col-who) minmax(0, 1fr);
+  gap: var(--print-space-6);
+  padding: var(--print-space-4) var(--print-space-5);
+  border-left: var(--print-bar) solid var(--accent);
+  break-inside: avoid;
+}
+
+.remark + .remark {
+  margin-top: var(--print-space-3);
+}
+
+.remark:nth-child(odd) {
+  background: var(--surface-alt);
+}
+
+.who {
+  display: grid;
+  align-content: start;
+}
+
+.detail {
+  font-size: var(--print-fs-small);
+  color: var(--text-muted);
+}
+
+.remarkText {
+  font-size: var(--print-fs-big);
+  font-weight: var(--fw-medium);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

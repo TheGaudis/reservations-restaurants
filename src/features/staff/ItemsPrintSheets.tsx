@@ -1,33 +1,54 @@
-import type { ReactNode } from "react";
-import { defineMessage, FormattedMessage, useIntl, type MessageDescriptor } from "react-intl";
+import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
 import { lineKey } from "@/features/booking/order-rules";
 import { choiceTallies } from "@/features/staff/order-tallies";
-import { diningRoomRows, kitchenObservations } from "@/features/staff/print-sheets";
-import { kitchen, printedAtText, sheetKicker } from "@/features/staff/PrintSheets";
-import { removedAccountText } from "@/features/staff/staff-messages";
+import {
+  amountDue,
+  diningRoomRows,
+  itemSales,
+  kitchenObservations,
+} from "@/features/staff/print-sheets";
+import {
+  dotted,
+  EmptyRow,
+  OpenedByInfo,
+  PersonName,
+  PrintClosing,
+  PrintFrame,
+  PrintInfo,
+  PrintRemarks,
+  PrintTotal,
+  SheetStack,
+  ThemeInfo,
+  TickCell,
+  TickHead,
+} from "@/features/staff/PrintFrame";
+import { kitchen, type PrintSheetsProps } from "@/features/staff/PrintSheets";
 import type { ItemsStaffService, StaffOrder } from "@/features/staff/staff-service-query";
 import { formatCents } from "@/intl/amounts";
-import { formatLongDate, formatParisDayTime } from "@/intl/dates";
 
-import itemStyles from "@/features/staff/ItemsPrintSheets.module.css";
-import styles from "@/features/staff/PrintSheets.module.css";
+import styles from "@/features/staff/ItemsPrintSheets.module.css";
+import frame from "@/features/staff/PrintFrame.module.css";
 
 const pickUp = defineMessage({
   id: "staff.print.pickUp.title",
   defaultMessage: "Retrait",
   description: "feuille imprimée pour le retrait des commandes à emporter : son nom, en tête",
 });
-const ordersCount = defineMessage<{ orders: number; portions: number }>({
-  id: "staff.print.orders",
-  defaultMessage:
-    "{orders, plural, one {# commande} other {# commandes}} · {portions, plural, one {# plat} other {# plats}}",
-  description: "feuilles imprimées d'un jour de plats à emporter : nombre de commandes et de plats",
+const ordersTitle = defineMessage<{ count: number }>({
+  id: "staff.print.pickUp.orders",
+  defaultMessage: "Par client ({count, number})",
+  description: "feuille de retrait : titre du tableau des commandes, avec leur nombre",
 });
-const toTick = defineMessage({
-  id: "staff.print.pickUp.toTick",
-  defaultMessage: "À cocher",
-  description: "feuille de retrait : texte masqué de la case à cocher de chaque commande",
+const ordersCount = defineMessage<{ count: number }>({
+  id: "staff.print.total.orders",
+  defaultMessage: "{count, plural, one {# commande} other {# commandes}}",
+  description: "feuille de retrait : nombre de commandes du total du jour (« 4 commandes »)",
+});
+const portionsCount = defineMessage<{ count: number }>({
+  id: "staff.print.total.portions",
+  defaultMessage: "{count, plural, one {# portion} other {# portions}}",
+  description: "feuille de retrait : nombre de portions du total du jour (« 13 portions »)",
 });
 const lineText = defineMessage<{ quantity: number; name: string }>({
   id: "staff.print.pickUp.line",
@@ -42,7 +63,7 @@ const removedItem = defineMessage({
 const orderedOf = defineMessage<{ ordered: number; stock: number }>({
   id: "staff.print.kitchen.ordered",
   defaultMessage: "{ordered, number} / {stock, number}",
-  description: "feuille de la cuisine : portions commandées d'un plat sur la quantité préparée",
+  description: "feuilles imprimées : portions commandées d'un plat sur la quantité préparée",
 });
 const tallyText = defineMessage<{ count: number; choice: string }>({
   id: "staff.print.kitchen.tally",
@@ -56,83 +77,113 @@ const remarksTitle = defineMessage<{ count: number }>({
     "feuille de la cuisine d'un jour de plats à emporter : titre des remarques des commandes",
 });
 
-interface ItemsPrintSheetsProps {
-  restaurantName: string;
+interface Service {
   service: ItemsStaffService;
-  /** When the page was loaded, from its loader. */
-  printedAt: number;
 }
+
+type SheetProps = Omit<PrintSheetsProps, "only"> & Service;
 
 /**
- * The two printed sheets of a takeaway day, each on its own page: the orders to hand out by name, with a box to
- * tick, and the kitchen's portions per item and per choice with the remarks gathered.
+ * The printed sheets of a takeaway day, each on its own page: the orders to hand out by name, with a box to tick
+ * and what each owes, then the kitchen's portions per item and per choice with the remarks gathered.
  */
-export function ItemsPrintSheets({ restaurantName, service, printedAt }: ItemsPrintSheetsProps) {
-  const orders = diningRoomRows(service.bookings);
+export function ItemsPrintSheets({ service, only, ...frameProps }: PrintSheetsProps & Service) {
   return (
-    <div className={styles["sheets"]}>
-      <Sheet name={pickUp} restaurantName={restaurantName} service={service} printedAt={printedAt}>
-        <PickUpTable orders={orders} />
-      </Sheet>
-      <Sheet name={kitchen} restaurantName={restaurantName} service={service} printedAt={printedAt}>
-        <KitchenItems service={service} />
-        <Remarks orders={kitchenObservations(service.bookings)} />
-      </Sheet>
-    </div>
+    <SheetStack>
+      {only === "kitchen" ? null : <PickUpSheet service={service} {...frameProps} />}
+      {only === "list" ? null : <KitchenSheet service={service} {...frameProps} />}
+    </SheetStack>
   );
 }
 
-interface SheetProps extends ItemsPrintSheetsProps {
-  name: MessageDescriptor;
-  children: ReactNode;
+/** « Note », left out when the day has none. */
+function NoteInfo({ note }: { note: string }) {
+  if (note === "") return null;
+  return (
+    <PrintInfo
+      wide
+      label={
+        <FormattedMessage
+          id="staff.print.info.note"
+          defaultMessage="Note"
+          description="feuilles imprimées d'un jour de plats à emporter : intitulé de la note du jour"
+        />
+      }
+    >
+      {note}
+    </PrintInfo>
+  );
 }
 
-/** One page: the day, how many orders and portions, when it was printed, then what the sheet is for. */
-function Sheet({ name, restaurantName, service, printedAt, children }: SheetProps) {
+function PickUpSheet({ service, ...frameProps }: SheetProps) {
   const intl = useIntl();
-  const kicker = intl.formatMessage(sheetKicker, {
-    sheet: intl.formatMessage(name),
-    restaurant: restaurantName,
-  });
+  const orders = diningRoomRows(service.bookings);
   const portions = service.detail.items.reduce((sum, item) => sum + item.ordered, 0);
   return (
-    <section className={styles["sheet"]} aria-label={kicker}>
-      <header className={styles["head"]}>
-        <div className={styles["service"]}>
-          <p className={styles["kicker"]}>{kicker}</p>
-          <h2 className={styles["date"]}>{formatLongDate(service.date)}</h2>
-          {service.theme === "" ? null : <p className={styles["theme"]}>{service.theme}</p>}
-        </div>
-        <div className={styles["counts"]}>
-          <p className={styles["booked"]}>
-            {intl.formatMessage(ordersCount, { orders: service.totals.bookings, portions })}
-          </p>
-          <p className={styles["printed"]}>
-            {intl.formatMessage(printedAtText, { when: formatParisDayTime(printedAt) })}
-          </p>
-        </div>
-      </header>
-      {children}
-    </section>
+    <PrintFrame
+      {...frameProps}
+      sheet={pickUp}
+      date={service.date}
+      infos={
+        <>
+          <ThemeInfo theme={service.theme} />
+          <NoteInfo note={service.note} />
+          <OpenedByInfo openerName={service.openerName} />
+        </>
+      }
+    >
+      <h3 className={frame["section"]}>
+        {intl.formatMessage(ordersTitle, { count: orders.length })}
+      </h3>
+      <PickUpTable orders={orders} />
+      <PrintClosing
+        recap={
+          <>
+            <h3 className={frame["section"]}>
+              <FormattedMessage
+                id="staff.print.pickUp.byItem"
+                defaultMessage="Récapitulatif par plat"
+                description="feuille de retrait : titre du tableau des plats du jour"
+              />
+            </h3>
+            <ItemsTable service={service} orders={orders} />
+          </>
+        }
+      >
+        <PrintTotal
+          label={
+            <FormattedMessage
+              id="staff.print.total.day"
+              defaultMessage="Total du jour"
+              description="feuille de retrait : intitulé du total"
+            />
+          }
+        >
+          {dotted(intl, [
+            intl.formatMessage(ordersCount, { count: orders.length }),
+            intl.formatMessage(portionsCount, { count: portions }),
+            amountDue(orders) > 0 ? formatCents(amountDue(orders)) : "",
+          ])}
+        </PrintTotal>
+      </PrintClosing>
+    </PrintFrame>
   );
 }
 
-/** The counter's list: a box to tick when handed out, the name, the lines with their choices, the amount. */
+/** The counter's list: a box to tick when handed out, who, the lines with their choices, the portions, the amount. */
 function PickUpTable({ orders }: { orders: readonly StaffOrder[] }) {
   const intl = useIntl();
   return (
-    <table className={styles["table"]}>
+    <table className={frame["table"]}>
       <thead>
         <tr>
-          <th scope="col" className={styles["tick"]}>
-            <span className="visually-hidden">
-              <FormattedMessage
-                id="staff.print.pickUp.column.handedOut"
-                defaultMessage="Remis"
-                description="feuille de retrait : colonne des cases à cocher quand la commande est remise"
-              />
-            </span>
-          </th>
+          <TickHead>
+            <FormattedMessage
+              id="staff.print.pickUp.column.handedOut"
+              defaultMessage="Remis"
+              description="feuille de retrait : colonne des cases à cocher quand la commande est remise"
+            />
+          </TickHead>
           <th scope="col">
             <FormattedMessage
               id="staff.print.pickUp.column.name"
@@ -142,12 +193,26 @@ function PickUpTable({ orders }: { orders: readonly StaffOrder[] }) {
           </th>
           <th scope="col">
             <FormattedMessage
+              id="staff.print.pickUp.column.className"
+              defaultMessage="Classe"
+              description="feuille de retrait : colonne de la classe ou du service"
+            />
+          </th>
+          <th scope="col">
+            <FormattedMessage
               id="staff.print.pickUp.column.order"
-              defaultMessage="Commande"
+              defaultMessage="Plats"
               description="feuille de retrait : colonne des plats de chaque commande"
             />
           </th>
-          <th scope="col" className={styles["count"]}>
+          <th scope="col" data-align="end">
+            <FormattedMessage
+              id="staff.print.pickUp.column.portions"
+              defaultMessage="Portions"
+              description="feuille de retrait : colonne du nombre de portions de chaque commande"
+            />
+          </th>
+          <th scope="col" data-align="end">
             <FormattedMessage
               id="staff.print.pickUp.column.total"
               defaultMessage="À régler"
@@ -158,32 +223,23 @@ function PickUpTable({ orders }: { orders: readonly StaffOrder[] }) {
       </thead>
       <tbody>
         {orders.length === 0 ? (
-          <tr>
-            <td colSpan={4} className={styles["none"]}>
-              <FormattedMessage
-                id="staff.print.pickUp.empty"
-                defaultMessage="Aucune commande."
-                description="feuille de retrait : aucune commande active"
-              />
-            </td>
-          </tr>
+          <EmptyRow columns={6}>
+            <FormattedMessage
+              id="staff.print.pickUp.empty"
+              defaultMessage="Aucune commande."
+              description="feuille de retrait : aucune commande active"
+            />
+          </EmptyRow>
         ) : null}
         {orders.map((order) => (
           <tr key={order.id}>
-            <td className={styles["tick"]}>
-              <span className={styles["box"]} aria-hidden="true" />
-              <span className="visually-hidden">{intl.formatMessage(toTick)}</span>
-            </td>
-            <td className={styles["name"]}>
-              <span data-missing={order.name === null || undefined}>
-                {order.name ?? intl.formatMessage(removedAccountText)}
-              </span>
-              {order.className === null ? null : (
-                <span className={styles["class"]}>{order.className}</span>
-              )}
-            </td>
+            <TickCell />
             <td>
-              <ul className={itemStyles["lines"]}>
+              <PersonName name={order.name} />
+            </td>
+            <td>{order.className}</td>
+            <td>
+              <ul className={styles["lines"]}>
                 {order.lines.map((line) => (
                   <li key={lineKey(line)}>
                     <b>
@@ -193,17 +249,18 @@ function PickUpTable({ orders }: { orders: readonly StaffOrder[] }) {
                       })}
                     </b>
                     {line.choices.length === 0 ? null : (
-                      <span className={styles["class"]}>{intl.formatList(line.choices)}</span>
+                      <span className={styles["choices"]}>{intl.formatList(line.choices)}</span>
                     )}
                   </li>
                 ))}
               </ul>
               {order.observation === "" ? null : (
-                <p className={itemStyles["remark"]}>{order.observation}</p>
+                <p className={styles["remark"]}>{order.observation}</p>
               )}
             </td>
-            <td className={styles["count"]} data-strong>
-              {formatCents(order.total)}
+            <td data-align="end">{order.lines.reduce((sum, line) => sum + line.quantity, 0)}</td>
+            <td className={styles["due"]} data-align="end">
+              {order.total > 0 ? formatCents(order.total) : null}
             </td>
           </tr>
         ))}
@@ -212,25 +269,127 @@ function PickUpTable({ orders }: { orders: readonly StaffOrder[] }) {
   );
 }
 
-/** What the kitchen prepares, large: the portions of each item, then how many took each choice of its options. */
-function KitchenItems({ service }: { service: ItemsStaffService }) {
+/** Every item of the day: its price, what is ordered of what was prepared, and what that amounts to. */
+function ItemsTable({ service, orders }: Service & { orders: readonly StaffOrder[] }) {
   const intl = useIntl();
   return (
-    <ul className={itemStyles["items"]}>
+    <table className={frame["table"]}>
+      <thead>
+        <tr>
+          <th scope="col">
+            <FormattedMessage
+              id="staff.print.pickUp.column.item"
+              defaultMessage="Plat"
+              description="feuille de retrait, récapitulatif par plat : colonne"
+            />
+          </th>
+          <th scope="col" data-align="end">
+            <FormattedMessage
+              id="staff.print.pickUp.column.unitPrice"
+              defaultMessage="Prix unitaire"
+              description="feuille de retrait, récapitulatif par plat : colonne"
+            />
+          </th>
+          <th scope="col" data-align="end">
+            <FormattedMessage
+              id="staff.print.pickUp.column.ordered"
+              defaultMessage="Portions"
+              description="feuille de retrait, récapitulatif par plat : colonne des portions commandées sur la quantité préparée"
+            />
+          </th>
+          <th scope="col" data-align="end">
+            <FormattedMessage
+              id="staff.print.pickUp.column.amount"
+              defaultMessage="Montant"
+              description="feuille de retrait, récapitulatif par plat : colonne"
+            />
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {service.detail.items.length === 0 ? (
+          <EmptyRow columns={4}>
+            <FormattedMessage
+              id="staff.print.pickUp.noItem"
+              defaultMessage="Aucun plat."
+              description="feuille de retrait, récapitulatif par plat : jour sans plat"
+            />
+          </EmptyRow>
+        ) : null}
+        {service.detail.items.map((item) => {
+          const { amount } = itemSales(item.id, orders);
+          return (
+            <tr key={item.id}>
+              <td>{item.name}</td>
+              <td data-align="end">{formatCents(item.price)}</td>
+              <td data-align="end">
+                {intl.formatMessage(orderedOf, { ordered: item.ordered, stock: item.stock })}
+              </td>
+              <td data-align="end">{amount > 0 ? formatCents(amount) : null}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+function KitchenSheet({ service, ...frameProps }: SheetProps) {
+  const intl = useIntl();
+  return (
+    <PrintFrame
+      {...frameProps}
+      sheet={kitchen}
+      date={service.date}
+      infos={
+        <>
+          <ThemeInfo theme={service.theme} />
+          <NoteInfo note={service.note} />
+          <OpenedByInfo openerName={service.openerName} />
+        </>
+      }
+    >
+      <KitchenItems service={service} />
+      <PrintRemarks
+        title={intl.formatMessage(remarksTitle, { count: service.totals.observations })}
+        empty={
+          <FormattedMessage
+            id="staff.print.kitchen.noRemark"
+            defaultMessage="Aucune remarque."
+            description="feuille de la cuisine d'un jour de plats à emporter : aucune commande ne porte de remarque"
+          />
+        }
+        remarks={kitchenObservations(service.bookings).map((order) => ({
+          id: order.id,
+          name: order.name,
+          text: order.observation,
+        }))}
+      />
+    </PrintFrame>
+  );
+}
+
+/** What the kitchen prepares, large: the portions of each item, then how many took each choice of its options. */
+function KitchenItems({ service }: Service) {
+  const intl = useIntl();
+  return (
+    <ul className={styles["items"]}>
       {service.detail.items.map((item) => (
-        <li key={item.id} className={itemStyles["item"]}>
-          <p className={itemStyles["head"]}>
-            <span className={itemStyles["number"]}>{item.ordered}</span>
-            <span className={itemStyles["name"]}>{item.name}</span>
-            <span className={itemStyles["stock"]}>
+        <li key={item.id} className={styles["item"]}>
+          <p className={styles["head"]}>
+            <span className={styles["number"]} data-empty={item.ordered === 0 || undefined}>
+              {item.ordered}
+            </span>
+            <span className={styles["name"]}>{item.name}</span>
+            <span className={styles["stock"]}>
               {intl.formatMessage(orderedOf, { ordered: item.ordered, stock: item.stock })}
             </span>
           </p>
           {choiceTallies(item, service.bookings).map((group) => (
-            <p key={group.id} className={itemStyles["group"]}>
-              <span className={itemStyles["label"]}>{group.label}</span>
+            <p key={group.id} className={styles["group"]}>
+              <span className={styles["label"]}>{group.label}</span>
               {group.choices.map((choice) => (
-                <span key={choice.id} className={itemStyles["tally"]}>
+                <span key={choice.id} className={styles["tally"]}>
                   {intl.formatMessage(tallyText, { count: choice.count, choice: choice.label })}
                 </span>
               ))}
@@ -239,37 +398,5 @@ function KitchenItems({ service }: { service: ItemsStaffService }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-/** The remarks of the orders, with whose they are. */
-function Remarks({ orders }: { orders: readonly StaffOrder[] }) {
-  const intl = useIntl();
-  return (
-    <div className={styles["observations"]}>
-      <h3 className={styles["subtitle"]}>
-        {intl.formatMessage(remarksTitle, { count: orders.length })}
-      </h3>
-      {orders.length === 0 ? (
-        <p className={styles["none"]}>
-          <FormattedMessage
-            id="staff.print.kitchen.noRemark"
-            defaultMessage="Aucune remarque."
-            description="feuille de la cuisine d'un jour de plats à emporter : aucune commande ne porte de remarque"
-          />
-        </p>
-      ) : (
-        <ul className={styles["list"]}>
-          {orders.map((order) => (
-            <li key={order.id} className={styles["item"]}>
-              <span className={styles["who"]}>
-                {order.name ?? intl.formatMessage(removedAccountText)}
-              </span>
-              <span className={styles["observation"]}>{order.observation}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
   );
 }

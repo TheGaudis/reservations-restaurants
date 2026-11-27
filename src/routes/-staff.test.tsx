@@ -864,21 +864,56 @@ describe("printing the sheets of a service", () => {
     await expect.poll(() => router.state.location.pathname).toBe(`${day}/print`);
     const room = screen.getByRole("region", { name: "Salle · Restaurant Pédagogique" });
     const rows = room.getByRole("row");
-    // A header, then the three active sample bookings by name.
-    await expect.element(rows).toHaveLength(4);
+    // The groups of columns and the columns, then the three active sample bookings by name.
+    await expect.element(rows).toHaveLength(5);
     for (const [index, name] of ["Alex Durand", "Émile Roux", "Zoé Petit"].entries()) {
-      await expect.element(rows.nth(index + 1).getByText(name)).toBeVisible();
+      await expect.element(rows.nth(index + 2).getByText(name)).toBeVisible();
     }
     await expect.element(room.getByText("Bruno Leroy")).not.toBeInTheDocument();
     await expect.element(room.getByText("6 / 30 couverts réservés")).toBeVisible();
-    await expect.element(room.getByText("2 élèves · 2 personnels · 2 extérieurs")).toBeVisible();
+    await expect
+      .element(room.getByText(/^6 couverts · 2 élèves, 2 personnels, 2 extérieurs · 41,90\s€$/u))
+      .toBeVisible();
+    await expect.element(room.getByText("Nom du responsable")).toBeVisible();
     await expect.element(room.getByText("Imprimé le lundi 5 octobre à 9 h 30")).toBeVisible();
     const kitchen = screen.getByRole("region", { name: "Cuisine · Restaurant Pédagogique" });
     await expect.element(kitchen.getByText("Observations (2)")).toBeVisible();
+    await expect.element(kitchen.getByText("Nom du responsable")).not.toBeInTheDocument();
     await expect.element(kitchen.getByText("Sans gluten pour les deux invités")).toBeVisible();
     await expect.element(kitchen.getByText("Allergie aux noix")).toBeVisible();
     await screen.getByRole("link", { name: "Retour au service" }).click();
     await expect.poll(() => router.state.location.pathname).toBe(day);
+  });
+
+  it("shows one sheet alone when asked, and names the PDF after the restaurant and the day", async () => {
+    const { screen, router } = await renderRoute(
+      `${day}/print`,
+      withStaffView(
+        sessionCache("staff", [menuService()]),
+        "pedagogique",
+        "2026-10-06",
+        menuService(),
+      ),
+    );
+    const room = screen.getByRole("region", { name: "Salle · Restaurant Pédagogique" });
+    const kitchen = screen.getByRole("region", { name: "Cuisine · Restaurant Pédagogique" });
+    const choice = screen.getByRole("group", { name: "Feuilles à imprimer" });
+    await expect
+      .element(choice.getByRole("link", { name: "Les deux" }))
+      .toHaveAttribute("aria-current", "true");
+    await choice.getByRole("link", { name: "Cuisine" }).click();
+    await expect.poll(() => router.state.location.search.sheet).toBe("kitchen");
+    await expect.element(kitchen).toBeVisible();
+    await expect.element(room).not.toBeInTheDocument();
+    await choice.getByRole("link", { name: "Salle" }).click();
+    await expect.element(room).toBeVisible();
+    await expect.element(kitchen).not.toBeInTheDocument();
+
+    const shown = document.title;
+    window.dispatchEvent(new Event("beforeprint"));
+    expect(document.title).toBe("Restaurant Pédagogique — mardi 6 octobre 2026");
+    window.dispatchEvent(new Event("afterprint"));
+    expect(document.title).toBe(shown);
   });
 
   it("prints nothing for a cancelled service", async () => {

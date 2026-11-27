@@ -330,7 +330,8 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 /staff/:restaurant/:date/add   add a booking by hand: a typed name, or an account found by that name
 /staff/:restaurant/:date/bookings/:id
                                change anyone's booking
-/staff/:restaurant/:date/print the two sheets to print (dining room, kitchen), previewed on screen
+/staff/:restaurant/:date/print the sheets to print (dining room or pick-up, kitchen), previewed on screen;
+                               `?sheet=` shows one alone
 /staff/:restaurant/:date/items/copy
                                takeaway day: the earlier takeaway days of the restaurant with their dishes, each
                                with « Reprendre », which appends its items and returns to the day

@@ -305,14 +305,17 @@ To know before trusting it:
   and, until the emails of phase 8, that nobody is told: staff tell the people themselves.
 - On `/me`, a booking of a cancelled service reads « Service annulé », even one its person had cancelled before.
 - Printing is a page, `/staff/:restaurant/:date/print`, reached by « Imprimer » beside « Ajouter une
-  réservation »: it previews the two sheets on screen, and its « Imprimer » button calls the browser's print.
-  Printed, the page shows the sheets alone, A4 portrait, each on its own page, with the school and the page
-  number in the bottom margin. Dining room: a box to tick, the name and class, the seats, the seats by tier (a
-  dash for none), the observation, in alphabetical order (accounts removed since last). Kitchen: four large
-  numbers (seats, students, staff, externals), then the observations with their name and seats. Both carry the
-  restaurant, the day, the theme, the menu, the seats booked out of capacity, the tiers and « Imprimé le … »
-  (day and time, without the year). No column to fill in by hand (v1 had « N° table » and « Chef de rang »): to
-  ask Florian with the print layouts. The in-document printing of v1 (`src/ui/print/`) is gone.
+  réservation »: it previews the sheets on screen, both or one of them (`?sheet=list` or `kitchen`), and its
+  « Imprimer » button calls the browser's print. Printed, the page shows the sheets alone, A4 landscape, each
+  starting a page, with the school and the page number in the bottom margin; the PDF is named « {restaurant} —
+  {date} ». Every sheet has the frame of v1 (`PrintFrame`): the three-colour bar, the logo and the school, the
+  restaurant in its colour with the name of the sheet beside it, the day, a block of informations (theme, menu or
+  note, « Ouvert par », seats) and « Imprimé le … » (day and time). Dining room, as v1's list plus a box to tick:
+  a grid by name (accounts removed since last) with the class, the seats by tier (a dash for none), the seats,
+  the price, the observation marked, and « N° table » and « Chef de rang » left empty on rows tall enough to write
+  in; then the total (seats, tiers, euros) and « Nom du responsable » and « Signature ». Kitchen: four large
+  numbers (seats, students, staff, externals), then the observations with their name and seats. The in-document
+  printing of v1 (`src/ui/print/`) is gone.
 - `/staff/users` lists every account whose address is confirmed, all at once (`admin.accounts`), and the page
   searches them by name or address, accents ignored; the search is `?q=` in the URL. No pagination: a few hundred
   rows. The roles read « Usager », « Équipe », « Admin ». « Changer le rôle » opens the three roles under the row,
@@ -369,9 +372,11 @@ To know before trusting it:
   commande » and « Imprimer », then the day itself. The pages to add and change a booking take an order on a
   takeaway day (titles « Ajouter une commande », « Modifier une commande »), with the person picker of `menu` mode
   and the order lines of the diner's form; its wording (« Réserver pour le compte de … ») is kept.
-- Phase 6, print: « Retrait » lists the active orders by name, each with a box to tick, its lines and choices, its
-  remark and the amount to pay; « Cuisine » shows per item the portions ordered (large) out of the stock and the
-  tallies of each choice, then the remarks. Both carry the day, « N commandes · N plats » and « Imprimé le … ».
+- Phase 6, print: « Retrait » lists the active orders by name (« Par client »), each with a box to tick, its
+  class, its lines and choices, its remark, its portions and the amount to pay; under it, side by side and never
+  split across two pages, « Récapitulatif par plat » (unit price, portions ordered out of the stock, amount) and
+  the total of the day with the signature. « Cuisine » shows per item the portions ordered (large) out of the
+  stock and the tallies of each choice, then the remarks.
 
 ## Needed from Quentin
 
@@ -520,28 +525,16 @@ if possible, two or three students try it.
 - [x] Cancel a service with confirmation and count of affected bookings
 - [x] Print layout for `menu` mode; PDF test (v1: `src/features/print/`, `src/domain/print.ts`, `e2e/print-pdf.spec.ts`)
 
-- [ ] Print sheets on par with version 1 (recorded on 26 November 2026, not scheduled: Quentin wants it noted, not
-      fixed now). The v2 sheets are a first draft, well short of what v1 printed. Reference:
-      `jj file show -r v1-react docs/spec/07-impression.md` and `src/features/print/` at that tag. Missing:
-  - Frame: v1 was A4 landscape with the three-colour bar, the logo, the school's two lines, the restaurant's
-    accent colour, an information block (theme, menu or note, « Ouvert par », seats) and a total line. v2 is A4
-    portrait, black on white, with no logo and no colour.
-  - Menu day: no amount anywhere, per booking or in total (v1: a « Prix » column and the sum in the total line);
-    no column for the class (it sits under the name), no contact, no « N° table » and « Chef de rang » columns to
-    fill in by hand with rows tall enough to write in, no group headers, no theme.
-  - Takeaway day: no class, no contact, no sort by class then name; the per-item recap has no unit price and no
-    amount; no total of the day in euros; no theme or note.
-  - Both: no « Nom du responsable » and « Signature » block; no « Ouvert par » (the schema does not record who
-    opened a day).
-  - No summary of tomorrow: v1 had a panel « Résumé pour demain » for both restaurants and a printed version
-    of each, with the names per item on the takeaway one.
-  - The PDF is named after the page's `<h1>` (« Imprimer les feuilles du service »), not « {restaurant} —
-    {date} ».
-  - One button prints both sheets; neither can be printed alone.
-  - Never tried on Safari for iPad, where named pages and margin boxes are ignored.
-  - Worth keeping from v2: the box to tick, the alphabetical order, the kitchen sheet with its large numbers
-    and the tallies per option, the time of printing.
-  - Still Florian's to say: which columns the dining room really fills in by hand, portrait or landscape.
+- [x] Print sheets on par with version 1: the frame, the dining room's grid, the amounts, the signature, one sheet
+      alone, the name of the PDF (27 November 2026; what they print is under « Decisions » of the unattended run).
+      Left out:
+  - No contact column: a booking holds none. No sort by class on the takeaway day: orders are handed out by name.
+  - No summary of tomorrow (v1: a panel « Résumé pour demain » and a printed version for each restaurant). The
+    print page of tomorrow's day prints the same lists.
+  - Never tried on Safari for iPad. A browser that ignores named pages prints on the paper its dialog says:
+    landscape has to be chosen there, and the foot with the page numbers is missing.
+  - Still Florian's to say: which columns the dining room really fills in by hand, and whether the kitchen wants
+    its own sheet or the one list of v1.
 
 **Checkpoint 5.** Quentin runs a full day as staff. Second moment to show Florian.
 
@@ -644,6 +637,10 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 
 Newest first. Date, what, why.
 
+- 2026-11-27, evening: print sheets rebuilt on the frame of v1, A4 landscape. Traps: Chromium centres and
+  shrinks a block that starts a page when its parent has `justify-items: center`, even as `display: block`
+  (the preview is centred with margins instead); a break value on the first row of a grid passes to the grid;
+  `pnpm ux:walk` stopped on the order form before reaching the print pages, not looked into.
 - 2026-11-27, afternoon: Quentin compared the diner variants and chose; built on the main line with no switch
   (`design.md` § 9, « After Quentin compared the variants »). `/:restaurant/:date/book` is now a redirect;
   `OrderLines` moved to `features/staff`, its only user. `Panel` clips with `overflow: clip` so that a sticky bar

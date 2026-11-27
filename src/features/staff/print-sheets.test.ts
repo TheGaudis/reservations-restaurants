@@ -1,6 +1,11 @@
 import { expect, it } from "vitest";
 
-import { diningRoomRows, kitchenObservations } from "@/features/staff/print-sheets";
+import {
+  amountDue,
+  diningRoomRows,
+  itemSales,
+  kitchenObservations,
+} from "@/features/staff/print-sheets";
 
 const booking = (
   name: string | null,
@@ -44,4 +49,25 @@ it("gathers the observations of the active bookings for the kitchen", () => {
     ["Émile", "Végétarien"],
     ["Zoé", "Sans gluten"],
   ]);
+});
+
+it.each([
+  ["nothing", [], 0],
+  ["the amounts of its rows", [{ total: 990 }, { total: 0 }, { total: 495 }], 1485],
+] as const)("adds up %s", (_, rows, expected) => {
+  expect(amountDue(rows)).toBe(expected);
+});
+
+it("counts the portions of an item and their amount at the price each order paid", () => {
+  const orders = [
+    {
+      lines: [
+        { itemId: "lasagne", quantity: 2, unitPrice: 450 },
+        { itemId: "cookie", quantity: 1, unitPrice: 150 },
+      ],
+    },
+    { lines: [{ itemId: "lasagne", quantity: 1, unitPrice: 400 }] },
+  ];
+  expect(itemSales("lasagne", orders)).toStrictEqual({ portions: 3, amount: 1300 });
+  expect(itemSales("bowl", orders)).toStrictEqual({ portions: 0, amount: 0 });
 });

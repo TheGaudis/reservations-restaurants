@@ -1,275 +1,86 @@
-/* On screen, a preview: each sheet a page of paper. In print, each sheet starts a page of its own. Print sizes are
-   in pt and mm (the exception of print margins and sizes). */
-.sheets {
-  display: grid;
-  gap: var(--space-6);
-  justify-items: center;
-}
-
-.sheet {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: var(--print-sheet-width);
-  padding: var(--print-sheet-padding);
-  overflow-x: auto;
-  color: var(--text);
-  background: var(--surface);
-  border: var(--border-width) solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow);
-}
-
-@media (max-width: 640px) {
-  .sheet {
-    padding: var(--space-4);
-  }
-}
-
-/* What the service is on the left, its counts on the right. */
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--print-space-3) var(--print-space-8);
-  justify-content: space-between;
-  padding-bottom: var(--print-space-4);
-  margin-bottom: var(--print-space-5);
-  border-bottom: var(--print-rule-strong) solid currentcolor;
-}
-
-.service {
-  flex: 1 1 var(--print-service-basis);
-  min-width: 0;
-}
-
-.counts {
-  flex: 0 1 auto;
-  text-align: end;
-}
-
-.kicker {
-  margin: 0;
-  font-size: var(--print-fs-caps);
-  font-weight: var(--fw-semibold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.date {
-  margin: var(--print-space-1) 0 0;
-  font-family: var(--font-display);
-  font-size: var(--print-fs-title);
-  line-height: 1.2;
-}
-
-.date::first-letter {
-  text-transform: uppercase;
-}
-
-.theme {
-  margin: var(--print-space-1) 0 0;
-  font-size: var(--print-fs-body);
-  font-style: italic;
-}
-
-.menu {
-  margin: var(--print-space-2) 0 0;
-  font-size: var(--print-fs-body);
-  white-space: pre-line;
-}
-
-.booked {
-  margin: 0;
-  font-size: var(--print-fs-booked);
-  font-weight: var(--fw-semibold);
-}
-
-.tiers {
-  margin: var(--print-space-1) 0 0;
-  font-size: var(--print-fs-body);
-}
-
-.printed {
-  margin: var(--print-space-2) 0 0;
-  font-size: var(--print-fs-caps);
-  color: var(--text-muted);
-}
-
-/* The dining room: one row per booking, a box to tick on arrival. */
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--print-fs-body);
-}
-
-.table th {
-  padding: var(--print-space-1) var(--print-space-2);
-  font-size: var(--print-fs-caps);
-  font-weight: var(--fw-semibold);
-  text-align: start;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  border-bottom: var(--print-rule) solid currentcolor;
-}
-
-.table td {
-  padding: var(--print-space-2) var(--print-space-2);
-  vertical-align: top;
-  border-bottom: var(--print-rule) solid var(--border-strong);
-}
-
-.table tr {
-  break-inside: avoid;
+/* What only the sheets of a `menu` service hold: the columns of the dining room's grid and the kitchen's numbers.
+   The rest comes from PrintFrame.module.css. */
+/* The widths of the grid are those of its <col>s; the observation, the one without, takes what the others leave. */
+.grid {
+  table-layout: fixed;
 }
 
 .tick {
   width: var(--print-col-tick);
 }
 
-.box {
-  display: block;
-  width: var(--print-box);
-  height: var(--print-box);
-  border: var(--print-rule-strong) solid currentcolor;
-  border-radius: var(--print-radius);
-}
-
 .name {
-  min-width: var(--print-col-name);
+  width: var(--print-col-name);
 }
 
-.name > span {
-  display: block;
-}
-
-.name [data-missing] {
-  font-style: italic;
-}
-
-.name > span:first-child {
-  font-weight: var(--fw-semibold);
-}
-
-.class {
-  font-size: var(--print-fs-small);
-  color: var(--text-muted);
-}
-
-.table .count {
+.count {
   width: var(--print-col-count);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
 }
 
-.count[data-strong] {
+.seats {
+  width: var(--print-col-seats);
+}
+
+.price {
+  width: var(--print-col-price);
+}
+
+.tableNumber {
+  width: var(--print-col-table);
+}
+
+/* Rows tall enough to write in. */
+.writable {
+  height: var(--print-row-writable);
+}
+
+td.seatCount {
+  font-family: var(--font-display);
+  font-size: var(--print-fs-big);
   font-weight: var(--fw-semibold);
+  color: var(--accent-ink);
 }
 
-.count[data-empty] {
-  color: var(--text-subtle);
-}
-
-.observation {
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-}
-
-.none {
-  margin: 0;
-  font-style: italic;
-  color: var(--text-muted);
-}
-
-/* The kitchen: four large numbers, then the observations. */
+/* The kitchen: every seat first, on the colour of the restaurant, then by tier. */
 .kitchen {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--print-space-4);
-  margin: 0 0 var(--print-space-6);
-}
-
-.total {
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: center;
-  padding: var(--print-space-3);
-  border: var(--print-rule) solid var(--border-strong);
-  border-radius: var(--print-radius);
-}
-
-.total[data-main] {
-  border: var(--print-rule-strong) solid currentcolor;
-}
-
-.number {
+  gap: var(--print-space-6);
   margin: 0;
-  font-size: var(--print-fs-big);
-  font-weight: var(--fw-semibold);
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-.label {
-  font-size: var(--print-fs-body);
-}
-
-.subtitle {
-  margin: 0 0 var(--print-space-2);
-  font-size: var(--print-fs-subtitle);
-}
-
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.item {
-  display: grid;
-  grid-template-columns: minmax(var(--print-col-name), max-content) max-content minmax(0, 1fr);
-  gap: var(--print-space-1) var(--print-space-4);
-  padding: var(--print-space-2) 0;
-  font-size: var(--print-fs-body);
-  border-bottom: var(--print-rule) solid var(--border-strong);
   break-inside: avoid;
 }
 
-.who {
+.number {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  padding: var(--print-space-5) var(--print-space-3);
+  border: var(--print-rule) solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.number[data-main] {
+  background: var(--surface-alt);
+  border: var(--print-rule-strong) solid var(--accent);
+}
+
+.number dt {
+  font-size: var(--print-fs-caps);
   font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
-@media (max-width: 640px) {
-  .counts {
-    text-align: start;
-  }
-
-  .kitchen {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .item {
-    grid-template-columns: minmax(0, 1fr) max-content;
-  }
-
-  .item .observation {
-    grid-column: 1 / -1;
-  }
+.number dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--print-fs-number);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-title);
+  font-variant-numeric: tabular-nums;
 }
 
-@media print {
-  .sheets {
-    display: block;
-  }
-
-  .sheet {
-    max-width: none;
-    padding: 0;
-    overflow: visible;
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  .sheet + .sheet {
-    break-before: page;
-  }
+.number[data-main] dd {
+  color: var(--accent-ink);
 }

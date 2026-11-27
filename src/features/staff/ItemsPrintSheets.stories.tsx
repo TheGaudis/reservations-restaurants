@@ -9,14 +9,20 @@ const meta = preview.meta({
   component: ItemsPrintSheets,
   args: {
     restaurantName: "Aristide",
+    accent: "r2" as const,
     service: itemsStaffService(itemsService()),
     printedAt: TEST_NOW,
   },
-  globals: { accent: "r2" },
 });
 
-/** The orders to hand out by name, then the portions per item and per choice and the remarks. */
+/** The orders to hand out by name and the day's items, then the portions per item and per choice and the remarks. */
 export const Sheets = meta.story();
+
+/** The pick-up sheet alone. */
+export const PickUp = meta.story({ args: { only: "list" as const } });
+
+/** The kitchen's sheet alone. */
+export const Kitchen = meta.story({ args: { only: "kitchen" as const } });
 
 /** Nothing ordered yet. */
 export const NoOrder = meta.story({

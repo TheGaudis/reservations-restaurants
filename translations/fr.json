@@ -2531,17 +2531,45 @@
     "defaultMessage": "Ce service est annulé : il n'y a rien à imprimer.",
     "description": "imprimer les feuilles d'un service annulé"
   },
+  "staff.print.fileName": {
+    "defaultMessage": "{restaurant} — {date}",
+    "description": "nom que le navigateur propose pour le PDF des feuilles (« Restaurant Pédagogique — vendredi 9 octobre 2026 »)"
+  },
   "staff.print.hint": {
-    "defaultMessage": "Deux feuilles, chacune sur sa page : la liste de la salle, puis les totaux et les observations pour la cuisine.",
+    "defaultMessage": "La feuille de salle liste les réservations par nom, avec les colonnes à remplir à la main ; celle de la cuisine donne les couverts et les observations. Format A4 paysage, une feuille par page.",
     "description": "page d'impression d'un service : ce qui sera imprimé"
   },
   "staff.print.hint.items": {
-    "defaultMessage": "Deux feuilles, chacune sur sa page : les commandes à remettre, par nom, puis les plats et leurs choix à préparer pour la cuisine.",
+    "defaultMessage": "La feuille de retrait liste les commandes par nom, puis le récapitulatif par plat ; celle de la cuisine donne les portions à préparer, leurs choix et les remarques. Format A4 paysage, une feuille par page.",
     "description": "page d'impression d'un jour de plats à emporter : ce qui sera imprimé"
+  },
+  "staff.print.info.menu": {
+    "defaultMessage": "Menu",
+    "description": "feuilles imprimées d'un service : intitulé d'une information du jour"
+  },
+  "staff.print.info.note": {
+    "defaultMessage": "Note",
+    "description": "feuilles imprimées d'un jour de plats à emporter : intitulé de la note du jour"
+  },
+  "staff.print.info.openedBy": {
+    "defaultMessage": "Ouvert par",
+    "description": "feuilles imprimées : intitulé d'une information du jour, la personne qui l'a créé"
+  },
+  "staff.print.info.openedBy.none": {
+    "defaultMessage": "Non renseigné",
+    "description": "feuilles imprimées : « Ouvert par » d'un jour dont on ne sait pas qui l'a créé"
+  },
+  "staff.print.info.seats": {
+    "defaultMessage": "Places",
+    "description": "feuilles imprimées d'un service : intitulé des couverts réservés sur la capacité"
+  },
+  "staff.print.info.theme": {
+    "defaultMessage": "Thème",
+    "description": "feuilles imprimées : intitulé d'une information du jour"
   },
   "staff.print.kicker": {
     "defaultMessage": "{sheet} · {restaurant}",
-    "description": "feuilles imprimées : surtitre (« Salle · Restaurant Pédagogique »)"
+    "description": "feuilles imprimées : nom d'une feuille (« Salle · Restaurant Pédagogique »)"
   },
   "staff.print.kitchen.externals": {
     "defaultMessage": "{count, plural, one {extérieur} other {extérieurs}}",
@@ -2565,7 +2593,7 @@
   },
   "staff.print.kitchen.ordered": {
     "defaultMessage": "{ordered, number} / {stock, number}",
-    "description": "feuille de la cuisine : portions commandées d'un plat sur la quantité préparée"
+    "description": "feuilles imprimées : portions commandées d'un plat sur la quantité préparée"
   },
   "staff.print.kitchen.remarks": {
     "defaultMessage": "Remarques ({count, number})",
@@ -2591,25 +2619,49 @@
     "defaultMessage": "Cuisine",
     "description": "feuille imprimée pour la cuisine : son nom, en tête de la feuille"
   },
-  "staff.print.orders": {
-    "defaultMessage": "{orders, plural, one {# commande} other {# commandes}} · {portions, plural, one {# plat} other {# plats}}",
-    "description": "feuilles imprimées d'un jour de plats à emporter : nombre de commandes et de plats"
+  "staff.print.pickUp.byItem": {
+    "defaultMessage": "Récapitulatif par plat",
+    "description": "feuille de retrait : titre du tableau des plats du jour"
+  },
+  "staff.print.pickUp.column.amount": {
+    "defaultMessage": "Montant",
+    "description": "feuille de retrait, récapitulatif par plat : colonne"
+  },
+  "staff.print.pickUp.column.className": {
+    "defaultMessage": "Classe",
+    "description": "feuille de retrait : colonne de la classe ou du service"
   },
   "staff.print.pickUp.column.handedOut": {
     "defaultMessage": "Remis",
     "description": "feuille de retrait : colonne des cases à cocher quand la commande est remise"
+  },
+  "staff.print.pickUp.column.item": {
+    "defaultMessage": "Plat",
+    "description": "feuille de retrait, récapitulatif par plat : colonne"
   },
   "staff.print.pickUp.column.name": {
     "defaultMessage": "Nom",
     "description": "feuille de retrait : colonne"
   },
   "staff.print.pickUp.column.order": {
-    "defaultMessage": "Commande",
+    "defaultMessage": "Plats",
     "description": "feuille de retrait : colonne des plats de chaque commande"
+  },
+  "staff.print.pickUp.column.ordered": {
+    "defaultMessage": "Portions",
+    "description": "feuille de retrait, récapitulatif par plat : colonne des portions commandées sur la quantité préparée"
+  },
+  "staff.print.pickUp.column.portions": {
+    "defaultMessage": "Portions",
+    "description": "feuille de retrait : colonne du nombre de portions de chaque commande"
   },
   "staff.print.pickUp.column.total": {
     "defaultMessage": "À régler",
     "description": "feuille de retrait : colonne du montant de chaque commande"
+  },
+  "staff.print.pickUp.column.unitPrice": {
+    "defaultMessage": "Prix unitaire",
+    "description": "feuille de retrait, récapitulatif par plat : colonne"
   },
   "staff.print.pickUp.empty": {
     "defaultMessage": "Aucune commande.",
@@ -2619,33 +2671,45 @@
     "defaultMessage": "{quantity, number} × {name}",
     "description": "feuille de retrait : une ligne d'une commande (« 2 × Lasagnes »)"
   },
+  "staff.print.pickUp.noItem": {
+    "defaultMessage": "Aucun plat.",
+    "description": "feuille de retrait, récapitulatif par plat : jour sans plat"
+  },
+  "staff.print.pickUp.orders": {
+    "defaultMessage": "Par client ({count, number})",
+    "description": "feuille de retrait : titre du tableau des commandes, avec leur nombre"
+  },
   "staff.print.pickUp.title": {
     "defaultMessage": "Retrait",
     "description": "feuille imprimée pour le retrait des commandes à emporter : son nom, en tête"
-  },
-  "staff.print.pickUp.toTick": {
-    "defaultMessage": "À cocher",
-    "description": "feuille de retrait : texte masqué de la case à cocher de chaque commande"
   },
   "staff.print.printedAt": {
     "defaultMessage": "Imprimé le {when}",
     "description": "feuilles imprimées : quand elles l'ont été (« Imprimé le jeudi 26 novembre à 14 h 05 »)"
   },
-  "staff.print.removedAccount": {
-    "defaultMessage": "Compte supprimé",
-    "description": "feuilles imprimées : à la place du nom, quand le compte n'existe plus"
-  },
   "staff.print.removedItem": {
     "defaultMessage": "Plat retiré",
     "description": "feuilles imprimées : à la place du nom d'un plat retiré depuis"
+  },
+  "staff.print.restaurants": {
+    "defaultMessage": "Restaurants pédagogiques",
+    "description": "en-tête des feuilles imprimées, seconde ligne"
   },
   "staff.print.room.column.arrived": {
     "defaultMessage": "Arrivé",
     "description": "feuille de la salle : colonne des cases à cocher à l'arrivée"
   },
+  "staff.print.room.column.className": {
+    "defaultMessage": "Classe ou service",
+    "description": "feuille de la salle : colonne"
+  },
   "staff.print.room.column.externals": {
     "defaultMessage": "Ext.",
     "description": "feuille de la salle : colonne des extérieurs"
+  },
+  "staff.print.room.column.headWaiter": {
+    "defaultMessage": "Chef de rang",
+    "description": "feuille de la salle : colonne vide, à remplir à la main"
   },
   "staff.print.room.column.name": {
     "defaultMessage": "Nom",
@@ -2654,6 +2718,10 @@
   "staff.print.room.column.observation": {
     "defaultMessage": "Observation",
     "description": "feuille de la salle : colonne"
+  },
+  "staff.print.room.column.price": {
+    "defaultMessage": "Prix",
+    "description": "feuille de la salle : colonne du montant de la réservation"
   },
   "staff.print.room.column.seats": {
     "defaultMessage": "Couverts",
@@ -2667,9 +2735,29 @@
     "defaultMessage": "Élèves",
     "description": "feuille de la salle : colonne"
   },
+  "staff.print.room.column.tableNumber": {
+    "defaultMessage": "N° table",
+    "description": "feuille de la salle : colonne vide, à remplir à la main"
+  },
   "staff.print.room.empty": {
     "defaultMessage": "Aucune réservation.",
     "description": "feuille de la salle : aucune réservation active"
+  },
+  "staff.print.room.group.booking": {
+    "defaultMessage": "Réservation",
+    "description": "feuille de la salle : en-tête du groupe des colonnes Élèves à Prix"
+  },
+  "staff.print.room.group.customer": {
+    "defaultMessage": "Client",
+    "description": "feuille de la salle : en-tête du groupe des colonnes Nom et Classe ou service"
+  },
+  "staff.print.room.group.information": {
+    "defaultMessage": "Informations",
+    "description": "feuille de la salle : en-tête du groupe de la colonne Observation"
+  },
+  "staff.print.room.group.room": {
+    "defaultMessage": "À remplir en salle",
+    "description": "feuille de la salle : en-tête du groupe des colonnes N° table et Chef de rang, laissées vides"
   },
   "staff.print.room.noCount": {
     "defaultMessage": "–",
@@ -2679,21 +2767,89 @@
     "defaultMessage": "Salle",
     "description": "feuille imprimée pour la salle : son nom, en tête de la feuille"
   },
-  "staff.print.room.toTick": {
-    "defaultMessage": "À cocher",
-    "description": "feuille de la salle : texte masqué de la case à cocher de chaque réservation"
+  "staff.print.school": {
+    "defaultMessage": "Lycée professionnel Aristide Briand",
+    "description": "en-tête des feuilles imprimées, première ligne"
   },
   "staff.print.seatsBooked": {
     "defaultMessage": "{seats, number} / {capacity, number} {seats, plural, one {couvert réservé} other {couverts réservés}}",
     "description": "feuilles imprimées : couverts réservés sur la capacité (« 22 / 30 couverts réservés »)"
   },
-  "staff.print.tiers": {
-    "defaultMessage": "{students, plural, one {# élève} other {# élèves}} · {staff, plural, one {# personnel} other {# personnels}} · {externals, plural, one {# extérieur} other {# extérieurs}}",
-    "description": "feuilles imprimées : couverts par tarif (« 12 élèves · 6 personnels · 4 extérieurs »)"
+  "staff.print.sheets": {
+    "defaultMessage": "Feuilles à imprimer",
+    "description": "page d'impression d'un service : nom du choix entre les deux feuilles ou une seule"
+  },
+  "staff.print.sheets.both": {
+    "defaultMessage": "Les deux",
+    "description": "page d'impression d'un service : choix d'imprimer les deux feuilles"
+  },
+  "staff.print.sheets.kitchen": {
+    "defaultMessage": "Cuisine",
+    "description": "page d'impression d'un service : choix d'imprimer la feuille de la cuisine seule"
+  },
+  "staff.print.sheets.pickUp": {
+    "defaultMessage": "Retrait",
+    "description": "page d'impression d'un jour de plats à emporter : choix d'imprimer la feuille de retrait seule"
+  },
+  "staff.print.sheets.room": {
+    "defaultMessage": "Salle",
+    "description": "page d'impression d'un service : choix d'imprimer la feuille de la salle seule"
+  },
+  "staff.print.signatory": {
+    "defaultMessage": "Nom du responsable",
+    "description": "feuilles imprimées : intitulé de la signature, à gauche, suivi d'un trait pour écrire"
+  },
+  "staff.print.signature": {
+    "defaultMessage": "Signature",
+    "description": "feuilles imprimées : intitulé de la signature, à droite, suivi d'un trait pour écrire"
+  },
+  "staff.print.tier.externals": {
+    "defaultMessage": "{count, plural, one {# extérieur} other {# extérieurs}}",
+    "description": "feuille de la salle : détail du total (« 1 extérieur »)"
+  },
+  "staff.print.tier.staff": {
+    "defaultMessage": "{count, plural, one {# personnel} other {# personnels}}",
+    "description": "feuille de la salle : détail du total (« 3 personnels »)"
+  },
+  "staff.print.tier.students": {
+    "defaultMessage": "{count, plural, one {# élève} other {# élèves}}",
+    "description": "feuille de la salle : détail du total (« 8 élèves »)"
   },
   "staff.print.title": {
     "defaultMessage": "Imprimer les feuilles du service",
     "description": "titre de la page qui montre les feuilles imprimables d'un service"
+  },
+  "staff.print.toFill": {
+    "defaultMessage": "À remplir",
+    "description": "feuilles imprimées : texte masqué d'une case laissée vide pour écrire à la main"
+  },
+  "staff.print.toTick": {
+    "defaultMessage": "À cocher",
+    "description": "feuilles imprimées : texte masqué de la case à cocher de chaque ligne"
+  },
+  "staff.print.total.comma": {
+    "defaultMessage": "{before}, {after}",
+    "description": "feuille de la salle : séparateur du détail du total (« 8 élèves, 3 personnels »)"
+  },
+  "staff.print.total.day": {
+    "defaultMessage": "Total du jour",
+    "description": "feuille de retrait : intitulé du total"
+  },
+  "staff.print.total.dot": {
+    "defaultMessage": "{before} · {after}",
+    "description": "feuilles imprimées : séparateur des parties d'un total (« 12 couverts · 67,80 € »)"
+  },
+  "staff.print.total.label": {
+    "defaultMessage": "Total",
+    "description": "feuilles imprimées : intitulé du total"
+  },
+  "staff.print.total.orders": {
+    "defaultMessage": "{count, plural, one {# commande} other {# commandes}}",
+    "description": "feuille de retrait : nombre de commandes du total du jour (« 4 commandes »)"
+  },
+  "staff.print.total.portions": {
+    "defaultMessage": "{count, plural, one {# portion} other {# portions}}",
+    "description": "feuille de retrait : nombre de portions du total du jour (« 13 portions »)"
   },
   "staff.restaurants.description": {
     "defaultMessage": "Le nom et la description s'affichent sur l'accueil et sur chaque service. Les tarifs par défaut sont repris par chaque nouveau jour.",

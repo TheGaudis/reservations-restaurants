@@ -1,5 +1,5 @@
 /* What only the sheets of a takeaway day hold: the lines of each order on the pick-up sheet, the items with their
-   choices on the kitchen sheet. The rest comes from PrintSheets.module.css. */
+   choices on the kitchen sheet. The rest comes from PrintFrame.module.css. */
 .lines {
   display: grid;
   gap: var(--print-space-1);
@@ -12,53 +12,80 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 var(--print-space-2);
+  gap: 0 var(--print-space-3);
+}
+
+.choices {
+  font-size: var(--print-fs-small);
+  color: var(--text-muted);
 }
 
 .remark {
   margin: var(--print-space-1) 0 0;
   font-style: italic;
+  font-weight: var(--fw-semibold);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
+td.due {
+  font-family: var(--font-display);
+  font-size: var(--print-fs-big);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-ink);
+}
+
+/* The kitchen: two items abreast, each with its portions large on the colour of the restaurant. */
 .items {
   display: grid;
-  gap: var(--print-space-3);
-  margin: 0 0 var(--print-space-6);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--print-space-5);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .item {
-  padding: var(--print-space-3);
+  padding: var(--print-space-5) var(--print-space-6);
   border: var(--print-rule) solid var(--border-strong);
-  border-radius: var(--print-radius);
+  border-left: var(--print-bar-strong) solid var(--accent);
+  border-radius: var(--radius-sm);
   break-inside: avoid;
 }
 
 .head {
   display: flex;
   align-items: baseline;
-  gap: var(--print-space-3);
+  gap: var(--print-space-5);
   margin: 0;
 }
 
 .number {
   min-width: var(--print-col-count);
-  font-size: var(--print-fs-big);
+  font-family: var(--font-display);
+  font-size: var(--print-fs-number);
   font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
-  line-height: 1.1;
+  line-height: var(--lh-title);
+  color: var(--accent-ink);
+}
+
+/* Nothing ordered of it yet. */
+.number[data-empty] {
+  color: var(--text-subtle);
 }
 
 .name {
   flex: 1 1 auto;
-  font-size: var(--print-fs-subtitle);
+  font-family: var(--font-display);
+  font-size: var(--print-fs-h2);
   font-weight: var(--fw-semibold);
 }
 
 .stock {
   font-size: var(--print-fs-small);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--text-muted);
 }
 
@@ -66,19 +93,20 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--print-space-1) var(--print-space-4);
-  margin: var(--print-space-2) 0 0;
-  font-size: var(--print-fs-body);
+  gap: var(--print-space-1) var(--print-space-6);
+  margin: var(--print-space-3) 0 0;
 }
 
 .label {
   font-size: var(--print-fs-caps);
   font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
 .tally {
+  font-size: var(--print-fs-big);
   font-weight: var(--fw-semibold);
   font-variant-numeric: tabular-nums;
 }

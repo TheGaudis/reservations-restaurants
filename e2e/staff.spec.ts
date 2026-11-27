@@ -8,8 +8,8 @@ import { formatLongDate } from "@/intl/dates";
 import { convexRun, createAccount, openTestDay, unusedDay } from "./backend";
 import { expect, test } from "./fixtures";
 
-// A4 portrait in PDF points (1/72 in): 210 × 297 mm.
-const A4_PORTRAIT = { width: 595, height: 842 };
+// A4 landscape in PDF points (1/72 in): 297 × 210 mm.
+const A4_LANDSCAPE = { width: 842, height: 595 };
 
 /** The size of each page of the PDF Chromium prints of the page, read from its `/MediaBox` entries. */
 async function pdfPages(page: Page): Promise<{ width: number; height: number }[]> {
@@ -230,10 +230,11 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}/print$`, "u"));
   const room = main.getByRole("region", { name: "Salle · Restaurant Pédagogique" });
   const kitchen = main.getByRole("region", { name: "Cuisine · Restaurant Pédagogique" });
+  // Two rows of headers, then the bookings by name.
   const rows = room.getByRole("row");
-  await expect(rows).toHaveCount(3);
-  await expect(rows.nth(1)).toContainText("Dominique Lambert");
-  await expect(rows.nth(2)).toContainText("Zoé Petit");
+  await expect(rows).toHaveCount(4);
+  await expect(rows.nth(2)).toContainText("Dominique Lambert");
+  await expect(rows.nth(3)).toContainText("Zoé Petit");
   await expect(room.getByText("4 / 30 couverts réservés")).toBeVisible();
   await expect(room.getByText(/^Imprimé le /u)).toBeVisible();
   await expect(kitchen.getByText("Observations (1)")).toBeVisible();
@@ -243,7 +244,9 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   await expect(page.getByRole("navigation", { name: "Espace équipe" })).toBeHidden();
   await expect(main.getByRole("button", { name: "Imprimer" })).toBeHidden();
   await expect(room).toBeVisible();
-  expect(await pdfPages(page)).toStrictEqual([A4_PORTRAIT, A4_PORTRAIT]);
+  // Each sheet is as wide as the paper.
+  expect((await kitchen.boundingBox())?.width).toBe((await room.boundingBox())?.width);
+  expect(await pdfPages(page)).toStrictEqual([A4_LANDSCAPE, A4_LANDSCAPE]);
   await page.emulateMedia({ media: null });
   await main.getByRole("link", { name: "Retour au service" }).click();
   const zoe = bookings.getByRole("listitem").filter({ hasText: "Zoé Petit" });
@@ -326,7 +329,7 @@ test("a staff member creates a day as a draft and publishes it, books on it from
 
   await main.getByRole("link", { name: "Imprimer" }).click();
   const pickUp = main.getByRole("region", { name: "Retrait · Aristide" });
-  const pickUpRows = pickUp.getByRole("row");
+  const pickUpRows = pickUp.getByRole("table").first().getByRole("row");
   await expect(pickUpRows).toHaveCount(3);
   await expect(pickUpRows.nth(2)).toContainText("Zoé Petit");
   await expect(pickUpRows.nth(2)).toContainText("1 × Cookie aux noix");
@@ -335,7 +338,12 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   await expect(takeawayKitchen.getByText("Sans gluten")).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await expect(pickUp).toBeVisible();
-  expect(await pdfPages(page)).toStrictEqual([A4_PORTRAIT, A4_PORTRAIT]);
+  // The recap by item, the total and the signature stay together: they may take a page of their own.
+  const takeawayPages = await pdfPages(page);
+  expect(takeawayPages.length).toBeGreaterThanOrEqual(2);
+  expect(new Set(takeawayPages.map((size) => `${size.width} × ${size.height}`))).toStrictEqual(
+    new Set(["842 × 595"]),
+  );
   await page.emulateMedia({ media: null });
   await main.getByRole("link", { name: "Retour au service" }).click();
   const zoeOrder = orders.getByRole("listitem").filter({ hasText: "Zoé Petit" }).first();

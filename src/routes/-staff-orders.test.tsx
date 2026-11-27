@@ -147,12 +147,19 @@ describe("the orders of a takeaway day as staff", () => {
   it("prints the orders to hand out and what the kitchen prepares", async () => {
     const { screen } = await renderRoute(`${day}/print`, withOrders());
     const pickUp = screen.getByRole("region", { name: "Retrait · Aristide" });
-    const rows = pickUp.getByRole("row");
+    const rows = pickUp.getByRole("table").first().getByRole("row");
     // The header and the four active orders, by name.
-    await expect.element(rows.nth(4)).toBeVisible();
-    await expect.element(rows.nth(5)).not.toBeInTheDocument();
+    await expect.element(rows).toHaveLength(5);
+    await expect.element(pickUp.getByText("Par client (4)")).toBeVisible();
     await expect.element(rows.nth(1).getByText("Ana Petit")).toBeVisible();
     await expect.element(rows.nth(4).getByText("2 × Lasagnes")).toBeVisible();
+    // Every item of the day, with what is ordered of it and what that amounts to.
+    const items = pickUp.getByRole("table").nth(1).getByRole("row");
+    await expect.element(items).toHaveLength(4);
+    await expect.element(items.nth(1).getByText("Lasagnes")).toBeVisible();
+    await expect.element(items.nth(1).getByText("7 / 10")).toBeVisible();
+    await expect.element(items.nth(1).getByText(/^31,50\s€$/u)).toBeVisible();
+    await expect.element(pickUp.getByText(/^4 commandes · 13 portions · 64,50\s€$/u)).toBeVisible();
     const kitchen = screen.getByRole("region", { name: "Cuisine · Aristide" });
     await expect.element(kitchen.getByText("7 / 10")).toBeVisible();
     await expect.element(kitchen.getByText("5 Frites")).toBeVisible();
