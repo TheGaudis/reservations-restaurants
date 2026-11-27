@@ -110,9 +110,9 @@ describe("the planning, as a list", () => {
       .element(
         screen
           .getByRole("group", { name: "Affichage du planning" })
-          .getByRole("button", { name: "Liste" }),
+          .getByRole("link", { name: "Liste" }),
       )
-      .toHaveAttribute("aria-pressed", "true");
+      .toHaveAttribute("aria-current", "true");
     const tuesday = screen.getByRole("listitem").filter({ hasText: "mardi 6 octobre 2026" });
     await expect.element(tuesday.getByRole("link")).toHaveLength(2);
     await expect.element(tuesday.getByRole("link").nth(0)).toHaveAccessibleName(ARISTIDE_6);
@@ -161,8 +161,8 @@ describe("the planning, as a list", () => {
   ])("shows the list for %s", async (_, url) => {
     const { screen, router } = await renderRoute(url, staffPlanning());
     await expect
-      .element(screen.getByRole("button", { name: "Liste" }))
-      .toHaveAttribute("aria-pressed", "true");
+      .element(screen.getByRole("link", { name: "Liste", exact: true }))
+      .toHaveAttribute("aria-current", "true");
     await expect
       .element(screen.getByRole("heading", { level: 2, name: /^Semaine du 5 octobre/u }))
       .toBeVisible();
@@ -275,7 +275,7 @@ describe("the planning, as a list, opened on today", () => {
 describe("the planning, as a month", () => {
   it("switches to the month, keeping the filters, under the same title", async () => {
     const { screen, router } = await renderRoute("/staff?at=aristide", staffPlanning());
-    await screen.getByRole("button", { name: "Mois" }).click();
+    await screen.getByRole("link", { name: "Mois", exact: true }).click();
     await expect
       .poll(() => router.state.location.search)
       .toEqual({ at: "aristide", view: "month" });
@@ -488,7 +488,7 @@ describe("the strip of a day page", () => {
     await expect.poll(() => router.state.location.pathname).toBe("/staff");
     expect(router.state.location.search).toEqual({ days: "mine" });
     await expect
-      .element(screen.getByRole("button", { name: "Mes jours" }))
-      .toHaveAttribute("aria-pressed", "true");
+      .element(screen.getByRole("link", { name: "Mes jours" }))
+      .toHaveAttribute("aria-current", "true");
   });
 });

@@ -1,14 +1,10 @@
-import { useNavigate } from "@tanstack/react-router";
 import { defineMessage, useIntl } from "react-intl";
 
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
 import type { DayFilters } from "@/features/staff/next-service";
-import { ViewToggle } from "@/ui/toggle/ViewToggle";
+import { SegmentedLinks, SegmentLink } from "@/ui/toggle/SegmentedLinks";
 
 import styles from "@/features/staff/DayFilterBar.module.css";
-
-const ALL = "all";
-const MINE = "mine";
 
 const whichLabel = defineMessage({
   id: "staff.days.filter.which",
@@ -46,46 +42,59 @@ interface DayFilterBarProps {
 /** The two filters of the planning, kept in the URL: the days one follows or all, and the restaurant. */
 export function DayFilterBar({ restaurants, filters }: DayFilterBarProps) {
   const intl = useIntl();
-  const navigate = useNavigate();
-  const change = (next: DayFilters) => {
-    void navigate({
-      to: ".",
-      search: (previous) => ({ ...previous, ...next }),
-      replace: true,
-      resetScroll: false,
-    });
-  };
   return (
     <div className={styles["filters"]}>
-      <ViewToggle
+      <SegmentedLinks
         aria-label={intl.formatMessage(whichLabel)}
         size="small"
         className={styles["filter"]}
-        items={[
-          { value: MINE, label: intl.formatMessage(mineText) },
-          { value: ALL, label: intl.formatMessage(allDaysText) },
-        ]}
-        value={filters.days ?? ALL}
-        onValueChange={(next) => {
-          change({ days: next === MINE ? MINE : undefined });
-        }}
-      />
-      <ViewToggle
+      >
+        <FilterLink current={filters.days === "mine"} next={{ days: "mine" }}>
+          {intl.formatMessage(mineText)}
+        </FilterLink>
+        <FilterLink current={filters.days === undefined} next={{ days: undefined }}>
+          {intl.formatMessage(allDaysText)}
+        </FilterLink>
+      </SegmentedLinks>
+      <SegmentedLinks
         aria-label={intl.formatMessage(restaurantLabel)}
         size="small"
         className={styles["filter"]}
-        items={[
-          { value: ALL, label: intl.formatMessage(allRestaurantsText) },
-          ...restaurants.map((restaurant) => ({
-            value: restaurant.slug,
-            label: restaurant.name,
-          })),
-        ]}
-        value={filters.at ?? ALL}
-        onValueChange={(next) => {
-          change({ at: next === ALL ? undefined : next });
-        }}
-      />
+      >
+        <FilterLink current={filters.at === undefined} next={{ at: undefined }}>
+          {intl.formatMessage(allRestaurantsText)}
+        </FilterLink>
+        {restaurants.map((restaurant) => (
+          <FilterLink
+            key={restaurant.slug}
+            current={filters.at === restaurant.slug}
+            next={{ at: restaurant.slug }}
+          >
+            {restaurant.name}
+          </FilterLink>
+        ))}
+      </SegmentedLinks>
     </div>
+  );
+}
+
+interface FilterLinkProps {
+  current: boolean;
+  /** What the link changes in the filters; the rest of the URL stays. */
+  next: DayFilters;
+  children: string;
+}
+
+function FilterLink({ current, next, children }: FilterLinkProps) {
+  return (
+    <SegmentLink
+      to="."
+      search={(previous) => ({ ...previous, ...next })}
+      replace
+      resetScroll={false}
+      current={current}
+    >
+      {children}
+    </SegmentLink>
   );
 }

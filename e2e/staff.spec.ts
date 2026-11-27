@@ -77,10 +77,10 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   // Its creator follows it: « Mes jours » on the planning keeps it, and the filter stays on the way to the day and
   // back. The page of a day has no filters.
   await expect(main.getByRole("button", { name: "Ne plus suivre" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Mes jours" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Mes jours" })).toHaveCount(0);
   await strip.getByRole("link", { name: "Planning" }).click();
   await expect(page).toHaveURL(new RegExp(`/staff\\?from=${mondayOf(day)}#day-${day}$`, "u"));
-  await page.getByRole("button", { name: "Mes jours" }).click();
+  await page.getByRole("link", { name: "Mes jours" }).click();
   await expect(page).toHaveURL(new RegExp(`/staff\\?from=${mondayOf(day)}&days=mine`, "u"));
   const followedDraft = new RegExp(`^${longDay}, Restaurant Pédagogique : brouillon`, "u");
   await main.getByRole("link", { name: followedDraft }).click();
@@ -132,7 +132,7 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   await expect(page.getByRole("heading", { level: 1, name: "Planning" })).toBeVisible();
   const planned = new RegExp(`^${longDay}, Restaurant Pédagogique : 0 / 24 réservé`, "u");
   await expect(main.getByRole("link", { name: planned })).toBeVisible();
-  await main.getByRole("button", { name: "Mois" }).click();
+  await main.getByRole("link", { name: "Mois", exact: true }).click();
   await expect(page).toHaveURL(/\/staff\?view=month&on=/u);
   await main.getByRole("link", { name: new RegExp(`^${longDay} :`, "u") }).click();
   await expect(page).toHaveURL(new RegExp(`/staff\\?view=month&on=${day}$`, "u"));

@@ -109,7 +109,7 @@ describe("followed days in the staff area", () => {
 
   it("filters the planning on « Mes jours », and keeps the filter on the way to a day and back", async () => {
     const { screen, router } = await renderRoute("/staff", staffFollowing([ARISTIDE, LATER]));
-    await screen.getByRole("button", { name: "Mes jours" }).click();
+    await screen.getByRole("link", { name: "Mes jours" }).click();
     await expect.poll(() => router.state.location.search).toEqual({ days: "mine" });
     const main = screen.getByRole("main");
     await expect
@@ -124,15 +124,15 @@ describe("followed days in the staff area", () => {
       .click();
     await expect.poll(() => router.state.location.pathname).toBe("/staff");
     await expect
-      .element(screen.getByRole("button", { name: "Mes jours" }))
-      .toHaveAttribute("aria-pressed", "true");
+      .element(screen.getByRole("link", { name: "Mes jours" }))
+      .toHaveAttribute("aria-current", "true");
   });
 
   it("filters the planning on a restaurant", async () => {
     const { screen, router } = await renderRoute("/staff", staffFollowing([ARISTIDE]));
     await screen
       .getByRole("group", { name: "Restaurant" })
-      .getByRole("button", { name: "Restaurant Pédagogique" })
+      .getByRole("link", { name: "Restaurant Pédagogique" })
       .click();
     await expect.poll(() => router.state.location.search).toEqual({ at: "pedagogique" });
     const main = screen.getByRole("main");

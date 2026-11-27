@@ -1,0 +1,13 @@
+/* Segmented buttons of segmented.module.css whose segments are links: the current one carries aria-current. */
+.group {
+  composes: group from "../segmented.module.css";
+  display: inline-flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.segment {
+  composes: segment from "../segmented.module.css";
+  text-decoration: none;
+}

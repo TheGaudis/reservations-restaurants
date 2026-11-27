@@ -325,7 +325,7 @@
   },
   "home.filter.label": {
     "defaultMessage": "Restaurant affiché",
-    "description": "nom du groupe de boutons qui filtre les services de l'accueil par restaurant"
+    "description": "nom du groupe de liens qui filtre les services de l'accueil par restaurant"
   },
   "home.restaurants.title": {
     "defaultMessage": "Les restaurants",

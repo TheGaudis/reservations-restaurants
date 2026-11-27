@@ -118,7 +118,9 @@ describe("announcement of a page", () => {
 
   it("leaves the focus on the filter when it changes the agenda of the same page", async () => {
     const { screen, router } = await renderRoute("/", sessionCache(null, [menu]));
-    const aristide = screen.getByRole("button", { name: "Aristide" });
+    const aristide = screen
+      .getByRole("group", { name: "Restaurant affiché" })
+      .getByRole("link", { name: "Aristide" });
     await aristide.click();
     await expect.poll(() => router.state.location.searchStr).toBe("?restaurant=aristide");
     await expect.element(aristide).toHaveFocus();

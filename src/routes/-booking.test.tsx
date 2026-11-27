@@ -453,16 +453,16 @@ describe("home page of an account, and its filter", () => {
     const { screen, router } = await renderRoute("/", sessionCache(null, [menu, aristide]));
     const filter = screen.getByRole("group", { name: "Restaurant affiché" });
     await expect
-      .element(filter.getByRole("button", { name: "Tous" }))
-      .toHaveAttribute("aria-pressed", "true");
+      .element(filter.getByRole("link", { name: "Tous" }))
+      .toHaveAttribute("aria-current", "true");
     await expect.element(screen.getByRole("article")).toHaveLength(2);
 
-    await filter.getByRole("button", { name: "Aristide" }).click();
+    await filter.getByRole("link", { name: "Aristide" }).click();
     await expect.poll(() => router.state.location.searchStr).toBe("?restaurant=aristide");
     await expect.element(screen.getByRole("article")).toHaveLength(1);
     await expect.element(screen.getByRole("article").getByText("Aristide")).toBeVisible();
 
-    await filter.getByRole("button", { name: "Tous" }).click();
+    await filter.getByRole("link", { name: "Tous" }).click();
     await expect.poll(() => router.state.location.searchStr).toBe("");
     await expect.element(screen.getByRole("article")).toHaveLength(2);
   });
@@ -480,8 +480,8 @@ describe("home page of an account, and its filter", () => {
     const fallback = await renderRoute("/?restaurant=nowhere", cache);
     await expect.element(fallback.screen.getByRole("article")).toHaveLength(1);
     await expect
-      .element(fallback.screen.getByRole("button", { name: "Tous" }))
-      .toHaveAttribute("aria-pressed", "true");
+      .element(fallback.screen.getByRole("link", { name: "Tous", exact: true }))
+      .toHaveAttribute("aria-current", "true");
   });
 });
 

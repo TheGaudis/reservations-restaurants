@@ -1,10 +1,9 @@
-import { useNavigate } from "@tanstack/react-router";
 import { defineMessage, useIntl } from "react-intl";
 
 import { mondayOf } from "@/domain/dates";
 import type { IsoDate } from "@/domain/paris";
 import type { PlanningView } from "@/features/staff/browse";
-import { ViewToggle } from "@/ui/toggle/ViewToggle";
+import { SegmentedLinks, SegmentLink } from "@/ui/toggle/SegmentedLinks";
 
 const viewLabel = defineMessage({
   id: "staff.planning.view",
@@ -31,29 +30,40 @@ interface PlanningViewToggleProps {
 /** « Liste » or « Mois », kept in the URL. The other view opens where this one stands. */
 export function PlanningViewToggle({ view, position }: PlanningViewToggleProps) {
   const intl = useIntl();
-  const navigate = useNavigate();
   return (
-    <ViewToggle
-      aria-label={intl.formatMessage(viewLabel)}
-      size="small"
-      items={[
-        { value: "list" as const, label: intl.formatMessage(listText) },
-        { value: "month" as const, label: intl.formatMessage(monthText) },
-      ]}
-      value={view}
-      onValueChange={(next) => {
-        void navigate({
-          to: "/staff",
-          search: (previous) => ({
-            ...previous,
-            view: next === "month" ? "month" : undefined,
-            from: next === "list" && position !== undefined ? mondayOf(position) : undefined,
-            to: undefined,
-            on: next === "month" ? position : undefined,
-          }),
-          replace: true,
-        });
-      }}
-    />
+    <SegmentedLinks aria-label={intl.formatMessage(viewLabel)} size="small">
+      <ViewLink view="list" current={view === "list"} position={position}>
+        {intl.formatMessage(listText)}
+      </ViewLink>
+      <ViewLink view="month" current={view === "month"} position={position}>
+        {intl.formatMessage(monthText)}
+      </ViewLink>
+    </SegmentedLinks>
+  );
+}
+
+interface ViewLinkProps {
+  view: PlanningView;
+  current: boolean;
+  position: IsoDate | undefined;
+  children: string;
+}
+
+function ViewLink({ view, current, position, children }: ViewLinkProps) {
+  return (
+    <SegmentLink
+      to="/staff"
+      search={(previous) => ({
+        ...previous,
+        view: view === "month" ? "month" : undefined,
+        from: view === "list" && position !== undefined ? mondayOf(position) : undefined,
+        to: undefined,
+        on: view === "month" ? position : undefined,
+      })}
+      replace
+      current={current}
+    >
+      {children}
+    </SegmentLink>
   );
 }

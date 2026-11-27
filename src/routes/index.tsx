@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 import * as v from "valibot";
 
@@ -18,14 +18,14 @@ import { meQuery } from "@/features/session/me";
 import { useSession } from "@/features/session/session-context";
 import { BrandCard } from "@/features/shell/BrandCard";
 import { AgendaPending } from "@/features/shell/PagePending";
-import { ViewToggle } from "@/ui/toggle/ViewToggle";
+import { SegmentedLinks, SegmentLink } from "@/ui/toggle/SegmentedLinks";
 
 import styles from "@/routes/-index.module.css";
 
 const filterLabel = defineMessage({
   id: "home.filter.label",
   defaultMessage: "Restaurant affiché",
-  description: "nom du groupe de boutons qui filtre les services de l'accueil par restaurant",
+  description: "nom du groupe de liens qui filtre les services de l'accueil par restaurant",
 });
 
 const allRestaurants = defineMessage({
@@ -63,7 +63,6 @@ export const Route = createFileRoute("/")({
 // width of the screen, then a word about each restaurant.
 function HomePage() {
   const intl = useIntl();
-  const navigate = useNavigate();
   const { today, now } = Route.useLoaderData();
   const search = Route.useSearch();
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
@@ -113,27 +112,33 @@ function HomePage() {
               description="titre de la section de l'accueil qui liste les jours ouverts, du plus proche au plus lointain"
             />
           </h2>
-          <ViewToggle
+          <SegmentedLinks
             aria-label={intl.formatMessage(filterLabel)}
             size="small"
             className={styles["filter"]}
-            items={[
-              { value: ALL, label: intl.formatMessage(allRestaurants) },
-              ...restaurants.map((restaurant) => ({
-                value: restaurant.slug,
-                label: restaurant.name,
-              })),
-            ]}
-            value={only}
-            onValueChange={(next) => {
-              void navigate({
-                to: "/",
-                search: { restaurant: next === ALL ? undefined : next },
-                replace: true,
-                resetScroll: false,
-              });
-            }}
-          />
+          >
+            <SegmentLink
+              to="/"
+              search={{ restaurant: undefined }}
+              replace
+              resetScroll={false}
+              current={only === ALL}
+            >
+              {intl.formatMessage(allRestaurants)}
+            </SegmentLink>
+            {restaurants.map((restaurant) => (
+              <SegmentLink
+                key={restaurant.slug}
+                to="/"
+                search={{ restaurant: restaurant.slug }}
+                replace
+                resetScroll={false}
+                current={only === restaurant.slug}
+              >
+                {restaurant.name}
+              </SegmentLink>
+            ))}
+          </SegmentedLinks>
         </div>
         {open.length === 0 ? (
           <p className={styles["empty"]}>
