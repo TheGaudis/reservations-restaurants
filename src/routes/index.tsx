@@ -15,6 +15,7 @@ import { byDate, offerOf, type AgendaEntry } from "@/features/services/agenda";
 import { AgendaList } from "@/features/services/AgendaList";
 import { bookingState } from "@/features/services/service-state";
 import { servicesFromQuery } from "@/features/services/services-query";
+import { rememberAgenda, type AgendaSearch } from "@/features/services/use-agenda-return";
 import { meQuery } from "@/features/session/me";
 import { useSession } from "@/features/session/session-context";
 import { BrandCard } from "@/features/shell/BrandCard";
@@ -66,6 +67,9 @@ export const Route = createFileRoute("/")({
   },
   pendingComponent: AgendaPending,
   component: HomePage,
+  // What the way back from a service page returns to.
+  onEnter: ({ search }: { search: AgendaSearch }) => rememberAgenda(search),
+  onStay: ({ search }: { search: AgendaSearch }) => rememberAgenda(search),
 });
 
 // From top to bottom: what the account booked, then the open days of both restaurants in date order, whatever the

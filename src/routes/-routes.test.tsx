@@ -152,6 +152,40 @@ describe("home page", () => {
     await expect.element(screen.getByRole("link", { name: /Afficher$/u })).not.toBeInTheDocument();
   });
 
+  it("comes back from a service page to the agenda as one left it, on the row of that service", async () => {
+    const later = menuService(3, "2026-12-01");
+    const services = [menuService(), aristideService(), itemsService(), later];
+    const months = encodeURIComponent(JSON.stringify(["2026-12"]));
+    const { screen, router } = await renderRoute(
+      `/?restaurant=pedagogique&months=${months}`,
+      sessionCache(null, services),
+    );
+    await screen
+      .getByRole("link", { name: /^mardi 1er décembre, Restaurant Pédagogique/u })
+      .click();
+    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-12-01");
+
+    await screen.getByRole("link", { name: "Prochains services" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe("/");
+    expect(router.state.location.search).toEqual({
+      restaurant: "pedagogique",
+      months: ["2026-12"],
+    });
+    expect(router.state.location.hash).toBe("service-2026-12-01-pedagogique");
+    await expect
+      .element(screen.getByRole("link", { name: /^mardi 1er décembre, Restaurant Pédagogique/u }))
+      .toBeVisible();
+  });
+
+  it("leads from a service page reached from elsewhere to the plain agenda", async () => {
+    const { screen } = await renderRoute(
+      "/pedagogique/2026-10-06",
+      sessionCache(null, [menuService()]),
+    );
+    const back = screen.getByRole("link", { name: "Prochains services" });
+    await expect.element(back).toHaveAttribute("href", "/");
+  });
+
   it("leads from a row to the page of its service", async () => {
     const cache = sessionCache(null, [menuService()]);
     const { screen, router } = await renderRoute("/", cache);

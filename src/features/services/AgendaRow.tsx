@@ -6,6 +6,7 @@ import { useIntl } from "react-intl";
 import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import {
+  agendaRowId,
   cutoffWhen,
   fewSeatsLeft,
   isQuiet,
@@ -74,7 +75,7 @@ export function AgendaRow({ entry, tier, today }: AgendaRowProps) {
     <Link
       to="/$restaurant/$date"
       params={{ restaurant: service.restaurant, date: service.date }}
-      id={rowId(service)}
+      id={agendaRowId(service.restaurant, service.date)}
       className={styles["row"]}
       data-accent={accentOf(service.restaurant)}
       data-offer={offer}
@@ -119,11 +120,6 @@ export function AgendaRow({ entry, tier, today }: AgendaRowProps) {
       )}
     </Link>
   );
-}
-
-/** The id of the row of a service, which the way back from its page scrolls to. */
-function rowId(service: Pick<Service, "date" | "restaurant">): string {
-  return `service-${service.date}-${service.restaurant}`;
 }
 
 /** The names of the items of a takeaway day in one sentence, each with its stock when low or out. */

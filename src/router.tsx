@@ -5,6 +5,7 @@ import type { ComponentType, ReactNode } from "react";
 import { RawIntlProvider } from "react-intl";
 
 import type { Clients } from "@/clients";
+import { rememberAgenda } from "@/features/services/use-agenda-return";
 import { NotFound } from "@/features/shell/NotFound";
 import { PageError } from "@/features/shell/PageError";
 import { PagePending } from "@/features/shell/PagePending";
@@ -15,7 +16,7 @@ import { routeTree } from "@/routeTree.gen";
 export type SessionProvider = ComponentType<{ convex: ConvexReactClient; children: ReactNode }>;
 
 export function createAppRouter({ convex, queryClient }: Clients, Session: SessionProvider) {
-  return createRouter({
+  const router = createRouter({
     routeTree,
     basepath: import.meta.env.BASE_URL, // `base` of vite.config.ts
     context: { queryClient },
@@ -37,6 +38,9 @@ export function createAppRouter({ convex, queryClient }: Clients, Session: Sessi
       </QueryClientProvider>
     ),
   });
+  // A new router has not shown the agenda yet: the way back from a service page leads to the plain one.
+  rememberAgenda(null);
+  return router;
 }
 
 declare module "@tanstack/react-router" {

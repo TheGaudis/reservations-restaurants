@@ -28,6 +28,7 @@ import {
   type MenuService,
   type Service,
 } from "@/features/services/services-query";
+import { useAgendaReturn } from "@/features/services/use-agenda-return";
 import { hasRole, meQuery } from "@/features/session/me";
 import { PagePending } from "@/features/shell/PagePending";
 import { formatLongDate } from "@/intl/dates";
@@ -70,10 +71,10 @@ function ServicePage() {
   return <OneService restaurant={restaurant} service={service} />;
 }
 
-/** Back to the agenda of the home page, named by its title. */
+/** Back to the agenda of the home page as one left it, named by its title. */
 function BackHome() {
   return (
-    <BackLink to="/">
+    <BackLink {...useAgendaReturn()}>
       <FormattedMessage
         id="service.back"
         defaultMessage="Prochains services"

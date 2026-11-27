@@ -255,3 +255,8 @@ export function foldAgenda(dates: readonly AgendaDate[]): {
   }
   return { near: dates.slice(0, cut), later };
 }
+
+/** The id of the row of a service in the agenda, which the way back from its page scrolls to. */
+export function agendaRowId(restaurant: string, date: IsoDate): string {
+  return `service-${date}-${restaurant}`;
+}
