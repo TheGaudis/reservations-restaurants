@@ -5,9 +5,9 @@ const FAMILIES = ["Work Sans", "Outfit"] as const;
 const FONT_WAIT_MS = 1500;
 
 /**
- * Resolves once the fonts of the page are loaded, or after `FONT_WAIT_MS`. The first page waits for it: a font that
- * swaps in after the page shows rewraps its text, and a page opened on an anchor (`#service-…`) has already scrolled
- * to where the anchor was with the fallback font, hundreds of pixels off on a long list.
+ * Resolves once the fonts of the page are loaded, or after `FONT_WAIT_MS`. A page opened on an anchor
+ * (`#service-…`) waits for it: a font that swaps in after the page shows rewraps its text, and the page has
+ * already scrolled to where the anchor was with the fallback font, hundreds of pixels off on a long list.
  */
 export async function fontsLoaded(): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;

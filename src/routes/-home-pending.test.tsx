@@ -6,6 +6,7 @@ import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderRoute } from "@/test/render";
 import { aristideService, menuService } from "@/test/services";
 import { sessionCache } from "@/test/session";
+import { fontsLoaded } from "@/ui/fonts";
 
 import styles from "@/features/shell/PagePending.module.css";
 
@@ -35,6 +36,8 @@ describe("the home page while it loads", () => {
     "keeps, on %s, the title and the first row of a visitor where the page draws them",
     async (_, width, height) => {
       await page.viewport(width, height);
+      // As on any page after the first: a font that arrives rewraps the text and moves what is measured here.
+      await fontsLoaded();
       // The services arrive late: the router shows the pending state of the page meanwhile.
       const cache = sessionCache(null, services);
       const key = servicesFromQuery(TODAY).queryKey;

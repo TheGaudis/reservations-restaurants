@@ -130,14 +130,17 @@ describe("announcement of a page", () => {
 });
 
 describe("the first page", () => {
-  it("shows once its fonts are loaded, so that an anchor it opens on stays where it scrolled", async () => {
+  it("opened on an anchor, shows once its fonts are loaded, so that the anchor stays where it scrolled", async () => {
     let fontsArrive = () => {};
     const fonts = new Promise<FontFace[]>((resolve) => {
       fontsArrive = () => resolve([]);
     });
     const load = vi.spyOn(document.fonts, "load").mockReturnValue(fonts);
     try {
-      const { screen, router } = await renderRoute("/", sessionCache(null, [menuService(22)]));
+      const { screen, router } = await renderRoute(
+        "/#date-2026-10-06",
+        sessionCache(null, [menuService(22)]),
+      );
       await expect.poll(() => load.mock.calls.length).toBe(2);
       expect(router.state.status).toBe("pending");
       expect(screen.getByRole("region", { name: "Prochains services" }).query()).toBeNull();
@@ -145,6 +148,21 @@ describe("the first page", () => {
       await expect
         .element(screen.getByRole("region", { name: "Prochains services" }))
         .toBeVisible();
+    } finally {
+      load.mockRestore();
+    }
+  });
+});
+
+describe("the first page, opened without an anchor", () => {
+  it("does not wait for its fonts", async () => {
+    const load = vi.spyOn(document.fonts, "load").mockReturnValue(new Promise(() => {}));
+    try {
+      const { screen } = await renderRoute("/", sessionCache(null, [menuService(22)]));
+      await expect
+        .element(screen.getByRole("region", { name: "Prochains services" }))
+        .toBeVisible();
+      expect(load).not.toHaveBeenCalled();
     } finally {
       load.mockRestore();
     }

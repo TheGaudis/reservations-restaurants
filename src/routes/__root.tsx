@@ -17,10 +17,13 @@ interface RouterContext {
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  // The first page shows with its fonts, so that its layout does not shift once shown: a page opened on an anchor
-  // scrolls to it right away. Later, the fonts are there and this resolves at once.
-  loader: async ({ context }) => {
-    await Promise.all([context.queryClient.ensureQueryData(meQuery), fontsLoaded()]);
+  // A page opened on an anchor scrolls to it as it shows: it waits for its fonts, which would otherwise rewrap the
+  // text above the anchor after the scroll. Any other page shows at once and takes its fonts when they come.
+  loader: async ({ context, location }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(meQuery),
+      location.hash === "" ? undefined : fontsLoaded(),
+    ]);
   },
   component: AppRoot,
   notFoundComponent: NotFound,
