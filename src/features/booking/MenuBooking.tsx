@@ -3,12 +3,10 @@ import { api } from "@convex/_generated/api";
 import type { AnyFormApi } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
-import { useId, useRef, useState, type ReactNode } from "react";
-import { flushSync } from "react-dom";
+import { useId, useState, type ReactNode } from "react";
 import { defineMessage, FormattedMessage, useIntl, type IntlShape } from "react-intl";
 
 import { remaining } from "@/domain/capacity";
-import type { IsoDate } from "@/domain/paris";
 import { menuTotal, seatCount, type Guests } from "@/domain/pricing";
 import { bookingErrorField, bookingErrorMessage } from "@/features/booking/booking-errors";
 import {
@@ -17,15 +15,8 @@ import {
   NOBODY,
   type BookingValues,
 } from "@/features/booking/booking-rules";
-import {
-  bookingBlockState,
-  isChangeable,
-  type BookingBlockState,
-} from "@/features/booking/booking-state";
-import { BookingDetails } from "@/features/booking/BookingDetails";
+import type { BookingBlockState } from "@/features/booking/booking-state";
 import type { MyMenuBooking } from "@/features/booking/bookings-query";
-import { CancelBooking } from "@/features/booking/CancelBooking";
-import { ChangeLine } from "@/features/booking/ChangeLine";
 import { ProfileStep } from "@/features/booking/ProfileStep";
 import { SeatCounters } from "@/features/booking/SeatCounters";
 import { bookingsClosedText } from "@/features/services/service-messages";
@@ -36,7 +27,6 @@ import { formatParisDayTime } from "@/intl/dates";
 import { Button } from "@/ui/button/Button";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
-import { showToast } from "@/ui/feedback/toast";
 import { useAppForm } from "@/ui/form/app-form";
 import { setFormError, setServerErrors } from "@/ui/form/errors";
 import { Form } from "@/ui/form/Form";
@@ -74,50 +64,14 @@ const observationPlaceholder = defineMessage({
   defaultMessage: "Ex. table partagée, allergie…",
   description: "exemple du champ observation du formulaire de réservation",
 });
-const editTitle = defineMessage({
-  id: "booking.edit",
-  defaultMessage: "Modifier ma réservation",
-  description:
-    "bouton qui ouvre la modification de sa réservation, sur la page du service, et nom du formulaire qui prend sa place",
-});
-const booked = defineMessage({
-  id: "booking.form.booked",
-  defaultMessage: "Réservation enregistrée.",
-  description: "confirmation après une réservation",
-});
-const updated = defineMessage({
-  id: "booking.form.updated",
-  defaultMessage: "Réservation modifiée.",
-  description: "confirmation après la modification d'une réservation",
-});
-const cancelledText = defineMessage({
-  id: "booking.cancel.done",
-  defaultMessage:
-    "Votre réservation est annulée. Vous pouvez réserver de nouveau tant que les réservations sont ouvertes.",
-  description:
-    "au-dessus de « Réserver », sur la page du service, juste après que le compte a annulé sa réservation",
-});
-const cancelledWithText = defineMessage<{ seats: number }>({
-  id: "booking.cancelledWithService",
-  defaultMessage:
-    "Votre réservation de {seats, plural, one {# place} other {# places}} est annulée avec lui : vous n''avez rien à régler.",
-  description:
-    "après « Ce service est annulé. », quand le compte y avait réservé ; {seats} : places de sa réservation",
-});
 const closedHelp = defineMessage({
   id: "service.closed",
   defaultMessage: "Pour réserver encore, adressez-vous à l'équipe du restaurant.",
   description:
     "après « Les réservations en ligne sont closes depuis le … », pour qui n'a pas réservé",
 });
-const fixedHelp = defineMessage({
-  id: "booking.change.help",
-  defaultMessage:
-    "Un empêchement ou un invité de plus ? Prévenez l'équipe du restaurant : elle peut encore modifier votre réservation.",
-  description:
-    "sous sa réservation, après « Les réservations en ligne sont closes depuis le … » : elle ne change plus en ligne",
-});
 
+/** What booking and changing a booking send, without its service. */
 interface BookingInput {
   serviceId: MenuService["id"];
   guests: Guests;
@@ -128,51 +82,17 @@ interface MenuBookingProps {
   service: MenuService;
   /** `null` for a visitor. */
   me: Me | null;
-  /** The account's active booking on the service. */
-  booking: MyMenuBooking | undefined;
-  /** The booking the account held on the service when the staff cancelled it. */
-  cancelledWith: MyMenuBooking | undefined;
-  /** Paris date and instant fixed by the loader of the route. */
-  today: IsoDate;
-  now: number;
+  /** `bookingBlockState` for the account. */
+  state: BookingBlockState;
+  onBook: (input: BookingInput) => Promise<unknown>;
 }
 
 /**
- * Booking on a `menu` service, on its page: sign in, book one's own seat at one's tier (guests and a remark on
- * demand), then the booking itself with edit and cancel; or why none of it is possible. The mutations live here,
- * so that a toast still follows when the part that sent them gives way to the next state. A cancellation is said on
- * the page instead, above « Réserver », for as long as the page stays open: the cancelled row of the booking stays
- * for ever, and a later visit is a page like any other.
+ * The action of a `menu` service, under its card: sign in, or book one's own seat at one's tier (guests and a remark
+ * on demand), or why none of it is possible. Once booked, nothing: the ticket above the card is the booking.
  */
-export function MenuBooking({ service, me, booking, cancelledWith, today, now }: MenuBookingProps) {
-  const intl = useIntl();
-  const book = useMutation({
-    mutationFn: useConvexMutation(api.bookings.book),
-    onSuccess: () => {
-      showToast(intl.formatMessage(booked));
-    },
-  });
-  const update = useMutation({
-    mutationFn: useConvexMutation(api.bookings.update),
-    onSuccess: () => {
-      showToast(intl.formatMessage(updated));
-    },
-  });
-  const cancel = useMutation({
-    mutationFn: useConvexMutation(api.bookings.cancel),
-    onError: (error) => {
-      showToast(bookingErrorMessage(intl, error), "error");
-    },
-  });
+export function MenuBooking({ service, me, state, onBook }: MenuBookingProps) {
   const updateProfile = useMutation({ mutationFn: useConvexMutation(api.users.updateProfile) });
-  const role = me === null ? null : me.role;
-  const state = bookingBlockState({
-    service,
-    booked: booking !== undefined,
-    role,
-    today,
-    now,
-  });
   switch (state) {
     case "signIn": {
       return <SignInToBook />;
@@ -194,37 +114,19 @@ export function MenuBooking({ service, me, booking, cancelledWith, today, now }:
           />
         );
       }
-      return (
-        <BookForm
-          service={service}
-          tier={me.tier}
-          notice={
-            cancel.isSuccess ? (
-              <output className={styles["intro"]}>{intl.formatMessage(cancelledText)}</output>
-            ) : null
-          }
-          onBook={(input) => book.mutateAsync(input)}
-        />
-      );
+      return <BookForm service={service} tier={me.tier} onBook={onBook} />;
     }
     case "booked": {
-      if (me === null || booking === undefined) return null;
-      return (
-        <BookedView
-          service={service}
-          booking={booking}
-          changeable={isChangeable(booking, me.role, today, now)}
-          beforeCutoff={now < service.closesAt}
-          onUpdate={(input) => update.mutateAsync(input)}
-          cancelling={cancel.isPending}
-          onCancel={() => {
-            cancel.mutate({ serviceId: service.id });
-          }}
-        />
-      );
+      return null;
     }
     default: {
-      return <Unavailable state={state} service={service} cancelledWith={cancelledWith} />;
+      return (
+        <div className={styles["block"]}>
+          <Note tone="warning">
+            <UnavailableText state={state} closesAt={service.closesAt} />
+          </Note>
+        </div>
+      );
     }
   }
 }
@@ -256,28 +158,6 @@ function SignInToBook() {
 
 /** Why nothing can be booked. */
 type UnavailableState = Exclude<BookingBlockState, "signIn" | "book" | "booked">;
-
-interface UnavailableProps {
-  state: UnavailableState;
-  service: MenuService;
-  cancelledWith: MyMenuBooking | undefined;
-}
-
-function Unavailable({ state, service, cancelledWith }: UnavailableProps) {
-  const intl = useIntl();
-  return (
-    <div className={styles["block"]}>
-      <Note tone="warning">
-        <UnavailableText state={state} closesAt={service.closesAt} />
-      </Note>
-      {state === "cancelled" && cancelledWith !== undefined ? (
-        <p className={styles["intro"]}>
-          {intl.formatMessage(cancelledWithText, { seats: cancelledWith.detail.seats })}
-        </p>
-      ) : null}
-    </div>
-  );
-}
 
 function UnavailableText({
   state,
@@ -355,13 +235,11 @@ function submitLabel(intl: IntlShape, guests: Guests, service: MenuService): str
 interface BookFormProps {
   service: MenuService;
   tier: Tier;
-  /** Above the form: that the account just cancelled its booking. */
-  notice: ReactNode;
   onBook: (input: BookingInput) => Promise<unknown>;
 }
 
 /** One seat at the account's tier in one tap; guests and a remark once « Ajouter… » is opened. */
-function BookForm({ service, tier, notice, onBook }: BookFormProps) {
+function BookForm({ service, tier, onBook }: BookFormProps) {
   const intl = useIntl();
   const errorId = useId();
   const [extras, setExtras] = useState(false);
@@ -393,7 +271,6 @@ function BookForm({ service, tier, notice, onBook }: BookFormProps) {
   });
   return (
     <Form form={form} className={styles["block"]}>
-      {notice}
       {extras ? (
         <>
           <SeatCounters
@@ -443,107 +320,16 @@ function BookForm({ service, tier, notice, onBook }: BookFormProps) {
   );
 }
 
-interface BookedViewProps {
-  service: MenuService;
-  booking: MyMenuBooking;
-  /** The account can still edit or cancel it. */
-  changeable: boolean;
-  beforeCutoff: boolean;
-  onUpdate: (input: BookingInput) => Promise<unknown>;
-  cancelling: boolean;
-  onCancel: () => void;
-}
-
-/**
- * The account's booking, with « Modifier ma réservation » and cancel while it can change. The form takes the place
- * of the booking while it is open, and the focus follows: to the form when it opens, back to the booking after.
- */
-function BookedView({
-  service,
-  booking,
-  changeable,
-  beforeCutoff,
-  onUpdate,
-  cancelling,
-  onCancel,
-}: BookedViewProps) {
-  const intl = useIntl();
-  const [editing, setEditing] = useState(false);
-  const summary = useRef<HTMLDivElement>(null);
-  const form = useRef<HTMLElement>(null);
-  const toggle = (open: boolean) => {
-    flushSync(() => {
-      setEditing(open);
-    });
-    // The form takes the place of the summary: the page stays where it is.
-    (open ? form : summary).current?.focus({ preventScroll: true });
-  };
-  if (changeable && editing) {
-    return (
-      <section
-        ref={form}
-        tabIndex={-1}
-        aria-label={intl.formatMessage(editTitle)}
-        className={styles["block"]}
-      >
-        <EditForm
-          service={service}
-          booking={booking}
-          onSave={onUpdate}
-          onClose={() => {
-            toggle(false);
-          }}
-        />
-      </section>
-    );
-  }
-  return (
-    <div className={styles["block"]}>
-      <div ref={summary} tabIndex={-1} className={styles["summary"]}>
-        <BookingDetails
-          booking={booking}
-          foot={
-            changeable ? (
-              <ChangeLine changeable beforeCutoff={beforeCutoff} closesAt={service.closesAt} />
-            ) : undefined
-          }
-        />
-      </div>
-      {changeable ? null : (
-        <p className={styles["intro"]}>
-          {intl.formatMessage(bookingsClosedText, {
-            cutoff: formatParisDayTime(service.closesAt),
-          })}{" "}
-          {intl.formatMessage(fixedHelp)}
-        </p>
-      )}
-      {changeable ? (
-        <>
-          <Actions>
-            <Button
-              onClick={() => {
-                toggle(true);
-              }}
-            >
-              {intl.formatMessage(editTitle)}
-            </Button>
-          </Actions>
-          <CancelBooking what="booking" busy={cancelling} onConfirm={onCancel} />
-        </>
-      ) : null}
-    </div>
-  );
-}
-
 interface EditFormProps {
   service: MenuService;
   booking: MyMenuBooking;
   onSave: (input: BookingInput) => Promise<unknown>;
-  onClose: () => void;
+  /** Beside « Enregistrer »: the way out without saving, a link since the form has its own address. */
+  dismiss: ReactNode;
 }
 
-/** The three counters as the booking stores them, and its remark. */
-function EditForm({ service, booking, onSave, onClose }: EditFormProps) {
+/** The change of a booking, in its ticket: the three counters as the booking stores them, and its remark. */
+export function EditForm({ service, booking, onSave, dismiss }: EditFormProps) {
   const intl = useIntl();
   const errorId = useId();
   const { detail } = service;
@@ -568,7 +354,6 @@ function EditForm({ service, booking, onSave, onClose }: EditFormProps) {
           guests: guestsOf(value),
           observation: value.observation.trim(),
         });
-        onClose();
       } catch (error) {
         reportRefusal(intl, formApi, error);
       }
@@ -604,13 +389,7 @@ function EditForm({ service, booking, onSave, onClose }: EditFormProps) {
             description="bouton d'envoi de la modification d'une réservation"
           />
         </form.SubmitButton>
-        <Button variant="ghost" onClick={onClose}>
-          <FormattedMessage
-            id="booking.form.keep"
-            defaultMessage="Ne rien changer"
-            description="bouton qui ferme la modification de sa réservation sans rien enregistrer ; pas « Annuler », qui nommerait l'annulation de la réservation"
-          />
-        </Button>
+        {dismiss}
       </Actions>
     </Form>
   );

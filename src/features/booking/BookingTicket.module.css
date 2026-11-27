@@ -1,0 +1,212 @@
+/* A ticket: a card of its own above the service, in the restaurant's colour. Folded it is one line; unfolded, a
+   perforation parts that line from what the booking holds. The fold grows its row from 0fr to 1fr: the card below
+   is pushed down frame by frame, never overlapped. */
+.ticket {
+  --notch: var(--space-5);
+  --ticket-inline: var(--space-5);
+
+  position: relative;
+  min-width: 0;
+  margin-bottom: var(--space-4);
+  background: var(--surface);
+  border: var(--border-width) solid var(--accent-container);
+  border-top: var(--stripe-height) solid var(--accent-mark, var(--accent));
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  /* Below the toast of the top bar when it scrolls into view. */
+  scroll-margin-top: calc(var(--stripe-height) + var(--shell-bar-height) + var(--space-3));
+}
+
+.ticket:focus {
+  outline: none;
+}
+
+/* Only a script gives it the focus, right after an act: a soft ring, not the one of a control. */
+.ticket:focus-visible {
+  outline: var(--focus-width) solid var(--accent-container);
+}
+
+.ticket[data-status="cancelled"] {
+  border-color: var(--border);
+  border-top-color: var(--outline);
+}
+
+.ticket[data-status="serviceCancelled"] {
+  border-color: var(--danger-border);
+  border-top-color: var(--danger);
+}
+
+.head {
+  position: relative;
+  margin: 0;
+  font: inherit;
+}
+
+/* The notches of the perforation: discs of the page's colour over both edges, once unfolded. */
+.head::before,
+.head::after {
+  content: "";
+  position: absolute;
+  bottom: calc(var(--notch) / -2);
+  width: var(--notch);
+  height: var(--notch);
+  background: var(--bg);
+  border-radius: var(--radius-full);
+  opacity: 0;
+  transition: opacity var(--dur-slow) var(--ease-standard);
+  pointer-events: none;
+}
+
+.head::before {
+  left: calc(var(--notch) / -2 - var(--border-width));
+}
+
+.head::after {
+  right: calc(var(--notch) / -2 - var(--border-width));
+}
+
+.ticket[data-open] .head::before,
+.ticket[data-open] .head::after {
+  opacity: 1;
+}
+
+/* The folded line: what, its state, its count and amount, wrapping on a narrow screen; the chevron at the end. */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+  min-height: var(--touch-target);
+  margin: 0;
+  padding: var(--space-3) calc(var(--ticket-inline) + var(--space-6) + var(--space-2))
+    var(--space-3) var(--ticket-inline);
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+button.line {
+  cursor: pointer;
+}
+
+button.line:focus-visible {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: calc(-1 * var(--focus-width));
+}
+
+@media (hover: hover) {
+  button.line:hover .chevron {
+    background: var(--accent-soft);
+  }
+}
+
+.kind {
+  color: var(--accent-ink);
+}
+
+.ticket[data-status="cancelled"] .kind {
+  color: var(--text-muted);
+}
+
+.chip {
+  flex: 0 0 auto;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  color: var(--accent-ink);
+  background: var(--accent-container);
+  border-radius: var(--radius-full);
+}
+
+.chip[data-status="cancelled"] {
+  color: var(--text-muted);
+  background: var(--surface-alt);
+}
+
+.chip[data-status="serviceCancelled"] {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* The count and the amount take the rest of the line, or a line of their own when the screen is narrow. */
+.summary {
+  flex: 1 0 auto;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.chevron {
+  position: absolute;
+  top: 50%;
+  right: calc(var(--ticket-inline) - var(--space-1));
+  display: block;
+  width: var(--space-6);
+  height: var(--space-6);
+  margin-top: calc(var(--space-6) / -2);
+  color: var(--accent-ink);
+  fill: currentcolor;
+  border-radius: var(--radius-full);
+  transition: transform var(--dur-slow) var(--ease-standard);
+}
+
+.ticket[data-open] .chevron {
+  transform: rotate(180deg);
+}
+
+/* The fold: a row that grows from nothing to its content, then shows nothing to assistive technologies once closed
+   (`inert`, and `visibility` once the row has shrunk). */
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--dur-slow) var(--ease-standard),
+    visibility 0s linear var(--dur-slow);
+}
+
+.fold[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--dur-slow) var(--ease-standard),
+    visibility 0s linear 0s;
+}
+
+.inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The perforation is the top edge of the body; the padding keeps the focus rings of its controls inside the clip. */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  margin: 0 var(--notch);
+  padding: var(--space-3) calc(var(--ticket-inline) - var(--notch)) var(--space-4);
+  border-top: var(--border-width) dashed var(--border-strong);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  .ticket {
+    --ticket-inline: var(--space-4);
+    --notch: var(--space-4);
+  }
+}

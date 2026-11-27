@@ -1,158 +1,42 @@
-import { useConvexMutation } from "@convex-dev/react-query";
-import { api } from "@convex/_generated/api";
-import { useMutation } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
-import type { IsoDate } from "@/domain/paris";
-import {
-  bookingBlockState,
-  isChangeable,
-  type BookingBlockState,
-} from "@/features/booking/booking-state";
-import type { MyOrder } from "@/features/booking/bookings-query";
-import { CancelBooking } from "@/features/booking/CancelBooking";
-import { ChangeLine } from "@/features/booking/ChangeLine";
-import { orderRefusal } from "@/features/booking/order-errors";
-import { OrderDetails } from "@/features/booking/OrderDetails";
+import type { BookingBlockState } from "@/features/booking/booking-state";
 import { ordersClosedText } from "@/features/services/service-messages";
 import type { ItemsService } from "@/features/services/services-query";
-import type { Me } from "@/features/session/me";
 import { formatParisDayTime } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
-import { showToast } from "@/ui/feedback/toast";
 import { Actions } from "@/ui/layout/Actions";
 
 import styles from "@/features/booking/MenuBooking.module.css";
 
-const cancelledText = defineMessage({
-  id: "order.cancel.done",
-  defaultMessage:
-    "Votre commande est annulée. Vous pouvez commander de nouveau tant que les commandes sont ouvertes.",
-  description:
-    "au-dessus de « Commander », sur la page du jour, juste après que le compte a annulé sa commande",
-});
-const cancelledWithText = defineMessage({
-  id: "order.cancelledWithService",
-  defaultMessage: "Votre commande est annulée avec lui : vous n'avez rien à régler.",
-  description: "après « Ce jour est annulé. », quand le compte y avait commandé",
-});
 const closedHelp = defineMessage({
   id: "order.unavailable.closed",
   defaultMessage: "Pour commander encore, adressez-vous à l'équipe du restaurant.",
   description:
     "après « Les commandes en ligne sont closes depuis le … », pour qui n'a pas commandé",
 });
-const fixedHelp = defineMessage({
-  id: "order.change.help",
-  defaultMessage:
-    "Un empêchement ? Prévenez l'équipe du restaurant : elle peut encore modifier votre commande.",
-  description:
-    "sous sa commande, après « Les commandes en ligne sont closes depuis le … » : elle ne change plus en ligne",
-});
 
 interface ItemsOrderProps {
   service: ItemsService;
-  /** `null` for a visitor. */
-  me: Me | null;
-  /** The account's active order on the day. */
-  order: MyOrder | undefined;
-  /** The account held an order on the day when the staff cancelled it. */
-  cancelledWith: boolean;
-  /** Paris date and instant fixed by the loader of the route. */
-  today: IsoDate;
-  now: number;
+  /** `bookingBlockState` for the account. */
+  state: BookingBlockState;
 }
 
 /**
- * Ordering on a takeaway day, on its page: sign in, « Commander » to the order page, then the order itself with
- * « Modifier ma commande » and cancel; or why none of it is possible. A cancellation is said above « Commander » for
- * as long as the page stays open.
+ * Under the list of a takeaway day that is not an order form: the way to sign in, or why one cannot order. Nothing
+ * while the list is the form, nor once ordered: the ticket above is the order.
  */
-export function ItemsOrder({ service, me, order, cancelledWith, today, now }: ItemsOrderProps) {
-  const intl = useIntl();
-  const cancel = useMutation({
-    mutationFn: useConvexMutation(api.bookings.cancel),
-    onError: (error) => {
-      showToast(orderRefusal(intl, error, () => undefined).message, "error");
-    },
-  });
-  const state = bookingBlockState({
-    service,
-    booked: order !== undefined,
-    role: me === null ? null : me.role,
-    today,
-    now,
-  });
-  const params = { restaurant: service.restaurant, date: service.date };
+export function ItemsOrder({ service, state }: ItemsOrderProps) {
   switch (state) {
     case "signIn": {
       return <SignInToOrder />;
     }
-    case "book": {
-      return (
-        <div className={styles["block"]}>
-          {cancel.isSuccess ? (
-            <output className={styles["intro"]}>{intl.formatMessage(cancelledText)}</output>
-          ) : null}
-          <Actions>
-            <ButtonLink to="/$restaurant/$date/book" params={params} variant="primary">
-              <FormattedMessage
-                id="order.action"
-                defaultMessage="Commander"
-                description="lien vers la page de commande d'un jour de plats à emporter"
-              />
-            </ButtonLink>
-          </Actions>
-        </div>
-      );
-    }
+    case "book":
     case "booked": {
-      if (me === null || order === undefined) return null;
-      const changeable = isChangeable(order, me.role, today, now);
-      return (
-        <div className={styles["block"]}>
-          <OrderDetails
-            order={order}
-            foot={
-              changeable ? (
-                <ChangeLine
-                  changeable
-                  beforeCutoff={now < service.closesAt}
-                  closesAt={service.closesAt}
-                />
-              ) : undefined
-            }
-          />
-          {changeable ? null : (
-            <p className={styles["intro"]}>
-              <FixedOrderText closesAt={service.closesAt} />
-            </p>
-          )}
-          {changeable ? (
-            <Actions>
-              <ButtonLink to="/$restaurant/$date/book" params={params}>
-                <FormattedMessage
-                  id="order.edit"
-                  defaultMessage="Modifier ma commande"
-                  description="lien de la page d'un jour vers la page de commande, pour changer sa commande"
-                />
-              </ButtonLink>
-            </Actions>
-          ) : null}
-          {changeable ? (
-            <CancelBooking
-              what="order"
-              busy={cancel.isPending}
-              onConfirm={() => {
-                cancel.mutate({ serviceId: service.id });
-              }}
-            />
-          ) : null}
-        </div>
-      );
+      return null;
     }
     default: {
       // A day without items yet says so above, with its items.
@@ -162,9 +46,6 @@ export function ItemsOrder({ service, me, order, cancelledWith, today, now }: It
           <Note tone="warning">
             <UnavailableText state={state} closesAt={service.closesAt} />
           </Note>
-          {state === "cancelled" && cancelledWith ? (
-            <p className={styles["intro"]}>{intl.formatMessage(cancelledWithText)}</p>
-          ) : null}
         </div>
       );
     }
@@ -197,26 +78,15 @@ function SignInToOrder() {
 }
 
 /** Why nothing can be ordered. */
-export type OrderUnavailable = Exclude<BookingBlockState, "signIn" | "book" | "booked">;
+type OrderUnavailable = Exclude<BookingBlockState, "signIn" | "book" | "booked">;
 
-/** The sentence of a day that takes no order, here and on the order page. */
-/** That an order no longer changes online, and whom to tell. */
-export function FixedOrderText({ closesAt }: { closesAt: number }) {
-  const intl = useIntl();
-  return (
-    <>
-      {intl.formatMessage(ordersClosedText, { cutoff: formatParisDayTime(closesAt) })}{" "}
-      {intl.formatMessage(fixedHelp)}
-    </>
-  );
-}
-
-interface UnavailableTextProps {
+function UnavailableText({
+  state,
+  closesAt,
+}: {
   state: OrderUnavailable;
   closesAt: number;
-}
-
-export function UnavailableText({ state, closesAt }: UnavailableTextProps): ReactNode {
+}): ReactNode {
   const intl = useIntl();
   switch (state) {
     case "cancelled": {

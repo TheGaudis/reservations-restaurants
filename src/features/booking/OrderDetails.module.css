@@ -1,8 +1,5 @@
 /* The lines of an order over dashed rules, as the lines of a booking (SummaryLines.module.css): the item and its
    choices on the left, wrapping, the amount on the right. */
-.title {
-  margin: 0 0 var(--space-1);
-}
 
 .lines {
   margin: 0;
@@ -59,10 +56,4 @@
 
 .line[data-total] .amount {
   color: var(--accent-ink);
-}
-
-.foot {
-  margin: var(--space-2) 0 0;
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
 }

@@ -243,7 +243,6 @@ describe("the foot of a page", () => {
     ["the home page", "/", null, true],
     ["a menu day", "/pedagogique/2026-10-06", null, true],
     ["a takeaway day", "/aristide/2026-10-08", null, true],
-    ["the order page", "/aristide/2026-10-08/book", "user", true],
     ["the account page", "/me", "user", false],
     ["the sign-in page", "/sign-in", null, false],
     ["a page not found", "/nowhere/at/all", null, false],

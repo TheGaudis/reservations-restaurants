@@ -11,17 +11,12 @@ describe("returnPlace", () => {
     ["/staff", { kind: "staff" }],
     ["/staff/pedagogique/2026-10-06", { kind: "staff" }],
     ["/staffroom", null],
-    [
-      "/pedagogique/2026-10-06",
-      { kind: "day", restaurant: "pedagogique", date: "2026-10-06", orderPage: false },
-    ],
-    [
-      "/aristide/2026-10-08/book",
-      { kind: "day", restaurant: "aristide", date: "2026-10-08", orderPage: true },
-    ],
+    ["/pedagogique/2026-10-06", { kind: "day", restaurant: "pedagogique", date: "2026-10-06" }],
+    // The order page of before, which now leads to the day.
+    ["/aristide/2026-10-08/book", { kind: "day", restaurant: "aristide", date: "2026-10-08" }],
     [
       "/aristide/2026-10-08?booked=1#top",
-      { kind: "day", restaurant: "aristide", date: "2026-10-08", orderPage: false },
+      { kind: "day", restaurant: "aristide", date: "2026-10-08" },
     ],
     ["/aristide/2026-02-31", null],
     ["/aristide/tomorrow", null],
@@ -36,8 +31,7 @@ describe("purposeOf", () => {
     { slug: "pedagogique", name: "Restaurant Pédagogique" },
     { slug: "aristide", name: "Aristide" },
   ];
-  const day = (restaurant: string, orderPage = false) =>
-    ({ kind: "day", restaurant, date: "2026-10-06", orderPage }) as const;
+  const day = (restaurant: string) => ({ kind: "day", restaurant, date: "2026-10-06" }) as const;
 
   it.each([
     ["no target", null, null, null],
@@ -53,12 +47,6 @@ describe("purposeOf", () => {
       "a takeaway day",
       day("aristide"),
       "items",
-      { kind: "order", restaurantName: "Aristide", date: "2026-10-06" },
-    ],
-    [
-      "an order page, whatever the service",
-      day("aristide", true),
-      null,
       { kind: "order", restaurantName: "Aristide", date: "2026-10-06" },
     ],
     [

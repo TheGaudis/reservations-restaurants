@@ -53,22 +53,28 @@ describe.each<[string, string, () => QueryClient, Open?]>([
     user,
     (main) => main.getByRole("button", { name: "Ajouter des invités ou une remarque" }).click(),
   ],
+  ["a menu day booked", "/pedagogique/2026-10-06", booked],
+  ["a menu day booked, its ticket unfolded", "/pedagogique/2026-10-06?ticket=open", booked],
+  ["a menu day booked, changing it", "/pedagogique/2026-10-06?change=true", booked],
   [
-    "a menu day booked, changing it",
-    "/pedagogique/2026-10-06",
+    "a menu day booked, cancelling it",
+    "/pedagogique/2026-10-06?ticket=open",
     booked,
-    (main) => main.getByRole("button", { name: "Modifier ma réservation" }).click(),
+    (main) => main.getByRole("button", { name: "Annuler ma réservation" }).click(),
   ],
   ["a takeaway day for a visitor", "/aristide/2026-10-08", visitor],
   ["a takeaway day ordered", "/aristide/2026-10-08", booked],
+  ["a takeaway day ordered, its ticket unfolded", "/aristide/2026-10-08?ticket=open", booked],
+  ["a takeaway day ordered, changing it", "/aristide/2026-10-08?change=true", booked],
   [
-    "the order page, a second line of lasagne",
-    "/aristide/2026-10-08/book",
+    "a takeaway day, ordering two lasagne",
+    "/aristide/2026-10-08",
     user,
     async (main) => {
-      await main.getByRole("button", { name: "Ajouter une portion : Lasagnes" }).click();
-      await main.getByRole("radio", { name: "Frites" }).click();
-      await main.getByRole("button", { name: "Ajouter des Lasagnes avec d'autres choix" }).click();
+      const add = main.getByRole("button", { name: "Ajouter une portion : Lasagnes" });
+      await add.click();
+      await add.click();
+      await main.getByRole("radio", { name: "Frites" }).first().click();
     },
   ],
   ["the account page", "/me", booked],

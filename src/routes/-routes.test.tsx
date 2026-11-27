@@ -382,7 +382,10 @@ describe("service page", () => {
     );
     await expect.element(screen.getByText(text)).toBeVisible();
     await expect.element(screen.getByText(/^Réservation jusqu'au/u)).not.toBeInTheDocument();
-    await expect.element(screen.getByRole("main").getByRole("button")).not.toBeInTheDocument();
+    // The one button left folds the ticket of the booking.
+    await expect
+      .element(screen.getByRole("main").getByRole("button", { name: /Réserver|Modifier|Annuler/u }))
+      .not.toBeInTheDocument();
     await expect
       .element(screen.getByRole("main").getByRole("link", { name: /Réserver|Modifier/u }))
       .not.toBeInTheDocument();

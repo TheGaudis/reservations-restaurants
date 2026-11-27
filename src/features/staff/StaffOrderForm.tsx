@@ -2,20 +2,20 @@ import { useIntl, type MessageDescriptor } from "react-intl";
 
 import { orderTotal, portionPrices, portionsAvailable } from "@/domain/pricing";
 import {
-  orderDefaults,
-  orderLines,
-  orderProblems,
-  type OrderValues,
-} from "@/features/booking/order-rules";
-import {
   nothingOrdered,
   observationLabel,
   observationPlaceholder,
   reportOrderRefusal,
   type OrderInput,
-} from "@/features/booking/OrderForm";
-import { OrderLines } from "@/features/booking/OrderLines";
+} from "@/features/booking/order-form";
+import {
+  orderDefaults,
+  orderLines,
+  orderProblems,
+  type OrderValues,
+} from "@/features/booking/order-rules";
 import type { PublicItem } from "@/features/services/services-query";
+import { OrderLines } from "@/features/staff/OrderLines";
 import { AccountCard, PersonFields } from "@/features/staff/PersonFields";
 import { staffPersonRefusal } from "@/features/staff/staff-booking-errors";
 import {

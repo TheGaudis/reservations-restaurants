@@ -14,7 +14,7 @@ import { intl } from "@/intl/intl";
 import { Button } from "@/ui/button/Button";
 import { withFieldGroup } from "@/ui/form/app-form";
 
-import styles from "@/features/booking/OrderLines.module.css";
+import styles from "@/features/staff/OrderLines.module.css";
 
 const quantityLabel = defineMessage<{ name: string; line: number }>({
   id: "order.form.quantity.label",

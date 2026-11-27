@@ -2,7 +2,8 @@
   position: relative;
   min-width: 0;
   padding: var(--space-6) var(--space-5) var(--space-5);
-  overflow: hidden;
+  /* `clip`, not `hidden`: a scroll container would keep the sticky bar of an order from sticking to the screen. */
+  overflow: clip;
   background: var(--surface);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-lg);

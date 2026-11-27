@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { FormattedMessage, FormattedNumber } from "react-intl";
 
 import { externalsLabel, staffLabel, studentsLabel } from "@/features/booking/booking-messages";
@@ -23,7 +22,7 @@ function guestLines(booking: MyMenuBooking): SummaryLine[] {
 }
 
 /** What the account's booking holds: each kind of people as stored, the observation, the amount to pay. */
-export function BookingDetails({ booking, foot }: { booking: MyMenuBooking; foot: ReactNode }) {
+export function BookingDetails({ booking }: { booking: MyMenuBooking }) {
   const lines = guestLines(booking);
   if (booking.observation !== "") {
     lines.push({
@@ -50,17 +49,5 @@ export function BookingDetails({ booking, foot }: { booking: MyMenuBooking; foot
     value: formatCents(booking.total),
     total: true,
   });
-  return (
-    <SummaryLines
-      title={
-        <FormattedMessage
-          id="booking.details.title"
-          defaultMessage="Vous avez réservé"
-          description="titre de la réservation du compte, sur la page du service"
-        />
-      }
-      lines={lines}
-      foot={foot}
-    />
-  );
+  return <SummaryLines lines={lines} />;
 }

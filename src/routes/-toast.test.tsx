@@ -65,23 +65,22 @@ describe("a toast on a phone", () => {
     expectInBar(toast, screen.getByRole("banner").element());
     const main = screen.getByRole("main").element();
     expect(targetsUnder(toast, main)).toEqual([]);
-    await screen.getByRole("button", { name: "Modifier ma réservation" }).click();
+    await screen.getByRole("link", { name: "Modifier ma réservation" }).click();
     await expect.element(screen.getByRole("button", { name: "Enregistrer" })).toBeVisible();
     expect(targetsUnder(toast, main)).toEqual([]);
   });
 
-  it("covers no link or button of the day page reached after ordering", async () => {
+  it("covers no link or button of the day page after ordering", async () => {
     const cache = sessionCache("user", [takeaway]);
     mockMutations((name) => {
       if (name === "orders:order") {
         cache.setQueryData(myBookingsQuery.queryKey, [myOrder(takeaway)]);
       }
     });
-    const { screen, router } = await renderRoute("/aristide/2026-10-08/book", cache);
+    const { screen } = await renderRoute("/aristide/2026-10-08", cache);
     await screen.getByRole("button", { name: "Ajouter une portion : Lasagnes" }).click();
     await screen.getByRole("radio", { name: "Frites" }).click();
-    await screen.getByRole("button", { name: /^Commander · /u }).click();
-    await expect.poll(() => router.state.location.pathname).toBe("/aristide/2026-10-08");
+    await screen.getByRole("button", { name: "Commander", exact: true }).click();
     await expect.element(screen.getByRole("button", { name: "Annuler ma commande" })).toBeVisible();
     const toast = await landed(screen.getByRole("dialog", { name: "Commande enregistrée." }));
     expect(targetsUnder(toast, screen.getByRole("main").element())).toEqual([]);

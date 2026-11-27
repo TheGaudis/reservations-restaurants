@@ -4,7 +4,7 @@ import { itemsService } from "@/test/services";
 
 import preview from "../../../.storybook/preview";
 
-const facts: Facts = { seats: true, prices: true, cutoff: "until" };
+const facts: Facts = { seats: true, prices: "all", cutoff: "until" };
 
 const meta = preview.meta({
   component: ItemsDetails,

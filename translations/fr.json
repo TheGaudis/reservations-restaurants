@@ -127,10 +127,6 @@
     "defaultMessage": "Annuler ma réservation",
     "description": "bouton d'annulation de sa réservation, sur la page du service"
   },
-  "booking.cancel.done": {
-    "defaultMessage": "Votre réservation est annulée. Vous pouvez réserver de nouveau tant que les réservations sont ouvertes.",
-    "description": "au-dessus de « Réserver », sur la page du service, juste après que le compte a annulé sa réservation"
-  },
   "booking.cancel.intro": {
     "defaultMessage": "Vous ne venez plus ? Annulez votre réservation : votre place est rendue aux autres.",
     "description": "phrase au bas de sa réservation, au-dessus du bouton « Annuler ma réservation », séparée du reste"
@@ -147,17 +143,9 @@
     "defaultMessage": "Oui, annuler ma réservation",
     "description": "bouton qui confirme l'annulation de sa réservation"
   },
-  "booking.cancelledWithService": {
-    "defaultMessage": "Votre réservation de {seats, plural, one {# place} other {# places}} est annulée avec lui : vous n''avez rien à régler.",
-    "description": "après « Ce service est annulé. », quand le compte y avait réservé ; {seats} : places de sa réservation"
-  },
   "booking.change.fixed": {
     "defaultMessage": "Ne peut plus être modifiée en ligne",
     "description": "réservation dont l'heure limite est passée"
-  },
-  "booking.change.help": {
-    "defaultMessage": "Un empêchement ou un invité de plus ? Prévenez l'équipe du restaurant : elle peut encore modifier votre réservation.",
-    "description": "sous sa réservation, après « Les réservations en ligne sont closes depuis le … » : elle ne change plus en ligne"
   },
   "booking.change.staff": {
     "defaultMessage": "Encore modifiable",
@@ -171,17 +159,13 @@
     "defaultMessage": "Observation",
     "description": "ligne de l'observation d'une réservation"
   },
-  "booking.details.title": {
-    "defaultMessage": "Vous avez réservé",
-    "description": "titre de la réservation du compte, sur la page du service"
-  },
   "booking.details.total": {
     "defaultMessage": "À régler sur place",
     "description": "ligne du montant d'une réservation, payé au restaurant"
   },
   "booking.edit": {
     "defaultMessage": "Modifier ma réservation",
-    "description": "bouton qui ouvre la modification de sa réservation, sur la page du service, et nom du formulaire qui prend sa place"
+    "description": "lien du ticket de sa réservation qui ouvre sa modification, en place des lignes de la réservation"
   },
   "booking.error.alreadyBooked": {
     "defaultMessage": "Vous avez déjà une réservation pour ce service : modifiez-la.",
@@ -241,7 +225,7 @@
   },
   "booking.form.keep": {
     "defaultMessage": "Ne rien changer",
-    "description": "bouton qui ferme la modification de sa réservation sans rien enregistrer ; pas « Annuler », qui nommerait l'annulation de la réservation"
+    "description": "lien qui ferme la modification de sa réservation sans rien enregistrer ; pas « Annuler », qui nommerait l'annulation de la réservation"
   },
   "booking.form.observation.label": {
     "defaultMessage": "Remarque (facultatif)",
@@ -334,6 +318,34 @@
   "booking.signIn.booked": {
     "defaultMessage": "Déjà réservé ? Connectez-vous pour voir votre réservation.",
     "description": "ligne discrète sous « Se connecter pour réserver », pour qui arrive d'un e-mail de sa réservation"
+  },
+  "booking.ticket.cancelled": {
+    "defaultMessage": "{mode, select, menu {Votre réservation est annulée. Vous pouvez réserver de nouveau tant que les réservations sont ouvertes.} other {Votre commande est annulée. Vous pouvez commander de nouveau tant que les commandes sont ouvertes.}}",
+    "description": "ticket d'une réservation ou d'une commande que le compte vient d'annuler, tant que la page reste ouverte"
+  },
+  "booking.ticket.fixed.help": {
+    "defaultMessage": "{mode, select, menu {Un empêchement ou un invité de plus ? Prévenez l''équipe du restaurant : elle peut encore modifier votre réservation.} other {Un empêchement ? Prévenez l''équipe du restaurant : elle peut encore modifier votre commande.}}",
+    "description": "au bas du ticket d'une réservation ou d'une commande, après « Les réservations (commandes) en ligne sont closes depuis le … » : elle ne change plus en ligne"
+  },
+  "booking.ticket.kind": {
+    "defaultMessage": "{mode, select, menu {Votre réservation} other {Votre commande}}",
+    "description": "petit titre du ticket de la réservation du compte (« Votre réservation »), ou de sa commande à emporter"
+  },
+  "booking.ticket.portions": {
+    "defaultMessage": "{count, plural, one {# plat} other {# plats}}{paid, select, yes { · {total} sur place} other {}}",
+    "description": "ligne pliée du ticket d'une commande : ses plats, et le montant à régler au retrait quand elle tient (« 4 plats · 19,00 € sur place »)"
+  },
+  "booking.ticket.seats": {
+    "defaultMessage": "{seats, plural, one {# place} other {# places}}{paid, select, yes { · {total} sur place} other {}}",
+    "description": "ligne pliée du ticket d'une réservation : ses places, et le montant à régler au restaurant quand elle tient (« 1 place · 4,95 € sur place »)"
+  },
+  "booking.ticket.serviceCancelled": {
+    "defaultMessage": "{mode, select, menu {Le restaurant a annulé ce service, et votre réservation avec lui : vous n''avez rien à régler.} other {Le restaurant a annulé ce jour, et votre commande avec lui : vous n''avez rien à régler.}}",
+    "description": "ticket d'une réservation ou d'une commande dont le service a été annulé par l'équipe"
+  },
+  "booking.ticket.status": {
+    "defaultMessage": "{status, select, confirmed {Confirmée} cancelled {Annulée} other {Service annulé}}",
+    "description": "état sur le ticket d'une réservation ou d'une commande : active, annulée par le compte, ou dont le service a été annulé par l'équipe"
   },
   "common.action.cancel": {
     "defaultMessage": "Annuler",
@@ -591,17 +603,9 @@
     "defaultMessage": "Page introuvable",
     "description": "titre de la page affichée pour une adresse inconnue"
   },
-  "order.action": {
-    "defaultMessage": "Commander",
-    "description": "lien vers la page de commande d'un jour de plats à emporter"
-  },
   "order.cancel.action": {
     "defaultMessage": "Annuler ma commande",
     "description": "bouton d'annulation de sa commande, sur la page du jour"
-  },
-  "order.cancel.done": {
-    "defaultMessage": "Votre commande est annulée. Vous pouvez commander de nouveau tant que les commandes sont ouvertes.",
-    "description": "au-dessus de « Commander », sur la page du jour, juste après que le compte a annulé sa commande"
   },
   "order.cancel.intro": {
     "defaultMessage": "Vous ne passerez pas ? Annulez votre commande : ses plats sont rendus aux autres.",
@@ -619,13 +623,53 @@
     "defaultMessage": "Oui, annuler ma commande",
     "description": "bouton qui confirme l'annulation de sa commande"
   },
-  "order.cancelledWithService": {
-    "defaultMessage": "Votre commande est annulée avec lui : vous n'avez rien à régler.",
-    "description": "après « Ce jour est annulé. », quand le compte y avait commandé"
+  "order.day.bar.toMake": {
+    "defaultMessage": "{count, plural, one {# choix à faire} other {# choix à faire}}",
+    "description": "barre en bas de l'écran pendant une commande, à côté du montant : choix obligatoires pas encore faits"
   },
-  "order.change.help": {
-    "defaultMessage": "Un empêchement ? Prévenez l'équipe du restaurant : elle peut encore modifier votre commande.",
-    "description": "sous sa commande, après « Les commandes en ligne sont closes depuis le … » : elle ne change plus en ligne"
+  "order.day.bar.total": {
+    "defaultMessage": "{count, plural, =0 {Aucun plat choisi} one {# plat · {total}} other {# plats · {total}}}",
+    "description": "barre en bas de l'écran pendant une commande : nombre de portions et montant (« 4 plats · 19,00 € »)"
+  },
+  "order.day.choice.none": {
+    "defaultMessage": "Aucun",
+    "description": "pastille d'une option facultative à un seul choix, qui ne prend rien"
+  },
+  "order.day.choice.pending": {
+    "defaultMessage": "à choisir",
+    "description": "au bout de la rangée de choix d'une portion dont le choix obligatoire n'est pas fait ; discret, pas une erreur"
+  },
+  "order.day.portion.add": {
+    "defaultMessage": "Ajouter une portion : {name}",
+    "description": "nom accessible du bouton + d'un plat dans la liste du jour"
+  },
+  "order.day.portion.legend": {
+    "defaultMessage": "{several, select, yes {{legend}, {rank, selectordinal, one {#re} other {#e}} portion} other {{legend}}}",
+    "description": "nom accessible des choix d'une portion (« Garniture, 1 au choix, 2e portion ») ; sans rang quand le plat n'a qu'une portion"
+  },
+  "order.day.portion.rank": {
+    "defaultMessage": "{rank, selectordinal, one {#re} other {#e}}",
+    "description": "rang d'une portion d'un plat, devant sa rangée de choix (« 1re », « 2e »), quand le plat en a plusieurs"
+  },
+  "order.day.portion.remove": {
+    "defaultMessage": "Retirer une portion : {name}",
+    "description": "nom accessible du bouton − d'un plat dans la liste du jour, qui retire sa dernière portion"
+  },
+  "order.day.stock.allTaken": {
+    "defaultMessage": "{taken, plural, one {La dernière portion est dans votre commande} other {Les # dernières portions sont dans votre commande}}",
+    "description": "ligne de stock d'un plat quand la commande en cours en prend toutes les portions qu'elle peut ; le + est désactivé"
+  },
+  "order.day.stock.over": {
+    "defaultMessage": "{left, plural, =0 {Il n''en reste plus : retirez-{extra, plural, one {la} other {les}}.} one {Il n''en reste qu''une : retirez-en {extra, number}.} other {Il n''en reste que # : retirez-en {extra, number}.}}",
+    "description": "ligne de stock d'un plat dont il reste moins de portions que la commande en cours n'en prend, d'autres ayant commandé entre-temps"
+  },
+  "order.day.summary.line": {
+    "defaultMessage": "{quantity, number} × {name}",
+    "description": "une ligne du récapitulatif de la commande en cours (« 2 × Lasagnes »)"
+  },
+  "order.day.summary.title": {
+    "defaultMessage": "{changing, select, yes {Votre commande modifiée} other {Votre commande}}",
+    "description": "petit titre du récapitulatif de la commande en cours, avant l'envoi, tel qu'elle se lira une fois envoyée"
   },
   "order.details.line": {
     "defaultMessage": "{quantity, number} × {name}",
@@ -639,13 +683,9 @@
     "defaultMessage": "Plat retiré",
     "description": "ligne d'une commande dont le plat a été retiré de la carte depuis, à la place de son nom"
   },
-  "order.details.title": {
-    "defaultMessage": "Vous avez commandé",
-    "description": "titre de la commande du compte, sur la page du jour"
-  },
   "order.edit": {
     "defaultMessage": "Modifier ma commande",
-    "description": "lien de la page d'un jour vers la page de commande, pour changer sa commande"
+    "description": "lien du ticket de sa commande qui rend la liste du jour, en dessous, modifiable avec la commande dedans"
   },
   "order.error.alreadyBooked": {
     "defaultMessage": "Vous avez déjà une commande pour ce jour : modifiez-la.",
@@ -725,7 +765,7 @@
   },
   "order.form.keep": {
     "defaultMessage": "Garder ma commande",
-    "description": "lien de la page de commande vers la page du jour, qui quitte la modification de sa commande sans rien enregistrer"
+    "description": "lien sous la liste du jour en cours de modification, qui la quitte sans rien enregistrer ; pas « Annuler », qui nommerait l'annulation de la commande"
   },
   "order.form.line.add": {
     "defaultMessage": "Ajouter avec d'autres choix",
@@ -776,32 +816,20 @@
     "description": "formulaire de commande : plus de portions d'un plat que ce qu'il en reste ; {max} : portions disponibles"
   },
   "order.form.save": {
-    "defaultMessage": "{empty, select, yes {Enregistrer} other {Enregistrer · {total}}}",
-    "description": "bouton qui enregistre la modification d'une commande, avec son montant quand un plat est choisi"
+    "defaultMessage": "Enregistrer",
+    "description": "bouton de la barre de commande qui enregistre la modification d'une commande"
   },
   "order.form.submit": {
-    "defaultMessage": "{empty, select, yes {Commander} other {Commander · {total}}}",
-    "description": "bouton qui envoie une commande à emporter, avec son montant quand un plat est choisi (« Commander · 9,00 € »)"
+    "defaultMessage": "Commander",
+    "description": "bouton de la barre de commande, en bas de l'écran, qui envoie la commande"
   },
   "order.form.updated": {
     "defaultMessage": "Commande modifiée.",
     "description": "confirmation après la modification d'une commande à emporter"
   },
-  "order.page.editTitle": {
-    "defaultMessage": "Modifier ma commande",
-    "description": "titre de la page de commande quand le compte change sa commande"
-  },
-  "order.page.none": {
-    "defaultMessage": "Ce jour ne prend pas de commande à emporter.",
-    "description": "page de commande d'un jour sans service, ou d'un jour de menu sur place"
-  },
-  "order.page.title": {
-    "defaultMessage": "Commander",
-    "description": "titre de la page de commande d'un jour de plats à emporter"
-  },
   "order.profile.intro": {
     "defaultMessage": "Avant votre première commande, complétez votre profil.",
-    "description": "page de commande : invitation à donner son nom avant de commander"
+    "description": "page d'un jour de plats à emporter : invitation à donner son nom avant de commander"
   },
   "order.signIn": {
     "defaultMessage": "Se connecter pour commander",

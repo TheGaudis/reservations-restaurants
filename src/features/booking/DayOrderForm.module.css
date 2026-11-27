@@ -1,0 +1,250 @@
+/* The list of the day as a form: a row per item (name, price, stock, − n +), a row of choices per portion, the
+   order as it will read, the remark, and the bar of the order at the bottom of the screen. */
+.form {
+  --bar-room: calc(var(--control-height-coarse) + 2 * var(--space-3) + var(--space-4));
+  --panel-inline: var(--space-5);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* A control that takes the focus scrolls above the bar, not under it. */
+.form :focus {
+  scroll-margin-bottom: var(--bar-room);
+}
+
+.items {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) dashed var(--border);
+}
+
+.item:first-child {
+  padding-top: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.what {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+}
+
+.item[data-sold-out] .name {
+  color: var(--text-muted);
+}
+
+.price {
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.left {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.left[data-note="few"],
+.left[data-note="allTaken"] {
+  font-weight: var(--fw-semibold);
+  color: color-mix(in srgb, var(--warning) var(--note-ink), var(--text));
+}
+
+.left[data-note="soldOut"],
+.left[data-note="over"] {
+  font-weight: var(--fw-semibold);
+  color: color-mix(in srgb, var(--danger) var(--note-ink), var(--text));
+}
+
+/* The choices of the portions, set in under the item. */
+.portions {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
+}
+
+.legend {
+  margin: 0;
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.portion {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.rank {
+  flex: 0 0 auto;
+  min-width: var(--space-6);
+  line-height: var(--control-height-coarse);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.choices {
+  display: grid;
+  flex: 1 1 auto;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* A field's own bottom margin is not wanted in a row of pills. */
+.choices > * {
+  margin-bottom: 0;
+}
+
+/* The order as it will read once sent: the lines of the ticket, without the amount the bar already says. */
+.summaryTitle {
+  margin: 0 0 var(--space-1);
+}
+
+.lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-width) dashed var(--border);
+  font-size: var(--fs-md);
+}
+
+.line:last-child {
+  border-bottom: 0;
+}
+
+.lineWhat {
+  display: grid;
+  min-width: 0;
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.lineChoices,
+.pending {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  color: var(--text-muted);
+}
+
+.pending {
+  font-style: italic;
+}
+
+.amount {
+  flex: 0 0 auto;
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* What the order holds and costs, and its button, across the panel. While there is something to send it stays at
+   the bottom of the screen, above the phone's home indicator, as the list scrolls; it stops where the form ends. */
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-inline: calc(-1 * var(--panel-inline));
+  padding: var(--space-3) var(--panel-inline);
+  background: var(--surface);
+  border-top: var(--border-width) solid var(--border);
+}
+
+.bar[data-stuck] {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  box-shadow: 0 calc(-1 * var(--space-2)) var(--space-4) calc(-1 * var(--space-2)) var(--border);
+}
+
+.count {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.count[data-empty] {
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+}
+
+.toMake {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+}
+
+/* A refusal spans the bar, under its button. */
+.alert {
+  grid-column: 1 / -1;
+}
+
+.alert:empty {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .form {
+    --panel-inline: var(--space-4);
+  }
+}

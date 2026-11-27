@@ -1,31 +1,20 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { FormattedMessage } from "react-intl";
+import * as v from "valibot";
 
 import { isIsoDate } from "@/domain/dates";
 import { parisDate, type IsoDate } from "@/domain/paris";
-import {
-  activeBookingOn,
-  isMenuBooking,
-  isOrder,
-  loadMyBookings,
-} from "@/features/booking/bookings-query";
-import { BookingsError } from "@/features/booking/BookingsError";
-import { ItemsOrder } from "@/features/booking/ItemsOrder";
-import { MenuBooking } from "@/features/booking/MenuBooking";
-import { factsOf, standingOf, type Standing } from "@/features/booking/service-view";
-import { useMyBookings } from "@/features/booking/use-my-bookings";
+import { loadMyBookings } from "@/features/booking/bookings-query";
+import type { DayFrame } from "@/features/booking/day-frame";
+import { ItemsDay } from "@/features/booking/ItemsDay";
+import { MenuDay } from "@/features/booking/MenuDay";
 import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restaurant-query";
-import { ItemsDetails } from "@/features/services/ItemsDetails";
-import { bookingState } from "@/features/services/service-state";
-import { ServiceDetails } from "@/features/services/ServiceDetails";
 import {
   isItemsService,
   isMenuService,
   serviceQuery,
-  type ItemsService,
-  type MenuService,
   type Service,
 } from "@/features/services/services-query";
 import { useAgendaReturn } from "@/features/services/use-agenda-return";
@@ -33,16 +22,26 @@ import { hasRole, meQuery } from "@/features/session/me";
 import { PagePending } from "@/features/shell/PagePending";
 import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
-import { Skeleton } from "@/ui/feedback/Skeleton";
 import { Actions } from "@/ui/layout/Actions";
 import { BackLink } from "@/ui/layout/BackLink";
 import { Page } from "@/ui/layout/Page";
 
 import styles from "@/routes/-service.module.css";
 
-// The page of one service: what it serves, its prices, the seats left, until when, and booking in `menu` mode,
-// which then shows the booking; in `items` mode, the way to the order page, then the order. The loader fixes « today » and « now »: rendering never reads the clock.
+/**
+ * `ticket`: the account folded or unfolded the ticket of its booking (otherwise `ticketOpen` decides); `change`: the
+ * account is changing its booking or order. Both are left out after each act.
+ */
+const ServiceSearch = v.object({
+  ticket: v.fallback(v.optional(v.picklist(["open", "closed"])), undefined),
+  change: v.fallback(v.optional(v.literal(true)), undefined),
+});
+
+// The page of one service: what it serves, its prices, the seats left, until when; booking in `menu` mode and
+// ordering in `items` mode happen here, and the account's booking then shows as a ticket above it. The loader fixes
+// « today » and « now »: rendering never reads the clock.
 export const Route = createFileRoute("/$restaurant/$date")({
+  validateSearch: ServiceSearch,
   staticData: { liveCounts: true },
   // A segment that is not a calendar day is a 404.
   beforeLoad: ({ params }) => {
@@ -170,86 +169,24 @@ function ManageLink({ restaurant, date }: { restaurant: string; date: IsoDate })
 function OneService({ restaurant, service }: { restaurant: Restaurant; service: Service }) {
   const { today, now } = Route.useLoaderData();
   const { data: me } = useSuspenseQuery(meQuery);
-  const { bookings } = useMyBookings();
-  const role = me === null ? null : me.role;
-  const standing = standingOf({ service, bookings: bookings ?? [], role, today, now });
-  const facts = factsOf(
-    bookingState(service, today, now, role),
-    standing.kind,
-    now < service.closesAt,
-  );
-  return (
-    <Page
-      back={
-        <div className={styles["top"]}>
-          <BackHome />
-          {me !== null && hasRole(me.role, "staff") ? (
-            <ManageLink restaurant={service.restaurant} date={service.date} />
-          ) : null}
-        </div>
-      }
-      accent={accentOf(restaurant.slug)}
-      kicker={<RestaurantName restaurant={restaurant} />}
-      title={formatLongDate(service.date)}
-    >
-      {isMenuService(service) ? (
-        <>
-          <ServiceDetails service={service} tier={me === null ? null : me.tier} facts={facts} />
-          <Booking service={service} standing={standing} />
-        </>
-      ) : null}
-      {isItemsService(service) ? (
-        <>
-          <ItemsDetails service={service} facts={facts} />
-          <Order service={service} standing={standing} />
-        </>
-      ) : null}
-    </Page>
-  );
-}
-
-/** The booking block, once the account's bookings are known: whether it books or shows its booking depends on them. */
-function Booking({ service, standing }: { service: MenuService; standing: Standing }) {
-  const { today, now } = Route.useLoaderData();
-  const { data: me } = useSuspenseQuery(meQuery);
-  const { bookings, failed, retry } = useMyBookings();
-  if (bookings === undefined) {
-    return failed ? <BookingsError onRetry={retry} /> : <Skeleton shape="card" />;
+  const frame: DayFrame = {
+    back: (
+      <div className={styles["top"]}>
+        <BackHome />
+        {me !== null && hasRole(me.role, "staff") ? (
+          <ManageLink restaurant={service.restaurant} date={service.date} />
+        ) : null}
+      </div>
+    ),
+    accent: accentOf(restaurant.slug),
+    kicker: <RestaurantName restaurant={restaurant} />,
+    title: formatLongDate(service.date),
+  };
+  if (isMenuService(service)) {
+    return <MenuDay service={service} me={me} today={today} now={now} frame={frame} />;
   }
-  const booking = activeBookingOn(bookings, service.id);
-  return (
-    <MenuBooking
-      service={service}
-      me={me}
-      booking={booking !== undefined && isMenuBooking(booking) ? booking : undefined}
-      cancelledWith={
-        standing.kind === "serviceCancelled" && isMenuBooking(standing.booking)
-          ? standing.booking
-          : undefined
-      }
-      today={today}
-      now={now}
-    />
-  );
-}
-
-/** The order block of a takeaway day, once the account's bookings are known. */
-function Order({ service, standing }: { service: ItemsService; standing: Standing }) {
-  const { today, now } = Route.useLoaderData();
-  const { data: me } = useSuspenseQuery(meQuery);
-  const { bookings, failed, retry } = useMyBookings();
-  if (bookings === undefined) {
-    return failed ? <BookingsError onRetry={retry} /> : <Skeleton shape="card" />;
+  if (isItemsService(service)) {
+    return <ItemsDay service={service} me={me} today={today} now={now} frame={frame} />;
   }
-  const booking = activeBookingOn(bookings, service.id);
-  return (
-    <ItemsOrder
-      service={service}
-      me={me}
-      order={booking !== undefined && isOrder(booking) ? booking : undefined}
-      cancelledWith={standing.kind === "serviceCancelled"}
-      today={today}
-      now={now}
-    />
-  );
+  return null;
 }
