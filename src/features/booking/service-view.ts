@@ -44,13 +44,13 @@ export function standingOf({ service, bookings, role, today, now }: StandingInpu
 
 /**
  * What the facts block of a service page says, under its menu or items:
- * `seats`: the seats left of a menu, the portions left of each item; `prices`: the three prices of a seat (`all`),
- * the account's own alone (`own`), or none; `cutoff`: « Réservation jusqu'au … », « … closes depuis le … », or
- * nothing where the page says it elsewhere (the ticket of the account, the note of a day closed to it).
+ * `seats`: the seats left of a menu, the portions left of each item; `prices`: the three prices of a seat;
+ * `cutoff`: « Réservation jusqu'au … », « … closes depuis le … », or nothing where the page says it elsewhere (the
+ * ticket of the account, the note of a day closed to it).
  */
 export interface Facts {
   seats: boolean;
-  prices: "all" | "own" | null;
+  prices: boolean;
   cutoff: "until" | "closedSince" | null;
 }
 
@@ -60,16 +60,16 @@ export function factsOf(
   standing: Standing["kind"],
   beforeCutoff: boolean,
 ): Facts {
-  if (state === "cancelled") return { seats: false, prices: null, cutoff: null };
-  // The ticket of a booking says its seats, its amount and its cutoff: what others pay or find left is noise.
+  if (state === "cancelled") return { seats: false, prices: false, cutoff: null };
+  // The ticket of a booking says its seats, its amount and its cutoff: the card keeps what is served.
   if (standing === "booked" || standing === "fixed") {
-    return { seats: false, prices: "own", cutoff: null };
+    return { seats: false, prices: false, cutoff: null };
   }
-  if (state === "past" || state === "closed") return { seats: false, prices: "all", cutoff: null };
+  if (state === "past" || state === "closed") return { seats: false, prices: true, cutoff: null };
   // A full service says so in its note, once.
   return {
     seats: state === "open",
-    prices: "all",
+    prices: true,
     cutoff: beforeCutoff ? "until" : "closedSince",
   };
 }

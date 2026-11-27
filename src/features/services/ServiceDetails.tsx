@@ -57,13 +57,10 @@ interface ServiceDetailsProps {
 export function ServiceDetails({ service, tier, facts }: ServiceDetailsProps) {
   const intl = useIntl();
   const { detail } = service;
-  const sorted =
+  const rows =
     tier === null
       ? PRICE_ROWS
       : PRICE_ROWS.toSorted((a, b) => Number(b.tier === tier) - Number(a.tier === tier));
-  // Without a tier, an account has no price of its own to keep.
-  const rows =
-    facts.prices === "own" && tier !== null ? sorted.filter((row) => row.tier === tier) : sorted;
   return (
     <div className={styles["details"]}>
       {service.theme === "" ? null : (
@@ -71,7 +68,7 @@ export function ServiceDetails({ service, tier, facts }: ServiceDetailsProps) {
       )}
       <p className={styles["menu"]}>{detail.menu}</p>
       {service.note === "" ? null : <p className={styles["note"]}>{service.note}</p>}
-      {facts.prices === null ? null : (
+      {facts.prices ? (
         <ul className={styles["prices"]} aria-label={intl.formatMessage(pricesLabel)}>
           {rows.map((row) => (
             <li key={row.key} data-own={(tier !== null && row.tier === tier) || undefined}>
@@ -91,7 +88,7 @@ export function ServiceDetails({ service, tier, facts }: ServiceDetailsProps) {
             </li>
           ))}
         </ul>
-      )}
+      ) : null}
       {facts.seats || facts.cutoff !== null ? (
         <div className={styles["facts"]}>
           {facts.seats ? <SeatsLeft detail={detail} /> : null}

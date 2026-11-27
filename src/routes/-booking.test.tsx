@@ -86,8 +86,10 @@ describe("booking on the service page", () => {
     await expect.element(view.getByText("Élèves")).not.toBeInTheDocument();
     await expect.element(view.getByText("À régler sur place")).toBeVisible();
     await expect.element(view.getByText(/^6,10\s€$/u)).toBeVisible();
-    // The card keeps the account's own price, without the others nor the seats left.
-    await expect.element(screen.getByText("Votre tarif")).toBeVisible();
+    // The card says what is served: no price nor seats left, which the ticket says.
+    await expect
+      .element(screen.getByRole("list", { name: "Prix d'une place" }))
+      .not.toBeInTheDocument();
     await expect.element(screen.getByText("Élève", { exact: true })).not.toBeInTheDocument();
     await expect.element(screen.getByText(/^\d+ places? restantes?$/u)).not.toBeInTheDocument();
   });

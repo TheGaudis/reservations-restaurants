@@ -67,19 +67,19 @@ describe("standingOf", () => {
 
 describe("factsOf", () => {
   it.each([
-    ["open", "none", true, { seats: true, prices: "all", cutoff: "until" }],
+    ["open", "none", true, { seats: true, prices: true, cutoff: "until" }],
     // Staff still book past the closing time, which the page then states.
-    ["open", "none", false, { seats: true, prices: "all", cutoff: "closedSince" }],
-    ["full", "none", true, { seats: false, prices: "all", cutoff: "until" }],
-    ["closed", "none", false, { seats: false, prices: "all", cutoff: null }],
-    // The ticket says the booking: the card keeps the account's own price, and no count.
-    ["open", "booked", true, { seats: false, prices: "own", cutoff: null }],
-    ["full", "booked", true, { seats: false, prices: "own", cutoff: null }],
-    ["closed", "fixed", false, { seats: false, prices: "own", cutoff: null }],
-    ["past", "fixed", false, { seats: false, prices: "own", cutoff: null }],
-    ["past", "none", false, { seats: false, prices: "all", cutoff: null }],
-    ["cancelled", "none", true, { seats: false, prices: null, cutoff: null }],
-    ["cancelled", "serviceCancelled", true, { seats: false, prices: null, cutoff: null }],
+    ["open", "none", false, { seats: true, prices: true, cutoff: "closedSince" }],
+    ["full", "none", true, { seats: false, prices: true, cutoff: "until" }],
+    ["closed", "none", false, { seats: false, prices: true, cutoff: null }],
+    // The ticket says the booking, its seats and amount: the card keeps what is served.
+    ["open", "booked", true, { seats: false, prices: false, cutoff: null }],
+    ["full", "booked", true, { seats: false, prices: false, cutoff: null }],
+    ["closed", "fixed", false, { seats: false, prices: false, cutoff: null }],
+    ["past", "fixed", false, { seats: false, prices: false, cutoff: null }],
+    ["past", "none", false, { seats: false, prices: true, cutoff: null }],
+    ["cancelled", "none", true, { seats: false, prices: false, cutoff: null }],
+    ["cancelled", "serviceCancelled", true, { seats: false, prices: false, cutoff: null }],
   ] as const)("%s, %s, before the cutoff %s: %o", (state, standing, beforeCutoff, expected) => {
     expect(factsOf(state, standing, beforeCutoff)).toEqual(expected);
   });
