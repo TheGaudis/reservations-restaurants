@@ -1975,29 +1975,41 @@
     "defaultMessage": "Heure",
     "description": "ouvrir un jour : libellé de l'heure de fin des réservations"
   },
-  "staff.open.date.alreadyOpen": {
-    "defaultMessage": "Ce restaurant a déjà un service ce jour-là. Choisissez un autre jour.",
-    "description": "ouvrir un jour : le restaurant a déjà un service, ouvert ou annulé, à cette date"
-  },
-  "staff.open.date.label": {
-    "defaultMessage": "Date",
-    "description": "nouveau jour : libellé du jour du service"
-  },
   "staff.open.date.past": {
     "defaultMessage": "Choisissez la date d'aujourd'hui ou une date ultérieure.",
     "description": "ouvrir un jour : date passée"
   },
-  "staff.open.date.placeholder": {
-    "defaultMessage": "Choisir le jour",
-    "description": "nouveau jour : bouton de la date tant qu'aucun jour n'est choisi"
+  "staff.open.dates.invalid": {
+    "defaultMessage": "{count, plural, one {Ce jour ne peut pas être créé ({dates}) : choisissez-le à nouveau dans le calendrier.} other {Ces jours ne peuvent pas être créés ({dates}) : choisissez-les à nouveau dans le calendrier.}}",
+    "description": "nouveau jour : des dates illisibles ou en double, refusées par le serveur ; {dates} : les dates telles qu'envoyées"
   },
-  "staff.open.date.required": {
-    "defaultMessage": "Choisissez le jour du service.",
-    "description": "ouvrir un jour : aucune date choisie"
+  "staff.open.dates.label": {
+    "defaultMessage": "Jours",
+    "description": "nouveau jour : libellé du calendrier où l'on choisit un ou plusieurs jours"
+  },
+  "staff.open.dates.past": {
+    "defaultMessage": "{count, plural, one {Le {dates} est passé : retirez-le.} other {Ces jours sont passés ({dates}) : retirez-les.}}",
+    "description": "nouveau jour : des jours choisis sont passés ; {dates} : « mar. 1 déc., jeu. 3 déc. »"
+  },
+  "staff.open.dates.required": {
+    "defaultMessage": "Choisissez au moins un jour.",
+    "description": "nouveau jour : aucun jour choisi dans le calendrier"
+  },
+  "staff.open.dates.taken": {
+    "defaultMessage": "{count, plural, one {Ce restaurant a déjà un service le {dates} : retirez-le.} other {Ce restaurant a déjà un service ces jours-là ({dates}) : retirez-les.}}",
+    "description": "nouveau jour : le restaurant a déjà un service (brouillon, publié ou annulé) à des jours choisis ; {dates} : « mar. 1 déc., jeu. 3 déc. »"
+  },
+  "staff.open.dates.tooMany": {
+    "defaultMessage": "Choisissez {max, number} jours au plus à la fois.",
+    "description": "nouveau jour : trop de jours choisis pour les créer en une fois"
   },
   "staff.open.draft.help": {
-    "defaultMessage": "Le jour est créé en brouillon : invisible pour les usagers tant qu'il n'est pas publié. Le menu, les couverts ou les plats se complètent ensuite, sur sa page.",
-    "description": "nouveau jour : aide au-dessus du bouton, le jour reste un brouillon jusqu'à sa publication"
+    "defaultMessage": "Chaque jour est créé en brouillon : invisible pour les usagers tant qu'il n'est pas publié. Le menu, les couverts ou les plats se complètent ensuite, sur sa page.",
+    "description": "nouveau jour : aide au-dessus du bouton, chaque jour reste un brouillon jusqu'à sa publication"
+  },
+  "staff.open.error.datesRefused": {
+    "defaultMessage": "Certains jours ne peuvent pas être créés. Vérifiez les jours choisis.",
+    "description": "création de jours refusée : des dates passées, déjà prises ou illisibles, quand la liste n'en est pas connue"
   },
   "staff.open.error.forbidden": {
     "defaultMessage": "Votre compte n'a plus le droit d'ouvrir un jour.",
@@ -2023,6 +2035,10 @@
     "defaultMessage": "Ce restaurant n'ouvre pas de jour de plats à emporter.",
     "description": "ouverture d'un jour refusée : le restaurant ne sert qu'un menu sur place"
   },
+  "staff.open.error.noDate": {
+    "defaultMessage": "Choisissez au moins un jour.",
+    "description": "création de jours refusée : aucune date envoyée"
+  },
   "staff.open.error.restaurantNotFound": {
     "defaultMessage": "Ce restaurant n'existe plus. Choisissez-en un autre.",
     "description": "ouverture d'un jour refusée : restaurant inconnu du serveur"
@@ -2030,6 +2046,10 @@
   "staff.open.error.textTooLong": {
     "defaultMessage": "Le menu, le thème ou la note est trop long. Raccourcissez le texte.",
     "description": "ouverture d'un jour refusée : un des textes dépasse la longueur admise"
+  },
+  "staff.open.error.tooManyDates": {
+    "defaultMessage": "Choisissez {max, number} jours au plus à la fois.",
+    "description": "création de jours refusée : trop de dates envoyées en une fois"
   },
   "staff.open.error.unauthenticated": {
     "defaultMessage": "Vous n'êtes plus connecté. Reconnectez-vous, puis recommencez.",
@@ -2120,12 +2140,16 @@
     "description": "ouvrir un jour : aucun restaurant choisi"
   },
   "staff.open.submit": {
-    "defaultMessage": "Créer le brouillon",
-    "description": "nouveau jour : bouton d'envoi, qui crée le jour en brouillon"
+    "defaultMessage": "{count, plural, =0 {Créer le brouillon} one {Créer le brouillon} other {Créer # brouillons}}",
+    "description": "nouveau jour : bouton d'envoi, qui crée un brouillon par jour choisi ; {count} : nombre de jours choisis"
   },
   "staff.open.success": {
     "defaultMessage": "Brouillon créé : {date}.",
     "description": "confirmation après la création d'un jour en brouillon ; {date} : « jeudi 8 octobre 2026 »"
+  },
+  "staff.open.success.several": {
+    "defaultMessage": "{count, number} brouillons créés.",
+    "description": "confirmation après la création de plusieurs jours en brouillon d'un coup, sur le planning"
   },
   "staff.open.theme.label": {
     "defaultMessage": "Thème du jour (optionnel)",
@@ -2846,6 +2870,26 @@
   "ui.datePicker.past": {
     "defaultMessage": "passé",
     "description": "suffixe de l'aria-label d'un jour passé du sélecteur de date"
+  },
+  "ui.multiDate.count": {
+    "defaultMessage": "{count, plural, =0 {Aucun jour choisi.} one {# jour :} other {# jours :}}",
+    "description": "sous le calendrier à plusieurs dates : nombre de jours choisis, avant leur liste"
+  },
+  "ui.multiDate.part": {
+    "defaultMessage": "{text}, {part}",
+    "description": "une partie du nom accessible d'un jour du calendrier à plusieurs dates, après une virgule"
+  },
+  "ui.multiDate.past": {
+    "defaultMessage": "passé",
+    "description": "suffixe du nom accessible d'un jour passé du calendrier à plusieurs dates"
+  },
+  "ui.multiDate.remove": {
+    "defaultMessage": "Retirer le {date}",
+    "description": "nom accessible du bouton × d'un jour choisi sous le calendrier à plusieurs dates (« Retirer le mardi 1 décembre 2026 »)"
+  },
+  "ui.multiDate.taken": {
+    "defaultMessage": "déjà pris",
+    "description": "légende de la marque d'un jour qui ne peut plus être choisi (il a déjà un service), et suffixe de son nom accessible"
   },
   "ui.numberField.roleDescription": {
     "defaultMessage": "champ numérique",

@@ -1,6 +1,6 @@
 // How staff browse days: the ranges of the staff list each view reads, and how the planning and the strip group the
 // days by date. Without React.
-import { addDays, firstOfMonth, mondayOf, utcTime } from "@/domain/dates";
+import { addDays, firstOfMonth, isWeekend, mondayOf } from "@/domain/dates";
 import type { IsoDate } from "@/domain/paris";
 import { filterDays, type DayFilters } from "@/features/staff/next-service";
 
@@ -84,11 +84,6 @@ export interface PlannedWeek<Day> {
   dates: PlannedDate<Day>[];
   /** Nothing planned on any date of the week (among the chosen restaurants); never with `days=mine`. */
   empty: boolean;
-}
-
-function isWeekend(date: IsoDate): boolean {
-  const weekday = new Date(utcTime(date)).getUTCDay();
-  return weekday === 0 || weekday === 6;
 }
 
 /** `days` of one date in the order of `restaurants` (slugs, as `restaurants.list` answers them). */

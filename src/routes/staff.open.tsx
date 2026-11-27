@@ -10,8 +10,9 @@ import { parisDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery } from "@/features/restaurants/restaurant-query";
 import { PagePending } from "@/features/shell/PagePending";
+import { planningTarget } from "@/features/staff/browse";
 import { CreateDraftForm } from "@/features/staff/CreateDraftForm";
-import { openDayRefusal } from "@/features/staff/open-day-errors";
+import { draftRefusal } from "@/features/staff/open-day-errors";
 import { loadStaffDays, staffDaysQuery } from "@/features/staff/staff-service-query";
 import { PlanningBackLink } from "@/features/staff/StaffBackLink";
 import { formatLongDate } from "@/intl/dates";
@@ -19,7 +20,7 @@ import { showToast } from "@/ui/feedback/toast";
 import { Page } from "@/ui/layout/Page";
 
 // `restaurant` and `date`: what a link asks to create (the page of a day without a service). A damaged value falls
-// back to none, and the form asks.
+// back to none, and the form asks. The date is chosen first, unless it is past or the restaurant already has it.
 const NewDaySearch = v.object({
   restaurant: v.fallback(v.optional(v.string()), undefined),
   date: v.fallback(v.optional(v.pipe(v.string(), v.check(isIsoDate))), undefined),
@@ -50,6 +51,12 @@ const created = defineMessage<{ date: string }>({
   description:
     "confirmation après la création d'un jour en brouillon ; {date} : « jeudi 8 octobre 2026 »",
 });
+const createdSeveral = defineMessage<{ count: number }>({
+  id: "staff.open.success.several",
+  defaultMessage: "{count, number} brouillons créés.",
+  description:
+    "confirmation après la création de plusieurs jours en brouillon d'un coup, sur le planning",
+});
 
 function NewDayPage() {
   const intl = useIntl();
@@ -60,9 +67,17 @@ function NewDayPage() {
   const { data: days } = useSuspenseQuery(staffDaysQuery(today));
   const isOpen = (restaurant: string, iso: string) =>
     days.some((day) => day.restaurant === restaurant && day.date === iso);
+  const view = Route.useSearch({ select: (current) => current.view }) ?? "list";
   const preselected = restaurants.find((restaurant) => restaurant.slug === search.restaurant);
   const initialRestaurant = preselected === undefined ? null : preselected.slug;
-  const createDraft = useMutation({ mutationFn: useConvexMutation(api.services.createDraft) });
+  const { date } = search;
+  const initialDates =
+    date === undefined ||
+    date < today ||
+    (initialRestaurant !== null && isOpen(initialRestaurant, date))
+      ? []
+      : [date];
+  const createDrafts = useMutation({ mutationFn: useConvexMutation(api.services.createDrafts) });
   return (
     <Page
       back={<PlanningBackLink />}
@@ -75,19 +90,30 @@ function NewDayPage() {
         restaurants={restaurants}
         initialRestaurant={initialRestaurant}
         today={today}
-        initialDate={search.date !== undefined && search.date >= today ? search.date : ""}
+        initialDates={initialDates}
+        initialMonth={date !== undefined && date >= today ? date : undefined}
         isOpen={isOpen}
-        onSubmit={async (draft) => {
+        onSubmit={async (drafts) => {
           try {
-            await createDraft.mutateAsync(draft);
+            await createDrafts.mutateAsync(drafts);
           } catch (error) {
-            return openDayRefusal(error);
+            return draftRefusal(error);
           }
-          showToast(intl.formatMessage(created, { date: formatLongDate(draft.date) }));
-          void navigate({
-            to: "/staff/$restaurant/$date",
-            params: { restaurant: draft.restaurant, date: draft.date },
-          });
+          const [first, ...others] = drafts.dates;
+          if (first === undefined) return null;
+          if (others.length === 0) {
+            showToast(intl.formatMessage(created, { date: formatLongDate(first) }));
+            void navigate({
+              to: "/staff/$restaurant/$date",
+              params: { restaurant: drafts.restaurant, date: first },
+            });
+            return null;
+          }
+          showToast(intl.formatMessage(createdSeveral, { count: drafts.dates.length }));
+          const planning = planningTarget(view, first, today);
+          // The filters and the view of the staff area are retained by its layout; the restaurant and the date
+          // of this page are not the planning's.
+          void navigate({ to: "/staff", search: planning.search, hash: planning.hash });
           return null;
         }}
       />

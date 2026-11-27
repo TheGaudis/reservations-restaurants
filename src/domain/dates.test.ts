@@ -8,6 +8,7 @@ import {
   firstOfMonth,
   isSameMonth,
   isSameWeek,
+  isWeekend,
   keyTargetIso,
   mondayOf,
   monthCells,
@@ -36,6 +37,15 @@ describe("day arithmetic", () => {
     ["2027-01-03", "2026-12-28"],
   ])("the week of %s starts on Monday %s", (iso, monday) => {
     expect(mondayOf(iso)).toBe(monday);
+  });
+
+  it.each([
+    [TODAY, false],
+    ["2026-10-09", false],
+    ["2026-10-10", true],
+    ["2026-10-11", true],
+  ])("%s is a weekend day: %s", (iso, weekend) => {
+    expect(isWeekend(iso)).toBe(weekend);
   });
 
   it.each([

@@ -1,7 +1,9 @@
 import { ConvexError } from "convex/values";
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
+  draftRefusal,
+  draftRefusalMessage,
   editRefusalMessage,
   openDayRefusal,
   openDayRefusalField,
@@ -12,7 +14,8 @@ import { intl } from "@/intl/intl";
 // The table of sentences is exhaustive by type: a few codes here, and those whose sentence names a limit.
 it.each([
   ["restaurantNotFound", "Ce restaurant n'existe plus. Choisissez-en un autre.", "restaurant"],
-  ["alreadyOpen", "Ce restaurant a déjà un service ce jour-là. Choisissez un autre jour.", "date"],
+  ["noDate", "Choisissez au moins un jour.", "dates"],
+  ["tooManyDates", "Choisissez 60 jours au plus à la fois.", "dates"],
   ["invalidCapacity", "Indiquez un nombre de couverts entre 1 et 500.", "capacity"],
   [
     "invalidCutoff",
@@ -57,4 +60,38 @@ it("says that a change, not an opening, failed", () => {
   expect(editRefusalMessage(intl, "pricesLocked")).toBe(
     "Des réservations ont été faites entre-temps : les prix ne peuvent plus changer. Remettez les prix affichés.",
   );
+});
+
+describe("draftRefusal", () => {
+  it("names the dates the server refused", () => {
+    const refusal = draftRefusal(
+      new ConvexError({
+        code: "datesRefused",
+        dates: [
+          { date: "2026-10-06", reason: "alreadyOpen" },
+          { date: "2026-10-09", reason: "alreadyOpen" },
+          { date: "2026-10-09", reason: "somethingNew" },
+        ],
+      }),
+    );
+    expect(refusal).toStrictEqual({
+      code: "datesRefused",
+      dates: [
+        { date: "2026-10-06", reason: "alreadyOpen" },
+        { date: "2026-10-09", reason: "alreadyOpen" },
+      ],
+    });
+    expect(draftRefusalMessage(intl, refusal)).toBe(
+      "Ce restaurant a déjà un service ces jours-là (mar. 6 oct. et ven. 9 oct.) : retirez-les.",
+    );
+  });
+
+  it.each([
+    ["without its dates", new ConvexError({ code: "datesRefused" }), "datesRefused"],
+    ["of another code", new ConvexError({ code: "modeNotAllowed" }), "modeNotAllowed"],
+  ])("falls back to the sentence of the code for a refusal %s", (_, error, code) => {
+    const refusal = draftRefusal(error);
+    expect(refusal).toStrictEqual({ code, dates: [] });
+    expect(draftRefusalMessage(intl, refusal)).not.toBe("");
+  });
 });

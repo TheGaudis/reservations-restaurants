@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { addDays } from "@/domain/dates";
 import {
+  dateFaultsMessage,
   draftInput,
   draftProblems,
   editServiceProblems,
@@ -21,7 +23,7 @@ const context = {
   isOpen: (restaurant: string, iso: string) => restaurant === "pedagogique" && OPEN_DAYS.has(iso),
 };
 
-const DRAFT: DraftValues = { restaurant: "pedagogique", date: "2026-10-08", mode: "menu" };
+const DRAFT: DraftValues = { restaurant: "pedagogique", dates: ["2026-10-08"], mode: "menu" };
 
 /** A filled menu day on 8 October 2026. */
 const VALID: MenuFieldValues = {
@@ -38,24 +40,39 @@ const reported = (problems: Partial<Record<OpenDayField, string | undefined>> | 
   Object.entries(problems ?? {}).filter(([, text]) => text !== undefined);
 
 describe("draftProblems", () => {
-  it("lets a restaurant and a free day through", () => {
+  it("lets a restaurant and free days through", () => {
     expect(draftProblems(intl, DRAFT, context)).toBeUndefined();
+    expect(
+      draftProblems(intl, { ...DRAFT, dates: ["2026-10-07", "2026-10-08", "2026-10-12"] }, context),
+    ).toBeUndefined();
   });
 
   it.each<[string, Partial<DraftValues>, OpenDayField, string]>([
     ["no restaurant", { restaurant: null }, "restaurant", "Choisissez le restaurant."],
-    ["no date", { date: "" }, "date", "Choisissez le jour du service."],
+    ["no date", { dates: [] }, "dates", "Choisissez au moins un jour."],
     [
       "a past date",
-      { date: "2026-10-02" },
-      "date",
-      "Choisissez la date d'aujourd'hui ou une date ultérieure.",
+      { dates: ["2026-10-02", "2026-10-08"] },
+      "dates",
+      "Le ven. 2 oct. est passé : retirez-le.",
     ],
     [
       "a day already open",
-      { date: "2026-10-09" },
-      "date",
-      "Ce restaurant a déjà un service ce jour-là. Choisissez un autre jour.",
+      { dates: ["2026-10-08", "2026-10-09"] },
+      "dates",
+      "Ce restaurant a déjà un service le ven. 9 oct. : retirez-le.",
+    ],
+    [
+      "past days and days already open, each named",
+      { dates: ["2026-10-01", "2026-10-02", "2026-10-06", "2026-10-08", "2026-10-09"] },
+      "dates",
+      "Ces jours sont passés (jeu. 1 oct. et ven. 2 oct.) : retirez-les. Ce restaurant a déjà un service ces jours-là (mar. 6 oct. et ven. 9 oct.) : retirez-les.",
+    ],
+    [
+      "more days than the server takes at once",
+      { dates: Array.from({ length: 61 }, (_, index) => addDays("2026-10-12", index)) },
+      "dates",
+      "Choisissez 60 jours au plus à la fois.",
     ],
   ])("refuses %s", (_, change, field, message) => {
     const problems = draftProblems(intl, { ...DRAFT, ...change }, context);
@@ -64,21 +81,36 @@ describe("draftProblems", () => {
   });
 
   it.each<[string, Partial<DraftValues>]>([
-    ["today", { restaurant: "aristide", date: TODAY }],
-    ["a day open at the other restaurant only", { restaurant: "aristide", date: "2026-10-09" }],
+    ["today", { restaurant: "aristide", dates: [TODAY] }],
+    ["a day open at the other restaurant only", { restaurant: "aristide", dates: ["2026-10-09"] }],
     ["a takeaway day", { restaurant: "aristide", mode: "items" }],
   ])("accepts %s", (_, change) => {
     expect(draftProblems(intl, { ...DRAFT, ...change }, context)).toBeUndefined();
   });
 
-  it("sends the restaurant, the day and the mode, once both are chosen", () => {
-    expect(draftInput({ ...DRAFT, mode: "items" })).toStrictEqual({
+  it("sends the restaurant, the days and the mode, once chosen", () => {
+    expect(
+      draftInput({ ...DRAFT, dates: ["2026-10-08", "2026-10-12"], mode: "items" }),
+    ).toStrictEqual({
       restaurant: "pedagogique",
-      date: "2026-10-08",
+      dates: ["2026-10-08", "2026-10-12"],
       mode: "items",
     });
     expect(draftInput({ ...DRAFT, restaurant: null })).toBeNull();
-    expect(draftInput({ ...DRAFT, date: "" })).toBeNull();
+    expect(draftInput({ ...DRAFT, dates: [] })).toBeNull();
+  });
+});
+
+describe("dateFaultsMessage", () => {
+  it("names the dates the server could not read or got twice as they were sent", () => {
+    expect(
+      dateFaultsMessage(intl, [
+        { date: "2026-13-01", reason: "invalidDate" },
+        { date: "2026-10-08", reason: "duplicate" },
+      ]),
+    ).toBe(
+      "Ces jours ne peuvent pas être créés (2026-13-01 et 2026-10-08) : choisissez-les à nouveau dans le calendrier.",
+    );
   });
 });
 

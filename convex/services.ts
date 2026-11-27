@@ -528,7 +528,10 @@ export type OpenServiceError =
         | "modeNotAllowed"
         | "invalidDate"
         | "pastDate"
-        | "alreadyOpen"
+        /** Creating days without a date. */
+        | "noDate"
+        /** Creating more days at once than `DRAFTS_MAX`. */
+        | "tooManyDates"
         | "menuRequired"
         | "textTooLong"
         | "invalidCapacity"
@@ -544,9 +547,19 @@ export type OpenServiceError =
         | "hasBookings";
     }
   /** Publishing a draft that lacks `missing`. */
-  | { code: "incomplete"; missing: MissingPart[] };
+  | { code: "incomplete"; missing: MissingPart[] }
+  /** Creating days on dates that cannot take one: each with why. Nothing was created. */
+  | { code: "datesRefused"; dates: DateFault[] };
 
-function refuseOpening(code: Exclude<OpenServiceError["code"], "incomplete">): never {
+/** Why a date of `createDrafts` cannot take a new day. */
+export type DateFault = {
+  date: string;
+  reason: "invalidDate" | "pastDate" | "duplicate" | "alreadyOpen";
+};
+
+function refuseOpening(
+  code: Exclude<OpenServiceError["code"], "incomplete" | "datesRefused">,
+): never {
   throw new ConvexError<OpenServiceError>({ code });
 }
 
@@ -610,24 +623,37 @@ function cutoffOf(date: string, midday: number, given: number | undefined): numb
   return closesAt;
 }
 
+/** Days created at once, at most: a term of school days, with room to spare. */
+export const DRAFTS_MAX = 60;
+
 /**
- * The restaurant of `slug`, for a day that can be created: a calendar day from today on that the restaurant has
- * no service on yet, drafts and cancelled days included.
+ * Why each date of `dates` cannot take a new day of `restaurantId`: not a calendar day, before today, given twice,
+ * or a day the restaurant already has, drafts and cancelled ones included. Empty when all can.
  */
-async function newDay(ctx: QueryCtx, slug: string, date: string) {
-  const restaurant = await ctx.db
-    .query("restaurants")
-    .withIndex("by_slug", (q) => q.eq("slug", slug))
-    .unique();
-  if (restaurant === null) refuseOpening("restaurantNotFound");
-  if (middayOf(date) === null) refuseOpening("invalidDate");
-  if (date < parisDate(Date.now())) refuseOpening("pastDate");
-  const existing = await ctx.db
-    .query("services")
-    .withIndex("by_restaurant_date", (q) => q.eq("restaurantId", restaurant._id).eq("date", date))
-    .first();
-  if (existing !== null) refuseOpening("alreadyOpen");
-  return restaurant;
+async function dateFaults(
+  ctx: QueryCtx,
+  restaurantId: Id<"restaurants">,
+  dates: readonly string[],
+): Promise<DateFault[]> {
+  const today = parisDate(Date.now());
+  const seen = new Set<string>();
+  const faults: DateFault[] = [];
+  for (const date of dates) {
+    const fault = async (): Promise<DateFault["reason"] | null> => {
+      if (middayOf(date) === null) return "invalidDate";
+      if (date < today) return "pastDate";
+      if (seen.has(date)) return "duplicate";
+      const existing = await ctx.db
+        .query("services")
+        .withIndex("by_restaurant_date", (q) => q.eq("restaurantId", restaurantId).eq("date", date))
+        .first();
+      return existing === null ? null : "alreadyOpen";
+    };
+    const reason = await fault();
+    seen.add(date);
+    if (reason !== null) faults.push({ date, reason });
+  }
+  return faults;
 }
 
 /** The seats of a restaurant's latest menu day that had some, by date; 0 when it never had one. */
@@ -644,20 +670,32 @@ async function usualCapacity(ctx: QueryCtx, restaurantId: Id<"restaurants">): Pr
 }
 
 /**
- * Creates a day of a restaurant as a draft, which staff fill in and publish from its page: in `menu` mode an empty
- * menu, the seats of the restaurant's latest menu day and its default prices; in `items` mode no item. Bookings
- * close at 10:00 in Paris on the day. One service per restaurant and day; drafts and cancelled ones count.
+ * Creates days of a restaurant as drafts, one per date, which staff fill in and publish from their pages: in `menu`
+ * mode an empty menu, the seats of the restaurant's latest menu day and its default prices; in `items` mode no
+ * item. Bookings close at 10:00 in Paris on each day. One service per restaurant and day; drafts and cancelled ones
+ * count. All or nothing: when one date cannot take a day, none is created and the refusal lists each date at fault.
+ * The caller opens and follows each day. Returns the new days in the order of `dates`.
  */
-export const createDraft = staffMutation({
+export const createDrafts = staffMutation({
   args: {
     restaurant: v.string(),
-    date: v.string(),
+    dates: v.array(v.string()),
     mode: v.union(v.literal("menu"), v.literal("items")),
   },
-  returns: v.id("services"),
+  returns: v.array(v.id("services")),
   handler: async (ctx, args) => {
-    const restaurant = await newDay(ctx, args.restaurant, args.date);
+    const restaurant = await ctx.db
+      .query("restaurants")
+      .withIndex("by_slug", (q) => q.eq("slug", args.restaurant))
+      .unique();
+    if (restaurant === null) refuseOpening("restaurantNotFound");
     if (args.mode === "items" && !mayOpenItems(restaurant.slug)) refuseOpening("modeNotAllowed");
+    if (args.dates.length === 0) refuseOpening("noDate");
+    if (args.dates.length > DRAFTS_MAX) refuseOpening("tooManyDates");
+    const faults = await dateFaults(ctx, restaurant._id, args.dates);
+    if (faults.length > 0) {
+      throw new ConvexError<OpenServiceError>({ code: "datesRefused", dates: faults });
+    }
     const detail: Doc<"services">["detail"] =
       args.mode === "items"
         ? { mode: "items" }
@@ -667,17 +705,23 @@ export const createDraft = staffMutation({
             capacity: await usualCapacity(ctx, restaurant._id),
             prices: restaurant.defaultPrices,
           };
-    return await ctx.db.insert("services", {
-      restaurantId: restaurant._id,
-      date: args.date,
-      theme: "",
-      note: "",
-      closesAt: parisInstant(args.date, DEFAULT_CUTOFF_HOUR),
-      status: "draft",
-      detail,
-      openedBy: ctx.user._id,
-      followers: [ctx.user._id],
-    });
+    const created: Id<"services">[] = [];
+    for (const date of args.dates) {
+      created.push(
+        await ctx.db.insert("services", {
+          restaurantId: restaurant._id,
+          date,
+          theme: "",
+          note: "",
+          closesAt: parisInstant(date, DEFAULT_CUTOFF_HOUR),
+          status: "draft",
+          detail,
+          openedBy: ctx.user._id,
+          followers: [ctx.user._id],
+        }),
+      );
+    }
+    return created;
   },
 });
 

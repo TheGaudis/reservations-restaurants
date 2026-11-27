@@ -580,8 +580,9 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
       (`services.staffList` counts the active orders)
 - [x] Copy the items of an earlier takeaway day: `items.copyFrom`, `items.copySources`, the page
       `/staff/:restaurant/:date/items/copy` beside « Ajouter un plat »
-- [ ] Left from the review, not scheduled: create several drafts at once;
-      the toast covers the buttons on a phone; an undo for discard and cancel
+- [x] Create several drafts at once: `services.createDrafts` (all or nothing, the refused dates named) replaces
+      `createDraft`; « Nouveau jour » picks its days in a month calendar
+- [ ] Left from the review, not scheduled: the toast covers the buttons on a phone; an undo for discard and cancel
 
 **Checkpoint 5b.** Quentin prepares a takeaway day as a draft, publishes it, and finds his days.
 
@@ -642,6 +643,18 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-27: several drafts at once (details mine, cheap to reverse, in design § 2 and § 9).
+  `services.createDrafts({ restaurant, dates, mode })` replaces `createDraft`; backend tests create one draft with
+  `createDraft` of `convex/test.setup.ts`. A refused date is `{ code: "datesRefused", dates: [{ date, reason }] }`
+  (`invalidDate`, `pastDate`, `duplicate`, `alreadyOpen`), so `alreadyOpen` is no longer a code of its own; `noDate`
+  and `tooManyDates` (over `DRAFTS_MAX`, 60) are. « Nouveau jour » holds `dates: IsoDate[]` and draws them with
+  `MultiDateField` (`src/ui/form/`) over `MultiDateCalendar` (`src/ui/calendar/`): toggle buttons with
+  `aria-pressed`, one Tab stop and the keys of `keyTargetIso`, past and taken days `aria-disabled`. The taken days
+  come from `staffDaysQuery(today)`, which the route already loaded and which holds every coming day, rather than
+  one read per month shown. A `?date=` the restaurant already has, or a past one, is not chosen. Several drafts land
+  on the planning with `search: planning.search` alone: spreading the previous search would carry `restaurant` and
+  `date` of `/staff/open` there. `isWeekend` moved to `domain/dates.ts`.
 
 - 2026-11-27: copy the dishes of an earlier takeaway day (details mine, cheap to reverse, in design § 2 and § 9).
   `items.copyFrom({ serviceId, fromServiceId })` appends copies of every item, options kept as they are, since

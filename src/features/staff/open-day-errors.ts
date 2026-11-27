@@ -1,12 +1,13 @@
 import type { AccessError } from "@convex/access";
-import type { OpenServiceError } from "@convex/services";
+import type { DateFault, OpenServiceError } from "@convex/services";
 import { ConvexError } from "convex/values";
 import { defineMessage, type IntlShape, type MessageDescriptor } from "react-intl";
 
 import { CUTOFF_MAX_ADVANCE_DAYS } from "@/domain/cutoff";
 import {
-  alreadyOpen,
   CAPACITY_MAX,
+  dateFaultsMessage,
+  DRAFTS_MAX,
   menuRequired,
   pastDate,
   PRICE_MAX,
@@ -29,6 +30,22 @@ const invalidDate = defineMessage({
   id: "staff.open.error.invalidDate",
   defaultMessage: "Cette date n'existe pas. Choisissez un jour dans le calendrier.",
   description: "ouverture d'un jour refusée : date illisible",
+});
+const noDate = defineMessage({
+  id: "staff.open.error.noDate",
+  defaultMessage: "Choisissez au moins un jour.",
+  description: "création de jours refusée : aucune date envoyée",
+});
+const tooManyDates = defineMessage<{ max: number }>({
+  id: "staff.open.error.tooManyDates",
+  defaultMessage: "Choisissez {max, number} jours au plus à la fois.",
+  description: "création de jours refusée : trop de dates envoyées en une fois",
+});
+const datesRefused = defineMessage({
+  id: "staff.open.error.datesRefused",
+  defaultMessage: "Certains jours ne peuvent pas être créés. Vérifiez les jours choisis.",
+  description:
+    "création de jours refusée : des dates passées, déjà prises ou illisibles, quand la liste n'en est pas connue",
 });
 const textTooLong = defineMessage({
   id: "staff.open.error.textTooLong",
@@ -144,9 +161,11 @@ const REFUSALS: Record<OpenDayRefusal, Refusal> = {
   capacityBelowBooked: { message: capacityBelowBooked, field: "capacity" },
   invalidPrices: { message: invalidPrices, values: { max: formatCents(PRICE_MAX) }, field: null },
   pricesLocked: { message: pricesLocked, field: null },
-  invalidDate: { message: invalidDate, field: "date" },
-  pastDate: { message: pastDate, field: "date" },
-  alreadyOpen: { message: alreadyOpen, field: "date" },
+  invalidDate: { message: invalidDate, field: "dates" },
+  pastDate: { message: pastDate, field: "dates" },
+  noDate: { message: noDate, field: "dates" },
+  tooManyDates: { message: tooManyDates, values: { max: DRAFTS_MAX }, field: "dates" },
+  datesRefused: { message: datesRefused, field: "dates" },
   menuRequired: { message: menuRequired, field: "menu" },
   textTooLong: { message: textTooLong, field: null },
   invalidCapacity: { message: invalidCapacity, values: { max: CAPACITY_MAX }, field: "capacity" },
@@ -174,6 +193,50 @@ export function openDayRefusal(error: unknown): OpenDayRefusal {
   const data: unknown = error.data;
   if (typeof data !== "object" || data === null || !("code" in data)) return "unexpected";
   return isRefusal(data.code) ? data.code : "unexpected";
+}
+
+/** Why days were not created: the refusal, and for `datesRefused` each date at fault. */
+export interface DraftRefusal {
+  code: OpenDayRefusal;
+  dates: DateFault[];
+}
+
+const FAULT_REASONS: readonly string[] = [
+  "invalidDate",
+  "pastDate",
+  "duplicate",
+  "alreadyOpen",
+] satisfies DateFault["reason"][];
+
+function isDateFault(fault: unknown): fault is DateFault {
+  return (
+    typeof fault === "object" &&
+    fault !== null &&
+    "date" in fault &&
+    typeof fault.date === "string" &&
+    "reason" in fault &&
+    typeof fault.reason === "string" &&
+    FAULT_REASONS.includes(fault.reason)
+  );
+}
+
+/** The refusal behind what `services.createDrafts` threw, with the dates at fault when it names them. */
+export function draftRefusal(error: unknown): DraftRefusal {
+  const code = openDayRefusal(error);
+  if (code !== "datesRefused" || !(error instanceof ConvexError)) return { code, dates: [] };
+  const data: unknown = error.data;
+  const dates =
+    typeof data === "object" && data !== null && "dates" in data && Array.isArray(data.dates)
+      ? data.dates.filter(isDateFault)
+      : [];
+  return { code, dates };
+}
+
+/** The sentence to show for a refusal of `services.createDrafts`: the dates at fault when it names them. */
+export function draftRefusalMessage(intl: IntlShape, refusal: DraftRefusal): string {
+  return refusal.dates.length === 0
+    ? openDayRefusalMessage(intl, refusal.code)
+    : dateFaultsMessage(intl, refusal.dates);
 }
 
 /** The sentence to show for a refusal. */

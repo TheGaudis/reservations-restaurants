@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import type { Page } from "@playwright/test";
 
-import { mondayOf } from "@/domain/dates";
+import { addDays, dayOfMonth, mondayOf } from "@/domain/dates";
 import { formatLongDate } from "@/intl/dates";
 
 import { convexRun, createAccount, openTestDay, unusedDay } from "./backend";
@@ -50,12 +50,16 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   // An empty form is refused field by field, the restaurant first.
   await page.getByRole("button", { name: "Créer le brouillon" }).click();
   await expect(page.getByText("Choisissez le restaurant.")).toBeVisible();
-  await expect(page.getByText("Choisissez le jour du service.")).toBeVisible();
+  await expect(page.getByText("Choisissez au moins un jour.")).toBeVisible();
 
   // The day of the run, asked as the page of a day without a service would. It starts as a draft.
   await page.goto(`./staff/open?restaurant=pedagogique&date=${day}`);
   await expect(page.getByRole("radio", { name: "Restaurant Pédagogique" })).toBeChecked();
-  await expect(page.getByRole("button", { name: "Date", exact: true })).toHaveText(longDay);
+  const days = page.getByRole("group", { name: "Jours" });
+  await expect(days.getByRole("button", { name: longDay, exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
   await page.getByRole("button", { name: "Créer le brouillon" }).click();
   await expect(page.getByText(`Brouillon créé : ${longDay}.`)).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}$`, "u"));
@@ -141,12 +145,13 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   await expect(page).toHaveURL(new RegExp(`/staff\\?view=month&on=${day}$`, "u"));
   await page.goto(`./staff/pedagogique/${day}`);
 
-  // The same day cannot be created twice.
+  // The same day cannot be created twice: the calendar shows it taken, and does not choose it.
   await page.goto(`./staff/open?restaurant=pedagogique&date=${day}`);
-  await page.getByRole("button", { name: "Créer le brouillon" }).click();
-  await expect(
-    page.getByText("Ce restaurant a déjà un service ce jour-là. Choisissez un autre jour."),
-  ).toBeVisible();
+  await expect(days.getByRole("button", { name: `${longDay}, déjà pris` })).toHaveAttribute(
+    "aria-disabled",
+    "true",
+  );
+  await expect(page.getByText("Aucun jour choisi.")).toBeVisible();
 
   // Staff book for themselves through the public page, which leads back to the staff page.
   await page.goto(`./staff/pedagogique/${day}`);
@@ -266,10 +271,17 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   await expect(main.getByText("Ce service est annulé.")).toBeVisible();
   await page.goto("./me");
   await expect(main.getByText("Service annulé")).toBeVisible();
-  // A takeaway draft of Aristide the same day, discarded: the day is free again.
+  // Two takeaway drafts of Aristide at once, that day and the one beside it, in the same month: the planning opens
+  // on the first. The one of that day is discarded: the day is free again.
+  const beside = dayOfMonth(day) === 1 ? addDays(day, 1) : addDays(day, -1);
+  const first = beside < day ? beside : day;
   await page.goto(`./staff/open?restaurant=aristide&date=${day}`);
   await page.getByRole("radio", { name: "Plats à emporter" }).click();
-  await page.getByRole("button", { name: "Créer le brouillon" }).click();
+  await days.getByRole("button", { name: formatLongDate(beside), exact: true }).click();
+  await page.getByRole("button", { name: "Créer 2 brouillons" }).click();
+  await expect(page.getByText("2 brouillons créés.")).toBeVisible();
+  await expect(page).toHaveURL(new RegExp(`/staff\\?from=${mondayOf(first)}#day-${first}$`, "u"));
+  await page.goto(`./staff/aristide/${day}`);
   await expect(draft.getByText("Ajoutez au moins un plat")).toBeVisible();
   await draft.getByRole("button", { name: "Supprimer le brouillon" }).click();
   await draft

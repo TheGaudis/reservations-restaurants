@@ -3,8 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api, internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
+import { DRAFTS_MAX } from "./services.ts";
 import {
   backend,
+  createDraft,
   itemsView,
   menuDetail,
   menuView,
@@ -41,7 +43,7 @@ async function seeded() {
 
 async function menuDraft() {
   const { t, staff } = await seeded();
-  const serviceId = await staff.as.mutation(api.services.createDraft, {
+  const serviceId = await createDraft(staff.as, {
     ...PEDAGOGIQUE,
     mode: "menu",
   });
@@ -50,7 +52,7 @@ async function menuDraft() {
 
 async function itemsDraft() {
   const { t, staff } = await seeded();
-  const serviceId = await staff.as.mutation(api.services.createDraft, {
+  const serviceId = await createDraft(staff.as, {
     ...ARISTIDE,
     mode: "items",
   });
@@ -74,7 +76,7 @@ async function statusOf(t: Backend, serviceId: Id<"services">) {
   return await t.run(async (ctx) => (await ctx.db.get("services", serviceId))?.status ?? null);
 }
 
-describe("services.createDraft", () => {
+describe("services.createDrafts, one date", () => {
   it("creates a menu draft: empty menu, no seat, the restaurant's prices, closing at 10:00 in Paris", async () => {
     const { staff, serviceId } = await menuDraft();
     const view = menuView(await staff.as.query(api.services.forStaff, PEDAGOGIQUE));
@@ -95,18 +97,18 @@ describe("services.createDraft", () => {
     const day = { restaurant: "aristide", menu: "Blanquette", theme: "", note: "" };
     await openMenuDay(staff.as, { ...day, date: "2026-10-07", capacity: 24 });
     await openMenuDay(staff.as, { ...day, date: "2026-10-06", capacity: 40 });
-    await staff.as.mutation(api.services.createDraft, {
+    await createDraft(staff.as, {
       ...ARISTIDE,
       date: "2026-10-09",
       mode: "items",
     });
-    await staff.as.mutation(api.services.createDraft, {
+    await createDraft(staff.as, {
       ...ARISTIDE,
       date: "2026-10-12",
       mode: "menu",
     });
     // The latest by date with seats: the takeaway day and the empty draft do not count.
-    const serviceId = await staff.as.mutation(api.services.createDraft, {
+    const serviceId = await createDraft(staff.as, {
       ...ARISTIDE,
       mode: "menu",
     });
@@ -114,7 +116,7 @@ describe("services.createDraft", () => {
     expect(view.id).toBe(serviceId);
     expect(view.detail.capacity).toBe(24);
     // The other restaurant never opened: no seat.
-    await staff.as.mutation(api.services.createDraft, { ...PEDAGOGIQUE, mode: "menu" });
+    await createDraft(staff.as, { ...PEDAGOGIQUE, mode: "menu" });
     const other = menuView(await staff.as.query(api.services.forStaff, PEDAGOGIQUE));
     expect(other.detail.capacity).toBe(0);
   });
@@ -149,7 +151,7 @@ describe("services.createDraft", () => {
 
   it("creates today", async () => {
     const { staff } = await seeded();
-    await staff.as.mutation(api.services.createDraft, {
+    await createDraft(staff.as, {
       ...PEDAGOGIQUE,
       date: "2026-10-05",
       mode: "menu",
@@ -163,14 +165,13 @@ describe("services.createDraft", () => {
 
   it.each([
     ["an unknown restaurant", { restaurant: "nowhere" }, "restaurantNotFound"],
-    ["a date that is not a day", { date: "2026-02-31" }, "invalidDate"],
-    ["a date in another format", { date: "08/10/2026" }, "invalidDate"],
-    ["a day before today", { date: "2026-10-04" }, "pastDate"],
     ["a takeaway day at the restaurant pédagogique", { mode: "items" as const }, "modeNotAllowed"],
+    ["no date at all", { dates: [] }, "noDate"],
   ])("refuses %s", async (_case, change, code) => {
     const { t, staff } = await seeded();
-    const call = staff.as.mutation(api.services.createDraft, {
-      ...PEDAGOGIQUE,
+    const call = staff.as.mutation(api.services.createDrafts, {
+      restaurant: "pedagogique",
+      dates: ["2026-10-08"],
       mode: "menu",
       ...change,
     });
@@ -178,20 +179,35 @@ describe("services.createDraft", () => {
     expect(await t.run((ctx) => ctx.db.query("services").collect())).toEqual([]);
   });
 
+  it.each([
+    ["a date that is not a day", "2026-02-31", "invalidDate"],
+    ["a date in another format", "08/10/2026", "invalidDate"],
+    ["a day before today", "2026-10-04", "pastDate"],
+  ])("refuses %s, naming it", async (_case, date, reason) => {
+    const { t, staff } = await seeded();
+    await expect(
+      createDraft(staff.as, { ...PEDAGOGIQUE, date, mode: "menu" }),
+    ).rejects.toMatchObject({ data: { code: "datesRefused", dates: [{ date, reason }] } });
+    expect(await t.run((ctx) => ctx.db.query("services").collect())).toEqual([]);
+  });
+
   it("refuses a second service for the same restaurant and day: a draft, an open day, a cancelled one", async () => {
     const { t, staff, serviceId } = await menuDraft();
-    const again = () =>
-      staff.as.mutation(api.services.createDraft, { ...PEDAGOGIQUE, mode: "menu" });
-    await expect(again()).rejects.toMatchObject({ data: { code: "alreadyOpen" } });
+    const again = () => createDraft(staff.as, { ...PEDAGOGIQUE, mode: "menu" });
+    const taken = {
+      code: "datesRefused",
+      dates: [{ date: PEDAGOGIQUE.date, reason: "alreadyOpen" }],
+    };
+    await expect(again()).rejects.toMatchObject({ data: taken });
     for (const status of ["open", "cancelled"] as const) {
       await t.run((ctx) => ctx.db.patch("services", serviceId, { status }));
-      await expect(again()).rejects.toMatchObject({ data: { code: "alreadyOpen" } });
+      await expect(again()).rejects.toMatchObject({ data: taken });
     }
   });
 
   it("lets the other restaurant create the same day", async () => {
     const { staff } = await menuDraft();
-    await staff.as.mutation(api.services.createDraft, { ...ARISTIDE, mode: "items" });
+    await createDraft(staff.as, { ...ARISTIDE, mode: "items" });
     const days = await staff.as.query(api.services.staffList, { from: "2026-10-08" });
     expect(days.map((day) => [day.restaurant, day.status])).toEqual([
       ["aristide", "draft"],
@@ -205,10 +221,107 @@ describe("services.createDraft", () => {
   ] as const)("refuses %s", async (_case, role, code) => {
     const { t } = await seeded();
     const caller = role === null ? t : (await signedIn(t, role, "Ana Petit")).as;
-    await expect(
-      caller.mutation(api.services.createDraft, { ...PEDAGOGIQUE, mode: "menu" }),
-    ).rejects.toMatchObject({ data: { code } });
+    await expect(createDraft(caller, { ...PEDAGOGIQUE, mode: "menu" })).rejects.toMatchObject({
+      data: { code },
+    });
     expect(await t.run((ctx) => ctx.db.query("services").collect())).toEqual([]);
+  });
+});
+
+describe("services.createDrafts, several dates", () => {
+  const DATES = ["2026-10-08", "2026-10-06", "2026-10-13"];
+
+  async function services(t: Backend) {
+    return await t.run(async (ctx) =>
+      (await ctx.db.query("services").collect()).map((service) => service.date).toSorted(),
+    );
+  }
+
+  it("creates a draft per date in one go, followed by their creator, in the order given", async () => {
+    const { t, staff } = await seeded();
+    const ids = await staff.as.mutation(api.services.createDrafts, {
+      restaurant: "aristide",
+      dates: DATES,
+      mode: "items",
+    });
+    const rows = await t.run(async (ctx) =>
+      Promise.all(ids.map((serviceId) => ctx.db.get("services", serviceId))),
+    );
+    expect(
+      rows.map((row) => [row?.date, row?.status, row?.detail.mode, row?.followers, row?.openedBy]),
+    ).toEqual(DATES.map((date) => [date, "draft", "items", [staff.userId], staff.userId]));
+  });
+
+  it("creates none when one date is taken, and names it", async () => {
+    const { t, staff } = await menuDraft();
+    await expect(
+      staff.as.mutation(api.services.createDrafts, {
+        restaurant: "pedagogique",
+        dates: DATES,
+        mode: "menu",
+      }),
+    ).rejects.toMatchObject({
+      data: { code: "datesRefused", dates: [{ date: "2026-10-08", reason: "alreadyOpen" }] },
+    });
+    expect(await services(t)).toEqual(["2026-10-08"]);
+  });
+
+  it("names every date at fault: past, given twice, not a day, taken", async () => {
+    const { t, staff } = await menuDraft();
+    await expect(
+      staff.as.mutation(api.services.createDrafts, {
+        restaurant: "pedagogique",
+        dates: ["2026-10-07", "2026-10-02", "2026-10-07", "2026-13-01", "2026-10-08"],
+        mode: "menu",
+      }),
+    ).rejects.toMatchObject({
+      data: {
+        code: "datesRefused",
+        dates: [
+          { date: "2026-10-02", reason: "pastDate" },
+          { date: "2026-10-07", reason: "duplicate" },
+          { date: "2026-13-01", reason: "invalidDate" },
+          { date: "2026-10-08", reason: "alreadyOpen" },
+        ],
+      },
+    });
+    expect(await services(t)).toEqual(["2026-10-08"]);
+  });
+
+  it.each([
+    ["pedagogique", "menu", "done"],
+    ["pedagogique", "items", "modeNotAllowed"],
+    ["aristide", "menu", "done"],
+    ["aristide", "items", "done"],
+  ] as const)("at %s in %s mode: %s", async (restaurant, mode, expected) => {
+    const { staff } = await seeded();
+    const outcome = await staff.as
+      .mutation(api.services.createDrafts, { restaurant, dates: DATES, mode })
+      .then(() => "done", codeOf);
+    expect(outcome).toBe(expected);
+  });
+
+  it(`creates ${DRAFTS_MAX} days at most at once`, async () => {
+    const { t, staff } = await seeded();
+    // From Tuesday 6 October 2026 on, one a day.
+    const dates = (count: number) =>
+      Array.from({ length: count }, (_, index) =>
+        new Date(Date.UTC(2026, 9, 6 + index)).toISOString().slice(0, 10),
+      );
+    await expect(
+      staff.as.mutation(api.services.createDrafts, {
+        restaurant: "aristide",
+        dates: dates(DRAFTS_MAX + 1),
+        mode: "menu",
+      }),
+    ).rejects.toMatchObject({ data: { code: "tooManyDates" } });
+    expect(await services(t)).toEqual([]);
+    const ids = await staff.as.mutation(api.services.createDrafts, {
+      restaurant: "aristide",
+      dates: dates(DRAFTS_MAX),
+      mode: "menu",
+    });
+    expect(ids).toHaveLength(DRAFTS_MAX);
   });
 });
 
@@ -394,7 +507,7 @@ describe("services.discardDraft", () => {
     expect(await t.run((ctx) => ctx.db.query("services").collect())).toEqual([]);
     expect(await t.run((ctx) => ctx.db.query("items").collect())).toEqual([]);
     expect(await staff.as.query(api.services.forStaff, ARISTIDE)).toBeNull();
-    await staff.as.mutation(api.services.createDraft, { ...ARISTIDE, mode: "menu" });
+    await createDraft(staff.as, { ...ARISTIDE, mode: "menu" });
   });
 
   it("refuses a published day and a cancelled one", async () => {
@@ -484,7 +597,7 @@ describe("a draft does not exist outside staff", () => {
   async function drafts() {
     const { t, staff, serviceId: menuId } = await menuDraft();
     await staff.as.mutation(api.services.updateMenu, { ...FILLED, serviceId: menuId });
-    const itemsId = await staff.as.mutation(api.services.createDraft, {
+    const itemsId = await createDraft(staff.as, {
       ...ARISTIDE,
       mode: "items",
     });

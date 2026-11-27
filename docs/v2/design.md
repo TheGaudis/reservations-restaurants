@@ -153,6 +153,10 @@ export default defineSchema({
   published day goes back to draft only while no booking points at it, active or cancelled: a draft can be
   deleted, and a day somebody ever booked on must never be (decided without Quentin on 26 November 2026). A draft
   still holds its date: the restaurant cannot open that day twice.
+- Staff create drafts one or several at a time: one restaurant, one mode, up to 60 dates in one transaction, all or
+  nothing. When a date is not a day, is past, is given twice or is one the restaurant already has (drafts and
+  cancelled days included), none is created and the refusal names each such date. The creator follows each day
+  (decided without Quentin on 27 November 2026, cheap to reverse).
 - A discarded draft is deleted, with its items, and its date is free again. It is the one deletion: a day that was
   ever published is cancelled, never deleted. Quentin may replace it with an archive later, to offer an undo.
 - A service records who created it (`openedBy`) and who follows it (`followers`, account ids). The creator
@@ -263,7 +267,7 @@ The server checks the role in every Convex function, through one shared helper. 
 | Edit or cancel someone else's booking | no | no | yes | yes |
 | Read a draft service and its items | no | no | yes | yes |
 | Read `followers` | no | no | yes | yes |
-| Create, edit, publish or discard a draft; edit a service; follow a day; manage its items, copy those of another day; change `closesAt` | no | no | yes | yes |
+| Create drafts, one or several at once; edit, publish or discard a draft; edit a service; follow a day; manage its items, copy those of another day; change `closesAt` | no | no | yes | yes |
 | Cancel a service | no | no | yes | yes |
 | Print the lists | no | no | yes | yes |
 | Edit a restaurant's name, description and default prices | no | no | no | yes |
@@ -329,8 +333,10 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 /staff/:restaurant/:date/items/copy
                                takeaway day: the earlier takeaway days of the restaurant with their dishes, each
                                with « Reprendre », which appends its items and returns to the day
-/staff/open                    « Nouveau jour », from the planning: restaurant, date and mode, as a draft. It leads
-                               to the day's staff page
+/staff/open                    « Nouveau jour », from the planning: restaurant, mode, and one day or several picked
+                               in a month calendar (past days and those the restaurant has are disabled, weekends
+                               quieter), each a draft. One day leads to its staff page; several to the planning on
+                               the first, with « N brouillons créés »
 /staff/users                   (admin) roles
 /staff/restaurants             (admin) texts, default prices
 ```

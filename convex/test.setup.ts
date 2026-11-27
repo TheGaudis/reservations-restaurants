@@ -113,6 +113,17 @@ export function itemsView<View extends { detail: { mode: string } }>(
 
 type Session = Awaited<ReturnType<typeof sessionOf>>;
 
+/** A draft on one date, created as the form « Nouveau jour » does with a single date. */
+export async function createDraft(
+  as: Pick<Backend, "mutation">,
+  day: { restaurant: string; date: string; mode: "menu" | "items" },
+): Promise<Id<"services">> {
+  const { date, ...rest } = day;
+  const [serviceId] = await as.mutation(api.services.createDrafts, { ...rest, dates: [date] });
+  if (serviceId === undefined) throw new Error("No draft was created");
+  return serviceId;
+}
+
 /**
  * A published `menu` day, created the way staff do it: a draft, filled in, then published. Unset, the cutoff and
  * the prices stay those the draft started with.
@@ -131,7 +142,7 @@ export async function openMenuDay(
   },
 ): Promise<Id<"services">> {
   const { restaurant, date, closesAt, prices, ...offer } = day;
-  const serviceId = await as.mutation(api.services.createDraft, { restaurant, date, mode: "menu" });
+  const serviceId = await createDraft(as, { restaurant, date, mode: "menu" });
   const draft = menuView(await as.query(api.services.forStaff, { restaurant, date }));
   await as.mutation(api.services.updateMenu, {
     serviceId,
@@ -153,11 +164,7 @@ export async function openItemsDay(
   day: { restaurant: string; date: string; theme?: string; note?: string; closesAt?: number },
 ): Promise<Id<"services">> {
   const { restaurant, date } = day;
-  const serviceId = await as.mutation(api.services.createDraft, {
-    restaurant,
-    date,
-    mode: "items",
-  });
+  const serviceId = await createDraft(as, { restaurant, date, mode: "items" });
   if (day.theme !== undefined || day.note !== undefined || day.closesAt !== undefined) {
     const draft = await as.query(api.services.forStaff, { restaurant, date });
     if (draft === null) throw new Error("The draft is missing");

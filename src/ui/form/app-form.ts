@@ -5,6 +5,7 @@ import { ChoiceField } from "@/ui/form/ChoiceField";
 import { DateField } from "@/ui/form/DateField";
 import { fieldContext, formContext } from "@/ui/form/form-context";
 import { FormAlert } from "@/ui/form/FormAlert";
+import { MultiDateField } from "@/ui/form/MultiDateField";
 import { NumberField } from "@/ui/form/NumberField";
 import { PasswordField } from "@/ui/form/PasswordField";
 import { PriceField } from "@/ui/form/PriceField";
@@ -42,6 +43,7 @@ const { useAppForm: useBaseAppForm, withFieldGroup } = createFormHook({
     TextField,
     TextAreaField,
     DateField,
+    MultiDateField,
     PasswordField,
     NumberField,
     PriceField,

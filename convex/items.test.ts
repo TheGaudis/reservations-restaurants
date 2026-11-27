@@ -5,6 +5,7 @@ import { api, internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
 import {
   backend,
+  createDraft,
   itemsView,
   signedIn,
   type Backend,
@@ -89,11 +90,11 @@ describe("access", () => {
     ) => Promise<unknown>,
   ][] = [
     [
-      "services.createDraft",
+      "services.createDrafts",
       (as) =>
-        as.mutation(api.services.createDraft, {
+        as.mutation(api.services.createDrafts, {
           restaurant: "aristide",
-          date: "2026-10-07",
+          dates: ["2026-10-07", "2026-10-08"],
           mode: "items",
         }),
     ],
@@ -444,7 +445,7 @@ describe("services.staffList on a takeaway day", () => {
 
   it("counts no order on a draft", async () => {
     const { staff } = await withDay();
-    const draftId = await staff.as.mutation(api.services.createDraft, {
+    const draftId = await createDraft(staff.as, {
       restaurant: "aristide",
       date: "2026-10-09",
       mode: "items",
@@ -466,7 +467,7 @@ describe("items.copyFrom", () => {
     const { t, staff, serviceId: sourceId } = await withDay();
     await staff.as.mutation(api.items.add, { serviceId: sourceId, ...LASAGNE });
     await staff.as.mutation(api.items.add, { serviceId: sourceId, ...BOWL });
-    const targetId = await staff.as.mutation(api.services.createDraft, {
+    const targetId = await createDraft(staff.as, {
       restaurant: "aristide",
       date: "2026-10-09",
       mode: "items",
@@ -552,12 +553,12 @@ describe("items.copyFrom", () => {
       await ctx.db.insert("items", { serviceId: id, ...LASAGNE, position: 0 });
       return id;
     });
-    const emptyId = await staff.as.mutation(api.services.createDraft, {
+    const emptyId = await createDraft(staff.as, {
       restaurant: "aristide",
       date: "2026-10-13",
       mode: "items",
     });
-    const goneId = await staff.as.mutation(api.services.createDraft, {
+    const goneId = await createDraft(staff.as, {
       restaurant: "aristide",
       date: "2026-10-14",
       mode: "items",
@@ -615,13 +616,13 @@ describe("items.copySources", () => {
       optionGroups: [],
     });
     // A cancelled day with an item, a draft without, a menu day, a later day: only the first counts with DAY.
-    const later = await staff.as.mutation(api.services.createDraft, {
+    const later = await createDraft(staff.as, {
       restaurant: "aristide",
       date: "2026-10-09",
       mode: "items",
     });
     await staff.as.mutation(api.items.add, { serviceId: later, ...LASAGNE });
-    await staff.as.mutation(api.services.createDraft, {
+    await createDraft(staff.as, {
       restaurant: "aristide",
       date: "2026-10-07",
       mode: "items",

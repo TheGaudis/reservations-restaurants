@@ -109,8 +109,8 @@ export function EditServiceForm({
       if (refusal === null) return;
       const field = openDayRefusalField(refusal);
       const message = editRefusalMessage(intl, refusal);
-      // The form has neither a restaurant nor a date: such a refusal goes above the button.
-      if (field === null || field === "restaurant" || field === "date") {
+      // The form has neither a restaurant nor dates: such a refusal goes above the button.
+      if (field === null || field === "restaurant" || field === "dates") {
         setFormError(formApi, message);
       } else {
         setServerErrors(formApi, { [field]: message });

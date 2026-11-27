@@ -223,6 +223,7 @@ async function walkStaff(browser: Browser, day: string): Promise<void> {
   convex("run", "users:setRole", JSON.stringify({ email, role: "staff" }));
   await visit(page, "staff", "planning", "./staff");
   await visit(page, "staff", "open-day", "./staff/open?restaurant=pedagogique");
+  await severalDays(page, addDays(day, 14));
   await visit(page, "staff", "service", `./staff/pedagogique/${day}`);
   await addBookings(page, day);
   await visit(page, "staff", "print", `./staff/pedagogique/${day}/print`);
@@ -331,6 +332,20 @@ async function addBookings(page: Page, day: string): Promise<void> {
         .click();
     }
   });
+}
+
+/**
+ * The form « Nouveau jour » with three days of Aristide picked from `from` on, in its month, not sent: the list
+ * under the calendar and the button that counts them.
+ */
+async function severalDays(page: Page, from: string): Promise<void> {
+  const main = page.getByRole("main");
+  await page.goto(new URL(`staff/open?restaurant=aristide&date=${from}`, BASE_URL).href);
+  const step = from.slice(0, 7) === addDays(from, 2).slice(0, 7) ? 1 : -1;
+  await main.locator(`button[data-iso="${addDays(from, step)}"]`).click();
+  await main.locator(`button[data-iso="${addDays(from, 2 * step)}"]`).click();
+  await main.getByRole("button", { name: "Créer 3 brouillons" }).waitFor();
+  await capture(page, "staff", "open-several-days");
 }
 
 /**

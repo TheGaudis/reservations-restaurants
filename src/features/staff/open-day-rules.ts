@@ -1,16 +1,20 @@
+import type { DateFault } from "@convex/services";
 import { defineMessage, type IntlShape } from "react-intl";
 
 import { CUTOFF_MAX_ADVANCE_DAYS, cutoffInstant, cutoffProblem } from "@/domain/cutoff";
 import type { IsoDate } from "@/domain/paris";
 import { parsePrice, priceInput, type MenuPrices } from "@/domain/pricing";
 import { formatCents } from "@/intl/amounts";
+import { formatShortDate } from "@/intl/dates";
 
-// The limits of `services.createDraft` and `services.updateMenu`: a value the forms let through is one the server
+// The limits of `services.createDrafts` and `services.updateMenu`: a value the forms let through is one the server
 // accepts.
 const MENU_MAX_LENGTH = 600;
 const SHORT_TEXT_MAX_LENGTH = 200;
 export const CAPACITY_MAX = 500;
 export const PRICE_MAX = 100_000;
+/** Days created at once, at most. */
+export const DRAFTS_MAX = 60;
 
 /** The three prices as typed, in euros (« 4,95 »). */
 export interface PriceInputs {
@@ -38,19 +42,19 @@ export interface MenuFieldValues extends DayFieldValues {
 
 type ServiceMode = "menu" | "items";
 
-/** What the form « Nouveau jour » holds: everything else is filled in on the draft. */
+/** What the form « Nouveau jour » holds: everything else is filled in on each draft. */
 export interface DraftValues {
   /** Slug of the restaurant; `null` until the staff choose one. */
   restaurant: string | null;
-  /** `""` until the staff choose a day. */
-  date: IsoDate;
+  /** The days to create, in date order; empty until the staff choose one. */
+  dates: IsoDate[];
   mode: ServiceMode;
 }
 
-/** What `services.createDraft` receives. */
+/** What `services.createDrafts` receives. */
 export interface DraftInput {
   restaurant: string;
-  date: IsoDate;
+  dates: IsoDate[];
   mode: ServiceMode;
 }
 
@@ -86,20 +90,41 @@ const restaurantRequired = defineMessage({
   defaultMessage: "Choisissez le restaurant.",
   description: "ouvrir un jour : aucun restaurant choisi",
 });
-const dateRequired = defineMessage({
-  id: "staff.open.date.required",
-  defaultMessage: "Choisissez le jour du service.",
-  description: "ouvrir un jour : aucune date choisie",
+const datesRequired = defineMessage({
+  id: "staff.open.dates.required",
+  defaultMessage: "Choisissez au moins un jour.",
+  description: "nouveau jour : aucun jour choisi dans le calendrier",
+});
+const tooManyDates = defineMessage<{ max: number }>({
+  id: "staff.open.dates.tooMany",
+  defaultMessage: "Choisissez {max, number} jours au plus à la fois.",
+  description: "nouveau jour : trop de jours choisis pour les créer en une fois",
+});
+const pastDates = defineMessage<{ count: number; dates: string }>({
+  id: "staff.open.dates.past",
+  defaultMessage:
+    "{count, plural, one {Le {dates} est passé : retirez-le.} other {Ces jours sont passés ({dates}) : retirez-les.}}",
+  description:
+    "nouveau jour : des jours choisis sont passés ; {dates} : « mar. 1 déc., jeu. 3 déc. »",
+});
+const takenDates = defineMessage<{ count: number; dates: string }>({
+  id: "staff.open.dates.taken",
+  defaultMessage:
+    "{count, plural, one {Ce restaurant a déjà un service le {dates} : retirez-le.} other {Ce restaurant a déjà un service ces jours-là ({dates}) : retirez-les.}}",
+  description:
+    "nouveau jour : le restaurant a déjà un service (brouillon, publié ou annulé) à des jours choisis ; {dates} : « mar. 1 déc., jeu. 3 déc. »",
+});
+const invalidDates = defineMessage<{ count: number; dates: string }>({
+  id: "staff.open.dates.invalid",
+  defaultMessage:
+    "{count, plural, one {Ce jour ne peut pas être créé ({dates}) : choisissez-le à nouveau dans le calendrier.} other {Ces jours ne peuvent pas être créés ({dates}) : choisissez-les à nouveau dans le calendrier.}}",
+  description:
+    "nouveau jour : des dates illisibles ou en double, refusées par le serveur ; {dates} : les dates telles qu'envoyées",
 });
 export const pastDate = defineMessage({
   id: "staff.open.date.past",
   defaultMessage: "Choisissez la date d'aujourd'hui ou une date ultérieure.",
   description: "ouvrir un jour : date passée",
-});
-export const alreadyOpen = defineMessage({
-  id: "staff.open.date.alreadyOpen",
-  defaultMessage: "Ce restaurant a déjà un service ce jour-là. Choisissez un autre jour.",
-  description: "ouvrir un jour : le restaurant a déjà un service, ouvert ou annulé, à cette date",
 });
 export const menuRequired = defineMessage({
   id: "staff.open.menu.required",
@@ -251,26 +276,57 @@ interface OpenDayContext {
   isOpen: (restaurant: string, iso: IsoDate) => boolean;
 }
 
-/** The message of each field the server would refuse, or `undefined` when the draft can be created. */
+/**
+ * Why days cannot be created, one sentence per kind of fault, each naming its days: past ones first, then those the
+ * restaurant already has, then any the server could not read or got twice.
+ */
+export function dateFaultsMessage(intl: IntlShape, faults: readonly DateFault[]): string {
+  const of = (reasons: readonly DateFault["reason"][]) =>
+    faults.filter((fault) => reasons.includes(fault.reason)).map((fault) => fault.date);
+  const sentences: string[] = [];
+  for (const [message, dates, shown] of [
+    [pastDates, of(["pastDate"]), formatShortDate],
+    [takenDates, of(["alreadyOpen"]), formatShortDate],
+    [invalidDates, of(["invalidDate", "duplicate"]), (date: string) => date],
+  ] as const) {
+    if (dates.length === 0) continue;
+    sentences.push(
+      intl.formatMessage(message, {
+        count: dates.length,
+        dates: intl.formatList([...new Set(dates)].map((date) => shown(date))),
+      }),
+    );
+  }
+  return sentences.join(" ");
+}
+
+/** The message of each field the server would refuse, or `undefined` when the drafts can be created. */
 export function draftProblems(
   intl: IntlShape,
   value: DraftValues,
   { today, isOpen }: OpenDayContext,
 ): Problems | undefined {
   const fields: Problems = {};
-  if (value.restaurant === null) fields.restaurant = intl.formatMessage(restaurantRequired);
-  if (value.date === "") fields.date = intl.formatMessage(dateRequired);
-  else if (value.date < today) fields.date = intl.formatMessage(pastDate);
-  else if (value.restaurant !== null && isOpen(value.restaurant, value.date)) {
-    fields.date = intl.formatMessage(alreadyOpen);
+  const { restaurant, dates } = value;
+  if (restaurant === null) fields.restaurant = intl.formatMessage(restaurantRequired);
+  if (dates.length === 0) fields.dates = intl.formatMessage(datesRequired);
+  else if (dates.length > DRAFTS_MAX) {
+    fields.dates = intl.formatMessage(tooManyDates, { max: DRAFTS_MAX });
+  } else {
+    const faults: DateFault[] = dates.flatMap((date): DateFault[] => {
+      if (date < today) return [{ date, reason: "pastDate" }];
+      if (restaurant !== null && isOpen(restaurant, date)) return [{ date, reason: "alreadyOpen" }];
+      return [];
+    });
+    if (faults.length > 0) fields.dates = dateFaultsMessage(intl, faults);
   }
   return orNothing(fields);
 }
 
-/** The draft to create; `null` while the restaurant or the day is missing. */
+/** The drafts to create; `null` while the restaurant or the days are missing. */
 export function draftInput(value: DraftValues): DraftInput | null {
-  if (value.restaurant === null || value.date === "") return null;
-  return { restaurant: value.restaurant, date: value.date, mode: value.mode };
+  if (value.restaurant === null || value.dates.length === 0) return null;
+  return { restaurant: value.restaurant, dates: value.dates, mode: value.mode };
 }
 
 /** The message of each field the server would refuse for a takeaway day on `date`, or `undefined`. */

@@ -313,8 +313,8 @@ describe("staff page of a day", () => {
     expect(router.state.location.search).toEqual({ restaurant: "aristide", date: "2026-10-06" });
     await expect.element(screen.getByRole("radio", { name: "Aristide" })).toBeChecked();
     await expect
-      .element(screen.getByRole("button", { name: "Date", exact: true }))
-      .toHaveTextContent("mardi 6 octobre 2026");
+      .element(screen.getByRole("button", { name: "mardi 6 octobre 2026" }))
+      .toHaveAttribute("aria-pressed", "true");
   });
 
   it("does not offer to create a past day", async () => {
@@ -343,8 +343,8 @@ describe("staff page of a day", () => {
 });
 
 describe("page that creates a day", () => {
-  const date = (screen: Awaited<ReturnType<typeof renderRoute>>["screen"]) =>
-    screen.getByRole("button", { name: "Date", exact: true });
+  type Screen = Awaited<ReturnType<typeof renderRoute>>["screen"];
+  const chosen = (screen: Screen) => screen.getByText(/^(Aucun jour choisi\.|\d+ jours? :)$/u);
 
   it("asks for the restaurant when the link names none", async () => {
     const { screen } = await renderRoute("/staff/open", sessionCache("staff"));
@@ -356,33 +356,43 @@ describe("page that creates a day", () => {
     await expect.element(screen.getByText("Choisissez le restaurant.")).toBeVisible();
   });
 
-  it.each([
-    ["the day asked by the link", "?restaurant=aristide&date=2026-10-15", "jeudi 15 octobre 2026"],
-    ["no day for a damaged link", "?restaurant=aristide&date=soon", "Choisir le jour"],
-    ["no day for a past day", "?restaurant=aristide&date=2026-10-01", "Choisir le jour"],
-  ])("starts on %s", async (_, search, day) => {
-    const { screen } = await renderRoute(`/staff/open${search}`, sessionCache("staff"));
-    await expect.element(date(screen)).toHaveTextContent(day);
+  it("starts on the day asked by the link, in its month", async () => {
+    const { screen } = await renderRoute(
+      "/staff/open?restaurant=aristide&date=2026-11-12",
+      sessionCache("staff"),
+    );
+    await expect.element(screen.getByText("Novembre 2026")).toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: "jeudi 12 novembre 2026" }))
+      .toHaveAttribute("aria-pressed", "true");
+    await expect.element(chosen(screen)).toHaveTextContent("1 jour :");
   });
 
-  it("refuses a day the restaurant already has, a draft included, before sending anything", async () => {
-    const calls = mockMutations();
-    const cache = withDrafts(sessionCache("staff"), [listed(menuDraft())]);
+  it.each([
+    ["a damaged link", "?restaurant=aristide&date=soon"],
+    ["a past day", "?restaurant=aristide&date=2026-10-01"],
+  ])("starts without a day for %s", async (_, search) => {
+    const { screen } = await renderRoute(`/staff/open${search}`, sessionCache("staff"));
+    await expect.element(chosen(screen)).toHaveTextContent("Aucun jour choisi.");
+  });
+
+  it("shows a day the restaurant already has, a draft included, as taken and does not choose it", async () => {
+    const draft = { ...listed(menuDraft()), date: "2026-11-12" };
+    const cache = withDrafts(sessionCache("staff"), [draft]);
     const { screen } = await renderRoute(
-      "/staff/open?restaurant=pedagogique&date=2026-10-08",
+      "/staff/open?restaurant=pedagogique&date=2026-11-12",
       cache,
     );
-    await screen.getByRole("button", { name: "Créer le brouillon" }).click();
+    // Its month is shown, though it is not chosen.
+    await expect.element(screen.getByText("Novembre 2026")).toBeVisible();
     await expect
-      .element(
-        screen.getByText("Ce restaurant a déjà un service ce jour-là. Choisissez un autre jour."),
-      )
-      .toBeVisible();
-    expect(calls).toStrictEqual([]);
+      .element(screen.getByRole("button", { name: "jeudi 12 novembre 2026, déjà pris" }))
+      .toHaveAttribute("aria-disabled", "true");
+    await expect.element(chosen(screen)).toHaveTextContent("Aucun jour choisi.");
   });
 
-  it("creates the draft and leads to its page", async () => {
-    const calls = mockMutations();
+  it("creates one draft and leads to its page", async () => {
+    const calls = mockMutations(() => ["service-items-2026-10-09"]);
     const cache = sessionCache("staff");
     cache.setQueryData(staffServiceQuery("aristide", "2026-10-09").queryKey, itemsDraft());
     const { screen, router } = await renderRoute(
@@ -394,10 +404,54 @@ describe("page that creates a day", () => {
     await expect
       .poll(() => calls)
       .toEqual([
-        ["services:createDraft", { restaurant: "aristide", date: "2026-10-09", mode: "items" }],
+        ["services:createDrafts", { restaurant: "aristide", dates: ["2026-10-09"], mode: "items" }],
       ]);
     await expect.poll(() => router.state.location.pathname).toBe("/staff/aristide/2026-10-09");
     await expect.element(screen.getByText("Brouillon : invisible pour les usagers")).toBeVisible();
+  });
+
+  it.each([
+    ["the list, on the first day", "", {}, "day-2026-10-14"],
+    ["the month, on the first day", "&view=month", { view: "month", on: "2026-10-14" }, ""],
+  ])("creates several drafts at once and leads to %s", async (_, view, search, hash) => {
+    const calls = mockMutations(() => ["a", "b"]);
+    const { screen, router } = await renderRoute(
+      `/staff/open?restaurant=aristide&date=2026-10-14${view}`,
+      sessionCache("staff"),
+    );
+    await screen.getByRole("button", { name: "vendredi 16 octobre 2026" }).click();
+    await screen.getByRole("button", { name: "Créer 2 brouillons" }).click();
+    await expect
+      .poll(() => calls)
+      .toEqual([
+        [
+          "services:createDrafts",
+          { restaurant: "aristide", dates: ["2026-10-14", "2026-10-16"], mode: "menu" },
+        ],
+      ]);
+    await expect.poll(() => router.state.location.pathname).toBe("/staff");
+    expect(router.state.location.search).toEqual(search);
+    expect(router.state.location.hash).toBe(hash);
+    await expect.element(screen.getByText("2 brouillons créés.").first()).toBeVisible();
+  });
+
+  it("names the days the server refused, and stays", async () => {
+    mockMutations(() => {
+      throw new ConvexError({
+        code: "datesRefused",
+        dates: [{ date: "2026-10-16", reason: "alreadyOpen" }],
+      });
+    });
+    const { screen, router } = await renderRoute(
+      "/staff/open?restaurant=aristide&date=2026-10-14",
+      sessionCache("staff"),
+    );
+    await screen.getByRole("button", { name: "vendredi 16 octobre 2026" }).click();
+    await screen.getByRole("button", { name: "Créer 2 brouillons" }).click();
+    await expect
+      .element(screen.getByText("Ce restaurant a déjà un service le ven. 16 oct. : retirez-le."))
+      .toBeVisible();
+    expect(router.state.location.pathname).toBe("/staff/open");
   });
 });
 

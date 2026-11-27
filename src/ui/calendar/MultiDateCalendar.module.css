@@ -1,0 +1,129 @@
+/* A month of days to choose several of: round toggles, the chosen ones filled with the accent. */
+.calendar {
+  min-width: 0;
+  max-inline-size: calc(var(--space-10) * 9);
+  margin: 0;
+  padding: var(--space-3);
+  background: var(--surface);
+  border: var(--border-width) solid var(--outline);
+  border-radius: var(--radius-sm);
+}
+
+.grid {
+  width: calc(100% + 2 * var(--space-1));
+  margin: calc(-1 * var(--space-1));
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: var(--space-1);
+}
+
+.weekday {
+  padding: 0 0 var(--space-1);
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-caps);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.square {
+  padding: 0;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.day {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  place-items: center;
+  width: 100%;
+  max-width: var(--control-height);
+  aspect-ratio: 1 / 1;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  cursor: pointer;
+  background: transparent;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-full);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color var(--dur-fast) var(--ease-standard),
+    color var(--dur-fast) var(--ease-standard);
+}
+
+/* Material 3 state layer. */
+.day::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  transition: opacity var(--dur-fast) linear;
+}
+
+@media (hover: hover) {
+  .day:not([aria-disabled="true"]):hover::before {
+    opacity: var(--state-hover);
+  }
+}
+
+.day:is(:focus-visible, :active)::before {
+  opacity: var(--state-press);
+}
+
+/* A weekend day can be chosen, but school days come first: its number is quieter. */
+.day[data-weekend] {
+  color: var(--text-muted);
+}
+
+.day[data-today] {
+  font-weight: var(--fw-semibold);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.day[aria-pressed="true"] {
+  font-weight: var(--fw-semibold);
+  color: var(--text-on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.day[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.38; /* inactive */
+}
+
+/* A day the restaurant already has: struck through, so that it reads as taken and not only as faded. */
+.day[data-taken]:not([aria-pressed="true"]) {
+  text-decoration: line-through;
+  background: var(--surface-alt);
+  border-color: var(--border);
+  border-style: dashed;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.takenMark {
+  display: inline-block;
+  width: var(--space-4);
+  height: var(--space-4);
+  background: var(--surface-alt);
+  border: var(--border-width) dashed var(--border);
+  border-radius: var(--radius-full);
+}

@@ -5,9 +5,9 @@ import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
 import {
+  draftRefusalMessage,
   openDayRefusalField,
-  openDayRefusalMessage,
-  type OpenDayRefusal,
+  type DraftRefusal,
 } from "@/features/staff/open-day-errors";
 import {
   draftInput,
@@ -26,6 +26,13 @@ const menuModeLabel = defineMessage({
   defaultMessage: "Menu sur place",
   description: "nouveau jour : choix d'un menu servi sur place, réservé par couverts",
 });
+const submitText = defineMessage<{ count: number }>({
+  id: "staff.open.submit",
+  defaultMessage:
+    "{count, plural, =0 {Créer le brouillon} one {Créer le brouillon} other {Créer # brouillons}}",
+  description:
+    "nouveau jour : bouton d'envoi, qui crée un brouillon par jour choisi ; {count} : nombre de jours choisis",
+});
 const itemsModeLabel = defineMessage({
   id: "staff.open.mode.items",
   defaultMessage: "Plats à emporter",
@@ -39,23 +46,26 @@ interface CreateDraftFormProps {
   initialRestaurant: string | null;
   /** Today in Paris. */
   today: IsoDate;
-  /** Day the form starts on; `""`: none until the staff choose. */
-  initialDate: IsoDate;
+  /** Days the form starts with; empty: none until the staff choose. */
+  initialDates: IsoDate[];
+  /** A day whose month the calendar opens on, chosen or not (a day the restaurant already has). */
+  initialMonth?: IsoDate | undefined;
   /** Whether a restaurant already has a service on a day, drafts and cancelled ones included. */
   isOpen: (restaurant: string, iso: IsoDate) => boolean;
-  /** Creates the draft; resolves to the refusal, or to `null` once it exists. */
-  onSubmit: (draft: DraftInput) => Promise<OpenDayRefusal | null>;
+  /** Creates the drafts; resolves to the refusal, or to `null` once they exist. */
+  onSubmit: (drafts: DraftInput) => Promise<DraftRefusal | null>;
 }
 
 /**
- * « Nouveau jour »: the restaurant, the day, and the mode where the restaurant has two. The day starts as a draft,
- * which the staff fill in and publish from its page.
+ * « Nouveau jour »: the restaurant, the mode where the restaurant has two, and one day or several. Each day starts as
+ * a draft, which the staff fill in and publish from its page.
  */
 export function CreateDraftForm({
   restaurants,
   initialRestaurant,
   today,
-  initialDate,
+  initialDates,
+  initialMonth,
   isOpen,
   onSubmit,
 }: CreateDraftFormProps) {
@@ -65,7 +75,7 @@ export function CreateDraftForm({
   const initial = restaurantOf(initialRestaurant);
   const defaultValues: DraftValues = {
     restaurant: initial === undefined ? null : initial.slug,
-    date: initialDate,
+    dates: initialDates,
     mode: "menu",
   };
   const form = useAppForm({
@@ -81,9 +91,9 @@ export function CreateDraftForm({
       if (draft === null) return;
       const refusal = await onSubmit(draft);
       if (refusal === null) return;
-      const field = openDayRefusalField(refusal);
-      const message = openDayRefusalMessage(intl, refusal);
-      if (field === "restaurant" || field === "date" || field === "mode") {
+      const field = openDayRefusalField(refusal.code);
+      const message = draftRefusalMessage(intl, refusal);
+      if (field === "restaurant" || field === "dates" || field === "mode") {
         setServerErrors(formApi, { [field]: message });
       } else {
         setFormError(formApi, message);
@@ -91,6 +101,8 @@ export function CreateDraftForm({
     },
   });
   const chosen = useSelector(form.store, (state) => restaurantOf(state.values.restaurant));
+  const count = useSelector(form.store, (state) => state.values.dates.length);
+  // The calendar takes the colour of the restaurant chosen, whatever the page started with.
   const accent = chosen === undefined ? undefined : accentOf(chosen.slug);
   return (
     <Form form={form} className={styles["form"]}>
@@ -103,6 +115,10 @@ export function CreateDraftForm({
             if (!restaurant.modes.includes(form.getFieldValue("mode"))) {
               form.setFieldValue("mode", "menu");
             }
+            // The days the new restaurant already has cannot be created: they are dropped.
+            const dates = form.getFieldValue("dates");
+            const free = dates.filter((iso) => !isOpen(restaurant.slug, iso));
+            if (free.length < dates.length) form.setFieldValue("dates", free);
           },
         }}
       >
@@ -141,34 +157,29 @@ export function CreateDraftForm({
           )}
         </form.AppField>
       ) : null}
-      <form.AppField name="date">
-        {(field) => (
-          <field.DateField
-            today={today}
-            isMarked={(iso) => chosen !== undefined && isOpen(chosen.slug, iso)}
-            accent={accent}
-            placeholder={
-              <FormattedMessage
-                id="staff.open.date.placeholder"
-                defaultMessage="Choisir le jour"
-                description="nouveau jour : bouton de la date tant qu'aucun jour n'est choisi"
-              />
-            }
-            label={
-              <FormattedMessage
-                id="staff.open.date.label"
-                defaultMessage="Date"
-                description="nouveau jour : libellé du jour du service"
-              />
-            }
-          />
-        )}
-      </form.AppField>
+      <div data-accent={accent}>
+        <form.AppField name="dates">
+          {(field) => (
+            <field.MultiDateField
+              today={today}
+              initialMonth={initialMonth}
+              isTaken={(iso) => chosen !== undefined && isOpen(chosen.slug, iso)}
+              label={
+                <FormattedMessage
+                  id="staff.open.dates.label"
+                  defaultMessage="Jours"
+                  description="nouveau jour : libellé du calendrier où l'on choisit un ou plusieurs jours"
+                />
+              }
+            />
+          )}
+        </form.AppField>
+      </div>
       <p className={styles["hint"]}>
         <FormattedMessage
           id="staff.open.draft.help"
-          defaultMessage="Le jour est créé en brouillon : invisible pour les usagers tant qu'il n'est pas publié. Le menu, les couverts ou les plats se complètent ensuite, sur sa page."
-          description="nouveau jour : aide au-dessus du bouton, le jour reste un brouillon jusqu'à sa publication"
+          defaultMessage="Chaque jour est créé en brouillon : invisible pour les usagers tant qu'il n'est pas publié. Le menu, les couverts ou les plats se complètent ensuite, sur sa page."
+          description="nouveau jour : aide au-dessus du bouton, chaque jour reste un brouillon jusqu'à sa publication"
         />
       </p>
       <form.FormAlert />
@@ -181,11 +192,7 @@ export function CreateDraftForm({
           />
         }
       >
-        <FormattedMessage
-          id="staff.open.submit"
-          defaultMessage="Créer le brouillon"
-          description="nouveau jour : bouton d'envoi, qui crée le jour en brouillon"
-        />
+        {intl.formatMessage(submitText, { count })}
       </form.SubmitButton>
     </Form>
   );

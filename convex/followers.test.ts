@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { api, internal } from "./_generated/api.js";
 import type { Id } from "./_generated/dataModel.js";
-import { backend, openMenuDay, signedIn, type Backend } from "./test.setup.ts";
+import { backend, createDraft, openMenuDay, signedIn, type Backend } from "./test.setup.ts";
 
 // Monday 5 October 2026, 9:30 in Paris.
 const NOW = Date.parse("2026-10-05T07:30:00.000Z");
@@ -39,7 +39,7 @@ async function draftOfFlorian() {
   await t.mutation(internal.seed.restaurants);
   const florian = await signedIn(t, "staff", "Florian Durand");
   const zoe = await signedIn(t, "admin", "Zoé Petit");
-  const serviceId = await florian.as.mutation(api.services.createDraft, { ...DAY, mode: "menu" });
+  const serviceId = await createDraft(florian.as, { ...DAY, mode: "menu" });
   return { t, florian, zoe, serviceId };
 }
 
@@ -53,7 +53,7 @@ async function staffView(as: Awaited<ReturnType<typeof signedIn>>["as"]) {
   return view;
 }
 
-describe("services.createDraft", () => {
+describe("services.createDrafts", () => {
   it("records the caller as the opener and as the first follower", async () => {
     const { t, florian, serviceId } = await draftOfFlorian();
     const row = await t.run((ctx) => ctx.db.get("services", serviceId));
@@ -134,7 +134,7 @@ describe("services.forStaff, who opened and follows a day", () => {
 describe("services.staffList, who opened and follows each day", () => {
   it("gives each day its opener's name and whether the caller follows it", async () => {
     const { t, florian, zoe } = await draftOfFlorian();
-    await zoe.as.mutation(api.services.createDraft, {
+    await createDraft(zoe.as, {
       restaurant: "aristide",
       date: "2026-10-09",
       mode: "items",

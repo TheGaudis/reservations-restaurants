@@ -37,6 +37,12 @@ export function addDays(iso: IsoDate, days: number): IsoDate {
   return fromUtcTime(utcTime(iso) + days * DAY_MS);
 }
 
+/** Saturday or Sunday. */
+export function isWeekend(iso: IsoDate): boolean {
+  const weekday = new Date(utcTime(iso)).getUTCDay();
+  return weekday === 0 || weekday === 6;
+}
+
 /** Day of the month (1 to 31). */
 export function dayOfMonth(iso: IsoDate): number {
   return new Date(utcTime(iso)).getUTCDate();
