@@ -347,17 +347,21 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 - The staff area is a hierarchy: the planning, a day, an action on that day (decided 27 November 2026, after
   Quentin found the first planning confusing; the points marked « Quentin » are his, the rest decided without him):
   - The planning is the home of the staff area, `/staff` (Quentin). Its title line holds the « Liste / Mois »
-    toggle and « Nouveau jour », a button (Quentin), not a tab. Under it, the next service is pinned as one link
-    in both views (Quentin): « Prochain service », or « Prochain jour suivi » when the account follows it (the
-    first published day it follows, else the first published one), with the date, the restaurant in its colour
-    and the fill. The filters do not change it. Nothing is pinned when no published day is coming.
+    toggle and « Nouveau jour », a button (Quentin), not a tab. Under it, the next service is pinned in both views
+    (Quentin): « Prochain service », the soonest published date from today on, written once, with one line and
+    one link per restaurant open that date (the whole card is the link when there is one), each with the
+    restaurant in its colour, the fill and « Suivi » when the account follows it. When the account follows a later
+    published day and none of that date, a smaller card « Votre prochain jour suivi » sits beside it, or under it
+    on a phone (rule decided without Quentin on 27 November 2026, cheap to reverse). The filters do not change
+    them. Nothing is pinned when no published day is coming.
   - The filters sit on the planning only. A day page has none (Quentin): its strip shows every day of both
     restaurants; the filters stay in the URL, so that the way back to the planning keeps them.
   - The tab bar of the staff area exists for admins alone: « Planning », « Comptes », « Restaurants ». A staff
     member has one destination and no tab bar. « Planning » is the current tab on the planning, on `/staff/open`
     and under every day.
   - Each page under a day (edit, cancel, add, a booking, an item, print) opens with a link back up to the day,
-    « ← mar. 6 oct. · Aristide », named in full for a screen reader and left out of print. `/staff/open` opens with
+    « ← mar. 6 oct. · Aristide », named in full for a screen reader and left out of print. That link is where the
+    page says its day: no kicker repeats it above the title (decided without Quentin on 27 November 2026). `/staff/open` opens with
     « ← Planning ». Discarding a draft lands on the planning on its date.
 - How staff browse days (decided 27 November 2026; the views kept by Quentin; the tap rule and the rule for a date
   where both restaurants open decided without him, cheap to reverse):
@@ -366,6 +370,21 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
     prévu » row with « Créer » on an empty weekday, earlier and later weeks on demand; and « Mois », a month grid whose cells carry one mark per restaurant (drafts dashed, cancelled days hatched,
     followed days ringed), beside or below the week of the picked date, drawn with the same rows as the list.
     Tapping a date of the grid always picks it, never opens a day: days open from the rows.
+  - Refinements decided without Quentin on 27 November 2026 from his review list, cheap to reverse:
+    - The list opens on today: without `from` in the URL, the past dates of this week fold into one quiet line,
+      « 2 jours passés cette semaine », a link that sets `from` to this Monday. With `from` (« Semaines
+      précédentes », the way back from a past day) every date shows. Nothing folds on a Monday.
+    - A week with nothing planned (after the restaurant filter) is one row, « Rien de prévu cette semaine », with
+      one « Créer » on its Monday, or today once the Monday is past; none for a past week. « Mes jours » keeps
+      « Aucun jour suivi cette semaine. ».
+    - A date from today on that has a day, in the list and in the week of the month, offers each restaurant the
+      filter leaves that has no day that date as a quiet « + Aristide », to « Nouveau jour » with the restaurant
+      and the date chosen. Not with « Mes jours », not on a past date.
+    - On a phone the month shows the picked date first under the grid, then the rest of its week, then the
+      legend; a wide screen keeps the week beside the grid in date order and the legend under the grid. One
+      order in the page (CSS `order` moves the picked row on a phone).
+    - The strip: on a phone « ‹ Planning » is a slim line above the days, and both restaurants of a date stack
+      in their card; on a wide screen it is a plain narrow cell, and the two sit side by side.
   - A day page shows a strip above the day: the four weeks around it (the week before to two weeks after), opened
     on it, past days faded. « ← Planning » stays fixed at its left while the days scroll, and leads to the planning
     on that date in the view one left. The strip is the context of one day, not a way to browse a term.

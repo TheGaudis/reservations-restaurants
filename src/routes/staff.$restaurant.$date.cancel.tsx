@@ -7,17 +7,16 @@ import { defineMessage, useIntl, type IntlShape } from "react-intl";
 import { isIsoDate } from "@/domain/dates";
 import { parisDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
-import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaurant-query";
+import { loadRestaurant } from "@/features/restaurants/restaurant-query";
 import { PagePending } from "@/features/shell/PagePending";
 import { openDayRefusal, openDayRefusalMessage } from "@/features/staff/open-day-errors";
-import { dayKicker, draftDay, noService } from "@/features/staff/staff-messages";
+import { draftDay, noService } from "@/features/staff/staff-messages";
 import {
   isMenuStaffService,
   loadStaffService,
   staffServiceQuery,
 } from "@/features/staff/staff-service-query";
 import { DayBackLink } from "@/features/staff/StaffBackLink";
-import { formatLongDate } from "@/intl/dates";
 import { Button } from "@/ui/button/Button";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
@@ -117,7 +116,6 @@ function CancelServicePage() {
   const { today } = Route.useLoaderData();
   const { restaurant: slug, date } = Route.useParams();
   const navigate = Route.useNavigate();
-  const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: service } = useSuspenseQuery(staffServiceQuery(slug, date));
   const cancel = useMutation({
     mutationFn: useConvexMutation(api.services.cancel),
@@ -129,7 +127,6 @@ function CancelServicePage() {
       showToast(refusalMessage(intl, error), "error");
     },
   });
-  const restaurant = restaurants.find((candidate) => candidate.slug === slug);
   const back = (
     <ButtonLink to="/staff/$restaurant/$date" params={{ restaurant: slug, date }}>
       {intl.formatMessage(keep)}
@@ -139,10 +136,6 @@ function CancelServicePage() {
     <Page
       back={<DayBackLink restaurant={slug} date={date} />}
       accent={accentOf(slug)}
-      kicker={intl.formatMessage(dayKicker, {
-        restaurant: restaurant === undefined ? slug : restaurant.name,
-        date: formatLongDate(date),
-      })}
       title={intl.formatMessage(title)}
     >
       {service === null || service.status !== "open" || service.date < today ? (

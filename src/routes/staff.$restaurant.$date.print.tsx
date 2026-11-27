@@ -8,14 +8,13 @@ import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaur
 import { PagePending } from "@/features/shell/PagePending";
 import { ItemsPrintSheets } from "@/features/staff/ItemsPrintSheets";
 import { PrintSheets } from "@/features/staff/PrintSheets";
-import { dayKicker, draftDay, noService } from "@/features/staff/staff-messages";
+import { draftDay, noService } from "@/features/staff/staff-messages";
 import {
   isMenuStaffService,
   loadStaffService,
   staffServiceQuery,
 } from "@/features/staff/staff-service-query";
 import { DayBackLink } from "@/features/staff/StaffBackLink";
-import { formatLongDate } from "@/intl/dates";
 import { Button } from "@/ui/button/Button";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
@@ -70,12 +69,6 @@ function PrintPage() {
           <DayBackLink restaurant={slug} date={date} />
         </div>
         <Panel accent={accentOf(slug)}>
-          <p className="kicker">
-            {intl.formatMessage(dayKicker, {
-              restaurant: restaurantName,
-              date: formatLongDate(date),
-            })}
-          </p>
           <PanelTitle level={1}>{intl.formatMessage(title)}</PanelTitle>
           <div className={styles["content"]}>
             {service === null || service.status === "cancelled" ? (

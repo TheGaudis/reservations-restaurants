@@ -5,7 +5,8 @@ import { dayOfMonth } from "@/domain/dates";
 import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
-import { dayState, type PlannedDate } from "@/features/staff/browse";
+import { dayState, restaurantsToAdd, type PlannedDate } from "@/features/staff/browse";
+import type { DayFilters } from "@/features/staff/next-service";
 import { SeatsPill } from "@/features/staff/SeatsPill";
 import { dayLinkName } from "@/features/staff/staff-messages";
 import type { StaffListDay } from "@/features/staff/staff-service-query";
@@ -66,6 +67,18 @@ const createLabel = defineMessage<{ date: string }>({
   id: "staff.planning.create.label",
   defaultMessage: "Créer un jour le {date}",
   description: "nom accessible du lien « Créer » d'un jour sans service du planning de l'équipe",
+});
+const addText = defineMessage<{ restaurant: string }>({
+  id: "staff.planning.addRestaurant",
+  defaultMessage: "+ {restaurant}",
+  description:
+    "lien discret sous les jours d'une date du planning de l'équipe : crée un jour de l'autre restaurant à la même date",
+});
+const addLabel = defineMessage<{ restaurant: string; date: string }>({
+  id: "staff.planning.addRestaurant.label",
+  defaultMessage: "Créer un jour {restaurant} le {date}",
+  description:
+    "nom accessible du lien « + restaurant » d'une date du planning de l'équipe (« Créer un jour Aristide le mardi 6 octobre 2026 »)",
 });
 const todayText = defineMessage({
   id: "staff.planning.today",
@@ -150,18 +163,30 @@ interface PlannedDateRowProps {
   planned: PlannedDate<StaffListDay>;
   restaurants: readonly Restaurant[];
   today: IsoDate;
-  /** The restaurant of the « Créer » link: the one the filter keeps, else the form asks. */
-  at: string | undefined;
+  /** The filters of the planning: the restaurant of the « Créer » link, and which restaurants can be added. */
+  filters: DayFilters;
   /** The date picked in the month calendar. */
   selected?: boolean | undefined;
 }
 
 /** One date: its weekday and number, then its days, or « Rien de prévu » and a way to create one. */
-export function PlannedDateRow({ planned, restaurants, today, at, selected }: PlannedDateRowProps) {
+export function PlannedDateRow({
+  planned,
+  restaurants,
+  today,
+  filters,
+  selected,
+}: PlannedDateRowProps) {
   const intl = useIntl();
   const { date } = planned;
   const nameOf = (slug: string) =>
     restaurants.find((restaurant) => restaurant.slug === slug)?.name ?? slug;
+  const toAdd = restaurantsToAdd(
+    planned,
+    restaurants.map((restaurant) => restaurant.slug),
+    filters,
+    today,
+  );
   return (
     <li
       id={`day-${date}`}
@@ -189,7 +214,7 @@ export function PlannedDateRow({ planned, restaurants, today, at, selected }: Pl
           {date < today ? null : (
             <ButtonLink
               to="/staff/open"
-              search={{ restaurant: at, date }}
+              search={{ restaurant: filters.at, date }}
               size="small"
               variant="ghost"
               aria-label={intl.formatMessage(createLabel, { date: formatLongDate(date) })}
@@ -208,6 +233,25 @@ export function PlannedDateRow({ planned, restaurants, today, at, selected }: Pl
               past={date < today}
             />
           ))}
+          {toAdd.length === 0 ? null : (
+            <span className={styles["add"]}>
+              {toAdd.map((slug) => (
+                <Link
+                  key={slug}
+                  to="/staff/open"
+                  search={{ restaurant: slug, date }}
+                  className={styles["addLink"]}
+                  data-accent={accentOf(slug)}
+                  aria-label={intl.formatMessage(addLabel, {
+                    restaurant: nameOf(slug),
+                    date: formatLongDate(date),
+                  })}
+                >
+                  {intl.formatMessage(addText, { restaurant: nameOf(slug) })}
+                </Link>
+              ))}
+            </span>
+          )}
         </span>
       )}
     </li>

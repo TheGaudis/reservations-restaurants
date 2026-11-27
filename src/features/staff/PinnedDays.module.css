@@ -1,0 +1,136 @@
+/* The next service, and the next day followed when it comes later: side by side when they fit. */
+.pinned {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: stretch;
+  margin-top: var(--space-4);
+}
+
+/* The look of a day of the planning, a size up: the restaurant's colour on the edge. With both restaurants, each
+   line carries its own colour. */
+.card {
+  position: relative;
+  display: grid;
+  flex: 2 1 calc(var(--agenda-card-min-width) / 2);
+  gap: var(--space-1);
+  align-content: start;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--text);
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--dur) var(--ease);
+}
+
+.card[data-count="1"] {
+  border-left: var(--note-bar) solid var(--accent);
+}
+
+.kicker {
+  margin: 0;
+}
+
+.date {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+.date::first-letter,
+.smallDate::first-letter {
+  text-transform: uppercase;
+}
+
+.lines {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* Both restaurants: one line each, a tap target of its own under its colour. */
+.card[data-count="2"] .line {
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-3);
+  border-left: var(--note-bar) solid var(--accent);
+  border-radius: var(--radius-xs);
+  transition: background-color var(--dur) var(--ease);
+}
+
+/* One restaurant: the whole card is its link. */
+.card[data-count="1"] .line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+}
+
+@media (hover: hover) {
+  .card[data-count="1"]:has(.line:hover),
+  .card[data-count="2"] .line:hover,
+  .followed:hover {
+    background: var(--tint);
+  }
+}
+
+.restaurant {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-ink);
+}
+
+.mark {
+  padding: 0 var(--space-1);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-ink);
+  border: var(--border-width) solid var(--accent);
+  border-radius: var(--radius-sm);
+}
+
+.summary {
+  display: flex;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* The next day followed, when it comes later: a smaller card beside the next service, or under it. */
+.followed {
+  display: grid;
+  flex: 1 1 calc(var(--agenda-card-min-width) / 2);
+  gap: var(--space-1);
+  align-content: start;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text);
+  text-decoration: none;
+  background: var(--bg);
+  border: var(--border-width) solid var(--border);
+  border-left: var(--note-bar) solid var(--accent);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--dur) var(--ease);
+}
+
+.smallDate {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+.followed .restaurant {
+  font-size: var(--fs-sm);
+}

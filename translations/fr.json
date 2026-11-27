@@ -1391,10 +1391,6 @@
     "defaultMessage": "Ce service n'est pas de ce type. Rechargez la page.",
     "description": "modification d'un service refusée : le formulaire d'un menu envoyé pour un jour de plats à emporter, ou l'inverse"
   },
-  "staff.edit.kicker": {
-    "defaultMessage": "{restaurant} · {date}",
-    "description": "surtitre des pages d'un jour côté équipe (modifier le service, ajouter une réservation) : restaurant et jour (« Restaurant Pédagogique · mardi 6 octobre 2026 »)"
-  },
   "staff.edit.none": {
     "defaultMessage": "Ce restaurant n'est pas ouvert ce jour-là.",
     "description": "page d'un jour côté équipe (modifier, ajouter une réservation) : aucun service à cette date"
@@ -2127,6 +2123,14 @@
     "defaultMessage": "Commandes",
     "description": "page d'un jour de plats à emporter côté équipe : titre de la liste des commandes"
   },
+  "staff.planning.addRestaurant": {
+    "defaultMessage": "+ {restaurant}",
+    "description": "lien discret sous les jours d'une date du planning de l'équipe : crée un jour de l'autre restaurant à la même date"
+  },
+  "staff.planning.addRestaurant.label": {
+    "defaultMessage": "Créer un jour {restaurant} le {date}",
+    "description": "nom accessible du lien « + restaurant » d'une date du planning de l'équipe (« Créer un jour Aristide le mardi 6 octobre 2026 »)"
+  },
   "staff.planning.booked": {
     "defaultMessage": "{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}",
     "description": "couverts réservés d'un service passé ou annulé (barrés), dans le planning de l'équipe, sans la pastille de remplissage"
@@ -2151,6 +2155,10 @@
     "defaultMessage": "↑ Semaines précédentes",
     "description": "lien du planning de l'équipe qui ajoute deux semaines passées en haut"
   },
+  "staff.planning.folded": {
+    "defaultMessage": "{count, plural, one {# jour passé cette semaine} other {# jours passés cette semaine}}",
+    "description": "lien discret en haut de la semaine en cours du planning de l'équipe, qui montre les jours déjà passés de la semaine"
+  },
   "staff.planning.followed": {
     "defaultMessage": "Suivi",
     "description": "marque d'un jour que le compte suit, dans le planning de l'équipe"
@@ -2168,12 +2176,24 @@
     "description": "bouton sur la ligne du titre du planning de l'équipe : ouvre le formulaire qui crée un jour, en brouillon"
   },
   "staff.planning.next": {
-    "defaultMessage": "Prochain service",
-    "description": "surtitre de la carte du prochain service publié, en haut du planning de l'équipe"
+    "defaultMessage": "{count, plural, one {Prochain service} other {Prochains services}}",
+    "description": "surtitre de la carte du prochain service publié, en haut du planning de l'équipe ; au pluriel quand les deux restaurants ouvrent ce jour-là"
   },
   "staff.planning.next.followed": {
-    "defaultMessage": "Prochain jour suivi",
-    "description": "surtitre de la carte en haut du planning de l'équipe quand le prochain service est un jour que le compte suit"
+    "defaultMessage": "Votre prochain jour suivi",
+    "description": "surtitre de la petite carte, en haut du planning de l'équipe, du premier jour publié que le compte suit, quand il vient après le prochain service"
+  },
+  "staff.planning.next.followed.label": {
+    "defaultMessage": "Votre prochain jour suivi : {day}",
+    "description": "nom accessible de la petite carte du prochain jour suivi, en haut du planning de l'équipe ; {day} : « jeudi 8 octobre 2026, Aristide : 3 / 30 réservés, suivi par vous »"
+  },
+  "staff.planning.next.label": {
+    "defaultMessage": "Prochain service : {day}",
+    "description": "nom accessible d'un lien de la carte du prochain service, en haut du planning de l'équipe ; {day} : « mardi 6 octobre 2026, Aristide : 3 / 30 réservés »"
+  },
+  "staff.planning.next.mark": {
+    "defaultMessage": "Suivi",
+    "description": "marque, sur la carte du prochain service, d'un jour que le compte suit"
   },
   "staff.planning.noMenu": {
     "defaultMessage": "Sur place · menu à écrire",
@@ -2214,6 +2234,18 @@
   "staff.planning.week": {
     "defaultMessage": "Semaine du {monday}",
     "description": "titre d'une semaine du planning de l'équipe (« Semaine du 30 novembre »)"
+  },
+  "staff.planning.week.create": {
+    "defaultMessage": "Créer",
+    "description": "lien d'une semaine vide du planning de l'équipe vers la création d'un brouillon, le lundi ou aujourd'hui"
+  },
+  "staff.planning.week.create.label": {
+    "defaultMessage": "Créer un jour le {date}",
+    "description": "nom accessible du lien « Créer » d'une semaine vide du planning de l'équipe ; {date} : le lundi, ou aujourd'hui"
+  },
+  "staff.planning.week.empty": {
+    "defaultMessage": "Rien de prévu cette semaine",
+    "description": "seule ligne d'une semaine du planning de l'équipe où aucun jour n'est prévu"
   },
   "staff.planning.week.noneMine": {
     "defaultMessage": "Aucun jour suivi cette semaine.",

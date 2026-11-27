@@ -54,12 +54,20 @@ function staffFollowing(followed: MenuService[]): QueryClient {
 }
 
 describe("followed days in the staff area", () => {
-  it("pins the next day the account follows above the planning, and marks it in the strip of its page", async () => {
+  it("pins the next day the account follows beside the next service, and marks it in the strip of its page", async () => {
     const { screen, router } = await renderRoute("/staff", staffFollowing([ARISTIDE]));
-    const card = screen.getByRole("main").getByRole("link", { name: /^Prochain/u });
+    const main = screen.getByRole("main");
+    await expect
+      .element(main.getByRole("region", { name: "Prochain service" }).getByRole("link"))
+      .toHaveAccessibleName(
+        "Prochain service : mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés",
+      );
+    const card = main.getByRole("link", { name: /^Votre prochain jour suivi/u });
     await expect
       .element(card)
-      .toHaveAccessibleName("Prochain jour suivi mercredi 7 octobre 2026 Aristide 3 / 30 réservés");
+      .toHaveAccessibleName(
+        "Votre prochain jour suivi : mercredi 7 octobre 2026, Aristide : 3 / 30 réservés, suivi par vous",
+      );
     await card.click();
     await expect.poll(() => router.state.location.pathname).toBe("/staff/aristide/2026-10-07");
     await expect.element(screen.getByText("Aristide", { exact: true }).first()).toBeVisible();
@@ -71,13 +79,32 @@ describe("followed days in the staff area", () => {
     await expect.element(followed.getByText("Suivi", { exact: true })).toBeVisible();
   });
 
-  it("pins the next service when the account follows none", async () => {
+  it("pins the next service alone when the account follows none", async () => {
     const { screen } = await renderRoute("/staff", staffFollowing([]));
+    const main = screen.getByRole("main");
     await expect
-      .element(screen.getByRole("main").getByRole("link", { name: /^Prochain/u }))
+      .element(main.getByRole("region", { name: "Prochain service" }).getByRole("link"))
       .toHaveAccessibleName(
-        "Prochain service mardi 6 octobre 2026 Restaurant Pédagogique 22 / 30 réservés Bientôt complet",
+        "Prochain service : mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés",
       );
+    await expect
+      .element(main.getByRole("link", { name: /^Votre prochain jour suivi/u }))
+      .not.toBeInTheDocument();
+  });
+
+  it("pins one card, marked « Suivi », when the next service is followed", async () => {
+    const { screen } = await renderRoute("/staff", staffFollowing([PEDAGOGIQUE, LATER]));
+    const main = screen.getByRole("main");
+    const next = main.getByRole("region", { name: "Prochain service" });
+    await expect
+      .element(next.getByRole("link"))
+      .toHaveAccessibleName(
+        "Prochain service : mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés, suivi par vous",
+      );
+    await expect.element(next.getByText("Suivi", { exact: true })).toBeVisible();
+    await expect
+      .element(main.getByRole("link", { name: /^Votre prochain jour suivi/u }))
+      .not.toBeInTheDocument();
   });
 
   it("filters the planning on « Mes jours », and keeps the filter on the way to a day and back", async () => {

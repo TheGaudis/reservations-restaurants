@@ -15,8 +15,8 @@ import {
 } from "@/features/staff/browse";
 import { DayFilterBar } from "@/features/staff/DayFilterBar";
 import { MonthCalendar } from "@/features/staff/MonthCalendar";
-import { knownFilters, nextService } from "@/features/staff/next-service";
-import { NextServiceCard } from "@/features/staff/NextServiceCard";
+import { knownFilters, pinnedDays } from "@/features/staff/next-service";
+import { PinnedDays } from "@/features/staff/PinnedDays";
 import { PlanningList } from "@/features/staff/PlanningList";
 import { PlanningViewToggle } from "@/features/staff/PlanningViewToggle";
 import { loadStaffDays, staffDaysQuery } from "@/features/staff/staff-service-query";
@@ -89,8 +89,6 @@ function PlanningPage() {
   const { data: coming } = useSuspenseQuery(staffDaysQuery(today));
   const slugs = restaurants.map((restaurant) => restaurant.slug);
   const filters = knownFilters(search, slugs);
-  const next = nextService(coming);
-  const nextRestaurant = restaurants.find((restaurant) => restaurant.slug === next?.restaurant);
   return (
     <main className={styles["planning"]} data-view={view}>
       <Panel>
@@ -103,12 +101,7 @@ function PlanningPage() {
             </ButtonLink>
           </div>
         </div>
-        {next === undefined ? null : (
-          <NextServiceCard
-            day={next}
-            restaurantName={nextRestaurant === undefined ? next.restaurant : nextRestaurant.name}
-          />
-        )}
+        <PinnedDays pinned={pinnedDays(coming, slugs)} restaurants={restaurants} />
         <div className={styles["bar"]}>
           <DayFilterBar restaurants={restaurants} filters={filters} />
         </div>
@@ -127,6 +120,7 @@ function PlanningPage() {
             filters={filters}
             today={today}
             range={range}
+            unfolded={search.from !== undefined}
           />
         )}
       </Panel>

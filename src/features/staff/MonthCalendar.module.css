@@ -1,5 +1,5 @@
-/* The grid, then the week of the picked date: below it on a phone, beside it on a wide
-   screen. */
+/* The grid, the week of the picked date, then the legend: one under the other on a phone; on a wide screen the week
+   beside the grid, the legend under the grid. */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -8,8 +8,25 @@
 
 @media (min-width: 900px) {
   .layout {
+    grid-template-areas:
+      "calendar agenda"
+      "legend agenda";
+    grid-template-rows: auto 1fr;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-3) var(--space-6);
     align-items: start;
+  }
+
+  .calendar {
+    grid-area: calendar;
+  }
+
+  .agenda {
+    grid-area: agenda;
+  }
+
+  .legend {
+    grid-area: legend;
   }
 }
 
@@ -290,8 +307,22 @@
   font-weight: var(--fw-semibold);
 }
 
+/* On a phone, the picked date first, right under the grid: what was tapped shows without scrolling. A wide screen
+   keeps the week in date order, the picked date highlighted. */
 .dates {
+  display: flex;
+  flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.dates > [aria-current] {
+  order: -1;
+}
+
+@media (min-width: 900px) {
+  .dates > [aria-current] {
+    order: 0;
+  }
 }

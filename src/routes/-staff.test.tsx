@@ -120,13 +120,16 @@ describe("staff navigation", () => {
     ["cancel", "Annuler le service ?"],
     ["add", "Ajouter une réservation"],
     ["print", "Imprimer les feuilles du service"],
-  ])("leads from the page %s back up to its day", async (sub, title) => {
+  ])("leads from the page %s back up to its day, which it names once", async (sub, title) => {
     const { screen, router } = await renderRoute(`${day}/${sub}`, staffWithServices());
     await expect.element(screen.getByRole("heading", { level: 1, name: title })).toBeVisible();
     const back = screen.getByRole("link", {
       name: "Retour au mardi 6 octobre 2026, Restaurant Pédagogique",
     });
     await expect.element(back).toHaveTextContent("mar. 6 oct. · Restaurant Pédagogique");
+    await expect
+      .element(screen.getByRole("main").getByText(/· mardi 6 octobre 2026$/u))
+      .not.toBeInTheDocument();
     await back.click();
     await expect.poll(() => router.state.location.pathname).toBe(day);
   });
@@ -569,8 +572,15 @@ describe("page that edits a service", () => {
       .element(screen.getByRole("heading", { level: 1, name: "Modifier le service" }))
       .toBeVisible();
     await expect
-      .element(screen.getByText("Restaurant Pédagogique · mardi 6 octobre 2026"))
+      .element(
+        screen.getByRole("link", {
+          name: "Retour au mardi 6 octobre 2026, Restaurant Pédagogique",
+        }),
+      )
       .toBeVisible();
+    await expect
+      .element(screen.getByText("Restaurant Pédagogique · mardi 6 octobre 2026"))
+      .not.toBeInTheDocument();
     await expect
       .element(screen.getByRole("textbox", { name: "Menu du jour" }))
       .toHaveValue("Velouté de potimarron, suprême de volaille, tarte fine");
@@ -633,8 +643,13 @@ describe("bookings by hand", () => {
       .element(main.getByRole("heading", { level: 1, name: "Ajouter une réservation" }))
       .toBeVisible();
     await expect
-      .element(main.getByText("Restaurant Pédagogique · mardi 6 octobre 2026"))
+      .element(
+        main.getByRole("link", { name: "Retour au mardi 6 octobre 2026, Restaurant Pédagogique" }),
+      )
       .toBeVisible();
+    await expect
+      .element(main.getByText("Restaurant Pédagogique · mardi 6 octobre 2026"))
+      .not.toBeInTheDocument();
     await expect.element(main.getByRole("textbox", { name: "Nom et prénom" })).toHaveValue("");
     await main.getByRole("link", { name: "Annuler" }).click();
     await expect.poll(() => router.state.location.pathname).toBe(day);

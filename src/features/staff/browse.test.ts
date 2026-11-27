@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  emptyWeekCreateDate,
+  foldPastDates,
   monthRange,
   plannedDates,
   plannedWeeks,
   planningTarget,
+  restaurantsToAdd,
   stripDates,
   stripRange,
   weeksRange,
@@ -232,5 +235,136 @@ describe("stripDates", () => {
       },
       { date: "2026-10-14", days: ["pedagogique-2026-10-14"], firstOfWeek: true },
     ]);
+  });
+});
+
+describe("planningTarget, later in the week", () => {
+  const WEDNESDAY = "2026-10-07";
+
+  it.each([
+    [
+      "a past date of this week, which the list folds without `from`",
+      "2026-10-05",
+      { search: { from: "2026-10-05" }, hash: "day-2026-10-05" },
+    ],
+    ["today", WEDNESDAY, { search: {}, hash: "day-2026-10-07" }],
+    ["a later date of this week", "2026-10-09", { search: {}, hash: "day-2026-10-09" }],
+  ])("%s", (_, date, target) => {
+    expect(planningTarget("list", date, WEDNESDAY)).toEqual(target);
+  });
+});
+
+describe("plannedWeeks, empty weeks", () => {
+  const range = { from: "2026-10-05", to: "2026-10-25" };
+
+  it.each<[string, DayFilters, boolean[]]>([
+    ["a week without any day, of either restaurant", {}, [false, false, true]],
+    ["a week without a day of the restaurant chosen", { at: "aristide" }, [false, true, true]],
+    ["never with « Mes jours », which says it in words", { days: "mine" }, [false, false, false]],
+  ])("%s", (_, filters, empty) => {
+    expect(plannedWeeks(DAYS, filters, range, ORDER).map((week) => week.empty)).toEqual(empty);
+  });
+});
+
+describe("foldPastDates", () => {
+  const range = { from: "2026-10-05", to: "2026-10-25" };
+  const folded = (today: string, unfolded: boolean) =>
+    foldPastDates(plannedWeeks(DAYS, {}, range, ORDER), today, unfolded).map((week) => ({
+      folded: week.folded,
+      first: week.dates[0]?.date,
+    }));
+
+  it.each<[string, string, boolean, { folded: number; first: string | undefined }[]]>([
+    [
+      "nothing on a Monday",
+      "2026-10-05",
+      false,
+      [
+        { folded: 0, first: "2026-10-05" },
+        { folded: 0, first: "2026-10-12" },
+        { folded: 0, first: "2026-10-19" },
+      ],
+    ],
+    [
+      "the dates before today in this week",
+      "2026-10-07",
+      false,
+      [
+        { folded: 2, first: "2026-10-07" },
+        { folded: 0, first: "2026-10-12" },
+        { folded: 0, first: "2026-10-19" },
+      ],
+    ],
+    [
+      "nothing once the URL says where the list starts",
+      "2026-10-07",
+      true,
+      [
+        { folded: 0, first: "2026-10-05" },
+        { folded: 0, first: "2026-10-12" },
+        { folded: 0, first: "2026-10-19" },
+      ],
+    ],
+    [
+      "nothing in an empty week, which stays one row",
+      "2026-10-21",
+      false,
+      [
+        { folded: 0, first: "2026-10-05" },
+        { folded: 0, first: "2026-10-12" },
+        { folded: 0, first: "2026-10-19" },
+      ],
+    ],
+    [
+      "the past dates of a later week, once it is this week",
+      "2026-10-16",
+      false,
+      [
+        { folded: 0, first: "2026-10-05" },
+        { folded: 4, first: "2026-10-16" },
+        { folded: 0, first: "2026-10-19" },
+      ],
+    ],
+  ])("%s", (_, today, unfolded, expected) => {
+    expect(folded(today, unfolded)).toEqual(expected);
+  });
+
+  it("counts the past dates shown, a planned Saturday included", () => {
+    const [week] = foldPastDates(plannedWeeks(DAYS, {}, range, ORDER), "2026-10-11", false);
+    expect(week?.folded).toBe(6);
+    expect(week?.dates).toEqual([]);
+  });
+});
+
+describe("emptyWeekCreateDate", () => {
+  it.each([
+    ["the Monday of a coming week", "2026-10-12", "2026-10-07", "2026-10-12"],
+    ["the Monday of this week, today", "2026-10-05", "2026-10-05", "2026-10-05"],
+    ["today once the Monday is past", "2026-10-05", "2026-10-07", "2026-10-07"],
+    ["today on its Sunday", "2026-10-05", "2026-10-11", "2026-10-11"],
+    ["none for a past week", "2026-09-28", "2026-10-05", undefined],
+  ])("%s", (_, monday, today, expected) => {
+    expect(emptyWeekCreateDate(monday, today)).toBe(expected);
+  });
+});
+
+describe("restaurantsToAdd", () => {
+  const ON_6 = { date: "2026-10-06", days: [day("2026-10-06", "pedagogique")] };
+  const BOTH_6 = { date: "2026-10-06", days: DAYS.slice(0, 2) };
+  const DRAFT_7 = { date: "2026-10-07", days: [DAYS[2] as Day] };
+  const NOTHING_8 = { date: "2026-10-08", days: [] };
+
+  it.each<[string, { date: string; days: Day[] }, DayFilters, string, string[]]>([
+    ["the restaurant without a day that date", ON_6, {}, TODAY, ["aristide"]],
+    ["none when both open", BOTH_6, {}, TODAY, []],
+    ["the other restaurant beside a draft", DRAFT_7, {}, TODAY, ["pedagogique"]],
+    ["none on a date with nothing planned", NOTHING_8, {}, TODAY, []],
+    ["none on a past date", ON_6, {}, "2026-10-07", []],
+    ["today included", ON_6, {}, "2026-10-06", ["aristide"]],
+    ["only the restaurant the filter leaves", ON_6, { at: "pedagogique" }, TODAY, []],
+    ["the restaurant the filter leaves", DRAFT_7, { at: "pedagogique" }, TODAY, ["pedagogique"]],
+    ["none with « Mes jours »", ON_6, { days: "mine" }, TODAY, []],
+  ])("%s", (_, planned, filters, today, expected) => {
+    expect(restaurantsToAdd(planned, ORDER, filters, today)).toEqual(expected);
   });
 });

@@ -104,7 +104,10 @@ interface MonthCalendarProps {
   on: IsoDate;
 }
 
-/** The month of `on` as a grid of marks, then the week of `on` in full. Tapping a date picks it. */
+/**
+ * The month of `on` as a grid of marks, then the week of `on` in full, then the legend. Tapping a date picks it. On a
+ * phone the picked date comes first under the grid; on a wide screen the week sits beside the grid, in date order.
+ */
 export function MonthCalendar({ days, restaurants, filters, today, on }: MonthCalendarProps) {
   const intl = useIntl();
   const order = restaurants.map((restaurant) => restaurant.slug);
@@ -163,7 +166,6 @@ export function MonthCalendar({ days, restaurants, filters, today, on }: MonthCa
             />
           ))}
         </div>
-        <Legend restaurants={restaurants} />
       </div>
       <section className={styles["agenda"]} aria-labelledby="month-agenda">
         <h2 id="month-agenda" className={styles["agendaTitle"]}>
@@ -177,13 +179,14 @@ export function MonthCalendar({ days, restaurants, filters, today, on }: MonthCa
                 planned={planned}
                 restaurants={restaurants}
                 today={today}
-                at={filters.at}
+                filters={filters}
                 selected={planned.date === on}
               />
             ))}
           </ul>
         )}
       </section>
+      <Legend restaurants={restaurants} />
     </div>
   );
 }

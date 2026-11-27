@@ -6,11 +6,11 @@ import { defineMessage, useIntl } from "react-intl";
 
 import { isIsoDate } from "@/domain/dates";
 import { accentOf } from "@/features/restaurants/accent";
-import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaurant-query";
+import { loadRestaurant } from "@/features/restaurants/restaurant-query";
 import { PagePending } from "@/features/shell/PagePending";
 import { staffBookingRefusal } from "@/features/staff/staff-booking-errors";
 import { bookingOf, personOf } from "@/features/staff/staff-booking-rules";
-import { dayKicker, draftDay, noService } from "@/features/staff/staff-messages";
+import { draftDay, noService } from "@/features/staff/staff-messages";
 import {
   isMenuStaffService,
   loadStaffService,
@@ -20,7 +20,6 @@ import { DayBackLink } from "@/features/staff/StaffBackLink";
 import { StaffBookingForm } from "@/features/staff/StaffBookingForm";
 import { StaffOrderForm } from "@/features/staff/StaffOrderForm";
 import { cancelAction } from "@/intl/common-messages";
-import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
 import { showToast } from "@/ui/feedback/toast";
@@ -84,7 +83,6 @@ function AddBookingPage() {
   const intl = useIntl();
   const { restaurant: slug, date } = Route.useParams();
   const navigate = Route.useNavigate();
-  const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: service } = useSuspenseQuery(staffServiceQuery(slug, date));
   const add = useMutation({ mutationFn: useConvexMutation(api.staffBookings.add) });
   const addOrder = useMutation({ mutationFn: useConvexMutation(api.staffOrders.add) });
@@ -92,7 +90,6 @@ function AddBookingPage() {
     showToast(intl.formatMessage(message, { name }));
     void navigate({ to: "/staff/$restaurant/$date", params: { restaurant: slug, date } });
   };
-  const restaurant = restaurants.find((candidate) => candidate.slug === slug);
   const back = (
     <div className={styles["actions"]}>
       <ButtonLink to="/staff/$restaurant/$date" params={{ restaurant: slug, date }}>
@@ -104,10 +101,6 @@ function AddBookingPage() {
     <Page
       back={<DayBackLink restaurant={slug} date={date} />}
       accent={accentOf(slug)}
-      kicker={intl.formatMessage(dayKicker, {
-        restaurant: restaurant === undefined ? slug : restaurant.name,
-        date: formatLongDate(date),
-      })}
       title={intl.formatMessage(
         service !== null && !isMenuStaffService(service) ? orderTitle : title,
       )}

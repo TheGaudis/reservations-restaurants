@@ -65,18 +65,18 @@
   white-space: nowrap;
 }
 
+/* A narrow cell, plain words: the way back, not a day. */
 .planning {
   display: inline-flex;
   gap: var(--space-1);
   align-items: center;
   min-height: var(--touch-target);
-  padding: var(--space-2) var(--space-3);
+  padding: 0 var(--space-2) 0 0;
   font-size: var(--fs-sm);
   font-weight: var(--fw-medium);
   color: var(--accent-ink);
   white-space: nowrap;
   text-decoration: none;
-  border: var(--border-width) dashed var(--border-strong);
   border-radius: var(--radius-sm);
 }
 
@@ -87,7 +87,28 @@
 
 @media (hover: hover) {
   .planning:hover {
-    background: var(--tint);
+    text-decoration: underline;
+  }
+}
+
+/* On a phone, the way back is a slim line above the days, which keep the whole width. */
+@media (max-width: 640px) {
+  .strip {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .fixed {
+    display: block;
+    padding-bottom: 0;
+  }
+
+  .fixed::before {
+    content: none;
+  }
+
+  .planning {
+    min-height: var(--control-height);
   }
 }
 
@@ -98,6 +119,8 @@
   grid-template-rows: auto auto auto;
   grid-template-columns: auto;
   row-gap: var(--space-1);
+  /* A card as tall as a stacked pair beside it keeps its words at the top. */
+  align-content: start;
   overflow: hidden;
   background: var(--surface);
   border: var(--border-width) solid var(--border);
@@ -219,4 +242,20 @@
 /* The day the page shows, draft or not. */
 .day[aria-current] {
   background: var(--accent-soft);
+}
+
+/* On a phone, both restaurants of a date one under the other, so that a card is never wider than one link. */
+@media (max-width: 640px) {
+  .group[data-count="2"] {
+    grid-template-rows: repeat(6, auto);
+    grid-template-columns: auto;
+  }
+
+  .day:nth-of-type(2) {
+    grid-row: 4 / span 3;
+    grid-column: 1;
+    padding-top: calc(var(--note-bar) + var(--space-1));
+    border-top: var(--border-width) solid var(--border);
+    border-left: none;
+  }
 }

@@ -1,7 +1,8 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
 
-import { monthRange } from "@/features/staff/browse";
+import { monthRange, weeksRange } from "@/features/staff/browse";
 import { staffDaysQuery, staffServiceQuery } from "@/features/staff/staff-service-query";
 import { TEST_NOW } from "@/test/clock";
 import { renderRoute } from "@/test/render";
@@ -42,43 +43,54 @@ function staffPlanning(): QueryClient {
 }
 
 describe("the next service, pinned above the planning", () => {
-  const card = (screen: Awaited<ReturnType<typeof renderRoute>>["screen"]) =>
-    screen.getByRole("main").getByRole("link", { name: /^Prochain/u });
+  const ARISTIDE_NEXT = `Prochain service : ${ARISTIDE_6}`;
+  const PEDAGOGIQUE_NEXT = `Prochain service : ${PEDAGOGIQUE_6}`;
 
   it.each([
     ["the list", "/staff"],
     ["the month", "/staff?view=month"],
-  ])("shows the next day the account follows, in %s, as a link to its page", async (_, url) => {
-    const { screen, router } = await renderRoute(url, staffPlanning());
-    await expect
-      .element(card(screen))
-      .toHaveAccessibleName(
-        "Prochain jour suivi mardi 6 octobre 2026 Restaurant Pédagogique 22 / 30 réservés Bientôt complet",
-      );
-    await card(screen).click();
-    await expect.poll(() => router.state.location.pathname).toBe("/staff/pedagogique/2026-10-06");
-  });
+  ])(
+    "shows both restaurants of the next date under it, in %s, each a link to its page",
+    async (_, url) => {
+      const { screen, router } = await renderRoute(url, staffPlanning());
+      const card = screen.getByRole("main").getByRole("region", { name: "Prochains services" });
+      await expect.element(card.getByText("mardi 6 octobre 2026", { exact: true })).toBeVisible();
+      await expect.element(card.getByRole("link")).toHaveLength(2);
+      await expect.element(card.getByRole("link").nth(0)).toHaveAccessibleName(ARISTIDE_NEXT);
+      await expect.element(card.getByRole("link").nth(1)).toHaveAccessibleName(PEDAGOGIQUE_NEXT);
+      await expect.element(card.getByText("Suivi", { exact: true })).toBeVisible();
+      // The Restaurant Pédagogique of that date is followed: no second card.
+      await expect
+        .element(screen.getByRole("link", { name: /^Votre prochain jour suivi/u }))
+        .not.toBeInTheDocument();
+      await card.getByRole("link", { name: PEDAGOGIQUE_NEXT }).click();
+      await expect.poll(() => router.state.location.pathname).toBe("/staff/pedagogique/2026-10-06");
+    },
+  );
 
   it("stays the same whatever the filters leave of the planning", async () => {
     const { screen } = await renderRoute("/staff?days=mine&at=aristide", staffPlanning());
-    await expect
-      .element(card(screen))
-      .toHaveAccessibleName(/^Prochain jour suivi mardi 6 octobre 2026 Restaurant Pédagogique/u);
+    const card = screen.getByRole("region", { name: "Prochains services" });
+    await expect.element(card.getByRole("link", { name: PEDAGOGIQUE_NEXT })).toBeVisible();
+    await expect.element(card.getByRole("link", { name: ARISTIDE_NEXT })).toBeVisible();
   });
 
-  it("is the next published day when the account follows none, a takeaway day with its items", async () => {
-    const days = planningDays().map((day) => ({ ...day, following: false }));
+  it("is one link when one restaurant opens the next date, a takeaway day with its items", async () => {
+    const days = planningDays().filter((day) => day.restaurant === "aristide");
     const { screen } = await renderRoute("/staff", fillStaffDays(sessionCache("staff"), days));
-    await expect
-      .element(card(screen))
-      .toHaveAccessibleName("Prochain service mardi 6 octobre 2026 Aristide À emporter · 3 plats");
+    const card = screen.getByRole("region", { name: "Prochain service" });
+    await expect.element(card.getByRole("link")).toHaveLength(1);
+    await expect.element(card.getByRole("link")).toHaveAccessibleName(ARISTIDE_NEXT);
+    await expect.element(card.getByText("À emporter · 3 plats")).toBeVisible();
   });
 
   it("is not there when no published day is coming", async () => {
     const days = planningDays().filter((day) => day.date < "2026-10-06" || day.status === "draft");
     const { screen } = await renderRoute("/staff", fillStaffDays(sessionCache("staff"), days));
     await expect.element(screen.getByRole("heading", { level: 1, name: "Planning" })).toBeVisible();
-    await expect.element(card(screen)).not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("region", { name: /^Prochains? services?$/u }))
+      .not.toBeInTheDocument();
   });
 
   it("leads to the form that creates a day from the title line", async () => {
@@ -134,6 +146,102 @@ describe("the planning, as a list", () => {
   });
 });
 
+describe("the planning, as a list, opened on today", () => {
+  const WEDNESDAY = Date.parse("2026-10-07T07:30:00.000Z");
+
+  /** `staffPlanning`, read on Wednesday 7 October: the coming days from that date. */
+  function onWednesday(): QueryClient {
+    const cache = staffPlanning();
+    cache.setQueryData(
+      staffDaysQuery("2026-10-07").queryKey,
+      planningDays().filter((day) => day.date >= "2026-10-07"),
+    );
+    return cache;
+  }
+
+  it("folds the past dates of this week into one line, which unfolds them", async () => {
+    vi.setSystemTime(WEDNESDAY);
+    // The weeks of the list are the same from Monday to Sunday.
+    expect(weeksRange({}, "2026-10-07")).toEqual(weeksRange({}, "2026-10-05"));
+    const { screen, router } = await renderRoute("/staff", onWednesday());
+    const main = screen.getByRole("main");
+    const folded = main.getByRole("link", { name: "2 jours passés cette semaine" });
+    await expect.element(folded).toBeVisible();
+    await expect
+      .element(main.getByRole("listitem").filter({ hasText: "lundi 5 octobre 2026" }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(main.getByRole("listitem").filter({ hasText: "mercredi 7 octobre 2026" }))
+      .toBeVisible();
+    await folded.click();
+    await expect.poll(() => router.state.location.search).toEqual({ from: "2026-10-05" });
+    await expect
+      .element(main.getByRole("listitem").filter({ hasText: "lundi 5 octobre 2026" }))
+      .toBeVisible();
+    await expect.element(folded).not.toBeInTheDocument();
+  });
+
+  it("folds nothing on a Monday", async () => {
+    const { screen } = await renderRoute("/staff", staffPlanning());
+    await expect
+      .element(screen.getByRole("link", { name: /passés? cette semaine$/u }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("listitem").filter({ hasText: "lundi 5 octobre 2026" }))
+      .toBeVisible();
+  });
+
+  it("shows a week with nothing planned as one row, which creates a day on its Monday", async () => {
+    const { screen, router } = await renderRoute("/staff", staffPlanning());
+    const main = screen.getByRole("main");
+    // From 19 October to 15 November, nothing is planned.
+    await expect.element(main.getByText("Rien de prévu cette semaine")).toHaveLength(4);
+    await expect
+      .element(main.getByRole("listitem").filter({ hasText: "lundi 19 octobre 2026" }))
+      .not.toBeInTheDocument();
+    await main.getByRole("link", { name: "Créer un jour le lundi 19 octobre 2026" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe("/staff/open");
+    expect(router.state.location.search).toEqual({ date: "2026-10-19" });
+  });
+
+  it("keeps the weeks without a followed day in words with « Mes jours »", async () => {
+    const { screen } = await renderRoute("/staff?days=mine", staffPlanning());
+    await expect.element(screen.getByText("Rien de prévu cette semaine")).not.toBeInTheDocument();
+    await expect.element(screen.getByText("Aucun jour suivi cette semaine.").first()).toBeVisible();
+  });
+
+  it("offers the restaurant missing from a date, prefilled in the form", async () => {
+    const { screen, router } = await renderRoute("/staff", staffPlanning());
+    const main = screen.getByRole("main");
+    const wednesday = main.getByRole("listitem").filter({ hasText: "mercredi 7 octobre 2026" });
+    const add = wednesday.getByRole("link", {
+      name: "Créer un jour Restaurant Pédagogique le mercredi 7 octobre 2026",
+    });
+    await expect.element(add).toHaveTextContent("+ Restaurant Pédagogique");
+    // Both restaurants open on Tuesday 6; a past date offers nothing.
+    const tuesday = main.getByRole("listitem").filter({ hasText: "mardi 6 octobre 2026" });
+    await expect
+      .element(tuesday.getByRole("link", { name: /^Créer un jour/u }))
+      .not.toBeInTheDocument();
+    await add.click();
+    await expect.poll(() => router.state.location.pathname).toBe("/staff/open");
+    expect(router.state.location.search).toEqual({ restaurant: "pedagogique", date: "2026-10-07" });
+    await expect
+      .element(screen.getByRole("radio", { name: "Restaurant Pédagogique" }))
+      .toBeChecked();
+  });
+
+  it.each([
+    ["« Mes jours »", "/staff?days=mine"],
+    ["the restaurant that opens", "/staff?at=aristide"],
+  ])("offers no other restaurant with %s", async (_, url) => {
+    const { screen } = await renderRoute(url, staffPlanning());
+    await expect
+      .element(screen.getByRole("link", { name: /^Créer un jour Restaurant Pédagogique le/u }))
+      .not.toBeInTheDocument();
+  });
+});
+
 describe("the planning, as a month", () => {
   it("switches to the month, keeping the filters, under the same title", async () => {
     const { screen, router } = await renderRoute("/staff?at=aristide", staffPlanning());
@@ -181,6 +289,34 @@ describe("the planning, as a month", () => {
       .toBeVisible();
   });
 
+  it("offers the restaurant missing from a date of the week", async () => {
+    const { screen } = await renderRoute("/staff?view=month&on=2026-10-07", staffPlanning());
+    const week = screen.getByRole("region", { name: "Semaine du 5 octobre" });
+    await expect
+      .element(
+        week.getByRole("link", {
+          name: "Créer un jour Restaurant Pédagogique le mercredi 7 octobre 2026",
+        }),
+      )
+      .toBeVisible();
+  });
+
+  it.each([
+    ["first, right under the grid, on a phone", 390, 844, true],
+    ["in date order beside the grid on a wide screen", 1280, 900, false],
+  ])("shows the picked date %s", async (_, width, height, first) => {
+    await page.viewport(width, height);
+    const { screen } = await renderRoute("/staff?view=month&on=2026-10-08", staffPlanning());
+    const week = screen.getByRole("region", { name: "Semaine du 5 octobre" });
+    const picked = week.getByRole("listitem").filter({ hasText: "jeudi 8 octobre 2026" });
+    await expect.element(picked).toHaveAttribute("aria-current", "date");
+    const monday = week.getByRole("listitem").filter({ hasText: "lundi 5 octobre 2026" });
+    const top = (locator: typeof picked) => locator.element().getBoundingClientRect().top;
+    expect(top(picked) < top(monday)).toBe(first);
+    // One row per date: the picked one is not repeated.
+    await expect.element(week.getByRole("listitem")).toHaveLength(5);
+  });
+
   it("goes to another month, and back to today", async () => {
     const { screen, router } = await renderRoute("/staff?view=month", staffPlanning());
     await screen.getByRole("link", { name: "Mois suivant" }).click();
@@ -211,6 +347,45 @@ describe("the strip of a day page", () => {
         strip.getByRole("link", { name: /^jeudi 1er octobre 2026, Restaurant Pédagogique/u }),
       )
       .toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      "a slim line above the days, and both restaurants of a date one under the other",
+      390,
+      844,
+      { above: true, beside: false, stacked: true, sideBySide: false },
+    ],
+    [
+      "a narrow cell beside the days, and both restaurants of a date side by side",
+      1280,
+      900,
+      { above: false, beside: true, stacked: false, sideBySide: true },
+    ],
+  ])("puts the way back to the planning on %s", async (_, width, height, layout) => {
+    await page.viewport(width, height);
+    const { screen } = await renderRoute("/staff/pedagogique/2026-10-06", staffPlanning());
+    const strip = screen.getByRole("navigation", { name: "Jours proches" });
+    const rect = (locator: ReturnType<typeof strip.getByRole>) =>
+      locator.element().getBoundingClientRect();
+    const planning = rect(strip.getByRole("link", { name: "Planning" }));
+    const list = strip.getByRole("list");
+    const tuesday = strip.getByRole("listitem").filter({ hasText: /^mar\. 6 oct\./iu });
+    const aristide = rect(tuesday.getByRole("link").nth(0));
+    const pedagogique = rect(tuesday.getByRole("link").nth(1));
+    expect({
+      above: planning.bottom <= rect(list).top,
+      beside: planning.right <= rect(list).left,
+      stacked: pedagogique.top >= aristide.bottom - 1,
+      sideBySide: pedagogique.top === aristide.top && pedagogique.left >= aristide.right - 1,
+    }).toEqual(layout);
+    // Opened on the day shown, its link whole in view.
+    await expect
+      .poll(() => {
+        const shown = rect(strip.getByRole("link", { name: PEDAGOGIQUE_6 }));
+        return shown.left >= rect(list).left && shown.right <= rect(list).right;
+      })
+      .toBe(true);
   });
 
   it("leads to the other restaurant of the same date", async () => {

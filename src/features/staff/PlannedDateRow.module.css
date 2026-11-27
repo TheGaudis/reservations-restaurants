@@ -189,3 +189,28 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* The restaurants that could still open that date: quiet links under its days. */
+.add {
+  display: flex;
+  margin-top: calc(-1 * var(--space-1));
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+
+/* Small but still a tap target: it sits under the cards, away from other links. */
+.addLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-6);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .addLink:hover {
+    color: var(--accent-ink);
+    text-decoration: underline;
+  }
+}

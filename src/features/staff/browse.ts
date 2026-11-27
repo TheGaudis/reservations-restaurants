@@ -57,7 +57,8 @@ export function planningTarget(
   if (view === "month") return { search: { on: date }, hash: "" };
   const shown = weeksRange({}, today);
   const hash = `day-${date}`;
-  if (date >= shown.from && date <= shown.to) return { search: {}, hash };
+  // Without `from`, the list folds the past dates of this week: a past date asks for them.
+  if (date >= today && date <= shown.to) return { search: {}, hash };
   return { search: { from: mondayOf(date) }, hash };
 }
 
@@ -81,6 +82,8 @@ export interface PlannedDate<Day> {
 export interface PlannedWeek<Day> {
   monday: IsoDate;
   dates: PlannedDate<Day>[];
+  /** Nothing planned on any date of the week (among the chosen restaurants); never with `days=mine`. */
+  empty: boolean;
 }
 
 function isWeekend(date: IsoDate): boolean {
@@ -141,9 +144,10 @@ export function plannedWeeks<Day extends ListedDay>(
     const monday = mondayOf(planned.date);
     let week = weeks.at(-1);
     if (week === undefined || week.monday !== monday) {
-      week = { monday, dates: [] };
+      week = { monday, dates: [], empty: filters.days !== "mine" };
       weeks.push(week);
     }
+    if (!planned.nothing) week.empty = false;
     const kept =
       planned.days.length > 0 ||
       planned.date === picked ||
@@ -151,6 +155,54 @@ export function plannedWeeks<Day extends ListedDay>(
     if (kept) week.dates.push(planned);
   }
   return weeks;
+}
+
+/** A week of the list, its past dates folded or not. */
+export interface ListWeek<Day> extends PlannedWeek<Day> {
+  /** How many past dates of this week the list folds into one line. */
+  folded: number;
+}
+
+/**
+ * The list opens on today: the past dates of this week fold into one line, unless `unfolded` (the URL says where the
+ * list starts). An empty week stays one row and folds nothing.
+ */
+export function foldPastDates<Day>(
+  weeks: readonly PlannedWeek<Day>[],
+  today: IsoDate,
+  unfolded: boolean,
+): ListWeek<Day>[] {
+  const thisWeek = mondayOf(today);
+  return weeks.map((week) => {
+    if (unfolded || week.empty || week.monday !== thisWeek) return { ...week, folded: 0 };
+    const dates = week.dates.filter((planned) => planned.date >= today);
+    return { ...week, dates, folded: week.dates.length - dates.length };
+  });
+}
+
+/** The date « Créer » offers on an empty week: its Monday, or today once the Monday is past; none for a past week. */
+export function emptyWeekCreateDate(monday: IsoDate, today: IsoDate): IsoDate | undefined {
+  if (monday >= today) return monday;
+  return addDays(monday, 6) < today ? undefined : today;
+}
+
+/**
+ * The restaurants that could still open on a date that already has a day: those the filter leaves without a day
+ * that date, drafts and cancelled days included. None on a past date, on a date with nothing planned (its row offers
+ * « Créer » already) or with `days=mine`.
+ */
+export function restaurantsToAdd<Day extends ListedDay>(
+  planned: Pick<PlannedDate<Day>, "date" | "days">,
+  restaurants: readonly string[],
+  filters: DayFilters,
+  today: IsoDate,
+): string[] {
+  if (planned.date < today || planned.days.length === 0 || filters.days === "mine") return [];
+  return restaurants.filter(
+    (slug) =>
+      (filters.at === undefined || filters.at === slug) &&
+      !planned.days.some((day) => day.restaurant === slug),
+  );
 }
 
 /** One date of the strip: its days in the order of the restaurants, and whether it starts a week of the strip. */

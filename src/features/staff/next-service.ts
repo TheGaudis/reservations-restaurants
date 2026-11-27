@@ -22,14 +22,33 @@ export function filterDays<Day extends ListedDay>(
   );
 }
 
+/** What the planning pins above its days. */
+export interface PinnedDays<Day> {
+  /** The published days of the soonest date that has one: both restaurants when both open it. */
+  next: Day[];
+  /** The first published day the caller follows, when it comes later and none of `next` is followed. */
+  followed: Day | undefined;
+}
+
 /**
- * The next service pinned above the planning: the first published day the caller follows, else the first published
- * one, whatever the filters of the planning. `days` come in date order from today on, so today's service stays the
- * next one until the day is over.
+ * The days pinned above the planning, whatever its filters; both restaurants of a date in the order of `restaurants`.
+ * `days` come in date order from today on, so today's service stays the next one until the day is over.
  */
-export function nextService<Day extends ListedDay>(days: readonly Day[]): Day | undefined {
+export function pinnedDays<Day extends ListedDay & { date: string }>(
+  days: readonly Day[],
+  restaurants: readonly string[],
+): PinnedDays<Day> {
   const published = days.filter((day) => day.status === "open");
-  return published.find((day) => day.following) ?? published[0];
+  const first = published[0];
+  if (first === undefined) return { next: [], followed: undefined };
+  const rank = (day: Day) => restaurants.indexOf(day.restaurant);
+  const next = published
+    .filter((day) => day.date === first.date)
+    .toSorted((a, b) => rank(a) - rank(b));
+  const followed = next.some((day) => day.following)
+    ? undefined
+    : published.find((day) => day.following);
+  return { next, followed };
 }
 
 /** `filters` without a restaurant that is not one of `slugs`: a damaged link lists every restaurant. */

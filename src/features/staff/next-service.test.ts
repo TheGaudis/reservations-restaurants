@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest";
 import {
   filterDays,
   knownFilters,
-  nextService,
+  pinnedDays,
+  type PinnedDays,
   type DayFilters,
 } from "@/features/staff/next-service";
 
 interface Day {
   id: string;
+  date: string;
   restaurant: string;
   status: "draft" | "open" | "cancelled";
   following: boolean;
@@ -19,43 +21,67 @@ const day = (
   restaurant: string,
   status: Day["status"] = "open",
   following = false,
-): Day => ({ id, restaurant, status, following });
+  date = "2026-10-06",
+): Day => ({ id, date, restaurant, status, following });
 
 // In date order, as `services.staffList` answers.
-const cancelledFollowed = day("cancelled-followed", "pedagogique", "cancelled", true);
-const draftFollowed = day("draft-followed", "pedagogique", "draft", true);
-const pedagogique = day("pedagogique", "pedagogique");
+const cancelledFollowed = day("cancelled-followed", "pedagogique", "cancelled", true, "2026-10-05");
+const draftFollowed = day("draft-followed", "pedagogique", "draft", true, "2026-10-05");
 const aristide = day("aristide", "aristide");
-const aristideFollowed = day("aristide-followed", "aristide", "open", true);
+const pedagogique = day("pedagogique", "pedagogique");
 const pedagogiqueFollowed = day("pedagogique-followed", "pedagogique", "open", true);
+const aristideFollowed = day("aristide-followed", "aristide", "open", true, "2026-10-07");
+const laterFollowed = day("later-followed", "pedagogique", "open", true, "2026-10-08");
 
 const ALL = [
   cancelledFollowed,
   draftFollowed,
-  pedagogique,
   aristide,
+  pedagogique,
   aristideFollowed,
-  pedagogiqueFollowed,
+  laterFollowed,
 ];
-const NONE_FOLLOWED = [pedagogique, aristide];
 
-describe("nextService", () => {
-  it.each<[string, Day[], Day | undefined]>([
-    ["nothing without days", [], undefined],
-    ["the first published day the caller follows", ALL, aristideFollowed],
-    ["nothing followed: the first published day", NONE_FOLLOWED, pedagogique],
+describe("pinnedDays", () => {
+  it.each<[string, Day[], PinnedDays<Day>]>([
+    ["nothing without days", [], { next: [], followed: undefined }],
+    [
+      "both restaurants of the soonest date, then the first later day followed",
+      ALL,
+      { next: [aristide, pedagogique], followed: aristideFollowed },
+    ],
+    [
+      "one restaurant that date, nothing followed",
+      [aristide],
+      { next: [aristide], followed: undefined },
+    ],
+    [
+      "both restaurants in the order given, whatever the order of the answer",
+      [pedagogique, aristide],
+      { next: [aristide, pedagogique], followed: undefined },
+    ],
+    [
+      "no second card when the soonest day is followed",
+      [pedagogiqueFollowed, aristideFollowed],
+      { next: [pedagogiqueFollowed], followed: undefined },
+    ],
+    [
+      "no second card when one restaurant of the soonest date is followed",
+      [aristide, pedagogiqueFollowed, laterFollowed],
+      { next: [aristide, pedagogiqueFollowed], followed: undefined },
+    ],
     [
       "past the drafts and the cancelled days, even followed",
       [cancelledFollowed, draftFollowed, pedagogique],
-      pedagogique,
+      { next: [pedagogique], followed: undefined },
     ],
     [
       "nothing when every day is cancelled or a draft",
       [cancelledFollowed, draftFollowed],
-      undefined,
+      { next: [], followed: undefined },
     ],
   ])("%s", (_, days, expected) => {
-    expect(nextService(days)).toStrictEqual(expected);
+    expect(pinnedDays(days, ["aristide", "pedagogique"])).toStrictEqual(expected);
   });
 });
 
@@ -65,7 +91,7 @@ describe("filterDays", () => {
     [
       "the followed days, drafts and cancelled ones included",
       { days: "mine" },
-      [cancelledFollowed, draftFollowed, aristideFollowed, pedagogiqueFollowed],
+      [cancelledFollowed, draftFollowed, aristideFollowed, laterFollowed],
     ],
     ["the days of a restaurant", { at: "aristide" }, [aristide, aristideFollowed]],
     ["both at once", { days: "mine", at: "aristide" }, [aristideFollowed]],

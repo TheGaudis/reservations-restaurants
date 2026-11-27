@@ -570,6 +570,10 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 - [x] Navigation of the staff area as planning → day → action: `/staff` is the planning, with the next service
       pinned and « Nouveau jour » on its title line; filters on the planning only; tabs for admins only; a link back
       up on every page under a day
+- [x] Planning opens on today, and a slimmer strip (Quentin's review list, details decided without him): past
+      dates of this week folded, an empty week as one row, « + restaurant » on a date, the picked date first in
+      the month on a phone, the pinned card's rule, the strip's way back as a line on a phone, sub-pages without
+      the kicker that repeated their day
 - [ ] Left from the review, not scheduled: copy the items of a past takeaway day; create several drafts at once;
       the toast covers the buttons on a phone; « Ajouter une réservation » below a long list; whether online
       booking is still open, stated at the top of the day page; « Annuler le service » looks routine; an order
@@ -634,6 +638,17 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-27: planning opens on today, and a slimmer strip, from Quentin's review list (« do all this »); the
+  details are mine, recorded in design § 9 as cheap to reverse. `browse.ts` gained `foldPastDates`,
+  `emptyWeekCreateDate`, `restaurantsToAdd` and `PlannedWeek.empty`; `planningTarget` now sets `from` for a past
+  date of this week too, since the list without `from` folds it (the e2e expects `?from=` for every past day).
+  `nextService` is `pinnedDays` (the soonest date's published days in restaurant order, plus a later followed
+  day), rendered by `PinnedDays.tsx` (was `NextServiceCard.tsx`); the pinned links are named « Prochain
+  service : … » and « Votre prochain jour suivi : … » so that they never collide with the same day's row
+  below. `PlannedDateRow` takes `filters` instead of `at`. In the month, the legend moved after the week in the
+  DOM (grid areas place it under the grid on a wide screen) and the picked row moves first on a phone with CSS
+  `order`: the reading order there differs from the visual one for that row. `dayKicker` is gone.
 
 - 2026-11-27: navigation of the staff area, after Quentin found it confusing (design § 9 has the rules and whose
   they are). `/staff` is the planning: `/staff/planning`, `StaffHome`, `NoUpcomingService`, `StaffDays` and the

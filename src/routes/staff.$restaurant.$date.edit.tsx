@@ -7,14 +7,14 @@ import { defineMessage, useIntl } from "react-intl";
 import { isIsoDate } from "@/domain/dates";
 import { parisDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
-import { loadRestaurant, restaurantsQuery } from "@/features/restaurants/restaurant-query";
+import { loadRestaurant } from "@/features/restaurants/restaurant-query";
 import { isMenuService } from "@/features/services/services-query";
 import { PagePending } from "@/features/shell/PagePending";
 import { EditItemsDayForm } from "@/features/staff/EditItemsDayForm";
 import { EditServiceForm } from "@/features/staff/EditServiceForm";
 import { openDayRefusal } from "@/features/staff/open-day-errors";
 import { pastServicesQuery } from "@/features/staff/past-services";
-import { dayKicker, noService } from "@/features/staff/staff-messages";
+import { noService } from "@/features/staff/staff-messages";
 import {
   isMenuStaffService,
   loadStaffService,
@@ -22,7 +22,6 @@ import {
 } from "@/features/staff/staff-service-query";
 import { DayBackLink } from "@/features/staff/StaffBackLink";
 import { cancelAction } from "@/intl/common-messages";
-import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
 import { showToast } from "@/ui/feedback/toast";
@@ -70,7 +69,6 @@ function EditServicePage() {
   const { today, now } = Route.useLoaderData();
   const { restaurant: slug, date } = Route.useParams();
   const navigate = Route.useNavigate();
-  const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: service } = useSuspenseQuery(staffServiceQuery(slug, date));
   const { data: past } = useSuspenseQuery(pastServicesQuery(today));
   const pastServices = past
@@ -85,7 +83,6 @@ function EditServicePage() {
     showToast(intl.formatMessage(saved));
     void navigate({ to: "/staff/$restaurant/$date", params: { restaurant: slug, date } });
   };
-  const restaurant = restaurants.find((candidate) => candidate.slug === slug);
   const back = (
     <div className={styles["actions"]}>
       <ButtonLink to="/staff/$restaurant/$date" params={{ restaurant: slug, date }}>
@@ -97,10 +94,6 @@ function EditServicePage() {
     <Page
       back={<DayBackLink restaurant={slug} date={date} />}
       accent={accentOf(slug)}
-      kicker={intl.formatMessage(dayKicker, {
-        restaurant: restaurant === undefined ? slug : restaurant.name,
-        date: formatLongDate(date),
-      })}
       title={intl.formatMessage(title)}
     >
       {service === null || service.status === "cancelled" ? (
