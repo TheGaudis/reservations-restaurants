@@ -1,5 +1,10 @@
 import { createElement } from "react";
-import { createIntl, createIntlCache, ReactIntlErrorCode } from "react-intl";
+import {
+  createIntl,
+  createIntlCache,
+  ReactIntlErrorCode,
+  type MessageFormatElement,
+} from "react-intl";
 
 import { formats } from "@/intl/formats";
 import { activeLocale } from "@/intl/locale";
@@ -10,7 +15,8 @@ const FORMATTING_LOCALES = { fr: "fr-FR", gsw: "de" } as const;
 
 // French texts are the `defaultMessage`s of the code. The Alsatian catalogue is precompiled to AST from
 // translations/gsw.json (`pnpm i18n:compile`): the production build has no ICU parser.
-const catalogue =
+// Keyed by any string: the catalogue may lack a message, which then shows in French.
+const catalogue: { messages?: Record<string, MessageFormatElement[]> } =
   activeLocale === "gsw"
     ? { messages: (await import("@translations/gsw.compiled.json")).default }
     : {};
