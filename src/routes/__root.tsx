@@ -10,13 +10,18 @@ import { PageFrame } from "@/features/shell/PageFrame";
 import { useFreshLoaders } from "@/features/shell/use-fresh-loaders";
 import { usePageAnnouncement } from "@/features/shell/use-page-announcement";
 import { Toaster } from "@/ui/feedback/Toaster";
+import { fontsLoaded } from "@/ui/fonts";
 
 interface RouterContext {
   queryClient: QueryClient;
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  loader: ({ context }) => context.queryClient.ensureQueryData(meQuery),
+  // The first page shows with its fonts, so that its layout does not shift once shown: a page opened on an anchor
+  // scrolls to it right away. Later, the fonts are there and this resolves at once.
+  loader: async ({ context }) => {
+    await Promise.all([context.queryClient.ensureQueryData(meQuery), fontsLoaded()]);
+  },
   component: AppRoot,
   notFoundComponent: NotFound,
 });
