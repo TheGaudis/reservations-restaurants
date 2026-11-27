@@ -239,13 +239,12 @@ describe("service page", () => {
     await expect.poll(() => prices.nth(1).element().textContent).toMatch(/^Élève4,95\s€$/u);
   });
 
-  it.each([
-    ["few seats are left", 27, "3 places restantes", "almostFull"],
-    ["no seat is left", 30, "Complet", "full"],
-  ])("stresses the seats left when %s", async (_, booked, text, state) => {
-    const service = menuService(booked);
+  it("stresses the seats left when few are left", async () => {
+    const service = menuService(27);
     const { screen } = await renderRoute("/pedagogique/2026-10-06", sessionCache(null, [service]));
-    await expect.element(screen.getByText(text)).toHaveAttribute("data-state", state);
+    await expect
+      .element(screen.getByText("3 places restantes"))
+      .toHaveAttribute("data-state", "almostFull");
   });
 
   it("says that the restaurant does not open on a day without service, and leads home", async () => {
@@ -295,8 +294,9 @@ describe("service page", () => {
     const { screen } = await renderRoute(`/pedagogique/${TODAY}`, sessionCache(null, [service]));
     await expect.element(screen.getByText("Thème : Automne")).toBeVisible();
     await expect
-      .element(screen.getByText(/^Les réservations en ligne sont closes pour ce jour\./u))
+      .element(screen.getByText(/^Les réservations en ligne sont closes depuis le /u))
       .toBeVisible();
+    await expect.element(screen.getByText(/^\d+ places? restantes?$/u)).not.toBeInTheDocument();
     await expect.element(screen.getByText(/^Réservation jusqu'au/u)).not.toBeInTheDocument();
     await expect.element(screen.getByRole("link", { name: /Réserver/u })).not.toBeInTheDocument();
     await expect.element(screen.getByRole("button", { name: /Réserver/u })).not.toBeInTheDocument();

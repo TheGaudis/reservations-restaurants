@@ -1,7 +1,8 @@
 import { defineMessage, FormattedMessage, useIntl, type MessageDescriptor } from "react-intl";
 
+import type { Facts } from "@/features/booking/service-view";
 import { SeatsLeft } from "@/features/services/SeatsLeft";
-import { cutoffText, themeText } from "@/features/services/service-messages";
+import { bookingsClosedText, cutoffText, themeText } from "@/features/services/service-messages";
 import type { MenuService } from "@/features/services/services-query";
 import type { Tier } from "@/features/session/me";
 import { formatCents } from "@/intl/amounts";
@@ -48,12 +49,12 @@ interface ServiceDetailsProps {
   service: MenuService;
   /** Tier of the signed-in account: its price comes first and stands out. `null`: all three alike. */
   tier: Tier | null;
-  /** The cutoff is still ahead, and the service neither past nor cancelled. */
-  showCutoff: boolean;
+  /** What the facts block says: `factsOf`. */
+  facts: Facts;
 }
 
 /** What one needs to decide: theme, menu, note, the three prices, the seats left and until when one can book. */
-export function ServiceDetails({ service, tier, showCutoff }: ServiceDetailsProps) {
+export function ServiceDetails({ service, tier, facts }: ServiceDetailsProps) {
   const intl = useIntl();
   const { detail } = service;
   const rows =
@@ -67,33 +68,39 @@ export function ServiceDetails({ service, tier, showCutoff }: ServiceDetailsProp
       )}
       <p className={styles["menu"]}>{detail.menu}</p>
       {service.note === "" ? null : <p className={styles["note"]}>{service.note}</p>}
-      <ul className={styles["prices"]} aria-label={intl.formatMessage(pricesLabel)}>
-        {rows.map((row) => (
-          <li key={row.key} data-own={(tier !== null && row.tier === tier) || undefined}>
-            <span>
-              <FormattedMessage {...row.label} />
-            </span>
-            <b>{formatCents(detail.prices[row.key])}</b>
-            {tier !== null && row.tier === tier ? (
-              <span className={styles["own"]}>
-                <FormattedMessage
-                  id="service.price.own"
-                  defaultMessage="Votre tarif"
-                  description="page d'un service : marque du prix qui correspond au tarif du compte"
-                />
+      {facts.prices ? (
+        <ul className={styles["prices"]} aria-label={intl.formatMessage(pricesLabel)}>
+          {rows.map((row) => (
+            <li key={row.key} data-own={(tier !== null && row.tier === tier) || undefined}>
+              <span>
+                <FormattedMessage {...row.label} />
               </span>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-      <div className={styles["facts"]}>
-        <SeatsLeft detail={detail} />
-        {showCutoff ? (
-          <p className={styles["cutoff"]}>
-            {intl.formatMessage(cutoffText, { cutoff: formatParisDayTime(service.closesAt) })}
-          </p>
-        ) : null}
-      </div>
+              <b>{formatCents(detail.prices[row.key])}</b>
+              {tier !== null && row.tier === tier ? (
+                <span className={styles["own"]}>
+                  <FormattedMessage
+                    id="service.price.own"
+                    defaultMessage="Votre tarif"
+                    description="page d'un service : marque du prix qui correspond au tarif du compte"
+                  />
+                </span>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {facts.seats || facts.cutoff !== null ? (
+        <div className={styles["facts"]}>
+          {facts.seats ? <SeatsLeft detail={detail} /> : null}
+          {facts.cutoff === null ? null : (
+            <p className={styles["cutoff"]}>
+              {intl.formatMessage(facts.cutoff === "until" ? cutoffText : bookingsClosedText, {
+                cutoff: formatParisDayTime(service.closesAt),
+              })}
+            </p>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

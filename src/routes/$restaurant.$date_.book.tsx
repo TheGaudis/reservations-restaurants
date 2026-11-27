@@ -14,7 +14,11 @@ import {
   type MyOrder,
 } from "@/features/booking/bookings-query";
 import { BookingsError } from "@/features/booking/BookingsError";
-import { UnavailableText, type OrderUnavailable } from "@/features/booking/ItemsOrder";
+import {
+  FixedOrderText,
+  UnavailableText,
+  type OrderUnavailable,
+} from "@/features/booking/ItemsOrder";
 import {
   OrderForm,
   orderSubmit,
@@ -196,11 +200,17 @@ function OrderBlock({ service, me }: { service: ItemsService; me: Me }) {
       return null;
     }
     default: {
-      return <Unavailable state={state} />;
+      return <Unavailable state={state} closesAt={service.closesAt} />;
     }
   }
   if (held !== undefined) {
-    if (!isChangeable(held, me.role, today, now)) return <Unavailable state="closed" />;
+    if (!isChangeable(held, me.role, today, now)) {
+      return (
+        <Note tone="warning">
+          <FixedOrderText closesAt={service.closesAt} />
+        </Note>
+      );
+    }
     return (
       <>
         <Cutoff service={service} now={now} />
@@ -267,10 +277,10 @@ function Cutoff({ service, now }: { service: ItemsService; now: number }) {
   );
 }
 
-function Unavailable({ state }: { state: OrderUnavailable }) {
+function Unavailable({ state, closesAt }: { state: OrderUnavailable; closesAt: number }) {
   return (
     <Note tone="warning">
-      <UnavailableText state={state} />
+      <UnavailableText state={state} closesAt={closesAt} />
     </Note>
   );
 }

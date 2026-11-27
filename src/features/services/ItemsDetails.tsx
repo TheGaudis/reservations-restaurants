@@ -1,7 +1,13 @@
 import { useIntl } from "react-intl";
 
+import type { Facts } from "@/features/booking/service-view";
 import { ItemList } from "@/features/services/ItemList";
-import { noItemsText, orderCutoffText, themeText } from "@/features/services/service-messages";
+import {
+  noItemsText,
+  orderCutoffText,
+  ordersClosedText,
+  themeText,
+} from "@/features/services/service-messages";
 import type { ItemsService } from "@/features/services/services-query";
 import { formatParisDayTime } from "@/intl/dates";
 
@@ -9,12 +15,12 @@ import styles from "@/features/services/ServiceDetails.module.css";
 
 interface ItemsDetailsProps {
   service: ItemsService;
-  /** The cutoff is still ahead, and the service neither past nor cancelled. */
-  showCutoff: boolean;
+  /** What the facts block says, `factsOf`: the portions left of each item and the cutoff. */
+  facts: Pick<Facts, "seats" | "cutoff">;
 }
 
 /** What one needs to decide on a takeaway day: theme, note, each item with its price, options and portions left. */
-export function ItemsDetails({ service, showCutoff }: ItemsDetailsProps) {
+export function ItemsDetails({ service, facts }: ItemsDetailsProps) {
   const intl = useIntl();
   const { items } = service.detail;
   return (
@@ -26,17 +32,17 @@ export function ItemsDetails({ service, showCutoff }: ItemsDetailsProps) {
       {items.length === 0 ? (
         <p className={styles["note"]}>{intl.formatMessage(noItemsText)}</p>
       ) : (
-        <ItemList items={items} detail="full" />
+        <ItemList items={items} detail="full" left={facts.seats} />
       )}
-      {showCutoff ? (
+      {facts.cutoff === null ? null : (
         <div className={styles["facts"]}>
           <p className={styles["cutoff"]}>
-            {intl.formatMessage(orderCutoffText, {
+            {intl.formatMessage(facts.cutoff === "until" ? orderCutoffText : ordersClosedText, {
               cutoff: formatParisDayTime(service.closesAt),
             })}
           </p>
         </div>
-      ) : null}
+      )}
     </div>
   );
 }

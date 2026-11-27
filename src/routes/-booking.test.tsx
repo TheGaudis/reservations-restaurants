@@ -236,7 +236,7 @@ describe("booking on the service page", () => {
     await screen.getByRole("button", { name: "Oui, annuler ma réservation" }).click();
     await expect.poll(() => calls).toHaveLength(2);
     expect(calls[1]).toEqual(["bookings:cancel", { serviceId: menu.id }]);
-    await expect.element(screen.getByText("Réservation annulée.")).toBeVisible();
+    await expect.element(screen.getByText(/^Votre réservation est annulée\./u)).toBeVisible();
     await expect
       .element(screen.getByRole("button", { name: /^Réserver 1 place · 4,95\s€$/u }))
       .toBeVisible();
@@ -267,14 +267,17 @@ describe("booking on the service page", () => {
       `/pedagogique/${TODAY}`,
       cacheFor("user", closed, [myBooking(closed)]),
     );
-    const view = screen.getByRole("region", { name: "Vous avez réservé" });
     await expect
       .element(
-        view.getByText(
-          "Ne peut plus être modifiée en ligne · Pour la modifier, adressez-vous à l'équipe du restaurant.",
+        screen.getByText(
+          /^Les réservations en ligne sont closes depuis le lundi 5 octobre à 9\sh\s30\. Un empêchement ou un invité de plus \? Prévenez l'équipe du restaurant : elle peut encore modifier votre réservation\.$/u,
         ),
       )
       .toBeVisible();
+    // Neither the seats left nor a cutoff line in the facts: the sentence under the booking says it.
+    await expect.element(screen.getByText(/^\d+ places? restantes?$/u)).not.toBeInTheDocument();
+    await expect.element(screen.getByText(/^Réservation jusqu'au/u)).not.toBeInTheDocument();
+    await expect.element(screen.getByText(/^Modifiable jusqu'au/u)).not.toBeInTheDocument();
     await expect
       .element(screen.getByRole("button", { name: "Modifier ma réservation" }))
       .not.toBeInTheDocument();
@@ -286,23 +289,75 @@ describe("booking on the service page", () => {
   it("says why nothing can be booked after the closing time, and lets staff book", async () => {
     const user = await renderRoute(`/pedagogique/${TODAY}`, cacheFor("user", closed));
     await expect
-      .element(user.screen.getByText(/^Les réservations en ligne sont closes pour ce jour\./u))
+      .element(
+        user.screen.getByText(
+          /^Les réservations en ligne sont closes depuis le lundi 5 octobre à 9\sh\s30\. Pour réserver encore, adressez-vous à l'équipe du restaurant\.$/u,
+        ),
+      )
       .toBeVisible();
+    await expect
+      .element(user.screen.getByText(/^\d+ places? restantes?$/u))
+      .not.toBeInTheDocument();
     await expect
       .element(user.screen.getByRole("button", { name: /^Réserver/u }))
       .not.toBeInTheDocument();
     await user.screen.unmount();
 
+    // Staff still book: the facts keep the seats left and say that online booking is closed.
     const staff = await renderRoute(`/pedagogique/${TODAY}`, cacheFor("staff", closed));
     await expect
       .element(staff.screen.getByRole("button", { name: /^Réserver 1 place/u }))
       .toBeVisible();
+    await expect.element(staff.screen.getByText("8 places restantes")).toBeVisible();
+    await expect
+      .element(staff.screen.getByText(/^Les réservations en ligne sont closes depuis le /u))
+      .toBeVisible();
   });
 
-  it("says that a full service is full, and still shows a booking on it", async () => {
+  it("says that a cancelled service is cancelled, with the booking the account held on it", async () => {
+    const cancelledMenu: Service = { ...menu, status: "cancelled" };
+    const { screen } = await renderRoute(
+      serviceUrl,
+      cacheFor("user", cancelledMenu, [myBooking(cancelledMenu, { status: "cancelled" })]),
+    );
+    await expect.element(screen.getByText("Ce service est annulé.")).toBeVisible();
+    await expect
+      .element(
+        screen.getByText(
+          "Votre réservation de 3 places est annulée avec lui : vous n'avez rien à régler.",
+        ),
+      )
+      .toBeVisible();
+    await expect.element(screen.getByText(/^\d+ places? restantes?$/u)).not.toBeInTheDocument();
+    await expect.element(screen.getByText(/^Réservation jusqu'au/u)).not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("list", { name: "Prix d'une place" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("says nothing of a booking on a cancelled service the account did not book", async () => {
+    const cancelledMenu: Service = { ...menu, status: "cancelled" };
+    const { screen } = await renderRoute(serviceUrl, cacheFor("user", cancelledMenu));
+    await expect.element(screen.getByText("Ce service est annulé.")).toBeVisible();
+    await expect.element(screen.getByText(/^Votre réservation/u)).not.toBeInTheDocument();
+  });
+
+  it("says a cancellation on a later visit no more than any other page", async () => {
+    const { screen } = await renderRoute(
+      serviceUrl,
+      cacheFor("user", menu, [myBooking(menu, { status: "cancelled" })]),
+    );
+    await expect.element(screen.getByRole("button", { name: /^Réserver 1 place/u })).toBeVisible();
+    await expect
+      .element(screen.getByText(/^Votre réservation est annulée/u))
+      .not.toBeInTheDocument();
+  });
+
+  it("says once that a full service is full, and still shows a booking on it", async () => {
     const full = menuService(30);
     const none = await renderRoute(serviceUrl, cacheFor("user", full));
     await expect.element(none.screen.getByText("Ce service est complet.")).toBeVisible();
+    await expect.element(none.screen.getByText("Complet", { exact: true })).not.toBeInTheDocument();
     await expect
       .element(none.screen.getByRole("button", { name: /^Réserver/u }))
       .not.toBeInTheDocument();

@@ -19,7 +19,14 @@ const closed: MenuService = { ...menuService(5, TODAY), closesAt: TEST_NOW - 1 }
 
 const meta = preview.meta({
   component: MenuBooking,
-  args: { service, me: user, booking: undefined, today: TODAY, now: TEST_NOW },
+  args: {
+    service,
+    me: user,
+    booking: undefined,
+    cancelledWith: undefined,
+    today: TODAY,
+    now: TEST_NOW,
+  },
 });
 
 /** `signIn`: a visitor on a service that takes bookings. */
@@ -52,6 +59,14 @@ export const BookedAfterCutoff = meta.story({
 
 /** `cancelled` by the staff. */
 export const Cancelled = meta.story({ args: { service: { ...service, status: "cancelled" } } });
+
+/** `cancelled` by the staff while the account held a booking on it. */
+export const CancelledWithBooking = meta.story({
+  args: {
+    service: { ...service, status: "cancelled" },
+    cancelledWith: myBooking({ ...service, status: "cancelled" }, { status: "cancelled" }),
+  },
+});
 
 /** `past`: its day is over. */
 export const Past = meta.story({ args: { service: menuService(5, "2026-09-29") } });

@@ -72,8 +72,8 @@
     "description": "bouton d'annulation de sa réservation, sur la page du service"
   },
   "booking.cancel.done": {
-    "defaultMessage": "Réservation annulée.",
-    "description": "confirmation après l'annulation d'une réservation"
+    "defaultMessage": "Votre réservation est annulée. Vous pouvez réserver de nouveau tant que les réservations sont ouvertes.",
+    "description": "au-dessus de « Réserver », sur la page du service, juste après que le compte a annulé sa réservation"
   },
   "booking.cancel.intro": {
     "defaultMessage": "Vous ne venez plus ? Annulez votre réservation : votre place est rendue aux autres.",
@@ -91,13 +91,17 @@
     "defaultMessage": "Oui, annuler ma réservation",
     "description": "bouton qui confirme l'annulation de sa réservation"
   },
+  "booking.cancelledWithService": {
+    "defaultMessage": "Votre réservation de {seats, plural, one {# place} other {# places}} est annulée avec lui : vous n''avez rien à régler.",
+    "description": "après « Ce service est annulé. », quand le compte y avait réservé ; {seats} : places de sa réservation"
+  },
   "booking.change.fixed": {
     "defaultMessage": "Ne peut plus être modifiée en ligne",
     "description": "réservation dont l'heure limite est passée"
   },
   "booking.change.help": {
-    "defaultMessage": "· Pour la modifier, adressez-vous à l'équipe du restaurant.",
-    "description": "après « Ne peut plus être modifiée en ligne », sur la page du service"
+    "defaultMessage": "Un empêchement ou un invité de plus ? Prévenez l'équipe du restaurant : elle peut encore modifier votre réservation.",
+    "description": "sous sa réservation, après « Les réservations en ligne sont closes depuis le … » : elle ne change plus en ligne"
   },
   "booking.change.staff": {
     "defaultMessage": "Encore modifiable",
@@ -359,6 +363,10 @@
     "defaultMessage": "Réservations",
     "description": "titre de la page d'accueil, lu par les lecteurs d'écran : la barre du haut montre déjà le nom du site"
   },
+  "items.closedSince": {
+    "defaultMessage": "Les commandes en ligne sont closes depuis le {cutoff}.",
+    "description": "jour de plats à emporter dont l'heure limite de commande est passée ; {cutoff} : jour et heure"
+  },
   "items.cutoff": {
     "defaultMessage": "Commande jusqu'au {cutoff}",
     "description": "échéance d'un jour de plats à emporter ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)"
@@ -512,8 +520,8 @@
     "description": "bouton d'annulation de sa commande, sur la page du jour"
   },
   "order.cancel.done": {
-    "defaultMessage": "Commande annulée.",
-    "description": "confirmation après l'annulation d'une commande à emporter"
+    "defaultMessage": "Votre commande est annulée. Vous pouvez commander de nouveau tant que les commandes sont ouvertes.",
+    "description": "au-dessus de « Commander », sur la page du jour, juste après que le compte a annulé sa commande"
   },
   "order.cancel.intro": {
     "defaultMessage": "Vous ne passerez pas ? Annulez votre commande : ses plats sont rendus aux autres.",
@@ -531,9 +539,13 @@
     "defaultMessage": "Oui, annuler ma commande",
     "description": "bouton qui confirme l'annulation de sa commande"
   },
+  "order.cancelledWithService": {
+    "defaultMessage": "Votre commande est annulée avec lui : vous n'avez rien à régler.",
+    "description": "après « Ce jour est annulé. », quand le compte y avait commandé"
+  },
   "order.change.help": {
-    "defaultMessage": "· Pour la modifier, adressez-vous à l'équipe du restaurant.",
-    "description": "après « Ne peut plus être modifiée en ligne », sous une commande"
+    "defaultMessage": "Un empêchement ? Prévenez l'équipe du restaurant : elle peut encore modifier votre commande.",
+    "description": "sous sa commande, après « Les commandes en ligne sont closes depuis le … » : elle ne change plus en ligne"
   },
   "order.details.line": {
     "defaultMessage": "{quantity, number} × {name}",
@@ -720,8 +732,8 @@
     "description": "jour de plats à emporter annulé par l'équipe"
   },
   "order.unavailable.closed": {
-    "defaultMessage": "Les commandes en ligne sont closes pour ce jour. Pour commander, adressez-vous à l'équipe du restaurant.",
-    "description": "jour de plats à emporter dont l'heure limite de commande est passée"
+    "defaultMessage": "Pour commander encore, adressez-vous à l'équipe du restaurant.",
+    "description": "après « Les commandes en ligne sont closes depuis le … », pour qui n'a pas commandé"
   },
   "order.unavailable.past": {
     "defaultMessage": "Ce jour est passé.",
@@ -748,8 +760,12 @@
     "description": "page d'un service annulé par l'équipe"
   },
   "service.closed": {
-    "defaultMessage": "Les réservations en ligne sont closes pour ce jour. Pour réserver, adressez-vous à l'équipe du restaurant.",
-    "description": "page d'un service dont l'heure limite de réservation est passée"
+    "defaultMessage": "Pour réserver encore, adressez-vous à l'équipe du restaurant.",
+    "description": "après « Les réservations en ligne sont closes depuis le … », pour qui n'a pas réservé"
+  },
+  "service.closedSince": {
+    "defaultMessage": "Les réservations en ligne sont closes depuis le {cutoff}.",
+    "description": "service dont l'heure limite de réservation est passée ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)"
   },
   "service.empty.home": {
     "defaultMessage": "Voir les prochains services",

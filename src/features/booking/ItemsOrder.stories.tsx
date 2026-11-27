@@ -15,7 +15,14 @@ const closed: ItemsService = { ...service, closesAt: TEST_NOW - 1 };
 
 const meta = preview.meta({
   component: ItemsOrder,
-  args: { service, me: account("user"), order: undefined, today: TODAY, now: TEST_NOW },
+  args: {
+    service,
+    me: account("user"),
+    order: undefined,
+    cancelledWith: false,
+    today: TODAY,
+    now: TEST_NOW,
+  },
   globals: { accent: "r2" },
 });
 
@@ -45,3 +52,8 @@ export const SoldOut = meta.story({
 
 /** `closed`: past its closing time, without an order. */
 export const Closed = meta.story({ args: { service: closed } });
+
+/** `cancelled` by the staff while the account held an order on it. */
+export const CancelledWithOrder = meta.story({
+  args: { service: { ...service, status: "cancelled" }, cancelledWith: true },
+});

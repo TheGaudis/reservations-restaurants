@@ -16,8 +16,10 @@ import { CancelBooking } from "@/features/booking/CancelBooking";
 import { ChangeLine } from "@/features/booking/ChangeLine";
 import { orderRefusal } from "@/features/booking/order-errors";
 import { OrderDetails } from "@/features/booking/OrderDetails";
+import { ordersClosedText } from "@/features/services/service-messages";
 import type { ItemsService } from "@/features/services/services-query";
 import type { Me } from "@/features/session/me";
+import { formatParisDayTime } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
 import { showToast } from "@/ui/feedback/toast";
@@ -25,10 +27,30 @@ import { Actions } from "@/ui/layout/Actions";
 
 import styles from "@/features/booking/MenuBooking.module.css";
 
-const cancelled = defineMessage({
+const cancelledText = defineMessage({
   id: "order.cancel.done",
-  defaultMessage: "Commande annulée.",
-  description: "confirmation après l'annulation d'une commande à emporter",
+  defaultMessage:
+    "Votre commande est annulée. Vous pouvez commander de nouveau tant que les commandes sont ouvertes.",
+  description:
+    "au-dessus de « Commander », sur la page du jour, juste après que le compte a annulé sa commande",
+});
+const cancelledWithText = defineMessage({
+  id: "order.cancelledWithService",
+  defaultMessage: "Votre commande est annulée avec lui : vous n'avez rien à régler.",
+  description: "après « Ce jour est annulé. », quand le compte y avait commandé",
+});
+const closedHelp = defineMessage({
+  id: "order.unavailable.closed",
+  defaultMessage: "Pour commander encore, adressez-vous à l'équipe du restaurant.",
+  description:
+    "après « Les commandes en ligne sont closes depuis le … », pour qui n'a pas commandé",
+});
+const fixedHelp = defineMessage({
+  id: "order.change.help",
+  defaultMessage:
+    "Un empêchement ? Prévenez l'équipe du restaurant : elle peut encore modifier votre commande.",
+  description:
+    "sous sa commande, après « Les commandes en ligne sont closes depuis le … » : elle ne change plus en ligne",
 });
 
 interface ItemsOrderProps {
@@ -37,6 +59,8 @@ interface ItemsOrderProps {
   me: Me | null;
   /** The account's active order on the day. */
   order: MyOrder | undefined;
+  /** The account held an order on the day when the staff cancelled it. */
+  cancelledWith: boolean;
   /** Paris date and instant fixed by the loader of the route. */
   today: IsoDate;
   now: number;
@@ -44,15 +68,13 @@ interface ItemsOrderProps {
 
 /**
  * Ordering on a takeaway day, on its page: sign in, « Commander » to the order page, then the order itself with
- * « Modifier ma commande » and cancel; or why none of it is possible.
+ * « Modifier ma commande » and cancel; or why none of it is possible. A cancellation is said above « Commander » for
+ * as long as the page stays open.
  */
-export function ItemsOrder({ service, me, order, today, now }: ItemsOrderProps) {
+export function ItemsOrder({ service, me, order, cancelledWith, today, now }: ItemsOrderProps) {
   const intl = useIntl();
   const cancel = useMutation({
     mutationFn: useConvexMutation(api.bookings.cancel),
-    onSuccess: () => {
-      showToast(intl.formatMessage(cancelled));
-    },
     onError: (error) => {
       showToast(orderRefusal(intl, error, () => undefined).message, "error");
     },
@@ -72,6 +94,9 @@ export function ItemsOrder({ service, me, order, today, now }: ItemsOrderProps) 
     case "book": {
       return (
         <div className={styles["block"]}>
+          {cancel.isSuccess ? (
+            <output className={styles["intro"]}>{intl.formatMessage(cancelledText)}</output>
+          ) : null}
           <Actions>
             <ButtonLink to="/$restaurant/$date/book" params={params} variant="primary">
               <FormattedMessage
@@ -92,25 +117,20 @@ export function ItemsOrder({ service, me, order, today, now }: ItemsOrderProps) 
           <OrderDetails
             order={order}
             foot={
-              <>
+              changeable ? (
                 <ChangeLine
-                  changeable={changeable}
+                  changeable
                   beforeCutoff={now < service.closesAt}
                   closesAt={service.closesAt}
                 />
-                {changeable ? null : (
-                  <>
-                    {" "}
-                    <FormattedMessage
-                      id="order.change.help"
-                      defaultMessage="· Pour la modifier, adressez-vous à l'équipe du restaurant."
-                      description="après « Ne peut plus être modifiée en ligne », sous une commande"
-                    />
-                  </>
-                )}
-              </>
+              ) : undefined
             }
           />
+          {changeable ? null : (
+            <p className={styles["intro"]}>
+              <FixedOrderText closesAt={service.closesAt} />
+            </p>
+          )}
           {changeable ? (
             <Actions>
               <ButtonLink to="/$restaurant/$date/book" params={params}>
@@ -140,8 +160,11 @@ export function ItemsOrder({ service, me, order, today, now }: ItemsOrderProps) 
       return (
         <div className={styles["block"]}>
           <Note tone="warning">
-            <UnavailableText state={state} />
+            <UnavailableText state={state} closesAt={service.closesAt} />
           </Note>
+          {state === "cancelled" && cancelledWith ? (
+            <p className={styles["intro"]}>{intl.formatMessage(cancelledWithText)}</p>
+          ) : null}
         </div>
       );
     }
@@ -170,7 +193,24 @@ function SignInToOrder() {
 export type OrderUnavailable = Exclude<BookingBlockState, "signIn" | "book" | "booked">;
 
 /** The sentence of a day that takes no order, here and on the order page. */
-export function UnavailableText({ state }: { state: OrderUnavailable }): ReactNode {
+/** That an order no longer changes online, and whom to tell. */
+export function FixedOrderText({ closesAt }: { closesAt: number }) {
+  const intl = useIntl();
+  return (
+    <>
+      {intl.formatMessage(ordersClosedText, { cutoff: formatParisDayTime(closesAt) })}{" "}
+      {intl.formatMessage(fixedHelp)}
+    </>
+  );
+}
+
+interface UnavailableTextProps {
+  state: OrderUnavailable;
+  closesAt: number;
+}
+
+export function UnavailableText({ state, closesAt }: UnavailableTextProps): ReactNode {
+  const intl = useIntl();
   switch (state) {
     case "cancelled": {
       return (
@@ -201,11 +241,10 @@ export function UnavailableText({ state }: { state: OrderUnavailable }): ReactNo
     }
     case "closed": {
       return (
-        <FormattedMessage
-          id="order.unavailable.closed"
-          defaultMessage="Les commandes en ligne sont closes pour ce jour. Pour commander, adressez-vous à l'équipe du restaurant."
-          description="jour de plats à emporter dont l'heure limite de commande est passée"
-        />
+        <>
+          {intl.formatMessage(ordersClosedText, { cutoff: formatParisDayTime(closesAt) })}{" "}
+          {intl.formatMessage(closedHelp)}
+        </>
       );
     }
   }

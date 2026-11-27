@@ -33,3 +33,17 @@ export const itemLeftText = defineMessage<{ left: number }>({
   description:
     "portions encore disponibles d'un plat à emporter ; « Épuisé » quand il n'en reste pas",
 });
+
+export const bookingsClosedText = defineMessage<{ cutoff: string }>({
+  id: "service.closedSince",
+  defaultMessage: "Les réservations en ligne sont closes depuis le {cutoff}.",
+  description:
+    "service dont l'heure limite de réservation est passée ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)",
+});
+
+export const ordersClosedText = defineMessage<{ cutoff: string }>({
+  id: "items.closedSince",
+  defaultMessage: "Les commandes en ligne sont closes depuis le {cutoff}.",
+  description:
+    "jour de plats à emporter dont l'heure limite de commande est passée ; {cutoff} : jour et heure",
+});

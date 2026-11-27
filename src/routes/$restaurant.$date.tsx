@@ -13,6 +13,7 @@ import {
 import { BookingsError } from "@/features/booking/BookingsError";
 import { ItemsOrder } from "@/features/booking/ItemsOrder";
 import { MenuBooking } from "@/features/booking/MenuBooking";
+import { factsOf, standingOf, type Standing } from "@/features/booking/service-view";
 import { useMyBookings } from "@/features/booking/use-my-bookings";
 import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restaurant-query";
@@ -168,8 +169,14 @@ function ManageLink({ restaurant, date }: { restaurant: string; date: IsoDate })
 function OneService({ restaurant, service }: { restaurant: Restaurant; service: Service }) {
   const { today, now } = Route.useLoaderData();
   const { data: me } = useSuspenseQuery(meQuery);
-  const state = bookingState(service, today, now, me === null ? null : me.role);
-  const showCutoff = state !== "cancelled" && state !== "past" && now < service.closesAt;
+  const { bookings } = useMyBookings();
+  const role = me === null ? null : me.role;
+  const standing = standingOf({ service, bookings: bookings ?? [], role, today, now });
+  const facts = factsOf(
+    bookingState(service, today, now, role),
+    standing.kind,
+    now < service.closesAt,
+  );
   return (
     <Page
       back={
@@ -186,18 +193,14 @@ function OneService({ restaurant, service }: { restaurant: Restaurant; service: 
     >
       {isMenuService(service) ? (
         <>
-          <ServiceDetails
-            service={service}
-            tier={me === null ? null : me.tier}
-            showCutoff={showCutoff}
-          />
-          <Booking service={service} />
+          <ServiceDetails service={service} tier={me === null ? null : me.tier} facts={facts} />
+          <Booking service={service} standing={standing} />
         </>
       ) : null}
       {isItemsService(service) ? (
         <>
-          <ItemsDetails service={service} showCutoff={showCutoff} />
-          <Order service={service} />
+          <ItemsDetails service={service} facts={facts} />
+          <Order service={service} standing={standing} />
         </>
       ) : null}
     </Page>
@@ -205,7 +208,7 @@ function OneService({ restaurant, service }: { restaurant: Restaurant; service: 
 }
 
 /** The booking block, once the account's bookings are known: whether it books or shows its booking depends on them. */
-function Booking({ service }: { service: MenuService }) {
+function Booking({ service, standing }: { service: MenuService; standing: Standing }) {
   const { today, now } = Route.useLoaderData();
   const { data: me } = useSuspenseQuery(meQuery);
   const { bookings, failed, retry } = useMyBookings();
@@ -218,6 +221,11 @@ function Booking({ service }: { service: MenuService }) {
       service={service}
       me={me}
       booking={booking !== undefined && isMenuBooking(booking) ? booking : undefined}
+      cancelledWith={
+        standing.kind === "serviceCancelled" && isMenuBooking(standing.booking)
+          ? standing.booking
+          : undefined
+      }
       today={today}
       now={now}
     />
@@ -225,7 +233,7 @@ function Booking({ service }: { service: MenuService }) {
 }
 
 /** The order block of a takeaway day, once the account's bookings are known. */
-function Order({ service }: { service: ItemsService }) {
+function Order({ service, standing }: { service: ItemsService; standing: Standing }) {
   const { today, now } = Route.useLoaderData();
   const { data: me } = useSuspenseQuery(meQuery);
   const { bookings, failed, retry } = useMyBookings();
@@ -238,6 +246,7 @@ function Order({ service }: { service: ItemsService }) {
       service={service}
       me={me}
       order={booking !== undefined && isOrder(booking) ? booking : undefined}
+      cancelledWith={standing.kind === "serviceCancelled"}
       today={today}
       now={now}
     />

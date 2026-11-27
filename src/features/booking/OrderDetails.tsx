@@ -22,7 +22,7 @@ const removedItem = defineMessage({
 interface OrderDetailsProps {
   order: Pick<MyOrder, "detail" | "observation" | "total">;
   /** Muted line under the amount: until when the order can change. */
-  foot: ReactNode;
+  foot?: ReactNode;
 }
 
 /** What the account ordered: one line per order line with its choices and amount, the remark, the amount to pay. */
@@ -78,7 +78,7 @@ export function OrderDetails({ order, foot }: OrderDetailsProps) {
           <span className={styles["amount"]}>{formatCents(order.total)}</span>
         </li>
       </ul>
-      <p className={styles["foot"]}>{foot}</p>
+      {foot === undefined ? null : <p className={styles["foot"]}>{foot}</p>}
     </section>
   );
 }

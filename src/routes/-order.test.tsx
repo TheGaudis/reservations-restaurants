@@ -3,7 +3,7 @@ import { ConvexError } from "convex/values";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-query";
-import type { Service } from "@/features/services/services-query";
+import type { ItemsService, Service } from "@/features/services/services-query";
 import type { Role } from "@/features/session/me";
 import { myOrder } from "@/test/bookings";
 import { TEST_NOW } from "@/test/clock";
@@ -79,7 +79,7 @@ describe("a takeaway day on its page", () => {
     await screen.getByRole("button", { name: "Annuler ma commande" }).click();
     await screen.getByRole("button", { name: "Oui, annuler ma commande" }).click();
     await expect.poll(() => calls).toEqual([["bookings:cancel", { serviceId: day.id }]]);
-    await expect.element(screen.getByText("Commande annulée.")).toBeVisible();
+    await expect.element(screen.getByText(/^Votre commande est annulée\./u)).toBeVisible();
     await expect.element(screen.getByRole("link", { name: "Commander" })).toBeVisible();
   });
 
@@ -91,6 +91,50 @@ describe("a takeaway day on its page", () => {
     const { screen } = await renderRoute(serviceUrl, cacheFor("user", soldOut));
     await expect.element(screen.getByText("Tous les plats de ce jour sont épuisés.")).toBeVisible();
     await expect.element(screen.getByRole("link", { name: "Commander" })).not.toBeInTheDocument();
+  });
+});
+
+describe("a takeaway day that takes no order", () => {
+  it("says since when orders are closed, without the portions left", async () => {
+    const closed = { ...day, closesAt: TEST_NOW - 1 };
+    const { screen } = await renderRoute(serviceUrl, cacheFor("user", closed));
+    await expect
+      .element(
+        screen.getByText(
+          /^Les commandes en ligne sont closes depuis le lundi 5 octobre à 9\sh\s29\. Pour commander encore, adressez-vous à l'équipe du restaurant\.$/u,
+        ),
+      )
+      .toBeVisible();
+    await expect.element(screen.getByText(/restants?$|^Épuisé$/u)).not.toBeInTheDocument();
+    await expect.element(screen.getByText(/^Commande jusqu'au/u)).not.toBeInTheDocument();
+  });
+
+  it("says what to do about an order past the cutoff", async () => {
+    const closed = { ...day, closesAt: TEST_NOW - 1 };
+    const { screen } = await renderRoute(serviceUrl, cacheFor("user", closed, [myOrder(closed)]));
+    await expect
+      .element(
+        screen.getByText(
+          /^Les commandes en ligne sont closes depuis le .*\. Un empêchement \? Prévenez l'équipe du restaurant : elle peut encore modifier votre commande\.$/u,
+        ),
+      )
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: "Annuler ma commande" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("says that a cancelled day is cancelled, with the order the account held on it", async () => {
+    const cancelled: ItemsService = { ...day, status: "cancelled" };
+    const { screen } = await renderRoute(
+      serviceUrl,
+      cacheFor("user", cancelled, [myOrder(cancelled, { status: "cancelled" })]),
+    );
+    await expect.element(screen.getByText("Ce jour est annulé.")).toBeVisible();
+    await expect
+      .element(screen.getByText("Votre commande est annulée avec lui : vous n'avez rien à régler."))
+      .toBeVisible();
+    await expect.element(screen.getByText(/restants?$/u)).not.toBeInTheDocument();
   });
 });
 
@@ -279,7 +323,7 @@ describe("the order page", () => {
     const closed = { ...day, closesAt: TEST_NOW - 1 };
     const { screen } = await renderRoute(orderUrl, cacheFor("user", closed));
     await expect
-      .element(screen.getByText(/^Les commandes en ligne sont closes pour ce jour\./u))
+      .element(screen.getByText(/^Les commandes en ligne sont closes depuis le /u))
       .toBeVisible();
     await expect
       .element(screen.getByRole("button", { name: /^Commander/u }))

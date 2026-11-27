@@ -50,7 +50,7 @@ describe("a page left open", () => {
       .toBeVisible();
     setVisibility("visible");
     await expect
-      .element(screen.getByText(/^Les réservations en ligne sont closes pour ce jour\./u))
+      .element(screen.getByText(/^Les réservations en ligne sont closes depuis le /u))
       .toBeVisible();
     await expect
       .element(screen.getByRole("link", { name: "Se connecter pour réserver" }))
@@ -81,7 +81,7 @@ describe("a page left open", () => {
     vi.setSystemTime(menu.closesAt);
     vi.advanceTimersByTime(60_000);
     await expect
-      .element(screen.getByText(/^Les réservations en ligne sont closes pour ce jour\./u))
+      .element(screen.getByText(/^Les réservations en ligne sont closes depuis le /u))
       .toBeVisible();
   });
 });

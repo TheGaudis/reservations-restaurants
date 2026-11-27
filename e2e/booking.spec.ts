@@ -75,7 +75,7 @@ test("a visitor signs in from a service page, books one seat, edits the booking 
   // Cancel: two clicks, the first one arms the button.
   await main.getByRole("button", { name: "Annuler ma réservation" }).click();
   await main.getByRole("button", { name: "Oui, annuler ma réservation" }).click();
-  await expect(page.getByText("Réservation annulée.")).toBeVisible();
+  await expect(page.getByText(/^Votre réservation est annulée\./u)).toBeVisible();
   await expect(main.getByRole("button", { name: /^Réserver 1 place · 4,95\s€$/u })).toBeVisible();
 
   await page.getByRole("link", { name: "Mon compte" }).click();

@@ -28,9 +28,11 @@ import { CancelBooking } from "@/features/booking/CancelBooking";
 import { ChangeLine } from "@/features/booking/ChangeLine";
 import { ProfileStep } from "@/features/booking/ProfileStep";
 import { SeatCounters } from "@/features/booking/SeatCounters";
+import { bookingsClosedText } from "@/features/services/service-messages";
 import type { MenuService } from "@/features/services/services-query";
 import type { Me, Tier } from "@/features/session/me";
 import { formatCents } from "@/intl/amounts";
+import { formatParisDayTime } from "@/intl/dates";
 import { Button } from "@/ui/button/Button";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
@@ -88,10 +90,32 @@ const updated = defineMessage({
   defaultMessage: "Réservation modifiée.",
   description: "confirmation après la modification d'une réservation",
 });
-const cancelled = defineMessage({
+const cancelledText = defineMessage({
   id: "booking.cancel.done",
-  defaultMessage: "Réservation annulée.",
-  description: "confirmation après l'annulation d'une réservation",
+  defaultMessage:
+    "Votre réservation est annulée. Vous pouvez réserver de nouveau tant que les réservations sont ouvertes.",
+  description:
+    "au-dessus de « Réserver », sur la page du service, juste après que le compte a annulé sa réservation",
+});
+const cancelledWithText = defineMessage<{ seats: number }>({
+  id: "booking.cancelledWithService",
+  defaultMessage:
+    "Votre réservation de {seats, plural, one {# place} other {# places}} est annulée avec lui : vous n''avez rien à régler.",
+  description:
+    "après « Ce service est annulé. », quand le compte y avait réservé ; {seats} : places de sa réservation",
+});
+const closedHelp = defineMessage({
+  id: "service.closed",
+  defaultMessage: "Pour réserver encore, adressez-vous à l'équipe du restaurant.",
+  description:
+    "après « Les réservations en ligne sont closes depuis le … », pour qui n'a pas réservé",
+});
+const fixedHelp = defineMessage({
+  id: "booking.change.help",
+  defaultMessage:
+    "Un empêchement ou un invité de plus ? Prévenez l'équipe du restaurant : elle peut encore modifier votre réservation.",
+  description:
+    "sous sa réservation, après « Les réservations en ligne sont closes depuis le … » : elle ne change plus en ligne",
 });
 
 interface BookingInput {
@@ -106,6 +130,8 @@ interface MenuBookingProps {
   me: Me | null;
   /** The account's active booking on the service. */
   booking: MyMenuBooking | undefined;
+  /** The booking the account held on the service when the staff cancelled it. */
+  cancelledWith: MyMenuBooking | undefined;
   /** Paris date and instant fixed by the loader of the route. */
   today: IsoDate;
   now: number;
@@ -114,9 +140,11 @@ interface MenuBookingProps {
 /**
  * Booking on a `menu` service, on its page: sign in, book one's own seat at one's tier (guests and a remark on
  * demand), then the booking itself with edit and cancel; or why none of it is possible. The mutations live here,
- * so that a toast still follows when the part that sent them gives way to the next state.
+ * so that a toast still follows when the part that sent them gives way to the next state. A cancellation is said on
+ * the page instead, above « Réserver », for as long as the page stays open: the cancelled row of the booking stays
+ * for ever, and a later visit is a page like any other.
  */
-export function MenuBooking({ service, me, booking, today, now }: MenuBookingProps) {
+export function MenuBooking({ service, me, booking, cancelledWith, today, now }: MenuBookingProps) {
   const intl = useIntl();
   const book = useMutation({
     mutationFn: useConvexMutation(api.bookings.book),
@@ -132,9 +160,6 @@ export function MenuBooking({ service, me, booking, today, now }: MenuBookingPro
   });
   const cancel = useMutation({
     mutationFn: useConvexMutation(api.bookings.cancel),
-    onSuccess: () => {
-      showToast(intl.formatMessage(cancelled));
-    },
     onError: (error) => {
       showToast(bookingErrorMessage(intl, error), "error");
     },
@@ -170,7 +195,16 @@ export function MenuBooking({ service, me, booking, today, now }: MenuBookingPro
         );
       }
       return (
-        <BookForm service={service} tier={me.tier} onBook={(input) => book.mutateAsync(input)} />
+        <BookForm
+          service={service}
+          tier={me.tier}
+          notice={
+            cancel.isSuccess ? (
+              <output className={styles["intro"]}>{intl.formatMessage(cancelledText)}</output>
+            ) : null
+          }
+          onBook={(input) => book.mutateAsync(input)}
+        />
       );
     }
     case "booked": {
@@ -190,7 +224,7 @@ export function MenuBooking({ service, me, booking, today, now }: MenuBookingPro
       );
     }
     default: {
-      return <Unavailable state={state} />;
+      return <Unavailable state={state} service={service} cancelledWith={cancelledWith} />;
     }
   }
 }
@@ -216,17 +250,36 @@ function SignInToBook() {
 /** Why nothing can be booked. */
 type UnavailableState = Exclude<BookingBlockState, "signIn" | "book" | "booked">;
 
-function Unavailable({ state }: { state: UnavailableState }) {
+interface UnavailableProps {
+  state: UnavailableState;
+  service: MenuService;
+  cancelledWith: MyMenuBooking | undefined;
+}
+
+function Unavailable({ state, service, cancelledWith }: UnavailableProps) {
+  const intl = useIntl();
   return (
     <div className={styles["block"]}>
       <Note tone="warning">
-        <UnavailableText state={state} />
+        <UnavailableText state={state} closesAt={service.closesAt} />
       </Note>
+      {state === "cancelled" && cancelledWith !== undefined ? (
+        <p className={styles["intro"]}>
+          {intl.formatMessage(cancelledWithText, { seats: cancelledWith.detail.seats })}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-function UnavailableText({ state }: { state: UnavailableState }): ReactNode {
+function UnavailableText({
+  state,
+  closesAt,
+}: {
+  state: UnavailableState;
+  closesAt: number;
+}): ReactNode {
+  const intl = useIntl();
   switch (state) {
     case "cancelled": {
       return (
@@ -257,11 +310,10 @@ function UnavailableText({ state }: { state: UnavailableState }): ReactNode {
     }
     case "closed": {
       return (
-        <FormattedMessage
-          id="service.closed"
-          defaultMessage="Les réservations en ligne sont closes pour ce jour. Pour réserver, adressez-vous à l'équipe du restaurant."
-          description="page d'un service dont l'heure limite de réservation est passée"
-        />
+        <>
+          {intl.formatMessage(bookingsClosedText, { cutoff: formatParisDayTime(closesAt) })}{" "}
+          {intl.formatMessage(closedHelp)}
+        </>
       );
     }
   }
@@ -296,11 +348,13 @@ function submitLabel(intl: IntlShape, guests: Guests, service: MenuService): str
 interface BookFormProps {
   service: MenuService;
   tier: Tier;
+  /** Above the form: that the account just cancelled its booking. */
+  notice: ReactNode;
   onBook: (input: BookingInput) => Promise<unknown>;
 }
 
 /** One seat at the account's tier in one tap; guests and a remark once « Ajouter… » is opened. */
-function BookForm({ service, tier, onBook }: BookFormProps) {
+function BookForm({ service, tier, notice, onBook }: BookFormProps) {
   const intl = useIntl();
   const errorId = useId();
   const [extras, setExtras] = useState(false);
@@ -332,6 +386,7 @@ function BookForm({ service, tier, onBook }: BookFormProps) {
   });
   return (
     <Form form={form} className={styles["block"]}>
+      {notice}
       {extras ? (
         <>
           <SeatCounters
@@ -440,26 +495,20 @@ function BookedView({
         <BookingDetails
           booking={booking}
           foot={
-            <>
-              <ChangeLine
-                changeable={changeable}
-                beforeCutoff={beforeCutoff}
-                closesAt={service.closesAt}
-              />
-              {changeable ? null : (
-                <>
-                  {" "}
-                  <FormattedMessage
-                    id="booking.change.help"
-                    defaultMessage="· Pour la modifier, adressez-vous à l'équipe du restaurant."
-                    description="après « Ne peut plus être modifiée en ligne », sur la page du service"
-                  />
-                </>
-              )}
-            </>
+            changeable ? (
+              <ChangeLine changeable beforeCutoff={beforeCutoff} closesAt={service.closesAt} />
+            ) : undefined
           }
         />
       </div>
+      {changeable ? null : (
+        <p className={styles["intro"]}>
+          {intl.formatMessage(bookingsClosedText, {
+            cutoff: formatParisDayTime(service.closesAt),
+          })}{" "}
+          {intl.formatMessage(fixedHelp)}
+        </p>
+      )}
       {changeable ? (
         <>
           <Actions>

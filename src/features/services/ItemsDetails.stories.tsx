@@ -1,11 +1,14 @@
+import type { Facts } from "@/features/booking/service-view";
 import { ItemsDetails } from "@/features/services/ItemsDetails";
 import { itemsService } from "@/test/services";
 
 import preview from "../../../.storybook/preview";
 
+const facts: Facts = { seats: true, prices: true, cutoff: "until" };
+
 const meta = preview.meta({
   component: ItemsDetails,
-  args: { service: itemsService(), showCutoff: true },
+  args: { service: itemsService(), facts },
   globals: { accent: "r2" },
 });
 
