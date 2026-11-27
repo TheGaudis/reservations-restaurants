@@ -12,11 +12,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function box(element: Element): string {
-  const { x, y, width, height } = element.getBoundingClientRect();
-  return JSON.stringify([x, y, width, height]);
-}
-
 describe("CancelBooking", () => {
   it.each([
     ["booking", "réservation", /^Vous ne venez plus \?/u, /réserver de nouveau/u],
@@ -60,24 +55,20 @@ describe("CancelBooking", () => {
   it.each([
     [390, 844],
     [1280, 900],
-  ])("moves nothing and changes no width when asked, at %i × %i", async (width, height) => {
-    await page.viewport(width, height);
-    const { screen } = await renderWithProviders(
-      <main>
-        <CancelBooking what="booking" busy={false} onConfirm={vi.fn()} />
-        <p>Sous la zone</p>
-      </main>,
-    );
-    const zone = screen.container.querySelector("main > div");
-    const after = screen.container.querySelector("main > p");
-    if (zone === null || after === null) throw new Error("not rendered");
-    const before = [box(zone), box(after)];
-    await userEvent.click(page.getByRole("button", { name: "Annuler ma réservation" }));
-    await expect
-      .element(page.getByRole("button", { name: "Oui, annuler ma réservation" }))
-      .toBeVisible();
-    expect([box(zone), box(after)]).toEqual(before);
-  });
+  ])(
+    "keeps its red button where it was, as wide, when asked, at %i × %i",
+    async (width, height) => {
+      await page.viewport(width, height);
+      await renderWithProviders(<CancelBooking what="booking" busy={false} onConfirm={vi.fn()} />);
+      const ask = page.getByRole("button", { name: "Annuler ma réservation" });
+      const { x, width: wide } = ask.element().getBoundingClientRect();
+      await userEvent.click(ask);
+      const yes = page.getByRole("button", { name: "Oui, annuler ma réservation" });
+      await expect.element(yes).toBeVisible();
+      const box = yes.element().getBoundingClientRect();
+      expect([box.x, box.width]).toEqual([x, wide]);
+    },
+  );
 
   it("stays on the confirmation while the cancellation is sent", async () => {
     const { screen } = await renderWithProviders(

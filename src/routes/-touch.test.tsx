@@ -88,6 +88,8 @@ describe.each<[string, string, () => QueryClient, Open?]>([
     const main = screen.getByRole("main");
     await expect.element(main.getByRole("heading", { level: 1 })).toBeInTheDocument();
     await open?.(main);
+    // What a tap opens slides into place: measure where it lands.
+    await Promise.all(document.getAnimations().map((animation) => animation.finished));
     expect(badTapAreas(document.body)).toEqual([]);
     expect(pageOverflowX()).toBe(0);
   });

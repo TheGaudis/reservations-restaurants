@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cdp, page } from "vitest/browser";
 
-import { myBooking } from "@/test/bookings";
+import { myBooking, myOrder } from "@/test/bookings";
 import { TEST_NOW } from "@/test/clock";
 import { renderRoute } from "@/test/render";
-import { menuService } from "@/test/services";
+import { itemsService, menuService } from "@/test/services";
 import { sessionCache } from "@/test/session";
 import { framesDuring } from "@/test/widths";
 
@@ -81,4 +81,57 @@ describe("the fold of a ticket", () => {
     if (closed === undefined || open === undefined) throw new Error("No frame");
     expect(unfold.every((frame) => frame.height === closed || frame.height === open)).toBe(true);
   });
+});
+
+describe("the cancel zone at the foot of a ticket", () => {
+  const takeaway = itemsService();
+  it.each([
+    ["a booking", "/pedagogique/2026-10-06", [myBooking(menu)], "réservation"],
+    ["an order", "/aristide/2026-10-08", [myOrder(takeaway)], "commande"],
+  ] as const)(
+    "of %s grows to its question and back frame by frame, pushing the card without overlapping it",
+    async (_, url, bookings, word) => {
+      const { screen } = await renderRoute(
+        `${url}?ticket=open`,
+        sessionCache("user", [menu, takeaway], [...bookings]),
+      );
+      const ask = screen.getByRole("button", { name: `Annuler ma ${word}` });
+      await expect.element(ask).toBeVisible();
+      // Wait for the fold of the ticket to end.
+      await new Promise((resolve) => {
+        setTimeout(resolve, 600);
+      });
+      const ticket = screen.getByRole("region", { name: `Votre ${word}` }).element();
+      const card = ticket.nextElementSibling;
+      const zone = ask.element().closest("[class*=zone]");
+      if (card === null || zone === null) throw new Error("No card or zone");
+      const read = () => ({
+        zone: zone.getBoundingClientRect().height,
+        gap: card.getBoundingClientRect().top - ticket.getBoundingClientRect().bottom,
+      });
+      const asked = await framesDuring(read, () => ask.click());
+      const kept = await framesDuring(read, () =>
+        screen.getByRole("button", { name: `Garder ma ${word}` }).click(),
+      );
+      for (const [frames, growing] of [
+        [asked, true],
+        [kept, false],
+      ] as const) {
+        const heights = frames.map((frame) => frame.zone);
+        const [from] = heights;
+        const to = heights.at(-1);
+        if (from === undefined || to === undefined) throw new Error("No frame");
+        expect(growing ? to > from : to < from).toBe(true);
+        expect(isMonotonic(heights, growing)).toBe(true);
+        expect(Math.max(...heights)).toBeLessThanOrEqual(Math.max(from, to) + 0.5);
+        expect(
+          heights.filter(
+            (height) => height > Math.min(from, to) + 1 && height < Math.max(from, to) - 1,
+          ).length,
+        ).toBeGreaterThan(3);
+        const gaps = frames.map((frame) => frame.gap);
+        expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(0.5);
+      }
+    },
+  );
 });

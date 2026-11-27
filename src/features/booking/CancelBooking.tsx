@@ -3,7 +3,6 @@ import { flushSync } from "react-dom";
 import { defineMessage, useIntl } from "react-intl";
 
 import { Button } from "@/ui/button/Button";
-import { Actions } from "@/ui/layout/Actions";
 
 import styles from "@/features/booking/CancelBooking.module.css";
 
@@ -80,8 +79,10 @@ interface CancelBookingProps {
 
 /**
  * At the foot of the account's booking or order, under a rule: a sentence that says what cancelling does and the
- * button; then, without a timer, what happens and the choice to confirm or to keep it. Both steps share one grid
- * cell, the hidden one keeping its room, so that arming moves nothing on the page.
+ * button; then, without a timer, what happens and the choice to confirm or to keep it. At rest the zone is as tall as
+ * its first step; asked, the second takes its place, each growing or shrinking its own row, so that the zone and what
+ * follows slide instead of jumping. The buttons of both steps share their columns: the one under the finger keeps its
+ * place and its width.
  */
 export function CancelBooking({ what, busy, onConfirm }: CancelBookingProps) {
   const intl = useIntl();
@@ -92,12 +93,13 @@ export function CancelBooking({ what, busy, onConfirm }: CancelBookingProps) {
   const confirming = asking || busy;
   return (
     <div className={styles["zone"]}>
-      <div className={styles["step"]} data-hidden={confirming || undefined} inert={confirming}>
-        <p className={styles["text"]}>{intl.formatMessage(texts.intro)}</p>
-        <Actions>
+      <div className={styles["step"]} data-shown={confirming ? undefined : ""} inert={confirming}>
+        <div className={styles["inner"]}>
+          <p className={styles["text"]}>{intl.formatMessage(texts.intro)}</p>
           <Button
             ref={action}
             variant="danger"
+            className={styles["first"]}
             onClick={() => {
               flushSync(() => {
                 setAsking(true);
@@ -107,19 +109,20 @@ export function CancelBooking({ what, busy, onConfirm }: CancelBookingProps) {
           >
             {intl.formatMessage(texts.action)}
           </Button>
-        </Actions>
+        </div>
       </div>
-      <div className={styles["step"]} data-hidden={!confirming || undefined} inert={!confirming}>
-        <p ref={question} tabIndex={-1} className={styles["question"]}>
-          {intl.formatMessage(texts.question)}
-        </p>
-        <Actions>
-          <Button variant="danger" busy={busy} onClick={onConfirm}>
+      <div className={styles["step"]} data-shown={confirming ? "" : undefined} inert={!confirming}>
+        <div className={styles["inner"]}>
+          <p ref={question} tabIndex={-1} className={styles["question"]}>
+            {intl.formatMessage(texts.question)}
+          </p>
+          <Button variant="danger" busy={busy} className={styles["first"]} onClick={onConfirm}>
             {intl.formatMessage(texts.yes)}
           </Button>
           <Button
             variant="ghost"
             disabled={busy}
+            className={styles["second"]}
             onClick={() => {
               flushSync(() => {
                 setAsking(false);
@@ -129,7 +132,7 @@ export function CancelBooking({ what, busy, onConfirm }: CancelBookingProps) {
           >
             {intl.formatMessage(texts.keep)}
           </Button>
-        </Actions>
+        </div>
       </div>
     </div>
   );
