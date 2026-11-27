@@ -475,7 +475,8 @@ function BookedView({
     flushSync(() => {
       setEditing(open);
     });
-    (open ? form : summary).current?.focus();
+    // The form takes the place of the summary: the page stays where it is.
+    (open ? form : summary).current?.focus({ preventScroll: true });
   };
   if (changeable && editing) {
     return (

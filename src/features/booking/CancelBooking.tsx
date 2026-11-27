@@ -102,7 +102,7 @@ export function CancelBooking({ what, busy, onConfirm }: CancelBookingProps) {
               flushSync(() => {
                 setAsking(true);
               });
-              question.current?.focus();
+              question.current?.focus({ preventScroll: true });
             }}
           >
             {intl.formatMessage(texts.action)}
@@ -124,7 +124,7 @@ export function CancelBooking({ what, busy, onConfirm }: CancelBookingProps) {
               flushSync(() => {
                 setAsking(false);
               });
-              action.current?.focus();
+              action.current?.focus({ preventScroll: true });
             }}
           >
             {intl.formatMessage(texts.keep)}
