@@ -1,21 +1,26 @@
 /// <reference types="node" />
 // Walks every screen of the site as a visitor, a user, a staff member and an admin, at phone and desktop width, against the
 // local backend, and saves into ux-walk/ a screenshot of each and the list of its actions (links and buttons, by
-// accessible name): what a UX pass reads before deciding. Serves dist/ as GitHub Pages does: run `pnpm build` first.
+// accessible name): what a UX pass reads before deciding. At phone width it also measures what a finger meets: the
+// targets under 44 px and the sideways overflow, listed per screen and in ux-walk/tap-areas.md. Serves dist/ as
+// GitHub Pages does: run `pnpm build` first.
 //
 // The two accounts are kept from a walk to the next (the E2E purge removes them); the staff account is made admin
-// for the admin screens, then staff again; each walk opens a day of its own
-// in a far century, so the user sees a service before and after booking it.
+// for the admin screens, then staff again. A third account is signed up from a service at each walk, the one
+// sign-up a walk spends of the rate limit. Each walk opens days of its own in a far century: a service the user
+// sees before and after booking it, a full one, closed ones, a takeaway day with an item sold out.
 import { execFileSync, spawn } from "node:child_process";
 import { randomInt } from "node:crypto";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { stripTypeScriptTypes } from "node:module";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 import { chromium } from "playwright";
-import type { Browser, Page } from "playwright";
+import type { Browser, Locator, Page } from "playwright";
 
 import { addDays, mondayOf } from "../src/domain/dates.ts";
+import type { TapArea } from "../src/test/touch.ts";
 
 const OUT_DIR = "ux-walk";
 const PORT = Number(process.env["UX_WALK_PORT"] ?? 4312);
@@ -29,9 +34,24 @@ const WIDTHS = [
   { name: "desktop", width: 1280, height: 900 },
 ] as const;
 
-type Persona = "visitor" | "user" | "staff" | "admin";
+/**
+ * A touch screen with overlay scrollbars, at both widths: without it the page keeps a 15 px gutter for a scrollbar
+ * no phone shows (`scrollbar-gutter: stable`). The desktop width loses that gutter too, as on a Mac.
+ */
+const PHONE_EMULATION = { isMobile: true, hasTouch: true } as const;
 
-interface Screen {
+const PERSONAS = ["visitor", "user", "staff", "admin"] as const;
+type Persona = (typeof PERSONAS)[number];
+
+/** What a finger meets on a screen at phone width. */
+interface Touch {
+  /** The targets under 44 px either way, or losing part of their box to a neighbour. */
+  taps: TapArea[];
+  /** CSS px the page scrolls sideways. */
+  overflow: number;
+}
+
+interface Screen extends Touch {
   persona: Persona;
   name: string;
   url: string;
@@ -40,6 +60,15 @@ interface Screen {
 }
 
 const screens: Screen[] = [];
+
+/**
+ * The measures of `src/test/touch.ts`, written for Vitest browser tests, as a script for the page: its types
+ * stripped and its exports made plain declarations.
+ */
+const TOUCH_SCRIPT = stripTypeScriptTypes(readFileSync("src/test/touch.ts", "utf8")).replaceAll(
+  /^export /gmu,
+  "",
+);
 
 function convex(...args: string[]): string {
   return execFileSync("pnpm", ["exec", "convex", ...args], {
@@ -76,8 +105,21 @@ async function actionsOf(page: Page): Promise<string[]> {
 }
 
 /**
- * Saves the page as it is now at both widths, under `persona/NN-name`. `before` runs at each width before the
- * screenshot: a state that does not last, such as an armed confirmation.
+ * The tap areas and the sideways overflow of the page at its current viewport. Measuring scrolls each target into
+ * view; the page is scrolled back to its top after.
+ */
+async function touchOf(page: Page): Promise<Touch> {
+  return await page.evaluate<Touch>(`(() => {
+    ${TOUCH_SCRIPT}
+    const touch = { taps: badTapAreas(document.body), overflow: pageOverflowX() };
+    scrollTo({ left: 0, top: 0, behavior: "instant" });
+    return touch;
+  })()`);
+}
+
+/**
+ * Saves the page as it is now at both widths, under `persona/NN-name`, and measures it at phone width. `before`
+ * runs at each width before the screenshot: a state that does not last, such as an armed confirmation.
  */
 async function capture(
   page: Page,
@@ -91,6 +133,7 @@ async function capture(
   );
   const files: string[] = [];
   let actions: string[] = [];
+  let touch: Touch = { taps: [], overflow: 0 };
   for (const size of WIDTHS) {
     await page.setViewportSize({ width: size.width, height: size.height });
     await page.waitForLoadState("networkidle");
@@ -98,10 +141,14 @@ async function capture(
     const file = join(persona, `${index}-${name}-${size.name}.png`);
     await page.screenshot({ path: join(OUT_DIR, file), fullPage: true, animations: "disabled" });
     files.push(file);
-    // The phone layout names its actions as a phone shows them.
-    if (size.name === "phone") actions = await actionsOf(page);
+    // The phone layout names its actions as a phone shows them, and is the one a finger taps.
+    if (size.name === "phone") {
+      actions = await actionsOf(page);
+      touch = await touchOf(page);
+    }
   }
-  screens.push({ persona, name, url: new URL(page.url()).pathname, actions, files });
+  const { pathname, search } = new URL(page.url());
+  screens.push({ persona, name, url: pathname + search, actions, files, ...touch });
   console.log(`${persona} ${index} ${name}`);
 }
 
@@ -129,16 +176,39 @@ async function signUpCode(email: string): Promise<string> {
   throw new Error(`No sign-up email was kept for ${email}`);
 }
 
+/**
+ * Opens the sign-in form with `open`, signs `email` in and waits for `done`, again a minute later while the backend
+ * refuses for too many attempts: each sign-in spends one of the five an account has, and gets one back a minute.
+ * Answers `false` when the backend refuses the address or the password.
+ */
+async function submitSignIn(
+  page: Page,
+  email: string,
+  open: () => Promise<void>,
+  done: Locator,
+): Promise<boolean> {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    await open();
+    await page.getByRole("textbox", { name: "Adresse e-mail" }).fill(email);
+    await page.getByRole("textbox", { name: "Mot de passe" }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Se connecter" }).click();
+    const refused = page.getByRole("alert");
+    await done.or(refused).first().waitFor();
+    if (await done.isVisible()) return true;
+    if (!(await refused.first().innerText()).startsWith("Trop de tentatives")) return false;
+    console.log(`${email}: too many sign-ins, again in a minute`);
+    await sleep(60_000);
+  }
+  throw new Error(`${email} is still refused for too many attempts`);
+}
+
 /** Signs `email` in, creating its account first if the backend does not know it. */
 async function signInOrUp(page: Page, email: string): Promise<void> {
-  await page.goto(new URL("sign-in", BASE_URL).href);
-  await page.getByRole("textbox", { name: "Adresse e-mail" }).fill(email);
-  await page.getByRole("textbox", { name: "Mot de passe" }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Se connecter" }).click();
   const signedIn = page.getByRole("link", { name: "Mon compte" });
-  const refused = page.getByText("Adresse ou mot de passe incorrect.");
-  await signedIn.or(refused).first().waitFor();
-  if (await signedIn.isVisible()) return;
+  const open = async () => {
+    await page.goto(new URL("sign-in", BASE_URL).href);
+  };
+  if (await submitSignIn(page, email, open, signedIn)) return;
 
   await page.goto(new URL("sign-up", BASE_URL).href);
   await page.getByRole("textbox", { name: "Adresse e-mail" }).fill(email);
@@ -149,8 +219,25 @@ async function signInOrUp(page: Page, email: string): Promise<void> {
   await signedIn.waitFor();
 }
 
-async function walkVisitor(browser: Browser, day: string, takeaway: string): Promise<void> {
-  const page = await browser.newPage();
+/** The days a walk opens besides the day it books and the takeaway day it orders on. */
+interface Days {
+  day: string;
+  takeaway: string;
+  /** A menu whose seats a typed name took. */
+  full: string;
+  /** A menu whose bookings closed before the walk. */
+  closed: string;
+  /** A menu the user books, whose bookings close a few seconds after. */
+  closedBooked: string;
+  /** A menu the user books and cancels. */
+  cancelled: string;
+  /** A takeaway day whose bowls are all ordered. */
+  soldOut: string;
+}
+
+async function walkVisitor(browser: Browser, days: Days): Promise<void> {
+  const { day, takeaway } = days;
+  const page = await browser.newPage(PHONE_EMULATION);
   await visit(page, "visitor", "home", "./");
   await visit(page, "visitor", "service", `./pedagogique/${day}`);
   await visit(page, "visitor", "takeaway-day", `./aristide/${takeaway}`);
@@ -161,32 +248,220 @@ async function walkVisitor(browser: Browser, day: string, takeaway: string): Pro
   await visit(page, "visitor", "account-asks-sign-in", "./me");
   await visit(page, "visitor", "staff-asks-sign-in", "./staff");
   await visit(page, "visitor", "not-found", "./unknown/path");
+  await visit(page, "visitor", "home-one-restaurant", "./?restaurant=aristide");
+  await visit(page, "visitor", "service-full", `./pedagogique/${days.full}`);
+  await visit(page, "visitor", "service-closed", `./pedagogique/${days.closed}`);
+  await refusals(page);
+  // The guard sends a visitor to sign in, and keeps the order page to come back to.
+  await page.goto(new URL(`aristide/${takeaway}/book`, BASE_URL).href);
+  await page.waitForURL(/\/sign-in\?/u);
+  await page.getByRole("heading", { level: 1 }).waitFor();
+  await capture(page, "visitor", "order-asks-sign-in");
+  await page.close();
+  await signUpFromService(browser, day);
+}
+
+/** A wrong password, a password reset asked twice, and an activation link whose code is wrong. */
+async function refusals(page: Page): Promise<void> {
+  // An address without an account: the kept accounts do not spend their failed attempts.
+  const nobody = `ux-walk.nobody@${TEST_DOMAIN}`;
+  await page.goto(new URL("sign-in", BASE_URL).href);
+  await page.getByRole("textbox", { name: "Adresse e-mail" }).fill(nobody);
+  await page.getByRole("textbox", { name: "Mot de passe" }).fill(`${PASSWORD} wrong`);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await page.getByRole("alert").first().waitFor();
+  await capture(page, "visitor", "sign-in-wrong-password");
+  // The reset asked for the kept user, whose email only lands in the outbox, then for an address without account.
+  for (const [email, name] of [
+    [`ux-walk.user@${TEST_DOMAIN}`, "reset-password-sent"],
+    [nobody, "reset-password-unknown-address"],
+  ] as const) {
+    await page.goto(new URL("reset-password", BASE_URL).href);
+    await page.getByRole("textbox", { name: "Adresse e-mail" }).fill(email);
+    await page.getByRole("button", { name: "Recevoir le lien" }).click();
+    await page
+      .getByText("Vérifiez votre boîte de réception.")
+      .or(page.getByRole("alert"))
+      .first()
+      .waitFor();
+    await capture(page, "visitor", name);
+  }
+  await page.goto(new URL("sign-up/confirm?code=wrong", BASE_URL).href);
+  await page.getByRole("heading", { level: 1, name: "Le compte n'a pas pu être activé" }).waitFor();
+  await capture(page, "visitor", "sign-up-confirm-wrong-code");
+}
+
+/**
+ * A visitor on a service signs in from its booking block, creates an account instead with a new address, opens the
+ * emailed link and lands back on the service, which asks for the profile, then fills it. A refusal of the sign-up,
+ * such as the rate limit, is captured and ends the path.
+ */
+async function signUpFromService(browser: Browser, day: string): Promise<void> {
+  const page = await browser.newPage(PHONE_EMULATION);
+  const main = page.getByRole("main");
+  await page.goto(new URL(`pedagogique/${day}`, BASE_URL).href);
+  await main.getByRole("link", { name: "Se connecter pour réserver" }).click();
+  await page.waitForURL(/\/sign-in\?/u);
+  await capture(page, "visitor", "sign-in-from-service");
+  await main.getByRole("link", { name: "Créer un compte" }).click();
+  await page.waitForURL(/\/sign-up\?/u);
+  await capture(page, "visitor", "sign-up-from-service");
+  const email = `ux-walk.new-${randomInt(1_000_000_000)}@${TEST_DOMAIN}`;
+  await main.getByRole("textbox", { name: "Adresse e-mail" }).fill(email);
+  await main.getByRole("textbox", { name: "Mot de passe" }).fill(PASSWORD);
+  await main.getByRole("button", { name: "Créer mon compte" }).click();
+  const sent = page.getByText("Vérifiez votre boîte de réception.");
+  await sent.or(page.getByRole("alert")).first().waitFor();
+  if (!(await sent.isVisible())) {
+    await capture(page, "visitor", "sign-up-refused");
+    await page.close();
+    return;
+  }
+  await capture(page, "visitor", "sign-up-check-inbox");
+  await page.goto(new URL(`sign-up/confirm?code=${await signUpCode(email)}`, BASE_URL).href);
+  await page.waitForURL(new RegExp(`/pedagogique/${day}$`, "u"));
+  const next = main.getByRole("button", { name: "Continuer" });
+  await next.waitFor();
+  await capture(page, "visitor", "sign-up-back-on-service");
+  await main.getByRole("textbox", { name: "Nom et prénom" }).fill("Alex Bernard");
+  await main.getByRole("radio", { name: "Personnel" }).click();
+  await next.click();
+  await main.getByRole("button", { name: /^Réserver 1 place/u }).waitFor();
+  await capture(page, "visitor", "sign-up-profile-filled");
   await page.close();
 }
 
-async function walkUser(browser: Browser, day: string, takeaway: string): Promise<void> {
-  const page = await browser.newPage();
-  await signInOrUp(page, `ux-walk.user@${TEST_DOMAIN}`);
+/** Answers the instant the bookings of `days.closedBooked` close. */
+async function walkUser(browser: Browser, days: Days): Promise<number> {
+  const { day, takeaway } = days;
+  const page = await browser.newPage(PHONE_EMULATION);
+  await signInFromOrder(page, takeaway);
   await visit(page, "user", "home", "./");
   await visit(page, "user", "service", `./pedagogique/${day}`);
   const main = page.getByRole("main");
   // A first booking asks for the profile in place.
   if (await main.getByRole("button", { name: "Continuer" }).isVisible()) {
+    await capture(page, "user", "service-asks-profile");
     await main.getByRole("textbox", { name: "Nom et prénom" }).fill("Camille Martin");
     await main.getByRole("radio", { name: "Élève" }).click();
     await main.getByRole("button", { name: "Continuer" }).click();
     await capture(page, "user", "service-profile-filled");
   }
-  await main.getByRole("button", { name: /^Réserver 1 place/u }).click();
-  await main.getByRole("region", { name: "Vous avez réservé" }).waitFor();
+  await main.getByRole("button", { name: "Ajouter des invités ou une remarque" }).click();
+  const moreExternals = main.getByRole("button", { name: "Augmenter : Extérieurs" });
+  await moreExternals.click();
+  await moreExternals.click();
+  await capture(page, "user", "service-with-guests");
+  await main.getByRole("button", { name: /^Réserver 3 places/u }).click();
+  const booked = main.getByRole("region", { name: "Vous avez réservé" });
+  await booked.waitFor();
   await capture(page, "user", "service-booked");
+  // Without the toast: what tells that it worked once the toast is gone.
+  await page.reload();
+  await booked.waitFor();
+  await capture(page, "user", "service-booked-without-toast");
   await main.getByRole("button", { name: "Modifier" }).click();
   await capture(page, "user", "service-booking-edit");
+  await main.getByRole("button", { name: "Diminuer : Extérieurs" }).click();
+  await capture(page, "user", "service-booking-edit-changed");
+  await main.getByRole("button", { name: "Enregistrer" }).click();
+  await main.getByRole("button", { name: "Modifier" }).waitFor();
+  await capture(page, "user", "service-booking-saved");
   await visit(page, "user", "home-with-booking", "./");
   await order(page, takeaway);
   await visit(page, "user", "account", "./me");
   await visit(page, "user", "staff-refused", "./staff");
+  await cancelBooking(page, days.cancelled);
+  await cancelOrder(page, takeaway);
+  await visit(page, "user", "service-full", `./pedagogique/${days.full}`);
+  await visit(page, "user", "service-closed", `./pedagogique/${days.closed}`);
+  await visit(page, "user", "takeaway-sold-out", `./aristide/${days.soldOut}`);
+  await visit(page, "user", "order-sold-out", `./aristide/${days.soldOut}/book`);
+  await visit(page, "user", "home-one-restaurant", "./?restaurant=aristide");
+  const closesAt = await bookBeforeClosing(page, days.closedBooked);
   await page.close();
+  return closesAt;
+}
+
+/**
+ * Opens the order page signed out, signs in where the guard sends, and captures where the sign-in lands. An account
+ * the backend does not know yet is created first, then signed in the same way.
+ */
+async function signInFromOrder(page: Page, takeaway: string): Promise<void> {
+  const email = `ux-walk.user@${TEST_DOMAIN}`;
+  const title = page.getByRole("main").getByRole("heading", { level: 1, name: "Commander" });
+  const open = async () => {
+    await page.goto(new URL(`aristide/${takeaway}/book`, BASE_URL).href);
+    await page.waitForURL(/\/sign-in\?/u);
+  };
+  if (!(await submitSignIn(page, email, open, title))) {
+    await signInOrUp(page, email);
+    // Signed out again, for the guard to send to sign in.
+    await page.evaluate(() => {
+      localStorage.clear();
+    });
+    if (!(await submitSignIn(page, email, open, title))) {
+      throw new Error(`${email} could not sign in from the order page`);
+    }
+  }
+  await capture(page, "user", "order-after-sign-in");
+}
+
+/** Books a seat on `day`, arms its cancellation, confirms it, and captures what the service page shows after. */
+async function cancelBooking(page: Page, day: string): Promise<void> {
+  const main = page.getByRole("main");
+  await page.goto(new URL(`pedagogique/${day}`, BASE_URL).href);
+  await main.getByRole("button", { name: /^Réserver 1 place/u }).click();
+  await main.getByRole("region", { name: "Vous avez réservé" }).waitFor();
+  const rest = main.getByRole("button", { name: "Annuler ma réservation" });
+  const armed = main.getByRole("button", { name: "Confirmer l'annulation de ma réservation" });
+  await capture(page, "user", "service-cancel-armed", async () => {
+    if (!(await armed.isVisible())) await rest.click();
+  });
+  // Armed again from rest, so that the 4 s of the confirmation do not end between two clicks.
+  await rest.waitFor();
+  await rest.click();
+  await armed.click();
+  await main.getByRole("button", { name: /^Réserver 1 place/u }).waitFor();
+  await capture(page, "user", "service-after-cancel");
+}
+
+/** Arms the cancellation of the order of the walk on the takeaway day, confirms it, and captures the day after. */
+async function cancelOrder(page: Page, takeaway: string): Promise<void> {
+  const main = page.getByRole("main");
+  await page.goto(new URL(`aristide/${takeaway}`, BASE_URL).href);
+  await main.getByRole("region", { name: "Vous avez commandé" }).waitFor();
+  const rest = main.getByRole("button", { name: "Annuler ma commande" });
+  const armed = main.getByRole("button", { name: "Confirmer l'annulation de ma commande" });
+  await capture(page, "user", "takeaway-cancel-armed", async () => {
+    if (!(await armed.isVisible())) await rest.click();
+  });
+  await rest.waitFor();
+  await rest.click();
+  await armed.click();
+  await main.getByRole("link", { name: "Commander" }).waitFor();
+  await capture(page, "user", "takeaway-after-cancel");
+}
+
+/** How long after the walk opens it the day the user books closes its bookings. */
+const CLOSES_AFTER_MS = 20_000;
+
+/**
+ * Opens `day` with bookings closing a few seconds from now and books a seat at once: the walk looks at it again once
+ * closed, in `walkUserAfterCancel`. Answers the instant it closes.
+ */
+async function bookBeforeClosing(page: Page, day: string): Promise<number> {
+  const closesAt = Date.now() + CLOSES_AFTER_MS;
+  convex(
+    "run",
+    "testing:openDay",
+    JSON.stringify({ restaurant: "pedagogique", date: day, closesAt }),
+  );
+  const main = page.getByRole("main");
+  await page.goto(new URL(`pedagogique/${day}`, BASE_URL).href);
+  await main.getByRole("button", { name: /^Réserver 1 place/u }).click();
+  await main.getByRole("region", { name: "Vous avez réservé" }).waitFor();
+  return closesAt;
 }
 
 /** Orders on the takeaway day of the walk: two lasagne with fries, one with salad; then the order and its change. */
@@ -217,7 +492,7 @@ async function order(page: Page, takeaway: string): Promise<void> {
 }
 
 async function walkStaff(browser: Browser, day: string): Promise<void> {
-  const page = await browser.newPage();
+  const page = await browser.newPage(PHONE_EMULATION);
   const email = `ux-walk.staff@${TEST_DOMAIN}`;
   await signInOrUp(page, email);
   convex("run", "users:setRole", JSON.stringify({ email, role: "staff" }));
@@ -256,7 +531,7 @@ async function walkStaff(browser: Browser, day: string): Promise<void> {
 
 /** The staff account of the walk made admin for the admin screens and the tabs, then staff again. */
 async function walkAdmin(browser: Browser, day: string): Promise<void> {
-  const page = await browser.newPage();
+  const page = await browser.newPage(PHONE_EMULATION);
   const email = `ux-walk.staff@${TEST_DOMAIN}`;
   await signInOrUp(page, email);
   convex("run", "users:setRole", JSON.stringify({ email, role: "admin" }));
@@ -282,12 +557,17 @@ async function walkAdmin(browser: Browser, day: string): Promise<void> {
   await page.close();
 }
 
-/** The user again, once staff cancelled the day they booked. */
-async function walkUserAfterCancel(browser: Browser, day: string): Promise<void> {
-  const page = await browser.newPage();
+/**
+ * The user again, once staff cancelled the day they booked, and once the bookings of the day they booked last closed
+ * (at `closesAt`).
+ */
+async function walkUserAfterCancel(browser: Browser, days: Days, closesAt: number): Promise<void> {
+  const page = await browser.newPage(PHONE_EMULATION);
   await signInOrUp(page, `ux-walk.user@${TEST_DOMAIN}`);
-  await visit(page, "user", "service-cancelled", `./pedagogique/${day}`);
+  await visit(page, "user", "service-cancelled", `./pedagogique/${days.day}`);
   await visit(page, "user", "account-service-cancelled", "./me");
+  await sleep(Math.max(0, closesAt - Date.now()));
+  await visit(page, "user", "service-closed-booked", `./pedagogique/${days.closedBooked}`);
   await page.close();
 }
 
@@ -508,14 +788,74 @@ async function addOrder(page: Page, day: string): Promise<void> {
   await page.emulateMedia({ media: null });
 }
 
+/** « 64 × 40 », and what part of its box a tap loses to which neighbours. */
+function describeTap(tap: TapArea): string {
+  const size = `${tap.width} × ${tap.height}`;
+  if (tap.lost === 0) return size;
+  const to = tap.to.map((name) => `« ${name} »`).join(", ");
+  return `${size}, loses ${Math.round(tap.lost * 100)} % to ${to}`;
+}
+
 function writeIndex(): void {
   const lines = ["# UX walk", ""];
   for (const screen of screens) {
     lines.push(`## ${screen.persona}: ${screen.name}`, "", `\`${screen.url}\``, "");
     for (const file of screen.files) lines.push(`- ${file}`);
     lines.push("", ...screen.actions.map((action) => `- ${action}`), "");
+    if (screen.taps.length > 0) {
+      lines.push("Tap areas under 44 px:", "");
+      for (const tap of screen.taps) lines.push(`- « ${tap.name} »: ${describeTap(tap)}`);
+      lines.push("");
+    }
+    if (screen.overflow !== 0) lines.push(`Scrolls sideways by ${screen.overflow} px.`, "");
   }
   writeFileSync(join(OUT_DIR, "index.md"), lines.join("\n"));
+}
+
+/** A French date in a name, such as « lundi 5 octobre 2026 »: the links of a list of days differ only by it. */
+const DATE_IN_NAME =
+  /\b(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) \d{1,2}(?:er)? \p{L}+(?: \d{4})?/gu;
+
+/** The name of a target with its dates replaced: one entry for every link of a list of days. */
+function kindOf(name: string): string {
+  return name.replaceAll(DATE_IN_NAME, "<date>");
+}
+
+/**
+ * Per persona, the targets under 44 px at phone width grouped by name (dates left out), each size with the screens
+ * it occurs on: a header link shows once, and so does a list of days. Then the screens that scroll sideways.
+ */
+function writeTapAreas(): void {
+  const lines = ["# Tap areas under 44 px, at 390 × 844", ""];
+  for (const persona of PERSONAS) {
+    const ofPersona = screens.filter((screen) => screen.persona === persona);
+    const byKind = new Map<string, Map<string, string[]>>();
+    for (const screen of ofPersona) {
+      for (const tap of screen.taps) {
+        const kind = kindOf(tap.name);
+        const sizes = byKind.get(kind) ?? new Map<string, string[]>();
+        const description = describeTap({ ...tap, to: [...new Set(tap.to.map(kindOf))] });
+        const where = sizes.get(description) ?? [];
+        if (!where.includes(screen.name)) where.push(screen.name);
+        sizes.set(description, where);
+        byKind.set(kind, sizes);
+      }
+    }
+    lines.push(`## ${persona}`, "");
+    if (byKind.size === 0) lines.push("None.", "");
+    for (const [kind, sizes] of byKind) {
+      lines.push(`- « ${kind} »`);
+      for (const [description, where] of sizes) {
+        const on = where.length === ofPersona.length ? "every screen" : where.join(", ");
+        lines.push(`  - ${description}: ${on}`);
+      }
+    }
+    if (byKind.size > 0) lines.push("");
+    for (const screen of ofPersona.filter((candidate) => candidate.overflow !== 0)) {
+      lines.push(`${screen.name} scrolls sideways by ${screen.overflow} px.`, "");
+    }
+  }
+  writeFileSync(join(OUT_DIR, "tap-areas.md"), lines.join("\n"));
 }
 
 async function waitForSite(): Promise<void> {
@@ -531,20 +871,32 @@ async function waitForSite(): Promise<void> {
 }
 
 rmSync(OUT_DIR, { recursive: true, force: true });
-for (const persona of ["visitor", "user", "staff", "admin"])
-  mkdirSync(join(OUT_DIR, persona), { recursive: true });
+for (const persona of PERSONAS) mkdirSync(join(OUT_DIR, persona), { recursive: true });
 
 allowTestDomain();
-// A day of its own, in the century that the E2E purge clears.
+// A day of its own, in the century that the E2E purge clears; the day after, a takeaway day of Aristide that the
+// user orders on. The other days are weeks later, out of the weeks and month the staff screens show.
 const day = addDays("2900-01-01", randomInt(36_000));
-convex("run", "testing:openDay", JSON.stringify({ restaurant: "pedagogique", date: day }));
-// The day after, a takeaway day of Aristide that the user orders on.
-const takeaway = addDays(day, 1);
-convex(
-  "run",
-  "testing:openDay",
-  JSON.stringify({ restaurant: "aristide", date: takeaway, mode: "items" }),
-);
+const days: Days = {
+  day,
+  takeaway: addDays(day, 1),
+  full: addDays(day, 40),
+  closed: addDays(day, 41),
+  closedBooked: addDays(day, 42),
+  cancelled: addDays(day, 43),
+  soldOut: addDays(day, 44),
+};
+const closedBefore = Date.now() - 60 * 60 * 1000;
+for (const opening of [
+  { restaurant: "pedagogique", date: days.day },
+  { restaurant: "aristide", date: days.takeaway, mode: "items" },
+  { restaurant: "pedagogique", date: days.full, soldOut: true },
+  { restaurant: "pedagogique", date: days.closed, closesAt: closedBefore },
+  { restaurant: "pedagogique", date: days.cancelled },
+  { restaurant: "aristide", date: days.soldOut, mode: "items", soldOut: true },
+]) {
+  convex("run", "testing:openDay", JSON.stringify(opening));
+}
 
 const server = spawn("node", ["scripts/serve-pages.ts", "--root", "dist", "--port", String(PORT)], {
   stdio: "ignore",
@@ -553,12 +905,13 @@ const executablePath = process.env["PLAYWRIGHT_CHROMIUM_EXECUTABLE"];
 const browser = await chromium.launch(executablePath === undefined ? {} : { executablePath });
 try {
   await waitForSite();
-  await walkVisitor(browser, day, takeaway);
-  await walkUser(browser, day, takeaway);
+  await walkVisitor(browser, days);
+  const closesAt = await walkUser(browser, days);
   await walkStaff(browser, day);
-  await walkUserAfterCancel(browser, day);
+  await walkUserAfterCancel(browser, days, closesAt);
   await walkAdmin(browser, day);
   writeIndex();
+  writeTapAreas();
   console.log(`${screens.length} screens in ${OUT_DIR}/, listed in ${OUT_DIR}/index.md`);
 } finally {
   await browser.close();

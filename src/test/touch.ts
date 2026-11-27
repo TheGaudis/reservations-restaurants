@@ -44,9 +44,19 @@ function targetAt(x: number, y: number): Element | null {
   return null;
 }
 
+/** The accessible name, roughly; a field is named by its label, or by its kind when it has none. */
 function nameOf(element: Element): string {
-  const named = element.getAttribute("aria-label") ?? element.textContent;
-  return named.replaceAll(/\s+/gu, " ").trim().slice(0, 60);
+  const labelledBy = element.getAttribute("aria-labelledby");
+  const labels =
+    "labels" in element && element.labels instanceof NodeList ? [...element.labels] : [];
+  const named =
+    element.getAttribute("aria-label") ??
+    (labelledBy === null ? null : document.getElementById(labelledBy)?.textContent) ??
+    (labels.length > 0 ? labels.map((label) => label.textContent).join(" ") : element.textContent);
+  const name = named.replaceAll(/\s+/gu, " ").trim().slice(0, 60);
+  if (name !== "") return name;
+  const type = element.getAttribute("type");
+  return `<${element.localName}${type === null ? "" : ` type=${type}`}>`;
 }
 
 /** How far from `from`, by steps of 1 px along `step`, taps still reach `element`, within `limit` px. */

@@ -120,3 +120,32 @@ it("opens a test takeaway day with the items of the demo", async () => {
   ]);
   expect(await t.mutation(internal.testing.purge)).toEqual({ users: 0, services: 1, bookings: 1 });
 });
+
+it("opens a test day whose bookings closed, or with nothing left", async () => {
+  vi.useFakeTimers({ now: Date.parse("2026-10-05T07:30:00.000Z") });
+  const t = backend();
+  await t.mutation(internal.seed.restaurants);
+  const closesAt = Date.now() - 60_000;
+  const menu = { restaurant: "pedagogique", date: "3021-05-04" };
+  await t.mutation(internal.testing.openDay, { ...menu, closesAt, soldOut: true });
+  expect(await t.query(api.services.get, menu)).toMatchObject({
+    closesAt,
+    detail: { capacity: 20, seatsBooked: 20 },
+  });
+
+  const takeaway = { restaurant: "aristide", date: "3021-05-04" };
+  await t.mutation(internal.testing.openDay, {
+    ...takeaway,
+    mode: "items",
+    closesAt,
+    soldOut: true,
+  });
+  const service = await t.query(api.services.get, takeaway);
+  expect(service).toMatchObject({ closesAt });
+  const items = service?.detail.mode === "items" ? service.detail.items : [];
+  expect(items.map((item) => [item.name, item.left])).toEqual([
+    ["Lasagnes maison", 12],
+    ["Bowl végétarien", 0],
+    ["Cookie aux noix", 20],
+  ]);
+});
