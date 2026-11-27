@@ -1,45 +1,45 @@
 .list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--agenda-card-min-width)), 1fr));
-  gap: var(--space-3) var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* The whole card is the link to the service page. */
-.card {
+/*
+ * One booking, the whole of it the link to the service page: the date over the restaurant in its colour, what was
+ * booked and its amount at the end.
+ */
+.line {
   display: grid;
-  gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
+  grid-template-areas:
+    "date amount"
+    "restaurant amount";
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-3);
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
   color: inherit;
   text-decoration: none;
-  background: var(--surface);
+  background: var(--tint);
   border: var(--border-width) solid var(--border);
   border-left: var(--space-1) solid var(--accent);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border-radius: var(--radius-sm);
   transition: border-color var(--dur) var(--ease);
 }
 
 @media (hover: hover) {
-  .card:hover {
+  .line:hover {
     border-color: var(--border-hover);
     border-left-color: var(--accent);
   }
-
-  .card:hover .date {
-    text-decoration: underline;
-  }
 }
 
-/* Dates come lowercase from Intl; `::first-letter` needs a block. */
 .date {
-  display: block;
-  font-family: var(--font-display);
-  font-size: var(--fs-xl);
+  grid-area: date;
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-title);
 }
 
 .date::first-letter {
@@ -47,17 +47,26 @@
 }
 
 .restaurant {
+  grid-area: restaurant;
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
   color: var(--accent-ink);
 }
 
 .amount {
-  font-size: var(--fs-md);
+  grid-area: amount;
+  font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
 }
 
-.change {
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
+/* Shows the rest of them, or folds them back: a quiet link under the list. */
+.more {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--touch-target);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--accent-ink);
 }

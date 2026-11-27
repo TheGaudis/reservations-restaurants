@@ -52,7 +52,7 @@ test("a visitor signs in from a service page, books one seat, edits the booking 
   const upcoming = page.getByRole("region", { name: "Vos réservations" }).getByRole("listitem");
   await expect(upcoming).toHaveCount(1);
   await expect(upcoming.getByText(date)).toBeVisible();
-  await expect(upcoming.getByText(/^1 place · 4,95\s€ à régler sur place$/u)).toBeVisible();
+  await expect(upcoming.getByText(/^1 place · 4,95\s€$/u)).toBeVisible();
   const booked = agendaRow(page, "pedagogique", day, "réservé, 1 place");
   await expect(booked.getByText("Réservé · 1 place")).toBeVisible();
 

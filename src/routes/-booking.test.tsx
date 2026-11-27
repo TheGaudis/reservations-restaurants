@@ -518,7 +518,7 @@ describe("home page of an account, and its filter", () => {
     await expect.element(ordered.getByText("Commandé · 3 plats")).toBeVisible();
   });
 
-  it("lists the bookings to come above the services, the soonest first", async () => {
+  it("names the bookings to come above the services, the soonest first, each a link to its service", async () => {
     const today = { ...menuService(3, TODAY), closesAt: TEST_NOW };
     const bookings = [
       myBooking(aristide, { guests: { students: 1, staff: 0, externals: 0 } }),
@@ -529,43 +529,44 @@ describe("home page of an account, and its filter", () => {
       myBooking({ ...menuService(3, "2026-10-09"), status: "cancelled" }),
     ];
     const cache = sessionCache("user", [today, menu, aristide], bookings);
-    fillService(cache, "aristide", aristide.date, aristide);
     const { screen, router } = await renderRoute("/", cache);
     const section = screen.getByRole("region", { name: "Vos réservations" });
     const rows = section.getByRole("listitem");
     await expect.element(rows).toHaveLength(3);
-
-    await expect.element(rows.nth(0).getByText("lundi 5 octobre 2026")).toBeVisible();
-    // Past its closing time.
+    await expect.element(rows.nth(0).getByText("lun. 5 oct.")).toBeVisible();
+    await expect.element(rows.nth(0).getByText("Restaurant Pédagogique")).toBeVisible();
+    await expect.element(rows.nth(0).getByText(/^3 places · 16,00\s€$/u)).toBeVisible();
     await expect
-      .element(rows.nth(0).getByText("Ne peut plus être modifiée en ligne"))
-      .toBeVisible();
-
-    await expect.element(rows.nth(1).getByText("mardi 6 octobre 2026")).toBeVisible();
-    await expect.element(rows.nth(1).getByText("Restaurant Pédagogique")).toBeVisible();
-    await expect
-      .element(rows.nth(1).getByText(/^3 places · 16,00\s€ à régler sur place$/u))
-      .toBeVisible();
-    await expect
-      .element(rows.nth(1).getByText(/^Modifiable jusqu'au mardi 6 octobre à 10\sh\s00$/u))
-      .toBeVisible();
-
-    await expect
-      .element(rows.nth(2).getByText(/^1 place · 4,95\s€ à régler sur place$/u))
+      .element(
+        rows.nth(1).getByRole("link", {
+          name: /^mardi 6 octobre, Restaurant Pédagogique : 3 places · 16,00\s€$/u,
+        }),
+      )
       .toBeVisible();
     await rows
       .nth(2)
-      .getByRole("link", { name: /mercredi 7 octobre 2026/u })
+      .getByRole("link", { name: /^mercredi 7 octobre, Aristide : 1 place · 4,95\s€$/u })
       .click();
     await expect.poll(() => router.state.location.pathname).toBe("/aristide/2026-10-07");
   });
 
-  it("tells staff that a booking past its closing time can still change", async () => {
-    const today = { ...menuService(3, TODAY), closesAt: TEST_NOW };
-    const cache = sessionCache("staff", [today], [myBooking(today)]);
-    const { screen } = await renderRoute("/", cache);
+  it("names the soonest three, and the others on demand, in the URL", async () => {
+    const services = ["2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-12"].map(
+      (date) => menuService(3, date),
+    );
+    const cache = sessionCache(
+      "user",
+      services,
+      services.map((service) => myBooking(service)),
+    );
+    const { screen, router } = await renderRoute("/", cache);
     const section = screen.getByRole("region", { name: "Vos réservations" });
-    await expect.element(section.getByText("Encore modifiable")).toBeVisible();
+    await expect.element(section.getByRole("listitem")).toHaveLength(3);
+    await section.getByRole("link", { name: "Voir les 2 autres" }).click();
+    await expect.poll(() => router.state.location.search).toEqual({ bookings: "all" });
+    await expect.element(section.getByRole("listitem")).toHaveLength(5);
+    await section.getByRole("link", { name: "N'en voir que trois" }).click();
+    await expect.element(section.getByRole("listitem")).toHaveLength(3);
   });
 
   it.each([

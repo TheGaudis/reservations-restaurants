@@ -1,46 +1,31 @@
 import { UpcomingBookings } from "@/features/booking/UpcomingBookings";
-import type { Role } from "@/features/session/me";
-import { myBooking } from "@/test/bookings";
-import { TEST_NOW, TODAY } from "@/test/clock";
-import { aristideService, menuService } from "@/test/services";
+import { myBooking, myOrder } from "@/test/bookings";
+import { TODAY } from "@/test/clock";
+import { aristideService, itemsService, menuService } from "@/test/services";
 
 import preview from "../../../.storybook/preview";
 
-/** Today's service, past its closing time. */
-const today = { ...menuService(22, TODAY), closesAt: TEST_NOW - 1 };
-
-const user: Role = "user";
-const staff: Role = "staff";
+const five = [
+  myBooking(menuService(22), { guests: { students: 1, staff: 0, externals: 0 } }),
+  myBooking(aristideService()),
+  myOrder(itemsService()),
+  myBooking(menuService(3, "2026-10-13")),
+  myBooking(menuService(3, "2931-03-06")),
+];
 
 const meta = preview.meta({
   component: UpcomingBookings,
-  args: {
-    bookings: [myBooking(menuService(22))],
-    role: user,
-    today: TODAY,
-    now: TEST_NOW,
-  },
+  args: { bookings: five.slice(0, 1), today: TODAY, all: false },
 });
 
-/** One booking that can still change until its closing time. */
+/** One booking of one seat. */
 export const One = meta.story();
 
-/** One seat only. */
-export const OneSeat = meta.story({
-  args: {
-    bookings: [myBooking(menuService(22), { guests: { students: 1, staff: 0, externals: 0 } })],
-  },
-});
+/** A booking and an order in both restaurants, the soonest first. */
+export const BothRestaurants = meta.story({ args: { bookings: five.slice(0, 3) } });
 
-/** Bookings in both restaurants, the soonest first. */
-export const BothRestaurants = meta.story({
-  args: { bookings: [myBooking(menuService(22)), myBooking(aristideService())] },
-});
+/** Five: the soonest three, then a link to the rest. */
+export const Capped = meta.story({ args: { bookings: five } });
 
-/** Past its closing time, for a `user`: it can no longer change online. */
-export const CutoffPassed = meta.story({ args: { bookings: [myBooking(today)] } });
-
-/** The same booking for staff, who still change it after the closing time. */
-export const CutoffPassedForStaff = meta.story({
-  args: { bookings: [myBooking(today)], role: staff },
-});
+/** All five asked for; one far ahead says its year. */
+export const All = meta.story({ args: { bookings: five, all: true } });

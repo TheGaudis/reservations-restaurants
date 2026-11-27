@@ -57,7 +57,7 @@ test("an account orders two items with options, finds the order on the day and t
     .getByRole("region", { name: "Vos réservations" })
     .getByRole("listitem")
     .filter({ hasText: date });
-  await expect(upcoming.getByText(/^3 plats · 14,50\s€ à régler sur place$/u)).toBeVisible();
+  await expect(upcoming.getByText(/^3 plats · 14,50\s€$/u)).toBeVisible();
   await agendaRow(page, "aristide", day, "commandé, 3 plats").click();
 
   // Change it: a cookie more.

@@ -6,6 +6,7 @@ import {
   isChangeable,
   pastPage,
   splitBookings,
+  upcomingShown,
 } from "@/features/booking/booking-state";
 import type { Service } from "@/features/services/services-query";
 import { myBooking } from "@/test/bookings";
@@ -109,5 +110,20 @@ describe("pastPage", () => {
     [3, 40, { shown: 10, more: 20 }],
   ])("asked %s of %i: %o", (asked, total, expected) => {
     expect(pastPage(asked, total)).toEqual(expected);
+  });
+});
+
+describe("upcomingShown", () => {
+  const list = (count: number) => Array.from({ length: count }, (_, index) => index);
+  it.each([
+    ["none", 0, false, 0, 0],
+    ["three", 3, false, 3, 0],
+    ["four: all, one line would hide only one", 4, false, 4, 0],
+    ["five: the soonest three", 5, false, 3, 2],
+    ["thirty: the soonest three", 30, false, 3, 27],
+    ["thirty, all asked for", 30, true, 30, 0],
+  ])("%s", (_, count, all, shown, hidden) => {
+    const result = upcomingShown(list(count), all);
+    expect([result.shown.length, result.hidden]).toStrictEqual([shown, hidden]);
   });
 });

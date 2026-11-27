@@ -95,3 +95,16 @@ export function pastPage(
   const shown = Math.min(total, Math.max(PAST_STEP, asked ?? PAST_STEP));
   return { shown, more: shown < total ? shown + PAST_STEP : null };
 }
+
+/** How many bookings to come the home page names before « Voir les N autres ». */
+const UPCOMING_SHOWN = 3;
+
+/** The bookings to come the home page names: the soonest few, or all of them once asked; and how many it leaves out. */
+export function upcomingShown<T>(
+  upcoming: readonly T[],
+  all: boolean,
+): { shown: T[]; hidden: number } {
+  // Folding away a single booking would take as much room as naming it.
+  if (all || upcoming.length <= UPCOMING_SHOWN + 1) return { shown: [...upcoming], hidden: 0 };
+  return { shown: upcoming.slice(0, UPCOMING_SHOWN), hidden: upcoming.length - UPCOMING_SHOWN };
+}

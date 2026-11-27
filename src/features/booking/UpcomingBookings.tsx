@@ -3,93 +3,119 @@ import { defineMessage, useIntl } from "react-intl";
 
 import type { IsoDate } from "@/domain/paris";
 import { portionCount } from "@/domain/pricing";
-import { isChangeable } from "@/features/booking/booking-state";
+import { upcomingShown } from "@/features/booking/booking-state";
 import type { MyBooking } from "@/features/booking/bookings-query";
-import { ChangeLine } from "@/features/booking/ChangeLine";
 import { accentOf } from "@/features/restaurants/accent";
-import type { Role } from "@/features/session/me";
+import { needsYear } from "@/features/services/agenda";
 import { formatCents } from "@/intl/amounts";
-import { formatLongDate } from "@/intl/dates";
+import { formatDayLabel, formatShortDate } from "@/intl/dates";
 
 import styles from "@/features/booking/UpcomingBookings.module.css";
 
-const orderAmountText = defineMessage<{ portions: number; total: string }>({
-  id: "home.bookings.order.amount",
-  defaultMessage: "{portions, plural, one {# plat} other {# plats}} · {total} à régler sur place",
+const seatsText = defineMessage<{ seats: number; total: string }>({
+  id: "home.bookings.seats",
+  defaultMessage: "{seats, plural, one {# place} other {# places}} · {total}",
   description:
-    "plats et montant d'une commande à emporter à venir, sur l'accueil (« 2 plats · 9,00 € à régler sur place »)",
+    "places et montant d'une réservation à venir, sur une ligne de l'accueil (« 1 place · 4,95 € »)",
 });
 
-const amountText = defineMessage<{ seats: number; total: string }>({
-  id: "home.bookings.amount",
-  defaultMessage: "{seats, plural, one {# place} other {# places}} · {total} à régler sur place",
+const portionsText = defineMessage<{ portions: number; total: string }>({
+  id: "home.bookings.portions",
+  defaultMessage: "{portions, plural, one {# plat} other {# plats}} · {total}",
   description:
-    "places et montant d'une réservation à venir, sur l'accueil (« 1 place · 4,95 € à régler sur place »)",
+    "plats et montant d'une commande à venir, sur une ligne de l'accueil (« 3 plats · 13,50 € »)",
+});
+
+const showAllText = defineMessage<{ count: number }>({
+  id: "home.bookings.showAll",
+  defaultMessage: "Voir les {count, number} autres",
+  description:
+    "lien sous les premières réservations à venir de l'accueil, qui les montre toutes (« Voir les 4 autres »)",
+});
+
+const showFewText = defineMessage({
+  id: "home.bookings.showFew",
+  defaultMessage: "N'en voir que trois",
+  description:
+    "lien sous toutes les réservations à venir de l'accueil, qui revient aux trois plus proches",
+});
+
+const bookingLabel = defineMessage<{ date: string; restaurant: string; what: string }>({
+  id: "home.bookings.label",
+  defaultMessage: "{date}, {restaurant} : {what}",
+  description:
+    "nom accessible du lien d'une réservation à venir, vers la page du service (« jeudi 3 décembre, Aristide : 1 place · 4,95 € »)",
 });
 
 interface UpcomingBookingsProps {
   /** Confirmed bookings of today and later, the soonest first: `splitBookings`. */
   bookings: readonly MyBooking[];
-  role: Role;
-  /** Paris date and instant fixed by the loader of the route. */
+  /** Paris date fixed by the loader of the route. */
   today: IsoDate;
-  now: number;
+  /** All of them asked for, in the URL; otherwise the soonest few. */
+  all: boolean;
 }
 
-/** The bookings to come of the account, each one a link to its service page. */
-export function UpcomingBookings({ bookings, role, today, now }: UpcomingBookingsProps) {
+/**
+ * What the account booked, one line per booking, each a link to its service page: the soonest three, then a link
+ * that shows the rest in place, kept in the URL. The agenda below marks each in its row too.
+ */
+export function UpcomingBookings({ bookings, today, all }: UpcomingBookingsProps) {
+  const intl = useIntl();
+  const { shown, hidden } = upcomingShown(bookings, all);
+  const folds = all && upcomingShown(bookings, false).hidden > 0;
   return (
-    <ul className={styles["list"]}>
-      {bookings.map((booking) => (
-        <li key={booking.id}>
-          <BookingLink
-            booking={booking}
-            changeable={isChangeable(booking, role, today, now)}
-            beforeCutoff={now < booking.service.closesAt}
-          />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className={styles["list"]}>
+        {shown.map((booking) => (
+          <li key={booking.id}>
+            <BookingLine booking={booking} today={today} />
+          </li>
+        ))}
+      </ul>
+      {hidden > 0 || folds ? (
+        <Link
+          to="/"
+          search={(previous) => ({ ...previous, bookings: folds ? undefined : "all" })}
+          replace
+          resetScroll={false}
+          className={styles["more"]}
+        >
+          {folds
+            ? intl.formatMessage(showFewText)
+            : intl.formatMessage(showAllText, { count: hidden })}
+        </Link>
+      ) : null}
+    </>
   );
 }
 
-interface BookingLinkProps {
-  booking: MyBooking;
-  changeable: boolean;
-  /** The closing time of the service is still ahead. Staff change a booking after it too. */
-  beforeCutoff: boolean;
-}
-
-function BookingLink({ booking, changeable, beforeCutoff }: BookingLinkProps) {
+function BookingLine({ booking, today }: { booking: MyBooking; today: IsoDate }) {
   const intl = useIntl();
   const { service } = booking;
+  const withYear = needsYear(service.date, today);
+  const total = formatCents(booking.total);
+  const what =
+    booking.detail.mode === "menu"
+      ? intl.formatMessage(seatsText, { seats: booking.detail.seats, total })
+      : intl.formatMessage(portionsText, { portions: portionCount(booking.detail.lines), total });
   return (
     <Link
       to="/$restaurant/$date"
       params={{ restaurant: service.restaurant, date: service.date }}
-      className={styles["card"]}
+      className={styles["line"]}
       data-accent={accentOf(service.restaurant)}
+      aria-label={intl.formatMessage(bookingLabel, {
+        date: formatDayLabel(service.date, withYear),
+        restaurant: service.restaurantName,
+        what,
+      })}
     >
-      <span className={styles["date"]}>{formatLongDate(service.date)}</span>
+      <span className={styles["date"]}>
+        {withYear ? formatDayLabel(service.date, true) : formatShortDate(service.date)}
+      </span>
       <span className={styles["restaurant"]}>{service.restaurantName}</span>
-      <span className={styles["amount"]}>
-        {booking.detail.mode === "menu"
-          ? intl.formatMessage(amountText, {
-              seats: booking.detail.seats,
-              total: formatCents(booking.total),
-            })
-          : intl.formatMessage(orderAmountText, {
-              portions: portionCount(booking.detail.lines),
-              total: formatCents(booking.total),
-            })}
-      </span>
-      <span className={styles["change"]}>
-        <ChangeLine
-          changeable={changeable}
-          beforeCutoff={beforeCutoff}
-          closesAt={service.closesAt}
-        />
-      </span>
+      <span className={styles["amount"]}>{what}</span>
     </Link>
   );
 }

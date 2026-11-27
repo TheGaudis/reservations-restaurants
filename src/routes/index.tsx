@@ -51,6 +51,8 @@ export const Route = createFileRoute("/")({
       v.optional(v.array(v.pipe(v.string(), v.regex(/^\d{4}-\d{2}$/u)))),
       undefined,
     ),
+    // `all`: every booking to come is named above the agenda, not only the soonest few.
+    bookings: v.fallback(v.optional(v.picklist(["all"])), undefined),
   }),
   loader: async ({ context }) => {
     const now = Date.now();
@@ -118,7 +120,7 @@ function HomePage() {
               description="titre de la section de l'accueil qui liste les réservations à venir du compte"
             />
           </h2>
-          <UpcomingBookings bookings={upcoming} role={me.role} today={today} now={now} />
+          <UpcomingBookings bookings={upcoming} today={today} all={search.bookings === "all"} />
         </section>
       )}
       <section className={styles["section"]} aria-labelledby="home-agenda">
