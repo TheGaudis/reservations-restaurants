@@ -1,7 +1,7 @@
 import { useConvexMutation } from "@convex-dev/react-query";
 import { api } from "@convex/_generated/api";
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
 import { isIsoDate } from "@/domain/dates";
@@ -34,11 +34,12 @@ import {
 import type { Me } from "@/features/session/me";
 import { RequireRole } from "@/features/session/RequireRole";
 import { PagePending } from "@/features/shell/PagePending";
-import { formatLongDate, formatParisDayTime } from "@/intl/dates";
+import { backToDayLabel, backToDayText } from "@/intl/common-messages";
+import { formatLongDate, formatParisDayTime, formatShortDate } from "@/intl/dates";
 import { Note } from "@/ui/feedback/Alert";
 import { Skeleton } from "@/ui/feedback/Skeleton";
 import { showToast } from "@/ui/feedback/toast";
-import { ChevronPrevIcon } from "@/ui/icons";
+import { BackLink } from "@/ui/layout/BackLink";
 import { Page } from "@/ui/layout/Page";
 
 import styles from "@/routes/-service.module.css";
@@ -77,14 +78,22 @@ function OrderPage() {
   return <RequireRole atLeast="user">{(me) => <OrderScreen me={me} />}</RequireRole>;
 }
 
-/** Back to the page of the day, named by its date. */
-function BackToDay() {
-  const { restaurant, date } = Route.useParams();
+/**
+ * Back to the page of the day, named by its day and restaurant as on the staff side: the context of the page, said
+ * once.
+ */
+function BackToDay({ restaurant }: { restaurant: string }) {
+  const intl = useIntl();
+  const { restaurant: slug, date } = Route.useParams();
   return (
-    <Link to="/$restaurant/$date" params={{ restaurant, date }} className={styles["back"]}>
-      <ChevronPrevIcon />
-      {formatLongDate(date)}
-    </Link>
+    <BackLink
+      to="/$restaurant/$date"
+      params={{ restaurant: slug, date }}
+      context
+      aria-label={intl.formatMessage(backToDayLabel, { restaurant, date: formatLongDate(date) })}
+    >
+      {intl.formatMessage(backToDayText, { restaurant, date: formatShortDate(date) })}
+    </BackLink>
   );
 }
 
@@ -96,13 +105,8 @@ function OrderScreen({ me }: { me: Me }) {
   const editing = useOwnOrder(service !== null && isItemsService(service) ? service : null);
   return (
     <Page
-      back={<BackToDay />}
+      back={<BackToDay restaurant={restaurant === undefined ? slug : restaurant.name} />}
       accent={restaurant === undefined ? undefined : accentOf(restaurant.slug)}
-      kicker={
-        restaurant === undefined ? undefined : (
-          <span className={styles["restaurant"]}>{restaurant.name}</span>
-        )
-      }
       title={
         editing ? (
           <FormattedMessage
@@ -118,7 +122,6 @@ function OrderScreen({ me }: { me: Me }) {
           />
         )
       }
-      description={formatLongDate(date)}
     >
       {restaurant === undefined || service === null || !isItemsService(service) ? (
         <p className={styles["empty"]}>

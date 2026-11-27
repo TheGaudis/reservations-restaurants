@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { FormattedMessage } from "react-intl";
 
 import { isIsoDate } from "@/domain/dates";
@@ -32,8 +32,8 @@ import { PagePending } from "@/features/shell/PagePending";
 import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Skeleton } from "@/ui/feedback/Skeleton";
-import { ChevronPrevIcon } from "@/ui/icons";
 import { Actions } from "@/ui/layout/Actions";
+import { BackLink } from "@/ui/layout/BackLink";
 import { Page } from "@/ui/layout/Page";
 
 import styles from "@/routes/-service.module.css";
@@ -68,16 +68,16 @@ function ServicePage() {
   return <OneService restaurant={restaurant} service={service} />;
 }
 
+/** Back to the agenda of the home page, named by its title. */
 function BackHome() {
   return (
-    <Link to="/" className={styles["back"]}>
-      <ChevronPrevIcon />
+    <BackLink to="/">
       <FormattedMessage
         id="service.back"
-        defaultMessage="Tous les services"
-        description="lien de la page d'un service vers l'agenda de l'accueil"
+        defaultMessage="Prochains services"
+        description="lien en haut de la page d'un service, précédé d'une flèche : revient à l'agenda de l'accueil, qui porte ce titre"
       />
-    </Link>
+    </BackLink>
   );
 }
 

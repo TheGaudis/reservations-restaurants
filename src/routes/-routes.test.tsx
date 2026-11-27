@@ -225,7 +225,7 @@ describe("service page", () => {
       .element(main.getByText(/^Réservation jusqu'au mardi 6 octobre à 10\sh\s00$/u))
       .toBeVisible();
 
-    await main.getByRole("link", { name: "Tous les services" }).click();
+    await main.getByRole("link", { name: "Prochains services" }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/");
   });
 

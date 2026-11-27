@@ -15,3 +15,18 @@ export const retryAction = defineMessage({
   defaultMessage: "Réessayer",
   description: "bouton qui relance un chargement en échec",
 });
+
+/** The way back to the page of a day, on both sides: « mar. 6 oct. · Aristide » after a chevron. */
+export const backToDayText = defineMessage<{ date: string; restaurant: string }>({
+  id: "common.back.day",
+  defaultMessage: "{date} · {restaurant}",
+  description:
+    "lien en haut d'une page sous un jour (commander, modifier, annuler, ajouter, imprimer…), précédé d'une flèche : revient à la page du jour (« mar. 6 oct. · Aristide »)",
+});
+
+export const backToDayLabel = defineMessage<{ date: string; restaurant: string }>({
+  id: "common.back.day.label",
+  defaultMessage: "Retour au {date}, {restaurant}",
+  description:
+    "nom accessible du lien qui revient à la page d'un jour (« Retour au mardi 6 octobre 2026, Aristide »)",
+});

@@ -95,6 +95,23 @@ describe("a takeaway day on its page", () => {
 });
 
 describe("the order page", () => {
+  it("says its day once, in the way back to it, as the staff pages do", async () => {
+    const { screen, router } = await renderRoute(orderUrl, cacheFor("user"));
+    const main = screen.getByRole("main");
+    await expect.element(main.getByRole("heading", { level: 1, name: "Commander" })).toBeVisible();
+    const back = main.getByRole("link", { name: "Retour au jeudi 8 octobre 2026, Aristide" });
+    await expect.element(back).toBeVisible();
+    expect(back.element().textContent).toMatch(/^jeu\.\s8\soct\.\s·\sAristide$/u);
+    await expect
+      .element(main.getByText("jeudi 8 octobre 2026", { exact: true }))
+      .not.toBeInTheDocument();
+    await expect
+      .poll(() => document.title)
+      .toMatch(/^Commander · jeu\.\s8\soct\.\s· Aristide · Restaurants pédagogiques$/u);
+    await back.click();
+    await expect.poll(() => router.state.location.pathname).toBe(serviceUrl);
+  });
+
   it("sends a visitor to sign in and back", async () => {
     const { router } = await renderRoute(orderUrl, cacheFor(null));
     await expect.poll(() => router.state.location.pathname).toBe("/sign-in");

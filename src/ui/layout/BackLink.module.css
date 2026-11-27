@@ -1,4 +1,4 @@
-/* As the way back of a public service page. */
+/* Chevron and text in the accent colour, as high as a control. */
 .back {
   display: inline-flex;
   align-items: center;
@@ -20,7 +20,7 @@
   height: var(--icon-size);
 }
 
-/* Dates come lowercase from Intl. */
+/* Dates come lowercase from Intl; `::first-letter` needs a block. */
 .text {
   display: inline-block;
 }

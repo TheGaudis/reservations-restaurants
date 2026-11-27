@@ -109,7 +109,7 @@ describe("announcement of a page", () => {
       "mardi 6 octobre 2026 · Restaurant Pédagogique · Restaurants pédagogiques",
     );
 
-    await screen.getByRole("link", { name: "Tous les services" }).click();
+    await screen.getByRole("link", { name: "Prochains services" }).click();
     await expect
       .element(screen.getByRole("heading", { level: 1, name: "Réservations" }))
       .toHaveFocus();

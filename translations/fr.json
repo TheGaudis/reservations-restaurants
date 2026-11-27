@@ -275,6 +275,14 @@
     "defaultMessage": "{seats} — {total}",
     "description": "couverts et montant d'une réservation (« 3 couverts — 16,00 € »)"
   },
+  "common.back.day": {
+    "defaultMessage": "{date} · {restaurant}",
+    "description": "lien en haut d'une page sous un jour (commander, modifier, annuler, ajouter, imprimer…), précédé d'une flèche : revient à la page du jour (« mar. 6 oct. · Aristide »)"
+  },
+  "common.back.day.label": {
+    "defaultMessage": "Retour au {date}, {restaurant}",
+    "description": "nom accessible du lien qui revient à la page d'un jour (« Retour au mardi 6 octobre 2026, Aristide »)"
+  },
   "common.calendar.week.sameMonth": {
     "defaultMessage": "{startDay} – {endDayMonth} {endYear}",
     "description": "libellé d'une semaine dans un seul mois (« 5 – 11 oct. 2026 »)"
@@ -700,8 +708,8 @@
     "description": "mot d'état à côté de la jauge, état rouge"
   },
   "service.back": {
-    "defaultMessage": "Tous les services",
-    "description": "lien de la page d'un service vers l'agenda de l'accueil"
+    "defaultMessage": "Prochains services",
+    "description": "lien en haut de la page d'un service, précédé d'une flèche : revient à l'agenda de l'accueil, qui porte ce titre"
   },
   "service.cancelled": {
     "defaultMessage": "Ce service est annulé.",
@@ -1070,14 +1078,6 @@
   "staff.admin.error.unexpected": {
     "defaultMessage": "La modification n'a pas pu être enregistrée. Vérifiez votre connexion, puis réessayez.",
     "description": "modification d'administration : erreur inattendue ou serveur injoignable"
-  },
-  "staff.back.day": {
-    "defaultMessage": "{date} · {restaurant}",
-    "description": "lien en haut d'une page sous un jour côté équipe (modifier, annuler, ajouter, imprimer…), précédé d'une flèche : revient à la page du jour (« mar. 6 oct. · Aristide »)"
-  },
-  "staff.back.day.label": {
-    "defaultMessage": "Retour au {date}, {restaurant}",
-    "description": "nom accessible du lien qui revient à la page d'un jour côté équipe (« Retour au mardi 6 octobre 2026, Aristide »)"
   },
   "staff.back.planning": {
     "defaultMessage": "Planning",
