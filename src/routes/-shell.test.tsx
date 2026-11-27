@@ -3,8 +3,9 @@ import { ConvexError } from "convex/values";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-query";
+import type { Service } from "@/features/services/services-query";
 import type { Role } from "@/features/session/me";
-import { myBooking } from "@/test/bookings";
+import { myBooking, myOrder } from "@/test/bookings";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderRoute } from "@/test/render";
 import { itemsService, menuService } from "@/test/services";
@@ -238,22 +239,56 @@ describe("profile the backend refuses", () => {
 
 describe("the foot of a page", () => {
   const LIVE = "Les places restantes se mettent à jour en direct, sans recharger la page.";
+  const menu = menuService();
+  const takeaway = itemsService();
+  const today = { ...menuService(22, TODAY), closesAt: TEST_NOW - 1 };
+  const services: Service[] = [
+    menu,
+    takeaway,
+    today,
+    menuService(22, "2026-09-29"),
+    { ...menuService(22, "2026-10-07"), status: "cancelled" },
+  ];
 
-  it.each<[string, string, Role | null, boolean]>([
-    ["the home page", "/", null, true],
-    ["a menu day", "/pedagogique/2026-10-06", null, true],
-    ["a takeaway day", "/aristide/2026-10-08", null, true],
-    ["the account page", "/me", "user", false],
-    ["the sign-in page", "/sign-in", null, false],
-    ["a page not found", "/nowhere/at/all", null, false],
-    ["a day that is not a date", "/pedagogique/someday", null, false],
-    ["the staff planning", "/staff", "staff", false],
-  ])("on %s (%s, signed in as %s), says that counts follow live: %s", async (_, url, who, said) => {
-    const { screen } = await renderRoute(url, sessionCache(who, [menuService(), itemsService()]));
-    // Once the page has its title, the foot is final.
-    await expect
-      .element(screen.getByRole("main").getByRole("heading", { level: 1 }))
-      .toBeInTheDocument();
-    expect(screen.getByRole("contentinfo").getByText(LIVE).elements()).toHaveLength(said ? 1 : 0);
-  });
+  it.each<[string, string, Role | null, MyBooking[], boolean]>([
+    ["the home page", "/", null, [], true],
+    ["a menu day", "/pedagogique/2026-10-06", null, [], true],
+    ["a menu day to book", "/pedagogique/2026-10-06", "user", [], true],
+    // The ticket says the booking: the page counts nothing.
+    ["a menu day booked", "/pedagogique/2026-10-06", "user", [myBooking(menu)], false],
+    ["a menu day past its cutoff", `/pedagogique/${TODAY}`, "user", [], false],
+    ["a past menu day", "/pedagogique/2026-09-29", "user", [], false],
+    ["a cancelled menu day", "/pedagogique/2026-10-07", "user", [], false],
+    ["a takeaway day", "/aristide/2026-10-08", null, [], true],
+    ["a takeaway day to order", "/aristide/2026-10-08", "user", [], true],
+    ["a takeaway day ordered", "/aristide/2026-10-08", "user", [myOrder(takeaway)], false],
+    // The list is the form again, with its stock lines.
+    [
+      "an order being changed",
+      "/aristide/2026-10-08?change=true",
+      "user",
+      [myOrder(takeaway)],
+      true,
+    ],
+    ["the account page", "/me", "user", [], false],
+    ["the sign-in page", "/sign-in", null, [], false],
+    ["a page not found", "/nowhere/at/all", null, [], false],
+    ["a day that is not a date", "/pedagogique/someday", null, [], false],
+    ["the staff planning", "/staff", "staff", [], false],
+  ])(
+    "on %s (%s, signed in as %s), says that counts follow live: %s",
+    async (_, url, who, bookings, said) => {
+      const { screen } = await renderRoute(url, sessionCache(who, services, bookings));
+      // Once the page has its title, the foot is final.
+      await expect
+        .element(screen.getByRole("main").getByRole("heading", { level: 1 }))
+        .toBeInTheDocument();
+      const notes = () => screen.getByRole("contentinfo").getByText(LIVE).elements().length;
+      await expect.poll(notes).toBe(said ? 1 : 0);
+      await new Promise((resolve) => {
+        setTimeout(resolve, 100);
+      });
+      expect(notes()).toBe(said ? 1 : 0);
+    },
+  );
 });

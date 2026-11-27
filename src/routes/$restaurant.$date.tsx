@@ -42,7 +42,6 @@ const ServiceSearch = v.object({
 // « today » and « now »: rendering never reads the clock.
 export const Route = createFileRoute("/$restaurant/$date")({
   validateSearch: ServiceSearch,
-  staticData: { liveCounts: true },
   // A segment that is not a calendar day is a 404.
   beforeLoad: ({ params }) => {
     if (!isIsoDate(params.date)) throw notFound();

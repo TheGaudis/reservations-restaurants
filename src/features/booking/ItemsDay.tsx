@@ -28,6 +28,7 @@ import { ItemsDetails } from "@/features/services/ItemsDetails";
 import { bookingState } from "@/features/services/service-state";
 import type { ItemsService } from "@/features/services/services-query";
 import type { Me } from "@/features/session/me";
+import { LiveCountsNote } from "@/features/shell/live-counts";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Skeleton } from "@/ui/feedback/Skeleton";
 import { showToast } from "@/ui/feedback/toast";
@@ -238,6 +239,7 @@ export function ItemsDay({ service, me, today, now, frame }: ItemsDayProps) {
 
   return (
     <Page {...frame} lead={lead}>
+      {facts.seats || form !== undefined ? <LiveCountsNote /> : null}
       <ItemsDetails service={service} facts={facts} form={form} />
       {bookings === undefined ? (
         failed ? (

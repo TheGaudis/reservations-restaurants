@@ -25,6 +25,7 @@ import { bookingState } from "@/features/services/service-state";
 import { ServiceDetails } from "@/features/services/ServiceDetails";
 import type { MenuService } from "@/features/services/services-query";
 import type { Me } from "@/features/session/me";
+import { LiveCountsNote } from "@/features/shell/live-counts";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Skeleton } from "@/ui/feedback/Skeleton";
 import { showToast } from "@/ui/feedback/toast";
@@ -183,6 +184,7 @@ export function MenuDay({ service, me, today, now, frame }: MenuDayProps) {
   }
   return (
     <Page {...frame} lead={lead}>
+      {facts.seats ? <LiveCountsNote /> : null}
       <ServiceDetails service={service} tier={me === null ? null : me.tier} facts={facts} />
       {bookings === undefined ? (
         failed ? (

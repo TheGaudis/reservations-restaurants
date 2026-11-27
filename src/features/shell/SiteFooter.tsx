@@ -1,10 +1,16 @@
 import { useMatches } from "@tanstack/react-router";
+import type { Ref } from "react";
 import { FormattedMessage } from "react-intl";
+
+import { LiveCountsText } from "@/features/shell/live-counts";
 
 import styles from "@/features/shell/SiteFooter.module.css";
 
-/** Foot of every page; on a page whose route shows live counts (`staticData.liveCounts`), a word about them. */
-export function SiteFooter() {
+/**
+ * Foot of every page. The word about live counts comes from the route on a page that always shows them
+ * (`staticData.liveCounts`), or from the page itself through `slot` (`LiveCountsNote`).
+ */
+export function SiteFooter({ slot }: { slot: Ref<HTMLDivElement> }) {
   const liveCounts = useMatches({
     // A day that is not a date matches the route of a day, then is not found.
     select: (matches) =>
@@ -12,15 +18,8 @@ export function SiteFooter() {
   });
   return (
     <footer className={styles["footer"]}>
-      {liveCounts ? (
-        <p className={styles["note"]}>
-          <FormattedMessage
-            id="shell.footer.note"
-            defaultMessage="Les places restantes se mettent à jour en direct, sans recharger la page."
-            description="pied de page des pages qui montrent des places ou des portions restantes : elles suivent les réservations en temps réel"
-          />
-        </p>
-      ) : null}
+      {liveCounts ? <LiveCountsText /> : null}
+      <div ref={slot} />
       <p className={styles["signature"]}>
         <FormattedMessage
           id="shell.footer.signature"
