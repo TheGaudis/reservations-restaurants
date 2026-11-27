@@ -168,3 +168,12 @@ Found on the way, not fixed: a fresh load of `/?months=…#service-…` overshoo
 `AgendaPending` still draws a grid of cards; the ribbon has two values of `aria-current`; after one refused
 send a new portion shows « Faites un choix. » at once; a sold-out refusal shows above the button, not on its item.
 The bookmarks `ux/diner-agenda`, `ux/diner-order` and `ux/diner-booked` can go once he agrees.
+
+## Leftovers fixed after his « feels pretty good »
+
+One look for a booking (the home page draws the folded ticket), the anchor of a fresh load (cause: the web fonts
+arrived after the first, smooth, scroll and rewrapped the rows above), the loading state of the home page, and
+« Faites un choix. » shown too early. For him: the chip « Confirmée » repeats on every line of « Vos
+réservations »; three tickets are about 8 % taller than the three cards on a phone. Still there: on a slow fresh
+load the router shows the generic pending column, not the home page's own; a signed-in account's bookings push
+the title down when they arrive; `?months=` is JSON in the URL, so a hand-typed value unfolds nothing.

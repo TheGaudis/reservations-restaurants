@@ -439,6 +439,15 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
     ringed. It does not stick to the top.
   - The card a visitor sees at the top names each restaurant in its colour with its description, and « Les
     restaurants » under the agenda is gone (Quentin). A signed-in account no longer sees those sentences.
+  - « Vos réservations » draws each booking as its folded ticket, led by its date and restaurant in place of
+    « Votre réservation » and ended by « › »: one look for a booking wherever it shows. The whole line leads to
+    the service page with the ticket unfolded (`ticket=open`), as does a row of the agenda the account booked.
+  - A required choice not yet made is an error only on a portion that was there at the last send; a portion
+    added since says « à choisir » until the next send.
+  - While the home page loads it shows in its own shape (the card of the site for a visitor, the title and
+    filter, the ribbon, a week, dates and rows), so that the title and the first row do not move when the data
+    arrives. A page opened on an anchor waits for its fonts, 1.5 s at most, so that a link to a row of the agenda
+    lands on it; any other page shows at once.
 - The staff page of a draft says so at its top (« Brouillon : invisible pour les usagers »), with « Publier » and
   what is still missing, and « Supprimer le brouillon ». Days the staff member follows are marked wherever days
   are listed. « Mes jours » and the restaurant are filters of the planning, kept in the URL.
