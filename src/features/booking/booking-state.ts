@@ -80,3 +80,18 @@ export function splitBookings(bookings: readonly MyBooking[], today: IsoDate): S
 export function isChangeable(booking: MyBooking, role: Role, today: IsoDate, now: number): boolean {
   return booking.status === "active" && canChangeBooking(booking.service, role, today, now);
 }
+
+/** How many past bookings `/me` shows at first, and how many more each « Voir les plus anciennes » adds. */
+const PAST_STEP = 10;
+
+/**
+ * The page of past bookings: the `shown` most recent of `total`, from the count the URL asks for (`undefined`: the
+ * first step); `more`: the count of the link to the next step, `null` once all are shown.
+ */
+export function pastPage(
+  asked: number | undefined,
+  total: number,
+): { shown: number; more: number | null } {
+  const shown = Math.min(total, Math.max(PAST_STEP, asked ?? PAST_STEP));
+  return { shown, more: shown < total ? shown + PAST_STEP : null };
+}

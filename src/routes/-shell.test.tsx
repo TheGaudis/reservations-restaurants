@@ -139,7 +139,7 @@ describe("bookings that cannot be read", () => {
     cache.removeQueries({ queryKey: myBookingsQuery.queryKey });
     cache.setQueryDefaults(myBookingsQuery.queryKey, { queryFn: () => answer() });
     const { screen } = await renderRoute("/me", cache);
-    const section = screen.getByRole("region", { name: "Mes réservations" });
+    const section = screen.getByRole("region", { name: "Réservations passées" });
     await expect
       .element(
         section.getByRole("alert").getByText(/^Vos réservations n'ont pas pu être chargées\./u),

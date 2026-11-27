@@ -4,6 +4,7 @@ import { getFunctionName } from "convex/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
+import { addDays } from "@/domain/dates";
 import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-query";
 import type { Service } from "@/features/services/services-query";
 import type { Role } from "@/features/session/me";
@@ -397,15 +398,62 @@ describe("bookings of the account page", () => {
   const last = menuService(3, "2026-09-29");
   const called = cancelled(menuService(3, "2026-10-09"));
 
-  it("leads to the home page for the bookings to come", async () => {
+  it("opens on the profile, then the past bookings, and signing out comes last", async () => {
+    const { screen } = await renderRoute("/me", sessionCache("user"));
+    const headings = screen.getByRole("heading", { level: 2 });
+    await expect.element(headings).toHaveLength(3);
+    expect(headings.elements().map((heading) => heading.textContent)).toEqual([
+      "Profil",
+      "Réservations passées",
+      "Connexion",
+    ]);
+  });
+
+  it("leads to the home page for the bookings to come, in one line", async () => {
     const { screen, router } = await renderRoute("/me", sessionCache("user"));
-    const section = screen.getByRole("region", { name: "Mes réservations" });
-    await expect
-      .element(section.getByText("Vos réservations à venir sont sur la page d'accueil."))
-      .toBeVisible();
+    const section = screen.getByRole("region", { name: "Réservations passées" });
     await expect.element(section.getByText("Aucune réservation passée ou annulée.")).toBeVisible();
-    await section.getByRole("link", { name: "Voir mes réservations à venir" }).click();
+    await section
+      .getByRole("link", { name: "Vos réservations à venir sont sur la page d'accueil" })
+      .click();
     await expect.poll(() => router.state.location.pathname).toBe("/");
+  });
+
+  it("shows the 10 most recent past bookings, and more by steps through the URL", async () => {
+    const bookings = Array.from({ length: 23 }, (_, index) =>
+      myBooking(menuService(3, addDays("2026-09-30", -index))),
+    );
+    const { screen, router } = await renderRoute("/me", sessionCache("user", [], bookings));
+    const section = screen.getByRole("region", { name: "Réservations passées" });
+    const rows = section.getByRole("listitem");
+    await expect.element(rows).toHaveLength(10);
+    await expect.element(rows.nth(0).getByText("mercredi 30 septembre 2026")).toBeVisible();
+    const more = section.getByRole("link", { name: "Voir les plus anciennes" });
+    await more.click();
+    await expect.poll(() => router.state.location.search).toEqual({ past: 20 });
+    await expect.element(rows).toHaveLength(20);
+    await more.click();
+    await expect.element(rows).toHaveLength(23);
+    await expect.element(more).not.toBeInTheDocument();
+  });
+
+  it("reads the count from the URL, and a damaged one as the first step", async () => {
+    const bookings = Array.from({ length: 23 }, (_, index) =>
+      myBooking(menuService(3, addDays("2026-09-30", -index))),
+    );
+    const deep = await renderRoute("/me?past=20", sessionCache("user", [], bookings));
+    await expect
+      .element(
+        deep.screen.getByRole("region", { name: "Réservations passées" }).getByRole("listitem"),
+      )
+      .toHaveLength(20);
+    await deep.screen.unmount();
+    const damaged = await renderRoute("/me?past=lots", sessionCache("user", [], bookings));
+    await expect
+      .element(
+        damaged.screen.getByRole("region", { name: "Réservations passées" }).getByRole("listitem"),
+      )
+      .toHaveLength(10);
   });
 
   it("lists the past and cancelled bookings only, the most recent first", async () => {
@@ -419,10 +467,7 @@ describe("bookings of the account page", () => {
     const cache = sessionCache("user", [], bookings);
     fillService(cache, "pedagogique", last.date, last);
     const { screen, router } = await renderRoute("/me", cache);
-    const section = screen.getByRole("region", { name: "Mes réservations" });
-    await expect
-      .element(section.getByRole("heading", { name: "Passées et annulées" }))
-      .toBeVisible();
+    const section = screen.getByRole("region", { name: "Réservations passées" });
     const rows = section.getByRole("listitem");
     await expect.element(rows).toHaveLength(3);
     await expect.element(rows.nth(0).getByText("vendredi 9 octobre 2026")).toBeVisible();

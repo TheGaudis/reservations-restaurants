@@ -18,20 +18,10 @@
   font-size: var(--fs-md);
 }
 
-.upcoming {
-  display: flex;
-  flex-wrap: wrap;
+/* As high as a control, wrapped or not. */
+.link {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  font-size: var(--fs-md);
-  color: var(--text-muted);
-}
-
-.upcoming p {
-  margin: 0;
-}
-
-.subtitle {
-  margin: 0;
+  min-height: var(--control-height);
+  color: var(--accent-ink);
 }

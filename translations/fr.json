@@ -387,10 +387,6 @@
     "defaultMessage": "{label} : {choices}",
     "description": "une option d'un plat à emporter et ses choix (« Garniture : Frites ou Salade »)"
   },
-  "me.bookings.others": {
-    "defaultMessage": "Passées et annulées",
-    "description": "titre de la liste des réservations passées ou annulées du compte"
-  },
   "me.bookings.status.cancelled": {
     "defaultMessage": "Annulée",
     "description": "état d'une réservation annulée, dans la liste du compte"
@@ -403,21 +399,21 @@
     "defaultMessage": "Service annulé",
     "description": "état d'une réservation dont le service a été annulé par l'équipe, dans la liste du compte"
   },
-  "me.bookings.title": {
-    "defaultMessage": "Mes réservations",
-    "description": "titre de la partie réservations de la page du compte"
-  },
-  "me.bookings.upcoming": {
-    "defaultMessage": "Vos réservations à venir sont sur la page d'accueil.",
-    "description": "phrase de la page du compte qui dit où se trouvent les réservations à venir"
-  },
   "me.bookings.upcoming.link": {
-    "defaultMessage": "Voir mes réservations à venir",
+    "defaultMessage": "Vos réservations à venir sont sur la page d'accueil",
     "description": "lien de la page du compte vers l'accueil, qui liste les réservations à venir"
   },
   "me.past.empty": {
     "defaultMessage": "Aucune réservation passée ou annulée.",
     "description": "liste des réservations passées ou annulées du compte, quand il n'y en a aucune"
+  },
+  "me.past.more": {
+    "defaultMessage": "Voir les plus anciennes",
+    "description": "lien sous la liste des réservations passées du compte, qui en montre d'autres, plus anciennes"
+  },
+  "me.past.title": {
+    "defaultMessage": "Réservations passées",
+    "description": "titre de la partie de la page du compte qui liste ses réservations passées ou annulées"
   },
   "me.profile.class.help": {
     "defaultMessage": "Facultatif. Repris sur vos réservations.",
@@ -501,7 +497,7 @@
   },
   "me.title": {
     "defaultMessage": "Mon compte",
-    "description": "titre de la page des réservations et du profil du compte"
+    "description": "titre de la page du profil et des réservations passées du compte"
   },
   "notFound.home": {
     "defaultMessage": "Revenir à l'accueil",

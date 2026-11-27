@@ -4,6 +4,7 @@ import {
   bookingBlockState,
   bookingStatus,
   isChangeable,
+  pastPage,
   splitBookings,
 } from "@/features/booking/booking-state";
 import type { Service } from "@/features/services/services-query";
@@ -91,5 +92,22 @@ describe("the bookings of an account", () => {
     ["a booking on a cancelled service", called, "staff", TODAY, TEST_NOW, false],
   ] as const)("%s can change: %s", (_, booking, role, day, now, expected) => {
     expect(isChangeable(booking, role, day, now)).toBe(expected);
+  });
+});
+
+describe("pastPage", () => {
+  it.each([
+    [undefined, 0, { shown: 0, more: null }],
+    [undefined, 4, { shown: 4, more: null }],
+    [undefined, 10, { shown: 10, more: null }],
+    [undefined, 40, { shown: 10, more: 20 }],
+    [20, 40, { shown: 20, more: 30 }],
+    [35, 40, { shown: 35, more: 45 }],
+    [40, 40, { shown: 40, more: null }],
+    [100, 40, { shown: 40, more: null }],
+    // A count below the first step reads as the first step.
+    [3, 40, { shown: 10, more: 20 }],
+  ])("asked %s of %i: %o", (asked, total, expected) => {
+    expect(pastPage(asked, total)).toEqual(expected);
   });
 });

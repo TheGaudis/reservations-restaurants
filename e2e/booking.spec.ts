@@ -79,7 +79,7 @@ test("a visitor signs in from a service page, books one seat, edits the booking 
   await expect(main.getByRole("button", { name: /^Réserver 1 place · 4,95\s€$/u })).toBeVisible();
 
   await page.getByRole("link", { name: "Mon compte" }).click();
-  const bookings = page.getByRole("region", { name: "Mes réservations" });
+  const bookings = page.getByRole("region", { name: "Réservations passées" });
   const row = bookings.getByRole("listitem").filter({ hasText: date });
   await expect(row.getByText("Annulée")).toBeVisible();
   await expect(page.getByRole("radio", { name: "Élève" })).toBeChecked();
