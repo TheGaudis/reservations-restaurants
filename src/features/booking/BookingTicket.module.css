@@ -26,6 +26,25 @@
   outline: var(--focus-width) solid var(--accent-container);
 }
 
+/* In a list of bookings, the folded ticket is a link to its service page: its whole line leads there. */
+a.ticket {
+  display: block;
+  margin-bottom: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+a.ticket:focus-visible {
+  outline: var(--focus-width) solid var(--accent);
+  outline-offset: var(--border-width);
+}
+
+@media (hover: hover) {
+  a.ticket:hover .chevron {
+    background: var(--accent-soft);
+  }
+}
+
 .ticket[data-status="cancelled"] {
   border-color: var(--border);
   border-top-color: var(--outline);

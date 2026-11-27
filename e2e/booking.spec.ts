@@ -53,13 +53,12 @@ test("a visitor signs in from a service page, books one seat, edits the booking 
   const upcoming = page.getByRole("region", { name: "Vos réservations" }).getByRole("listitem");
   await expect(upcoming).toHaveCount(1);
   await expect(upcoming.getByText(date)).toBeVisible();
-  await expect(upcoming.getByText(/^1 place · 4,95\s€$/u)).toBeVisible();
+  await expect(upcoming.getByText(/^1 place · 4,95\s€ sur place$/u)).toBeVisible();
   const booked = agendaRow(page, "pedagogique", day, "réservé, 1 place");
   await expect(booked.getByText("Réservé · 1 place")).toBeVisible();
 
-  // Edit in the ticket, folded on a later visit: one staff member more, and a remark.
+  // Edit in the ticket, which the row of a booked service opens unfolded: one staff member more, and a remark.
   await booked.click();
-  await main.getByRole("button", { name: /^Votre réservation/u }).click();
   await main.getByRole("link", { name: "Modifier ma réservation" }).click();
   await expect(main.getByRole("textbox", { name: /^Élèves/u })).toHaveValue("1");
   await main.getByRole("button", { name: "Augmenter : Personnels" }).click();

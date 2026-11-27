@@ -441,15 +441,11 @@
   },
   "home.bookings.label": {
     "defaultMessage": "{date}, {restaurant} : {what}",
-    "description": "nom accessible du lien d'une réservation à venir, vers la page du service (« jeudi 3 décembre, Aristide : 1 place · 4,95 € »)"
+    "description": "nom accessible du lien d'une réservation à venir, vers la page du service (« jeudi 3 décembre, Aristide : 1 place · 4,95 € sur place »)"
   },
-  "home.bookings.portions": {
-    "defaultMessage": "{portions, plural, one {# plat} other {# plats}} · {total}",
-    "description": "plats et montant d'une commande à venir, sur une ligne de l'accueil (« 3 plats · 13,50 € »)"
-  },
-  "home.bookings.seats": {
-    "defaultMessage": "{seats, plural, one {# place} other {# places}} · {total}",
-    "description": "places et montant d'une réservation à venir, sur une ligne de l'accueil (« 1 place · 4,95 € »)"
+  "home.bookings.lead": {
+    "defaultMessage": "{date} · {restaurant}",
+    "description": "en tête du ticket d'une réservation à venir sur l'accueil, à la place de « Votre réservation » : sa date et son restaurant (« jeu. 3 déc. · Aristide »)"
   },
   "home.bookings.showAll": {
     "defaultMessage": "Voir les {count, number} autres",

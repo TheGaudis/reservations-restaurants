@@ -533,6 +533,11 @@ describe("home page of an account, and its filter", () => {
     await expect.element(booked.getByText("Réserver")).not.toBeInTheDocument();
     await booked.click();
     await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
+    // It leads to the booking: its ticket unfolded.
+    await expect.poll(() => router.state.location.search).toEqual({ ticket: "open" });
+    await expect
+      .element(screen.getByRole("button", { name: /^Votre réservation/u }))
+      .toHaveAttribute("aria-expanded", "true");
   });
 
   it("marks an order in the row of its takeaway day", async () => {
@@ -545,7 +550,7 @@ describe("home page of an account, and its filter", () => {
     await expect.element(ordered.getByText("Commandé · 3 plats")).toBeVisible();
   });
 
-  it("names the bookings to come above the services, the soonest first, each a link to its service", async () => {
+  it("names the bookings to come above the services, the soonest first, each a ticket that leads to its service", async () => {
     const today = { ...menuService(3, TODAY), closesAt: TEST_NOW };
     const bookings = [
       myBooking(aristide, { guests: { students: 1, staff: 0, externals: 0 } }),
@@ -560,21 +565,27 @@ describe("home page of an account, and its filter", () => {
     const section = screen.getByRole("region", { name: "Vos réservations" });
     const rows = section.getByRole("listitem");
     await expect.element(rows).toHaveLength(3);
-    await expect.element(rows.nth(0).getByText("lun. 5 oct.")).toBeVisible();
-    await expect.element(rows.nth(0).getByText("Restaurant Pédagogique")).toBeVisible();
-    await expect.element(rows.nth(0).getByText(/^3 places · 16,00\s€$/u)).toBeVisible();
+    await expect
+      .element(rows.nth(0).getByText("lun. 5 oct. · Restaurant Pédagogique"))
+      .toBeVisible();
+    await expect.element(rows.nth(0).getByText("Confirmée")).toBeVisible();
+    await expect.element(rows.nth(0).getByText(/^3 places · 16,00\s€ sur place$/u)).toBeVisible();
     await expect
       .element(
         rows.nth(1).getByRole("link", {
-          name: /^mardi 6 octobre, Restaurant Pédagogique : 3 places · 16,00\s€$/u,
+          name: /^mardi 6 octobre, Restaurant Pédagogique : 3 places · 16,00\s€ sur place$/u,
         }),
       )
       .toBeVisible();
     await rows
       .nth(2)
-      .getByRole("link", { name: /^mercredi 7 octobre, Aristide : 1 place · 4,95\s€$/u })
+      .getByRole("link", { name: /^mercredi 7 octobre, Aristide : 1 place · 4,95\s€ sur place$/u })
       .click();
     await expect.poll(() => router.state.location.pathname).toBe("/aristide/2026-10-07");
+    await expect.poll(() => router.state.location.search).toEqual({ ticket: "open" });
+    await expect
+      .element(screen.getByRole("button", { name: /^Votre réservation/u }))
+      .toHaveAttribute("aria-expanded", "true");
   });
 
   it("names the soonest three, and the others on demand, in the URL", async () => {

@@ -7,59 +7,6 @@
   list-style: none;
 }
 
-/*
- * One booking, the whole of it the link to the service page: the date over the restaurant in its colour, what was
- * booked and its amount at the end.
- */
-.line {
-  display: grid;
-  grid-template-areas:
-    "date amount"
-    "restaurant amount";
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 var(--space-3);
-  align-items: center;
-  min-height: var(--touch-target);
-  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
-  color: inherit;
-  text-decoration: none;
-  background: var(--tint);
-  border: var(--border-width) solid var(--border);
-  border-left: var(--space-1) solid var(--accent);
-  border-radius: var(--radius-sm);
-  transition: border-color var(--dur) var(--ease);
-}
-
-@media (hover: hover) {
-  .line:hover {
-    border-color: var(--border-hover);
-    border-left-color: var(--accent);
-  }
-}
-
-.date {
-  grid-area: date;
-  font-weight: var(--fw-semibold);
-}
-
-.date::first-letter {
-  text-transform: uppercase;
-}
-
-.restaurant {
-  grid-area: restaurant;
-  font-size: var(--fs-sm);
-  font-weight: var(--fw-semibold);
-  color: var(--accent-ink);
-}
-
-.amount {
-  grid-area: amount;
-  font-size: var(--fs-sm);
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted);
-}
-
 /* Shows the rest of them, or folds them back: a quiet link under the list. */
 .more {
   display: inline-flex;

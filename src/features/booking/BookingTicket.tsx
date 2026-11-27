@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useId, type ReactNode } from "react";
 import { defineMessage, useIntl, type IntlShape } from "react-intl";
 
@@ -9,7 +10,7 @@ import type { TicketKind } from "@/features/booking/service-view";
 import { accentOf } from "@/features/restaurants/accent";
 import { formatCents } from "@/intl/amounts";
 import { focusInView } from "@/ui/focus";
-import { ExpandMoreIcon } from "@/ui/icons";
+import { ChevronNextIcon, ExpandMoreIcon } from "@/ui/icons";
 
 import styles from "@/features/booking/BookingTicket.module.css";
 
@@ -48,7 +49,7 @@ function statusOf(kind: TicketKind): "confirmed" | "cancelled" | "serviceCancell
 }
 
 /** « 1 place · 4,95 € sur place », « 4 plats · 19,00 € sur place »; no amount once there is nothing to pay. */
-function ticketSummary(intl: IntlShape, booking: MyBooking, kind: TicketKind): string {
+export function ticketSummary(intl: IntlShape, booking: MyBooking, kind: TicketKind): string {
   const paid = kind === "booked" || kind === "fixed" ? "yes" : "no";
   const total = formatCents(booking.total);
   if (isOrder(booking)) {
@@ -104,15 +105,9 @@ export function BookingTicket({
   const foldId = `${id}-fold`;
   const status = statusOf(kind);
   const line = (
-    <>
-      <span id={kindId} className={`kicker ${styles["kind"]}`}>
-        {intl.formatMessage(kindText, { mode: booking.detail.mode })}
-      </span>
-      <span className={styles["chip"]} data-status={status}>
-        {intl.formatMessage(statusText, { status })}
-      </span>
-      <span className={styles["summary"]}>{ticketSummary(intl, booking, kind)}</span>
-    </>
+    <TicketLine booking={booking} kind={kind} leadId={kindId}>
+      {intl.formatMessage(kindText, { mode: booking.detail.mode })}
+    </TicketLine>
   );
   return (
     <section
@@ -150,6 +145,66 @@ export function BookingTicket({
         </div>
       </div>
     </section>
+  );
+}
+
+interface TicketLineProps {
+  booking: MyBooking;
+  kind: TicketKind;
+  /** What leads the line: what the ticket is, or where and when in a list of them. */
+  children: ReactNode;
+  leadId?: string | undefined;
+}
+
+/** The folded line: its lead, the state chip, the seats or dishes and the amount. */
+function TicketLine({ booking, kind, children, leadId }: TicketLineProps) {
+  const intl = useIntl();
+  const status = statusOf(kind);
+  return (
+    <>
+      <span id={leadId} className={`kicker ${styles["kind"]}`}>
+        {children}
+      </span>
+      <span className={styles["chip"]} data-status={status}>
+        {intl.formatMessage(statusText, { status })}
+      </span>
+      <span className={styles["summary"]}>{ticketSummary(intl, booking, kind)}</span>
+    </>
+  );
+}
+
+interface BookingTicketLinkProps {
+  /** A booking to come: active, its amount still to pay. */
+  booking: MyBooking;
+  /** Its date and restaurant, which a list needs and the service page says in its card. */
+  children: ReactNode;
+  /** Accessible name of the link. */
+  label: string;
+}
+
+/**
+ * The folded ticket of a booking in a list of them, as a link: the whole line leads to its service page, the ticket
+ * unfolded there.
+ */
+export function BookingTicketLink({ booking, children, label }: BookingTicketLinkProps) {
+  const { service } = booking;
+  return (
+    <Link
+      to="/$restaurant/$date"
+      params={{ restaurant: service.restaurant, date: service.date }}
+      search={{ ticket: "open" }}
+      className={styles["ticket"]}
+      data-accent={accentOf(service.restaurant)}
+      data-status="confirmed"
+      aria-label={label}
+    >
+      <span className={styles["line"]}>
+        <TicketLine booking={booking} kind="booked">
+          {children}
+        </TicketLine>
+      </span>
+      <ChevronNextIcon className={styles["chevron"]} />
+    </Link>
   );
 }
 

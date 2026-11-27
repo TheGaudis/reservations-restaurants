@@ -60,11 +60,10 @@ test("an account orders two items with options, finds the order on the day and t
     .getByRole("region", { name: "Vos réservations" })
     .getByRole("listitem")
     .filter({ hasText: date });
-  await expect(upcoming.getByText(/^3 plats · 14,50\s€$/u)).toBeVisible();
+  await expect(upcoming.getByText(/^3 plats · 14,50\s€ sur place$/u)).toBeVisible();
   await agendaRow(page, "aristide", day, "commandé, 3 plats").click();
 
-  // Change it, in the list: a cookie more. The ticket is folded on a later visit.
-  await main.getByRole("button", { name: /^Votre commande/u }).click();
+  // Change it, in the list: a cookie more. The row of an ordered day opens its ticket unfolded.
   await main.getByRole("link", { name: "Modifier ma commande" }).click();
   await expect(main.getByRole("radio", { name: "Frites" }).nth(1)).toBeChecked();
   await expect(main.getByRole("checkbox", { name: "Oignons" })).toBeChecked();

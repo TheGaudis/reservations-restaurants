@@ -79,6 +79,8 @@ export function AgendaRow({ entry, tier, today }: AgendaRowProps) {
     <Link
       to="/$restaurant/$date"
       params={{ restaurant: service.restaurant, date: service.date }}
+      // A row one booked leads to the booking: its ticket unfolded.
+      search={booking === undefined ? {} : { ticket: "open" }}
       id={agendaRowId(service.restaurant, service.date)}
       className={styles["row"]}
       data-accent={accentOf(service.restaurant)}

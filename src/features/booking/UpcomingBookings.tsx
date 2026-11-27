@@ -2,29 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { defineMessage, useIntl } from "react-intl";
 
 import type { IsoDate } from "@/domain/paris";
-import { portionCount } from "@/domain/pricing";
 import { upcomingShown } from "@/features/booking/booking-state";
 import type { MyBooking } from "@/features/booking/bookings-query";
-import { accentOf } from "@/features/restaurants/accent";
+import { BookingTicketLink, ticketSummary } from "@/features/booking/BookingTicket";
 import { needsYear } from "@/features/services/agenda";
-import { formatCents } from "@/intl/amounts";
 import { formatDayLabel, formatShortDate } from "@/intl/dates";
 
 import styles from "@/features/booking/UpcomingBookings.module.css";
-
-const seatsText = defineMessage<{ seats: number; total: string }>({
-  id: "home.bookings.seats",
-  defaultMessage: "{seats, plural, one {# place} other {# places}} · {total}",
-  description:
-    "places et montant d'une réservation à venir, sur une ligne de l'accueil (« 1 place · 4,95 € »)",
-});
-
-const portionsText = defineMessage<{ portions: number; total: string }>({
-  id: "home.bookings.portions",
-  defaultMessage: "{portions, plural, one {# plat} other {# plats}} · {total}",
-  description:
-    "plats et montant d'une commande à venir, sur une ligne de l'accueil (« 3 plats · 13,50 € »)",
-});
 
 const showAllText = defineMessage<{ count: number }>({
   id: "home.bookings.showAll",
@@ -44,7 +28,14 @@ const bookingLabel = defineMessage<{ date: string; restaurant: string; what: str
   id: "home.bookings.label",
   defaultMessage: "{date}, {restaurant} : {what}",
   description:
-    "nom accessible du lien d'une réservation à venir, vers la page du service (« jeudi 3 décembre, Aristide : 1 place · 4,95 € »)",
+    "nom accessible du lien d'une réservation à venir, vers la page du service (« jeudi 3 décembre, Aristide : 1 place · 4,95 € sur place »)",
+});
+
+const leadText = defineMessage<{ date: string; restaurant: string }>({
+  id: "home.bookings.lead",
+  defaultMessage: "{date} · {restaurant}",
+  description:
+    "en tête du ticket d'une réservation à venir sur l'accueil, à la place de « Votre réservation » : sa date et son restaurant (« jeu. 3 déc. · Aristide »)",
 });
 
 interface UpcomingBookingsProps {
@@ -57,7 +48,7 @@ interface UpcomingBookingsProps {
 }
 
 /**
- * What the account booked, one line per booking, each a link to its service page: the soonest three, then a link
+ * What the account booked, one folded ticket per booking, each a link to its service page: the soonest three, then a link
  * that shows the rest in place, kept in the URL. The agenda below marks each in its row too.
  */
 export function UpcomingBookings({ bookings, today, all }: UpcomingBookingsProps) {
@@ -94,28 +85,19 @@ function BookingLine({ booking, today }: { booking: MyBooking; today: IsoDate })
   const intl = useIntl();
   const { service } = booking;
   const withYear = needsYear(service.date, today);
-  const total = formatCents(booking.total);
-  const what =
-    booking.detail.mode === "menu"
-      ? intl.formatMessage(seatsText, { seats: booking.detail.seats, total })
-      : intl.formatMessage(portionsText, { portions: portionCount(booking.detail.lines), total });
   return (
-    <Link
-      to="/$restaurant/$date"
-      params={{ restaurant: service.restaurant, date: service.date }}
-      className={styles["line"]}
-      data-accent={accentOf(service.restaurant)}
-      aria-label={intl.formatMessage(bookingLabel, {
+    <BookingTicketLink
+      booking={booking}
+      label={intl.formatMessage(bookingLabel, {
         date: formatDayLabel(service.date, withYear),
         restaurant: service.restaurantName,
-        what,
+        what: ticketSummary(intl, booking, "booked"),
       })}
     >
-      <span className={styles["date"]}>
-        {withYear ? formatDayLabel(service.date, true) : formatShortDate(service.date)}
-      </span>
-      <span className={styles["restaurant"]}>{service.restaurantName}</span>
-      <span className={styles["amount"]}>{what}</span>
-    </Link>
+      {intl.formatMessage(leadText, {
+        date: withYear ? formatDayLabel(service.date, true) : formatShortDate(service.date),
+        restaurant: service.restaurantName,
+      })}
+    </BookingTicketLink>
   );
 }
