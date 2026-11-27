@@ -576,9 +576,10 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
       the kicker that repeated their day
 - [x] The day page says whether online booking is open, under its title; « Ajouter une réservation » and
       « Imprimer » on the title line of the list; « Annuler le service » apart at the bottom
+- [x] An order count on a published takeaway day, in the planning rows, the pinned card and the strip
+      (`services.staffList` counts the active orders)
 - [ ] Left from the review, not scheduled: copy the items of a past takeaway day; create several drafts at once;
-      the toast covers the buttons on a phone; an order count on the takeaway cards of the strip; an undo for
-      discard and cancel
+      the toast covers the buttons on a phone; an undo for discard and cancel
 
 **Checkpoint 5b.** Quentin prepares a takeaway day as a draft, publishes it, and finds his days.
 
@@ -639,6 +640,12 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-27: order count on takeaway days, from Quentin's « do all this » (details mine, cheap to reverse, in
+  design § 9). `services.staffList` gives a takeaway day `detail.orders`, the number of its active bookings, read
+  in the query like the seats; the public `list` and `get` keep their own detail without it. Fixtures add it
+  through `staffDay(service, { orders })`. The accessible name of a day link (`dayLinkName`) and of a month cell
+  now say the count too. A draft still shows its dishes (« aucun plat »).
 
 - 2026-11-27: the day page says whether online booking is open. The day route's loader returns `now` beside
   `today` (as the public service page does); `StaffDayScreen`, `StaffDay` and `ItemsStaffDay` take it, and

@@ -45,13 +45,14 @@ const dayLinkLabel = defineMessage<{
   status: string;
   booked: number;
   capacity: number;
+  orders: number;
   followed: string;
 }>({
   id: "staff.day.link.label",
   defaultMessage:
-    "{date}, {restaurant} : {status, select, draft {brouillon} cancelled {annulé} takeaway {plats à emporter} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}{followed, select, yes {, suivi par vous} other {}}",
+    "{date}, {restaurant} : {status, select, draft {brouillon} cancelled {annulé} takeaway {plats à emporter, {orders, plural, =0 {aucune commande} one {# commande} other {# commandes}}} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}{followed, select, yes {, suivi par vous} other {}}",
   description:
-    "nom accessible d'un lien vers la page d'un jour côté équipe, dans la bande des jours et le planning (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés, suivi par vous ») ; {status} : draft, cancelled, takeaway ou open ; {followed} : yes quand le compte suit le jour",
+    "nom accessible d'un lien vers la page d'un jour côté équipe, dans la bande des jours et le planning (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés, suivi par vous ») ; {status} : draft, cancelled, takeaway ou open ; {orders} : commandes en cours d'un jour de plats à emporter ; {followed} : yes quand le compte suit le jour",
 });
 
 /** The accessible name of a link to the staff page of `day`: its date, its restaurant, how it stands. */
@@ -63,6 +64,7 @@ export function dayLinkName(intl: IntlShape, day: StaffListDay, restaurant: stri
     status: dayState(day),
     booked: detail.mode === "menu" ? detail.seatsBooked : 0,
     capacity: detail.mode === "menu" ? detail.capacity : 0,
+    orders: detail.mode === "items" ? detail.orders : 0,
     followed: day.following ? "yes" : "no",
   });
 }

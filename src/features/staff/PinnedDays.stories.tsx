@@ -46,7 +46,7 @@ export const FollowedLater = meta.story({
   },
 });
 
-/** A takeaway day: its number of items in place of the seats. */
+/** A takeaway day: its orders in place of the seats. */
 export const Takeaway = meta.story({
-  args: { pinned: pinnedDays([staffDay(itemsService("2026-10-06"))], ORDER) },
+  args: { pinned: pinnedDays([staffDay(itemsService("2026-10-06"), { orders: 4 })], ORDER) },
 });

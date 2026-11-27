@@ -29,6 +29,25 @@ function CalendarView({ onChange = vi.fn() }: { onChange?: (view: View) => void 
 }
 
 describe("ViewToggle", () => {
+  it("draws the whole check of the pressed segment when the shorter label is pressed", async () => {
+    const { screen } = await renderWithProviders(
+      <ViewToggle
+        aria-label="Affichage du planning"
+        items={[
+          { value: "list", label: "Liste" },
+          { value: "month", label: "Mois" },
+        ]}
+        value="month"
+        onValueChange={vi.fn()}
+        size="small"
+      />,
+    );
+    const check = screen.getByRole("button", { name: "Mois" }).element().querySelector("svg");
+    await expect
+      .poll(() => check?.parentElement?.getBoundingClientRect().width)
+      .toBeGreaterThanOrEqual(16);
+  });
+
   it("is a named group of toggle buttons, the current view pressed", async () => {
     const { screen } = await renderWithProviders(<CalendarView />);
     await expect

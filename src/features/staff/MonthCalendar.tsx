@@ -56,11 +56,12 @@ const partLabel = defineMessage<{
   state: string;
   booked: number;
   capacity: number;
+  orders: number;
   followed: string;
 }>({
   id: "staff.month.part",
   defaultMessage:
-    "{restaurant} {state, select, draft {brouillon} cancelled {annulé} takeaway {à emporter} other {{booked, number} / {capacity, number} réservés}}{followed, select, yes {, suivi par vous} other {}}",
+    "{restaurant} {state, select, draft {brouillon} cancelled {annulé} takeaway {à emporter, {orders, plural, =0 {aucune commande} one {# commande} other {# commandes}}} other {{booked, number} / {capacity, number} réservés}}{followed, select, yes {, suivi par vous} other {}}",
   description: "partie du nom accessible d'une case du calendrier de l'équipe, pour un restaurant",
 });
 const cellLabel = defineMessage<{ date: string; parts: string; count: number }>({
@@ -206,8 +207,8 @@ function Cell({ planned, restaurants, today, on }: CellProps) {
     restaurants.find((restaurant) => restaurant.slug === slug)?.name ?? slug;
   const counts = (day: StaffListDay) =>
     day.detail.mode === "menu"
-      ? { booked: day.detail.seatsBooked, capacity: day.detail.capacity }
-      : { booked: 0, capacity: 0 };
+      ? { booked: day.detail.seatsBooked, capacity: day.detail.capacity, orders: 0 }
+      : { booked: 0, capacity: 0, orders: day.detail.orders };
   const label = intl.formatMessage(cellLabel, {
     date: formatLongDate(date),
     count: days.length,

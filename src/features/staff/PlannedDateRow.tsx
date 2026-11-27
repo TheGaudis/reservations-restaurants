@@ -30,10 +30,18 @@ const cancelledText = defineMessage({
   defaultMessage: "Annulé",
   description: "marque d'un service annulé dans le planning de l'équipe",
 });
-const takeawayText = defineMessage<{ items: number }>({
+const takeawayDraftText = defineMessage<{ items: number }>({
   id: "staff.planning.takeaway",
   defaultMessage: "À emporter · {items, plural, =0 {aucun plat} one {# plat} other {# plats}}",
-  description: "jour de plats à emporter dans le planning de l'équipe, avec son nombre de plats",
+  description:
+    "brouillon d'un jour de plats à emporter dans le planning de l'équipe, avec son nombre de plats",
+});
+const takeawayText = defineMessage<{ orders: number }>({
+  id: "staff.planning.takeaway.orders",
+  defaultMessage:
+    "À emporter · {orders, plural, =0 {aucune commande} one {# commande} other {# commandes}}",
+  description:
+    "jour publié de plats à emporter dans le planning de l'équipe, avec son nombre de commandes en cours",
 });
 const noMenuText = defineMessage({
   id: "staff.planning.noMenu",
@@ -92,13 +100,15 @@ interface DaySummaryProps {
   past: boolean;
 }
 
-/** How full a day is, or what it still needs: its seats booked, its items, or the state of its draft. */
+/** How full a day is, or what it still needs: its seats booked, its orders, or the state of its draft. */
 export function DaySummary({ day, past }: DaySummaryProps) {
   const intl = useIntl();
   const state = dayState(day);
   const { detail } = day;
   if (detail.mode === "items") {
-    return intl.formatMessage(takeawayText, { items: detail.items.length });
+    return state === "draft"
+      ? intl.formatMessage(takeawayDraftText, { items: detail.items.length })
+      : intl.formatMessage(takeawayText, { orders: detail.orders });
   }
   if (state === "cancelled" || (state === "open" && past)) {
     return intl.formatMessage(bookedText, {

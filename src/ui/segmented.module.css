@@ -88,9 +88,11 @@
   background: var(--accent-container);
 }
 
-/* The check opens in width, the label slides, then the check grows. */
+/* The check opens in width, the label slides, then the check grows. It never shrinks: with `overflow: hidden` its
+   least width would be 0, and a segment sized by equal shares would squeeze it to a dot. */
 .check {
   display: inline-flex;
+  flex-shrink: 0;
   overflow: hidden;
   width: 0;
   margin-right: 0;

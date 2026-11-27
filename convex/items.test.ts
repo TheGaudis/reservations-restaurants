@@ -428,3 +428,32 @@ describe("services.forStaff on a takeaway day", () => {
     expect(statuses).toEqual(["cancelled"]);
   });
 });
+
+describe("services.staffList on a takeaway day", () => {
+  it("counts the active orders, not the cancelled ones; the public list has no such count", async () => {
+    const { t, staff, serviceId } = await withDay();
+    const itemId = await staff.as.mutation(api.items.add, { serviceId, ...LASAGNE });
+    await order(t, serviceId, itemId, 2);
+    await order(t, serviceId, itemId, 1);
+    await order(t, serviceId, itemId, 4, "cancelled");
+    const [day] = await staff.as.query(api.services.staffList, { from: DAY.date, to: DAY.date });
+    expect(day?.detail).toMatchObject({ mode: "items", orders: 2 });
+    const [shown] = await staff.as.query(api.services.list, { from: DAY.date, to: DAY.date });
+    expect(shown?.detail).not.toHaveProperty("orders");
+  });
+
+  it("counts no order on a draft", async () => {
+    const { staff } = await withDay();
+    const draftId = await staff.as.mutation(api.services.createDraft, {
+      restaurant: "aristide",
+      date: "2026-10-09",
+      mode: "items",
+    });
+    await staff.as.mutation(api.items.add, { serviceId: draftId, ...LASAGNE });
+    const [day] = await staff.as.query(api.services.staffList, {
+      from: "2026-10-09",
+      to: "2026-10-09",
+    });
+    expect(day?.detail).toMatchObject({ mode: "items", orders: 0 });
+  });
+});

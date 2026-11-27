@@ -280,31 +280,42 @@ export function itemsDraft(items: StaffItem[] = []): ItemsStaffService {
 /** A service as the staff list of days shows it, from what `services.forStaff` answers. */
 export function listed(service: StaffService): StaffListDay {
   const { id, restaurant, date, theme, note, closesAt, status, openerName, following } = service;
-  const detail: StaffListDay["detail"] =
-    service.detail.mode === "menu"
-      ? { ...service.detail, seatsBooked: 0 }
-      : {
-          mode: "items",
-          items: service.detail.items.map((item) => ({
-            id: item.id,
-            name: item.name,
-            price: item.price,
-            left: item.stock - item.ordered,
-            optionGroups: item.optionGroups,
-          })),
-        };
-  return { id, restaurant, date, theme, note, closesAt, status, detail, openerName, following };
+  const common = { id, restaurant, date, theme, note, closesAt, status, openerName, following };
+  if (service.detail.mode === "menu") {
+    return { ...common, detail: { ...service.detail, seatsBooked: 0 } };
+  }
+  return {
+    ...common,
+    detail: {
+      mode: "items",
+      items: service.detail.items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        left: item.stock - item.ordered,
+        optionGroups: item.optionGroups,
+      })),
+      orders: service.totals.bookings,
+    },
+  };
 }
 
-/** A public service (`@/test/services`) as the staff list of days shows it: nobody opened it through the site. */
+/**
+ * A public service (`@/test/services`) as the staff list of days shows it: nobody opened it through the site, and a
+ * takeaway day has `orders` active orders.
+ */
 export function staffDay(
   service: Service,
   {
     following = false,
     openerName = null,
-  }: Partial<Pick<StaffListDay, "following" | "openerName">> = {},
+    orders = 0,
+  }: Partial<Pick<StaffListDay, "following" | "openerName"> & { orders: number }> = {},
 ): StaffListDay {
-  return { ...service, following, openerName };
+  const { detail } = service;
+  return detail.mode === "menu"
+    ? { ...service, detail, following, openerName }
+    : { ...service, detail: { ...detail, orders }, following, openerName };
 }
 
 const staffAccountId = (text: string) => text as StaffAccount["id"];
@@ -347,14 +358,14 @@ export function followedBy<Day extends StaffService>(
 
 /**
  * The staff list of days around `TODAY` (Monday 5 October 2026), in date order as `services.staffList` answers it: a
- * past day, today cancelled, both restaurants on Tuesday 6 (the Restaurant Pédagogique followed, Aristide takeaway),
+ * past day, today cancelled, both restaurants on Tuesday 6 (the Restaurant Pédagogique followed, Aristide takeaway with three orders),
  * Aristide on Wednesday 7, a takeaway draft of Aristide on Friday 9, a full day the week after.
  */
 export function planningDays(): StaffListDay[] {
   return [
     staffDay(menuService(26, "2026-10-01"), { openerName: "Florian Durand" }),
     { ...staffDay(menuService(3, "2026-10-05")), status: "cancelled" },
-    staffDay(itemsService("2026-10-06")),
+    staffDay(itemsService("2026-10-06"), { orders: 3 }),
     staffDay(menuService(22, "2026-10-06"), { following: true, openerName: "Florian Durand" }),
     staffDay(aristideService()),
     { ...staffDay(itemsService("2026-10-09", [])), status: "draft" },

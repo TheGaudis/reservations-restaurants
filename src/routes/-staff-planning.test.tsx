@@ -21,7 +21,7 @@ afterEach(() => {
 
 const PEDAGOGIQUE_6 =
   "mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés, suivi par vous";
-const ARISTIDE_6 = "mardi 6 octobre 2026, Aristide : plats à emporter";
+const ARISTIDE_6 = "mardi 6 octobre 2026, Aristide : plats à emporter, 3 commandes";
 
 /**
  * Staff signed in, the days of `planningDays` (both restaurants on Tuesday 6 October), the staff pages of both
@@ -75,13 +75,13 @@ describe("the next service, pinned above the planning", () => {
     await expect.element(card.getByRole("link", { name: ARISTIDE_NEXT })).toBeVisible();
   });
 
-  it("is one link when one restaurant opens the next date, a takeaway day with its items", async () => {
+  it("is one link when one restaurant opens the next date, a takeaway day with its orders", async () => {
     const days = planningDays().filter((day) => day.restaurant === "aristide");
     const { screen } = await renderRoute("/staff", fillStaffDays(sessionCache("staff"), days));
     const card = screen.getByRole("region", { name: "Prochain service" });
     await expect.element(card.getByRole("link")).toHaveLength(1);
     await expect.element(card.getByRole("link")).toHaveAccessibleName(ARISTIDE_NEXT);
-    await expect.element(card.getByText("À emporter · 3 plats")).toBeVisible();
+    await expect.element(card.getByText("À emporter · 3 commandes")).toBeVisible();
   });
 
   it("is not there when no published day is coming", async () => {
@@ -117,6 +117,10 @@ describe("the planning, as a list", () => {
     await expect.element(tuesday.getByRole("link")).toHaveLength(2);
     await expect.element(tuesday.getByRole("link").nth(0)).toHaveAccessibleName(ARISTIDE_6);
     await expect.element(tuesday.getByRole("link").nth(1)).toHaveAccessibleName(PEDAGOGIQUE_6);
+    await expect.element(tuesday.getByText("À emporter · 3 commandes")).toBeVisible();
+    // A takeaway draft counts what it still lacks, its dishes, not orders it cannot take yet.
+    const friday = screen.getByRole("listitem").filter({ hasText: "vendredi 9 octobre 2026" });
+    await expect.element(friday.getByText("À emporter · aucun plat")).toBeVisible();
 
     const thursday = screen.getByRole("listitem").filter({ hasText: "jeudi 8 octobre 2026" });
     await expect.element(thursday.getByText("Rien de prévu")).toBeVisible();
@@ -269,7 +273,7 @@ describe("the planning, as a month", () => {
     await expect
       .element(tuesday)
       .toHaveAccessibleName(
-        "mardi 6 octobre 2026 : Aristide à emporter ; Restaurant Pédagogique 22 / 30 réservés, suivi par vous",
+        "mardi 6 octobre 2026 : Aristide à emporter, 3 commandes ; Restaurant Pédagogique 22 / 30 réservés, suivi par vous",
       );
     await tuesday.click();
     await expect
@@ -338,6 +342,9 @@ describe("the strip of a day page", () => {
     const tuesday = strip.getByRole("listitem").filter({ hasText: /^mar\. 6 oct\./iu });
     await expect.element(tuesday.getByRole("link")).toHaveLength(2);
     await expect.element(tuesday.getByRole("link").nth(0)).toHaveAccessibleName(ARISTIDE_6);
+    await expect
+      .element(tuesday.getByRole("link").nth(0).getByText("3 commandes", { exact: true }))
+      .toBeVisible();
     await expect
       .element(tuesday.getByRole("link", { name: PEDAGOGIQUE_6 }))
       .toHaveAttribute("aria-current", "page");

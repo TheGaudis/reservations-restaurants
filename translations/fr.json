@@ -1256,8 +1256,8 @@
     "description": "titre de la page qui confirme l'annulation d'un service"
   },
   "staff.day.link.label": {
-    "defaultMessage": "{date}, {restaurant} : {status, select, draft {brouillon} cancelled {annulé} takeaway {plats à emporter} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}{followed, select, yes {, suivi par vous} other {}}",
-    "description": "nom accessible d'un lien vers la page d'un jour côté équipe, dans la bande des jours et le planning (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés, suivi par vous ») ; {status} : draft, cancelled, takeaway ou open ; {followed} : yes quand le compte suit le jour"
+    "defaultMessage": "{date}, {restaurant} : {status, select, draft {brouillon} cancelled {annulé} takeaway {plats à emporter, {orders, plural, =0 {aucune commande} one {# commande} other {# commandes}}} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}{followed, select, yes {, suivi par vous} other {}}",
+    "description": "nom accessible d'un lien vers la page d'un jour côté équipe, dans la bande des jours et le planning (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés, suivi par vous ») ; {status} : draft, cancelled, takeaway ou open ; {orders} : commandes en cours d'un jour de plats à emporter ; {followed} : yes quand le compte suit le jour"
   },
   "staff.days.filter.all": {
     "defaultMessage": "Tous",
@@ -1836,7 +1836,7 @@
     "description": "nom accessible du lien vers le mois suivant du calendrier de l'équipe"
   },
   "staff.month.part": {
-    "defaultMessage": "{restaurant} {state, select, draft {brouillon} cancelled {annulé} takeaway {à emporter} other {{booked, number} / {capacity, number} réservés}}{followed, select, yes {, suivi par vous} other {}}",
+    "defaultMessage": "{restaurant} {state, select, draft {brouillon} cancelled {annulé} takeaway {à emporter, {orders, plural, =0 {aucune commande} one {# commande} other {# commandes}}} other {{booked, number} / {capacity, number} réservés}}{followed, select, yes {, suivi par vous} other {}}",
     "description": "partie du nom accessible d'une case du calendrier de l'équipe, pour un restaurant"
   },
   "staff.month.previous": {
@@ -2205,7 +2205,11 @@
   },
   "staff.planning.takeaway": {
     "defaultMessage": "À emporter · {items, plural, =0 {aucun plat} one {# plat} other {# plats}}",
-    "description": "jour de plats à emporter dans le planning de l'équipe, avec son nombre de plats"
+    "description": "brouillon d'un jour de plats à emporter dans le planning de l'équipe, avec son nombre de plats"
+  },
+  "staff.planning.takeaway.orders": {
+    "defaultMessage": "À emporter · {orders, plural, =0 {aucune commande} one {# commande} other {# commandes}}",
+    "description": "jour publié de plats à emporter dans le planning de l'équipe, avec son nombre de commandes en cours"
   },
   "staff.planning.thisWeek": {
     "defaultMessage": "Cette semaine",
@@ -2615,13 +2619,13 @@
     "defaultMessage": "Suivi",
     "description": "marque d'un jour que le compte suit, sur la bande des jours"
   },
+  "staff.strip.day.orders": {
+    "defaultMessage": "{orders, plural, one {# commande} other {# commandes}}",
+    "description": "jour publié de plats à emporter, sur la bande des jours : ses commandes en cours, à la place des couverts"
+  },
   "staff.strip.day.seats": {
     "defaultMessage": "{booked, number} / {capacity, number}",
     "description": "couverts réservés sur la capacité, sur un jour de la bande des jours"
-  },
-  "staff.strip.day.takeaway": {
-    "defaultMessage": "À emporter",
-    "description": "jour de plats à emporter, sur la bande des jours"
   },
   "staff.strip.label": {
     "defaultMessage": "Jours proches",

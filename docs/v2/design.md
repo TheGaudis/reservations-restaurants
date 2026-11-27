@@ -332,7 +332,11 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 - A card of the agenda and the service page state what one needs to decide: day, restaurant, menu, the price of
   one's tier (all three for a visitor), seats left, the cutoff as a day and a time, and a visible action. Seats
   left are written in words (« 8 places restantes ») and stressed only when few remain. Staff screens count the
-  other way, seats booked out of capacity, and say so (« 22 / 30 réservés »).
+  other way, seats booked out of capacity, and say so (« 22 / 30 réservés »). A published takeaway day counts its
+  active orders instead (« À emporter · 3 commandes » in the planning, « 3 commandes » in the strip; the month
+  keeps « Emporter », no count fits its cell); a takeaway draft counts its dishes, what it still lacks (decided
+  without Quentin on 27 November 2026, cheap to reverse). The count is computed from the bookings by the staff
+  list of days, like the seats; no public answer carries it.
 - Booking in `menu` mode is one button for one seat at the account's tier. « Ajouter des invités » opens the three
   counters in place. Without an account the button leads to sign-in and comes back (§ 6).
 - A booking has no page of its own: the service page of a booked day is the confirmation, the view and the target

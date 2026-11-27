@@ -51,10 +51,11 @@ const draftText = defineMessage({
   description: "jour encore en brouillon, invisible pour les usagers, sur la bande des jours",
 });
 
-const takeawayText = defineMessage({
-  id: "staff.strip.day.takeaway",
-  defaultMessage: "À emporter",
-  description: "jour de plats à emporter, sur la bande des jours",
+const takeawayText = defineMessage<{ orders: number }>({
+  id: "staff.strip.day.orders",
+  defaultMessage: "{orders, plural, one {# commande} other {# commandes}}",
+  description:
+    "jour publié de plats à emporter, sur la bande des jours : ses commandes en cours, à la place des couverts",
 });
 
 const seatsText = defineMessage<{ booked: number; capacity: number }>({
@@ -183,7 +184,8 @@ function StripDay({ day, restaurantName, current }: StripDayProps) {
   const shown = {
     draft: () => intl.formatMessage(draftText),
     cancelled: () => intl.formatMessage(cancelledText),
-    takeaway: () => intl.formatMessage(takeawayText),
+    takeaway: () =>
+      intl.formatMessage(takeawayText, { orders: detail.mode === "items" ? detail.orders : 0 }),
     open: () => intl.formatMessage(seatsText, counts),
   }[status]();
   return (

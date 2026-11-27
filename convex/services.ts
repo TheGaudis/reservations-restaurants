@@ -40,6 +40,14 @@ const publicItem = v.object({
   optionGroups: v.array(optionGroup),
 });
 
+const publicMenuDetail = v.object({
+  mode: v.literal("menu"),
+  menu: v.string(),
+  capacity: v.number(),
+  seatsBooked: v.number(),
+  prices,
+});
+
 const dayFields = {
   id: v.id("services"),
   restaurant: v.string(),
@@ -48,13 +56,7 @@ const dayFields = {
   note: v.string(),
   closesAt: v.number(),
   detail: v.union(
-    v.object({
-      mode: v.literal("menu"),
-      menu: v.string(),
-      capacity: v.number(),
-      seatsBooked: v.number(),
-      prices,
-    }),
+    publicMenuDetail,
     v.object({ mode: v.literal("items"), items: v.array(publicItem) }),
   ),
 };
@@ -64,9 +66,16 @@ const publicService = v.object({
   status: v.union(v.literal("open"), v.literal("cancelled")),
 });
 
-/** A day of the staff list: what the public reads of it, drafts too, who opened it and whether the caller follows it. */
+/**
+ * A day of the staff list: what the public reads of it, drafts too, who opened it and whether the caller follows it;
+ * a takeaway day also counts its active orders.
+ */
 const staffListDay = v.object({
   ...dayFields,
+  detail: v.union(
+    publicMenuDetail,
+    v.object({ mode: v.literal("items"), items: v.array(publicItem), orders: v.number() }),
+  ),
   status: serviceStatus,
   /** The name of the account that created the day; `null` when unknown or removed since. */
   openerName: v.union(v.string(), v.null()),
@@ -205,6 +214,18 @@ function isFollowedBy(service: Doc<"services">, userId: Id<"users">): boolean {
   return (service.followers ?? []).includes(userId);
 }
 
+/** What the staff list shows of a day: `dayView`, and the active orders of a takeaway day. */
+async function staffDayView(
+  ctx: QueryCtx,
+  restaurant: Doc<"restaurants">,
+  service: Doc<"services">,
+) {
+  const view = await dayView(ctx, restaurant, service);
+  if (view.detail.mode === "menu") return { ...view, detail: view.detail };
+  const orders = (await activeBookings(ctx, service._id)).length;
+  return { ...view, detail: { ...view.detail, orders } };
+}
+
 /** The days staff browse: `list`, drafts included, each with its opener's name and whether the caller follows it. */
 export const staffList = staffQuery({
   args: listArgs,
@@ -221,7 +242,7 @@ export const staffList = staffQuery({
     };
     const views = await Promise.all(
       found.map(async ({ restaurant, service }) => ({
-        ...(await dayView(ctx, restaurant, service)),
+        ...(await staffDayView(ctx, restaurant, service)),
         status: service.status,
         openerName: await openerName(service.openedBy),
         following: isFollowedBy(service, ctx.user._id),
