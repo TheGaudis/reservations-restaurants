@@ -57,7 +57,7 @@ describe.each<[string, string, () => QueryClient, Open?]>([
     "a menu day booked, changing it",
     "/pedagogique/2026-10-06",
     booked,
-    (main) => main.getByRole("button", { name: "Modifier" }).click(),
+    (main) => main.getByRole("button", { name: "Modifier ma réservation" }).click(),
   ],
   ["a takeaway day for a visitor", "/aristide/2026-10-08", visitor],
   ["a takeaway day ordered", "/aristide/2026-10-08", booked],

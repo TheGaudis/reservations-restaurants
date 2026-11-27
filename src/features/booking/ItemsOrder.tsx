@@ -49,7 +49,7 @@ interface ItemsOrderProps {
 
 /**
  * Ordering on a takeaway day, on its page: sign in, « Commander » to the order page, then the order itself with
- * « Modifier la commande » and cancel; or why none of it is possible.
+ * « Modifier ma commande » and cancel; or why none of it is possible.
  */
 export function ItemsOrder({ service, me, order, today, now }: ItemsOrderProps) {
   const intl = useIntl();
@@ -121,7 +121,7 @@ export function ItemsOrder({ service, me, order, today, now }: ItemsOrderProps) 
               <ButtonLink to="/$restaurant/$date/book" params={params}>
                 <FormattedMessage
                   id="order.edit"
-                  defaultMessage="Modifier la commande"
+                  defaultMessage="Modifier ma commande"
                   description="lien de la page d'un jour vers la page de commande, pour changer sa commande"
                 />
               </ButtonLink>

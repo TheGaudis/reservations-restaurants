@@ -1,4 +1,5 @@
 import type { AnyFormApi } from "@tanstack/react-form";
+import type { ReactNode } from "react";
 import { defineMessage, useIntl, type IntlShape, type MessageDescriptor } from "react-intl";
 
 import { orderTotal, portionPrices, portionsAvailable } from "@/domain/pricing";
@@ -104,13 +105,15 @@ interface OrderFormProps {
   submitText: MessageDescriptor;
   /** Sends the order; throws the refusal of the backend. */
   onSubmit: (input: OrderInput) => Promise<unknown>;
+  /** Beside the button: the way out without saving, when an order is changed. */
+  dismiss?: ReactNode;
 }
 
 /**
  * The order of a takeaway day: the items with their quantities and choices, a remark, and a button that states the
  * amount. The amount shown is computed here; the backend computes the one it stores.
  */
-export function OrderForm({ items, held, submitText, onSubmit }: OrderFormProps) {
+export function OrderForm({ items, held, submitText, onSubmit, dismiss }: OrderFormProps) {
   const intl = useIntl();
   const available = portionsAvailable(items, held === null ? [] : held.lines);
   const prices = portionPrices(items, held === null ? [] : held.lines);
@@ -157,6 +160,7 @@ export function OrderForm({ items, held, submitText, onSubmit }: OrderFormProps)
         >
           {(label) => <form.SubmitButton>{label}</form.SubmitButton>}
         </form.Subscribe>
+        {dismiss}
       </Actions>
     </Form>
   );

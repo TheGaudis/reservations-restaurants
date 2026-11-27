@@ -360,12 +360,12 @@ async function walkUser(browser: Browser, days: Days): Promise<number> {
   await page.reload();
   await booked.waitFor();
   await capture(page, "user", "service-booked-without-toast");
-  await main.getByRole("button", { name: "Modifier" }).click();
+  await main.getByRole("button", { name: "Modifier ma réservation" }).click();
   await capture(page, "user", "service-booking-edit");
   await main.getByRole("button", { name: "Diminuer : Extérieurs" }).click();
   await capture(page, "user", "service-booking-edit-changed");
   await main.getByRole("button", { name: "Enregistrer" }).click();
-  await main.getByRole("button", { name: "Modifier" }).waitFor();
+  await main.getByRole("button", { name: "Modifier ma réservation" }).waitFor();
   await capture(page, "user", "service-booking-saved");
   await visit(page, "user", "home-with-booking", "./");
   await order(page, takeaway);
@@ -485,7 +485,7 @@ async function order(page: Page, takeaway: string): Promise<void> {
   await main.getByRole("button", { name: /^Commander · / }).click();
   await main.getByRole("region", { name: "Vous avez commandé" }).waitFor();
   await capture(page, "user", "takeaway-ordered");
-  await main.getByRole("link", { name: "Modifier la commande" }).click();
+  await main.getByRole("link", { name: "Modifier ma commande" }).click();
   await main.getByRole("heading", { level: 1, name: "Modifier ma commande" }).waitFor();
   await capture(page, "user", "order-edit");
   await visit(page, "user", "home-with-order", "./");

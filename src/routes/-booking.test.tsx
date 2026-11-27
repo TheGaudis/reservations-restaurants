@@ -184,7 +184,16 @@ describe("booking on the service page", () => {
       .element(screen.getByRole("button", { name: /^Réserver/u }))
       .not.toBeInTheDocument();
 
-    await screen.getByRole("button", { name: "Modifier" }).click();
+    // « Ne rien changer » closes the form and sends nothing.
+    await screen.getByRole("button", { name: "Modifier ma réservation" }).click();
+    await screen.getByRole("button", { name: "Augmenter : Extérieurs" }).click();
+    await screen.getByRole("button", { name: "Ne rien changer" }).click();
+    await expect
+      .element(screen.getByRole("button", { name: "Enregistrer" }))
+      .not.toBeInTheDocument();
+    expect(calls).toEqual([]);
+
+    await screen.getByRole("button", { name: "Modifier ma réservation" }).click();
     // Its own 3 seats come on top of the 8 left.
     await expect
       .element(screen.getByRole("group", { name: "Nombre de personnes (11 au maximum)" }))
@@ -233,7 +242,7 @@ describe("booking on the service page", () => {
     await expect.element(view.getByText("Extérieurs")).toBeVisible();
     await expect.element(view.getByText("Élèves")).not.toBeInTheDocument();
     await expect.element(view.getByText(/^19,80\s€$/u)).toBeVisible();
-    await screen.getByRole("button", { name: "Modifier" }).click();
+    await screen.getByRole("button", { name: "Modifier ma réservation" }).click();
     await expect.element(screen.getByRole("textbox", { name: "Élèves · 4,95 €" })).toHaveValue("");
     await expect
       .element(screen.getByRole("textbox", { name: "Extérieurs · 9,90 €" }))
@@ -256,7 +265,9 @@ describe("booking on the service page", () => {
         ),
       )
       .toBeVisible();
-    await expect.element(screen.getByRole("button", { name: "Modifier" })).not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("button", { name: "Modifier ma réservation" }))
+      .not.toBeInTheDocument();
     await expect
       .element(screen.getByRole("button", { name: "Annuler ma réservation" }))
       .not.toBeInTheDocument();
@@ -291,7 +302,9 @@ describe("booking on the service page", () => {
     await expect
       .element(own.screen.getByRole("region", { name: "Vous avez réservé" }))
       .toBeVisible();
-    await expect.element(own.screen.getByRole("button", { name: "Modifier" })).toBeVisible();
+    await expect
+      .element(own.screen.getByRole("button", { name: "Modifier ma réservation" }))
+      .toBeVisible();
   });
 
   it("ignores a cancelled booking", async () => {

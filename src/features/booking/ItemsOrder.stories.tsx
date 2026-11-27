@@ -25,7 +25,7 @@ export const SignIn = meta.story({ args: { me: null } });
 /** `book`: « Commander », to the order page. */
 export const Order = meta.story();
 
-/** `booked`: the order, its lines and choices, the amount, « Modifier la commande » and cancel. */
+/** `booked`: the order, its lines and choices, the amount, « Modifier ma commande » and cancel. */
 export const Ordered = meta.story({
   args: { order: myOrder(service, { observation: "Sans gluten" }) },
 });

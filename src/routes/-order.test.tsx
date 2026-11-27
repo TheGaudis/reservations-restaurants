@@ -73,7 +73,7 @@ describe("a takeaway day on its page", () => {
       .element(view.getByText(/^Modifiable jusqu'au jeudi 8 octobre à 10\sh\s00$/u))
       .toBeVisible();
     await expect
-      .element(screen.getByRole("link", { name: "Modifier la commande" }))
+      .element(screen.getByRole("link", { name: "Modifier ma commande" }))
       .toHaveAttribute("href", orderUrl);
 
     await screen.getByRole("button", { name: "Annuler ma commande" }).click();
@@ -245,6 +245,23 @@ describe("the order page", () => {
     ]);
     await expect.element(screen.getByText("Commande modifiée.")).toBeVisible();
     await expect.poll(() => router.state.location.pathname).toBe(serviceUrl);
+  });
+
+  it("leaves a change without saving through « Garder ma commande », back to the day", async () => {
+    const calls = mockMutations();
+    const { screen, router } = await renderRoute(orderUrl, cacheFor("user", day, [myOrder(day)]));
+    await screen.getByRole("button", { name: "Ajouter une portion : Cookie" }).click();
+    await screen.getByRole("link", { name: "Garder ma commande" }).click();
+    await expect.poll(() => router.state.location.pathname).toBe(serviceUrl);
+    expect(calls).toEqual([]);
+  });
+
+  it("offers no « Garder ma commande » on a new order", async () => {
+    const { screen } = await renderRoute(orderUrl, cacheFor("user"));
+    await expect.element(screen.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect
+      .element(screen.getByRole("link", { name: "Garder ma commande" }))
+      .not.toBeInTheDocument();
   });
 
   it("asks an account without a name for it first", async () => {

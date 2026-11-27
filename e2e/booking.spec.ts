@@ -63,7 +63,7 @@ test("a visitor signs in from a service page, books one seat, edits the booking 
 
   // Edit in place: one staff member more, and a remark.
   await booked.getByRole("link", { name: /^Voir ma réservation/u }).click();
-  await main.getByRole("button", { name: "Modifier" }).click();
+  await main.getByRole("button", { name: "Modifier ma réservation" }).click();
   await expect(main.getByRole("textbox", { name: /^Élèves/u })).toHaveValue("1");
   await main.getByRole("button", { name: "Augmenter : Personnels" }).click();
   await main.getByRole("textbox", { name: "Remarque (facultatif)" }).fill("Une allergie aux noix");

@@ -59,7 +59,7 @@ test("an account orders two items with options, finds the order on the day and t
   await card.getByRole("link", { name: /^Voir ma commande/u }).click();
 
   // Change it: a cookie more.
-  await main.getByRole("link", { name: "Modifier la commande" }).click();
+  await main.getByRole("link", { name: "Modifier ma commande" }).click();
   await expect(main.getByRole("heading", { level: 1, name: "Modifier ma commande" })).toBeVisible();
   await expect(
     main.getByRole("textbox", { name: "Quantité : Lasagnes maison", exact: true }),

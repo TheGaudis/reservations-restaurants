@@ -65,7 +65,7 @@ describe("a toast on a phone", () => {
     expectInBar(toast, screen.getByRole("banner").element());
     const main = screen.getByRole("main").element();
     expect(targetsUnder(toast, main)).toEqual([]);
-    await screen.getByRole("button", { name: "Modifier" }).click();
+    await screen.getByRole("button", { name: "Modifier ma réservation" }).click();
     await expect.element(screen.getByRole("button", { name: "Enregistrer" })).toBeVisible();
     expect(targetsUnder(toast, main)).toEqual([]);
   });

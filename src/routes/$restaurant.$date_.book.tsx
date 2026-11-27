@@ -36,6 +36,7 @@ import { RequireRole } from "@/features/session/RequireRole";
 import { PagePending } from "@/features/shell/PagePending";
 import { backToDayLabel, backToDayText } from "@/intl/common-messages";
 import { formatLongDate, formatParisDayTime, formatShortDate } from "@/intl/dates";
+import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
 import { Skeleton } from "@/ui/feedback/Skeleton";
 import { showToast } from "@/ui/feedback/toast";
@@ -209,6 +210,19 @@ function OrderBlock({ service, me }: { service: ItemsService; me: Me }) {
           held={{ lines: held.detail.lines, observation: held.observation }}
           submitText={updateSubmit}
           onSubmit={(input: OrderInput) => update.mutateAsync({ serviceId: service.id, ...input })}
+          dismiss={
+            <ButtonLink
+              to="/$restaurant/$date"
+              params={{ restaurant: service.restaurant, date: service.date }}
+              variant="ghost"
+            >
+              <FormattedMessage
+                id="order.form.keep"
+                defaultMessage="Garder ma commande"
+                description="lien de la page de commande vers la page du jour, qui quitte la modification de sa commande sans rien enregistrer"
+              />
+            </ButtonLink>
+          }
         />
       </>
     );

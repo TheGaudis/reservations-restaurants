@@ -108,7 +108,7 @@
     "description": "ligne du montant d'une réservation, payé au restaurant"
   },
   "booking.edit": {
-    "defaultMessage": "Modifier",
+    "defaultMessage": "Modifier ma réservation",
     "description": "bouton qui ouvre la modification de sa réservation, sur la page du service"
   },
   "booking.error.alreadyBooked": {
@@ -166,6 +166,10 @@
   "booking.form.booked": {
     "defaultMessage": "Réservation enregistrée.",
     "description": "confirmation après une réservation"
+  },
+  "booking.form.keep": {
+    "defaultMessage": "Ne rien changer",
+    "description": "bouton qui ferme la modification de sa réservation sans rien enregistrer ; pas « Annuler », qui nommerait l'annulation de la réservation"
   },
   "booking.form.observation.label": {
     "defaultMessage": "Remarque (facultatif)",
@@ -524,7 +528,7 @@
     "description": "titre de la commande du compte, sur la page du jour"
   },
   "order.edit": {
-    "defaultMessage": "Modifier la commande",
+    "defaultMessage": "Modifier ma commande",
     "description": "lien de la page d'un jour vers la page de commande, pour changer sa commande"
   },
   "order.error.alreadyBooked": {
@@ -602,6 +606,10 @@
   "order.form.group.legend": {
     "defaultMessage": "{rule, select, exact {{label}, {min, number} au choix} optionalOne {{label}, 1 au choix, facultatif} any {{label}, au choix} other {{label}, {min, number} à {max, number} au choix}}",
     "description": "formulaire de commande : légende d'une option d'un plat (« Garniture, 1 au choix », « Sans, au choix »)"
+  },
+  "order.form.keep": {
+    "defaultMessage": "Garder ma commande",
+    "description": "lien de la page de commande vers la page du jour, qui quitte la modification de sa commande sans rien enregistrer"
   },
   "order.form.line.add": {
     "defaultMessage": "Ajouter avec d'autres choix",

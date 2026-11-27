@@ -29,7 +29,6 @@ import { SeatCounters } from "@/features/booking/SeatCounters";
 import type { MenuService } from "@/features/services/services-query";
 import type { Me, Tier } from "@/features/session/me";
 import { formatCents } from "@/intl/amounts";
-import { cancelAction } from "@/intl/common-messages";
 import { Button } from "@/ui/button/Button";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { ConfirmButton } from "@/ui/button/ConfirmButton";
@@ -446,7 +445,7 @@ function BookedView({
           >
             <FormattedMessage
               id="booking.edit"
-              defaultMessage="Modifier"
+              defaultMessage="Modifier ma réservation"
               description="bouton qui ouvre la modification de sa réservation, sur la page du service"
             />
           </Button>
@@ -537,7 +536,11 @@ function EditForm({ service, booking, onSave, onClose }: EditFormProps) {
           />
         </form.SubmitButton>
         <Button variant="ghost" onClick={onClose}>
-          <FormattedMessage {...cancelAction} />
+          <FormattedMessage
+            id="booking.form.keep"
+            defaultMessage="Ne rien changer"
+            description="bouton qui ferme la modification de sa réservation sans rien enregistrer ; pas « Annuler », qui nommerait l'annulation de la réservation"
+          />
         </Button>
       </Actions>
     </Form>
