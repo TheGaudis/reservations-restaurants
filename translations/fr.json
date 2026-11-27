@@ -376,8 +376,8 @@
     "description": "nom accessible du lien qui revient à la page d'un jour (« Retour au mardi 6 octobre 2026, Aristide »)"
   },
   "common.calendar.week.sameMonth": {
-    "defaultMessage": "{startDay} – {endDayMonth} {endYear}",
-    "description": "libellé d'une semaine dans un seul mois (« 5 – 11 oct. 2026 »)"
+    "defaultMessage": "{startDay, selectordinal, one {#er} other {#}} – {endDayMonth} {endYear}",
+    "description": "libellé d'une semaine dans un seul mois (« 5 – 11 oct. 2026 », « 1er – 7 févr. 2027 »)"
   },
   "common.calendar.week.twoMonths": {
     "defaultMessage": "{startDayMonth} – {endDayMonth} {endYear}",

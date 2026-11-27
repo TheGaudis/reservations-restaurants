@@ -58,8 +58,9 @@ const weekSameMonthMessage = defineMessage<{
   endYear: string;
 }>({
   id: "common.calendar.week.sameMonth",
-  defaultMessage: "{startDay} – {endDayMonth} {endYear}",
-  description: "libellé d'une semaine dans un seul mois (« 5 – 11 oct. 2026 »)",
+  defaultMessage: "{startDay, selectordinal, one {#er} other {#}} – {endDayMonth} {endYear}",
+  description:
+    "libellé d'une semaine dans un seul mois (« 5 – 11 oct. 2026 », « 1er – 7 févr. 2027 »)",
 });
 
 const weekTwoMonthsMessage = defineMessage<{
@@ -82,11 +83,6 @@ const weekTwoYearsMessage = defineMessage<{
   defaultMessage: "{startDayMonth} {startYear} – {endDayMonth} {endYear}",
   description: "libellé d'une semaine à cheval sur deux années (« 29 déc. 2025 – 4 janv. 2026 »)",
 });
-
-/** « 4 oct. » */
-function dayMonth(iso: IsoDate): string {
-  return intl.formatDate(utcTime(iso), { format: "dayMonth" });
-}
 
 /** A day in the named `format`, its day of the month written « 1er » on the first. */
 function withOrdinalDay(iso: IsoDate, format: "dayMonth" | "shortDate"): string {
@@ -179,19 +175,22 @@ export function formatWeekLabel(anchor: IsoDate): string {
   const sunday = addDays(monday, 6);
   const start = utcTime(monday);
   const end = {
-    endDayMonth: dayMonth(sunday),
+    endDayMonth: formatDayMonth(sunday),
     endYear: intl.formatDate(utcTime(sunday), { format: "year" }),
   };
   if (monday.slice(0, 4) !== sunday.slice(0, 4)) {
     const startYear = intl.formatDate(start, { format: "year" });
     return intl.formatMessage(weekTwoYearsMessage, {
-      startDayMonth: dayMonth(monday),
+      startDayMonth: formatDayMonth(monday),
       startYear,
       ...end,
     });
   }
   if (monday.slice(0, 7) !== sunday.slice(0, 7)) {
-    return intl.formatMessage(weekTwoMonthsMessage, { startDayMonth: dayMonth(monday), ...end });
+    return intl.formatMessage(weekTwoMonthsMessage, {
+      startDayMonth: formatDayMonth(monday),
+      ...end,
+    });
   }
   return intl.formatMessage(weekSameMonthMessage, { startDay: dayOfMonth(monday), ...end });
 }

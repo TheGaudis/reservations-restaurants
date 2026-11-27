@@ -79,6 +79,9 @@ describe("formatWeekLabel", () => {
     ["2026-09-30", "28 sept. – 4 oct. 2026"],
     ["2026-12-31", "28 déc. 2026 – 3 janv. 2027"],
     ["2026-03-29", "23 – 29 mars 2026"],
+    // The first of a month is « 1er », where the week starts and where it ends.
+    ["2027-02-03", "1er – 7 févr. 2027"],
+    ["2026-10-28", "26 oct. – 1er nov. 2026"],
   ])("week of %s → %s", (iso, expected) => {
     expect(formatWeekLabel(iso)).toBe(expected);
   });

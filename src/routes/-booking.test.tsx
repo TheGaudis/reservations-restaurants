@@ -443,6 +443,7 @@ describe("bookings of the account page", () => {
       .getByRole("link", { name: "Vos réservations à venir sont sur la page d'accueil" })
       .click();
     await expect.poll(() => router.state.location.pathname).toBe("/");
+    expect(router.state.location.search).toEqual({ bookings: "all" });
   });
 
   it("shows the 10 most recent past bookings, and more by steps through the URL", async () => {

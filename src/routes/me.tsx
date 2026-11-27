@@ -90,7 +90,7 @@ function Account({ me }: { me: Me }) {
           />
         </h2>
         <p className={styles["text"]}>
-          <Link to="/" className={styles["link"]}>
+          <Link to="/" search={{ bookings: "all" }} className={styles["link"]}>
             <FormattedMessage
               id="me.bookings.upcoming.link"
               defaultMessage="Vos réservations à venir sont sur la page d'accueil"
