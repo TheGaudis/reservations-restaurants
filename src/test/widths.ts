@@ -26,3 +26,24 @@ export async function widthsDuring(
 export function spread(widths: readonly number[]): number {
   return Math.max(...widths) - Math.min(...widths);
 }
+
+/** What `read` returns on every animation frame for `ms` milliseconds after `act` runs, before it first. */
+export async function framesDuring<T>(
+  read: () => T,
+  act: () => Promise<void>,
+  ms = 800,
+): Promise<T[]> {
+  const frames = [read()];
+  let sampling = true;
+  const sample = () => {
+    frames.push(read());
+    if (sampling) requestAnimationFrame(sample);
+  };
+  requestAnimationFrame(sample);
+  await act();
+  await new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+  sampling = false;
+  return frames;
+}
