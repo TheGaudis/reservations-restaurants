@@ -889,7 +889,7 @@
   "booking.error.bookingNotFound": [
     {
       "type": 0,
-      "value": "Die Reservierung gìtt’s nimmi: villicht isch se schun àbgsäit wore."
+      "value": "Die Reservierung gitt’s nimmi: villicht isch se schun àbgsäit wore."
     }
   ],
   "booking.error.full": [
@@ -967,25 +967,25 @@
   "booking.error.serviceNotFound": [
     {
       "type": 0,
-      "value": "Dëre Service gìtt’s nimmi."
+      "value": "Dëre Service gitt’s nimmi."
     }
   ],
   "booking.error.tooLate": [
     {
       "type": 0,
-      "value": "D’Online-Reservierunge sin fer dëne Dàà gschlosse. Wënde Èich àn s’Team vum Restaurant."
+      "value": "D’Online-Reservierunge sin fer dëne Dàà gschlosse. Wende Èich àn s’Team vum Restaurant."
     }
   ],
   "booking.error.unauthenticated": [
     {
       "type": 0,
-      "value": "Èier Ànmeldung isch àbgelöife. Mëlde Èich nej àn un probiere’s nochemol."
+      "value": "Èier Ànmeldung isch àbgelöife. Melde Èich nej àn un probiere’s nochemol."
     }
   ],
   "booking.error.unexpected": [
     {
       "type": 0,
-      "value": "D’Àfröj het nit geklàppt. Lueje Èier Verbindung nooch un probiere’s nochemol."
+      "value": "D’Ànfrog het nit geklàppt. Lueje Èier Verbindung nooch un probiere’s nochemol."
     }
   ],
   "booking.error.wrongMode": [
@@ -997,7 +997,7 @@
   "booking.extras.open": [
     {
       "type": 0,
-      "value": "Gäscht odder e Bemerikung dezüefüeje"
+      "value": "Gäscht oder e Bemerikung dezüefüeje"
     }
   ],
   "booking.form.booked": [
@@ -1117,7 +1117,7 @@
     },
     {
       "type": 0,
-      "value": " (so vìel Plätz sin àn dëm Dàà noch frei)."
+      "value": " (so viel Plätz sin àn dëm Dàà noch frei)."
     }
   ],
   "booking.form.seats.required": [
@@ -1214,7 +1214,7 @@
   "booking.profile.intro": [
     {
       "type": 0,
-      "value": "Vor Èierer erschte Reservierung fìlle Èier Profil üs."
+      "value": "Vor Èierer erschte Reservierung fille Èier Profil üs."
     }
   ],
   "booking.profile.submit": [
@@ -1232,7 +1232,7 @@
   "booking.signIn.booked": [
     {
       "type": 0,
-      "value": "Schun reserviert? Mëlde Èich àn, fer Èier Reservierung ze sehn."
+      "value": "Schun reserviert? Melde Èich àn, fer Èier Reservierung ze sähn."
     }
   ],
   "booking.ticket.cancelled": [
@@ -1268,7 +1268,7 @@
           "value": [
             {
               "type": 0,
-              "value": "Ihr kenne nit kumme, odder Ihr bringe noch e Gàscht mit? Sàje’s em Team vum Restaurant: s’kànn Èier Reservierung noch ändere."
+              "value": "Ihr kenne nit kumme, oder Ihr bringe noch e Gàscht mit? Sàje’s em Team vum Restaurant: s’kànn Èier Reservierung noch ändere."
             }
           ]
         },
@@ -2250,6 +2250,34 @@
       }
     }
   ],
+  "common.list.and": [
+    {
+      "type": 1,
+      "value": "start"
+    },
+    {
+      "type": 0,
+      "value": " un "
+    },
+    {
+      "type": 1,
+      "value": "end"
+    }
+  ],
+  "common.list.or": [
+    {
+      "type": 1,
+      "value": "start"
+    },
+    {
+      "type": 0,
+      "value": " oder "
+    },
+    {
+      "type": 1,
+      "value": "end"
+    }
+  ],
   "common.time": [
     {
       "type": 2,
@@ -2431,7 +2459,7 @@
   "items.none": [
     {
       "type": 0,
-      "value": "D’Gerichter fer dëne Dàà sin noch nit àngekìndigt."
+      "value": "D’Gerichter fer dëne Dàà sin noch nit àngekindigt."
     }
   ],
   "items.option": [
@@ -2475,7 +2503,7 @@
   "me.past.empty": [
     {
       "type": 0,
-      "value": "Kenn vergàngeni odder àbgsäiti Reservierunge."
+      "value": "Kenn vergàngeni oder àbgsäiti Reservierunge."
     }
   ],
   "me.past.more": [
@@ -2499,7 +2527,7 @@
   "me.profile.class.label": [
     {
       "type": 0,
-      "value": "Klàss odder Àbteilung"
+      "value": "Klàss oder Àbteilung"
     }
   ],
   "me.profile.failed": [
@@ -2511,7 +2539,7 @@
   "me.profile.incomplete": [
     {
       "type": 0,
-      "value": "Gëwwe Èire Nàme un Vornàme àn, un eb Ihr Schüeler odder Personàl sin: Èier Nàme steht dànn uf Èiere Reservierunge, un Èier Plàtz wurd zue Èierem Priis gerechnet."
+      "value": "Gëwwe Èire Nàme un Vornàme àn, un eb Ihr Schüeler oder Personàl sin: Èier Nàme steht dànn uf Èiere Reservierunge, un Èier Plàtz wurd zue Èierem Priis gerechnet."
     }
   ],
   "me.profile.name.label": [
@@ -2568,7 +2596,7 @@
   "me.profile.tier.required": [
     {
       "type": 0,
-      "value": "Gëwwe àn, eb Ihr Schüeler odder Personàl sin."
+      "value": "Gëwwe àn, eb Ihr Schüeler oder Personàl sin."
     }
   ],
   "me.profile.tier.staff": [
@@ -2607,7 +2635,7 @@
   "me.profile.unauthenticated": [
     {
       "type": 0,
-      "value": "Èier Ànmeldung isch àbgelöife. Mëlde Èich nej àn un probiere’s nochemol."
+      "value": "Èier Ànmeldung isch àbgelöife. Melde Èich nej àn un probiere’s nochemol."
     }
   ],
   "me.session.email": [
@@ -2651,7 +2679,7 @@
   "notFound.text": [
     {
       "type": 0,
-      "value": "Zue dëre Àdress gìtt’s kenn Sit uf dëre Websit."
+      "value": "Zue dëre Àdress gitt’s kenn Sit uf dëre Websit."
     }
   ],
   "notFound.title": [
@@ -3045,13 +3073,13 @@
   "order.error.alreadyBooked": [
     {
       "type": 0,
-      "value": "Ihr hàn schun e Bstellung for de Dàà: ändere se."
+      "value": "Ihr hàn schun e Bstellung fer de Dàà: ändere se."
     }
   ],
   "order.error.bookingNotFound": [
     {
       "type": 0,
-      "value": "Die Bstellung gibt’s nimm: villicht isch se schun àbgsäit wore."
+      "value": "Die Bstellung gitt’s nimmi: villicht isch se schun àbgsäit wore."
     }
   ],
   "order.error.invalidLines": [
@@ -3063,7 +3091,7 @@
   "order.error.invalidSelections": [
     {
       "type": 0,
-      "value": "D’Optione vun eme Gericht hàn sich in de Zwìschezit gändert. Lueje Èier Wàhl nooch."
+      "value": "D’Optione vun eme Gericht hàn sich in de Zwischezit gändert. Lueje Èier Wàhl nooch."
     }
   ],
   "order.error.observationTooLong": [
@@ -3087,7 +3115,7 @@
   "order.error.serviceNotFound": [
     {
       "type": 0,
-      "value": "De Dàà gibt’s nimm."
+      "value": "De Dàà gitt’s nimmi."
     }
   ],
   "order.error.soldOut": [
@@ -3146,19 +3174,19 @@
   "order.error.soldOut.unknown": [
     {
       "type": 0,
-      "value": "E Gericht het nimm genue Portione. Passe d’Bstellung àn."
+      "value": "E Gericht het nimmi genue Portione. Passe d’Bstellung àn."
     }
   ],
   "order.error.tooLate": [
     {
       "type": 0,
-      "value": "D’Online-Bstellunge sin for de Dàà gschlosse. Wende Èich àn s’Team vum Restaurant."
+      "value": "D’Online-Bstellunge sin fer de Dàà gschlosse. Wende Èich àn s’Team vum Restaurant."
     }
   ],
   "order.error.unknownItem": [
     {
       "type": 0,
-      "value": "E Gericht isch in de Zwìschezit vun de Kàrt ewëggnumme wore. Làde d’Sit nej."
+      "value": "E Gericht isch in de Zwischezit vun de Kàrt ewëggnumme wore. Làde d’Sit nej."
     }
   ],
   "order.error.wrongMode": [
@@ -3499,19 +3527,19 @@
   "order.profile.intro": [
     {
       "type": 0,
-      "value": "Vor Èierer erschte Bstellung fìlle Èier Profil üs."
+      "value": "Vor Èierer erschte Bstellung fille Èier Profil üs."
     }
   ],
   "order.signIn": [
     {
       "type": 0,
-      "value": "Ànmelde for ze bstelle"
+      "value": "Ànmelde fer ze bstelle"
     }
   ],
   "order.signIn.ordered": [
     {
       "type": 0,
-      "value": "Schun bstellt? Melde Èich àn, for Èier Bstellung ze sähn."
+      "value": "Schun bstellt? Melde Èich àn, fer Èier Bstellung ze sähn."
     }
   ],
   "order.unavailable.cancelled": [
@@ -3669,7 +3697,7 @@
   "session.error.emailTaken": [
     {
       "type": 0,
-      "value": "For die Àdress gibt’s schun e Konto. Melde Èich àn."
+      "value": "For die Àdress gitt’s schun e Konto. Melde Èich àn."
     }
   ],
   "session.error.invalidCredentials": [
@@ -3687,13 +3715,13 @@
   "session.error.invalidLink": [
     {
       "type": 0,
-      "value": "De Link gilt nimm. Fànge nochemol àn, for e neje ze bekumme."
+      "value": "De Link gilt nimmi. Fànge nochemol àn, fer e neje ze bekumme."
     }
   ],
   "session.error.missingSecret": [
     {
       "type": 0,
-      "value": "De Link gilt nimm, oder er isch in eme àndre Browser gëffnet wore àls in dem vun de Àfrog. Màche ne in dem Browser uff, wo Ihr d’Àfrog gemàcht hàn, oder fànge do nochemol àn."
+      "value": "De Link gilt nimmi, oder er isch in eme àndre Browser gëffnet wore àls in dem vun de Ànfrog. Màche ne in dem Browser uff, wo Ihr d’Ànfrog gemàcht hàn, oder fànge do nochemol àn."
     }
   ],
   "session.error.passwordTooCommon": [
@@ -3781,13 +3809,13 @@
   "session.error.unexpected": [
     {
       "type": 0,
-      "value": "D’Àfrog het nit geklappt. Lueje Èier Verbindung nooch, un probiere’s nochemol."
+      "value": "D’Ànfrog het nit geklappt. Lueje Èier Verbindung nooch, un probiere’s nochemol."
     }
   ],
   "session.forbidden.text": [
     {
       "type": 0,
-      "value": "Èier Konto het ke Zuegàng zue dere Sit."
+      "value": "Èier Konto het ke Zuegàng zue dëre Sit."
     }
   ],
   "session.forbidden.title": [
@@ -3879,7 +3907,7 @@
   "session.purpose.account": [
     {
       "type": 0,
-      "value": "Melde Èich àn, for Èier Konto ze sähn."
+      "value": "Melde Èich àn, fer Èier Konto ze sähn."
     }
   ],
   "session.purpose.day": [
@@ -3917,7 +3945,7 @@
           "value": [
             {
               "type": 0,
-              "value": "for ze bstelle"
+              "value": "fer ze bstelle"
             }
           ]
         },
@@ -3925,7 +3953,7 @@
           "value": [
             {
               "type": 0,
-              "value": "for ze reserviere oder ze bstelle"
+              "value": "fer ze reserviere oder ze bstelle"
             }
           ]
         },
@@ -3933,7 +3961,7 @@
           "value": [
             {
               "type": 0,
-              "value": "for ze reserviere"
+              "value": "fer ze reserviere"
             }
           ]
         }
@@ -3963,7 +3991,7 @@
   "session.purpose.staff": [
     {
       "type": 0,
-      "value": "Melde Èich àn, for in de Team-Bereich ze kumme."
+      "value": "Melde Èich àn, fer in de Team-Bereich ze kumme."
     }
   ],
   "session.reset.confirm.restart": [
@@ -3999,7 +4027,7 @@
   "session.reset.sent": [
     {
       "type": 0,
-      "value": "Wenn’s for die Àdress e Konto gibt, isch grad e E-Mail àn se gschickt wore. Màche de Link drin in dem Browser uff, uf dem Gerät: er gilt 10 Minüte."
+      "value": "Wenn’s fer die Àdress e Konto gitt, isch grad e E-Mail àn se gschickt wore. Màche de Link drin in dem Browser uff, uf dem Gerät: er gilt 10 Minüte."
     }
   ],
   "session.reset.title": [
@@ -4059,7 +4087,7 @@
   "session.signUp.email.help": [
     {
       "type": 0,
-      "value": "Èier Àdress vun de Schuel. Dort hìn wurd e Link gschickt, for s’Konto ze aktiviere."
+      "value": "Èier Àdress vun de Schuel. Dort hin wurd e Link gschickt, fer s’Konto ze aktiviere."
     }
   ],
   "session.signUp.sent": [
@@ -4073,7 +4101,7 @@
     },
     {
       "type": 0,
-      "value": " gschickt wore. Màche de Link drin in dem Browser uff, uf dem Gerät, for Èier Konto ze aktiviere."
+      "value": " gschickt wore. Màche de Link drin in dem Browser uff, uf dem Gerät, fer Èier Konto ze aktiviere."
     }
   ],
   "session.signUp.submit": [
@@ -4245,7 +4273,7 @@
   "staff.addBooking.success": [
     {
       "type": 0,
-      "value": "Reservierung fër "
+      "value": "Reservierung fer "
     },
     {
       "type": 1,
@@ -4275,7 +4303,7 @@
   "staff.addOrder.success": [
     {
       "type": 0,
-      "value": "Bstellung fër "
+      "value": "Bstellung fer "
     },
     {
       "type": 1,
@@ -4295,7 +4323,7 @@
   "staff.admin.error.accountNotFound": [
     {
       "type": 0,
-      "value": "Des Konto gìtt’s nimmi."
+      "value": "Des Konto gitt’s nimmi."
     }
   ],
   "staff.admin.error.descriptionTooLong": [
@@ -4339,13 +4367,13 @@
   "staff.admin.error.restaurantNotFound": [
     {
       "type": 0,
-      "value": "Des Restaurant gìtt’s nimmi."
+      "value": "Des Restaurant gitt’s nimmi."
     }
   ],
   "staff.admin.error.unauthenticated": [
     {
       "type": 0,
-      "value": "Ihr sin nimmi àngmeldt. Melde Èich wìdder àn, dànn fànge nochemol àn."
+      "value": "Ihr sin nimmi àngmeldt. Melde Èich widder àn, dànn fànge nochemol àn."
     }
   ],
   "staff.admin.error.unexpected": [
@@ -4357,7 +4385,7 @@
   "staff.back.planning": [
     {
       "type": 0,
-      "value": "Plànning"
+      "value": "Plànung"
     }
   ],
   "staff.booking.account.change": [
@@ -4387,7 +4415,7 @@
   "staff.booking.accounts.intro": [
     {
       "type": 0,
-      "value": "Oder reserviere fër e Konto: d’Person sieht d’Reservierung un kànn se ändere."
+      "value": "Oder reserviere fer e Konto: d’Person sieht d’Reservierung un kànn se ändere."
     }
   ],
   "staff.booking.accounts.label": [
@@ -4419,13 +4447,13 @@
   "staff.booking.error.accountAlreadyBooked": [
     {
       "type": 0,
-      "value": "Des Konto het schun e Reservierung fër dër Service: ändere se in de Lischt vum Dàà."
+      "value": "Des Konto het schun e Reservierung fer dër Service: ändere se in de Lischt vum Dàà."
     }
   ],
   "staff.booking.error.accountNotFound": [
     {
       "type": 0,
-      "value": "Des Konto gìtt’s nimmi. Wähle e ànders üs oder gëwwe de Nàme in."
+      "value": "Des Konto gitt’s nimmi. Wähle e ànders üs oder gëwwe de Nàme in."
     }
   ],
   "staff.booking.error.classTooLong": [
@@ -4759,7 +4787,7 @@
           "value": [
             {
               "type": 0,
-              "value": "Niemes het fër dër Service reserviert."
+              "value": "Niemes het fer dër Service reserviert."
             }
           ]
         },
@@ -4917,7 +4945,7 @@
           "value": [
             {
               "type": 0,
-              "value": "Service àbgsäit, mìt sinere Reservierung."
+              "value": "Service àbgsäit, mit sinere Reservierung."
             }
           ]
         },
@@ -4925,7 +4953,7 @@
           "value": [
             {
               "type": 0,
-              "value": "Service àbgsäit, mìt sine "
+              "value": "Service àbgsäit, mit sine "
             },
             {
               "type": 7
@@ -4956,7 +4984,7 @@
   "staff.cancel.notified": [
     {
       "type": 0,
-      "value": "D’Persone mìt eme Konto krieje e E-Mail. D’Nàme, wo vun Hànd ingegëwwe sin, nit: gëwwe dene selwer Bscheid."
+      "value": "D’Persone mit eme Konto krieje e E-Mail. D’Nàme, wo vun Hànd ingegëwwe sin, nit: gëwwe dëne selwer Bscheid."
     }
   ],
   "staff.cancel.past": [
@@ -5249,7 +5277,7 @@
   "staff.draft.title": [
     {
       "type": 0,
-      "value": "Entwurf: fër d’Lit unsichtbàr"
+      "value": "Entwurf: fer d’Lit unsichtbàr"
     }
   ],
   "staff.edit.cancelled": [
@@ -5355,7 +5383,7 @@
   "staff.edit.error.pricesLocked": [
     {
       "type": 0,
-      "value": "Unterdëssen sin Reservierunge gmàcht wore: d’Priise kenne sich nimmi ändere. Setze d’àngezäigte Priise wìdder in."
+      "value": "Unterdëssen sin Reservierunge gmàcht wore: d’Priise kenne sich nimmi ändere. Setze d’àngezäigte Priise widder in."
     }
   ],
   "staff.edit.error.serviceCancelled": [
@@ -5367,7 +5395,7 @@
   "staff.edit.error.serviceNotFound": [
     {
       "type": 0,
-      "value": "Dër Service gìtt’s nimmi."
+      "value": "Dër Service gitt’s nimmi."
     }
   ],
   "staff.edit.error.unexpected": [
@@ -5433,7 +5461,7 @@
   "staff.editBooking.gone": [
     {
       "type": 0,
-      "value": "Die Reservierung gìtt’s nimmi oder isch àbgsäit wore."
+      "value": "Die Reservierung gitt’s nimmi oder isch àbgsäit wore."
     }
   ],
   "staff.editBooking.submit": [
@@ -5457,7 +5485,7 @@
   "staff.editOrder.gone": [
     {
       "type": 0,
-      "value": "Die Bstellung gìtt’s nimmi oder isch àbgsäit wore."
+      "value": "Die Bstellung gitt’s nimmi oder isch àbgsäit wore."
     }
   ],
   "staff.editOrder.submit": [
@@ -5513,7 +5541,7 @@
   "staff.follow.error.accountNotFound": [
     {
       "type": 0,
-      "value": "Des Konto gìtt’s nimmi."
+      "value": "Des Konto gitt’s nimmi."
     }
   ],
   "staff.follow.error.forbidden": [
@@ -5531,19 +5559,19 @@
   "staff.follow.error.serviceNotFound": [
     {
       "type": 0,
-      "value": "Dër Dàà gìtt’s nimmi."
+      "value": "Dër Dàà gitt’s nimmi."
     }
   ],
   "staff.follow.error.unauthenticated": [
     {
       "type": 0,
-      "value": "Ihr sin nimmi àngmeldt. Melde Èich wìdder àn, dànn fànge nochemol àn."
+      "value": "Ihr sin nimmi àngmeldt. Melde Èich widder àn, dànn fànge nochemol àn."
     }
   ],
   "staff.follow.error.unexpected": [
     {
       "type": 0,
-      "value": "D’Ànfrooj isch nit durchgànge. Lueje Èier Verbindung nooch, dànn probiere’s nochemol."
+      "value": "D’Ànfrog isch nit durchgànge. Lueje Èier Verbindung nooch, dànn probiere’s nochemol."
     }
   ],
   "staff.follow.follow": [
@@ -5647,7 +5675,7 @@
   "staff.item.edit.gone": [
     {
       "type": 0,
-      "value": "Des Gericht gìtt’s nimmi: ’s isch vielleicht ewëggnumme wore."
+      "value": "Des Gericht gitt’s nimmi: ’s isch vielleicht ewëggnumme wore."
     }
   ],
   "staff.item.edit.submit": [
@@ -5683,7 +5711,7 @@
   "staff.item.error.invalidOptions": [
     {
       "type": 0,
-      "value": "E Option wurd nit àngnumme: jedi Option het e Nàme un mindeschtens ei Wàhl mìt eme Nàme."
+      "value": "E Option wurd nit àngnumme: jedi Option het e Nàme un mindeschtens ei Wàhl mit eme Nàme."
     }
   ],
   "staff.item.error.invalidPrice": [
@@ -5701,13 +5729,13 @@
   "staff.item.error.itemNotFound": [
     {
       "type": 0,
-      "value": "Des Gericht gìtt’s nimmi: ’s isch vielleicht ewëggnumme wore."
+      "value": "Des Gericht gitt’s nimmi: ’s isch vielleicht ewëggnumme wore."
     }
   ],
   "staff.item.error.itemOrdered": [
     {
       "type": 0,
-      "value": "Des Gericht isch in offene Bstellunge: ’s kànn nit ewëggnumme wëre. Setze sini Mëng uf d’bstellti Zàhl erunter, fër d’Bstellunge ze stoppe."
+      "value": "Des Gericht isch in offene Bstellunge: ’s kànn nit ewëggnumme wëre. Setze sini Mëng uf d’bstellti Zàhl erunter, fer d’Bstellunge ze stoppe."
     }
   ],
   "staff.item.error.nameRequired": [
@@ -5731,7 +5759,7 @@
   "staff.item.error.serviceNotFound": [
     {
       "type": 0,
-      "value": "Dër Dàà gìtt’s nimmi."
+      "value": "Dër Dàà gitt’s nimmi."
     }
   ],
   "staff.item.error.sourceEmpty": [
@@ -5743,7 +5771,7 @@
   "staff.item.error.sourceNotFound": [
     {
       "type": 0,
-      "value": "Dër vorheriche Dàà gìtt’s nimmi. Wähle e àndere üs."
+      "value": "Dër vorheriche Dàà gitt’s nimmi. Wähle e àndere üs."
     }
   ],
   "staff.item.error.sourceOtherRestaurant": [
@@ -5767,19 +5795,19 @@
   "staff.item.error.unauthenticated": [
     {
       "type": 0,
-      "value": "Ihr sin nimmi àngmeldt. Melde Èich wìdder àn, dànn fànge nochemol àn."
+      "value": "Ihr sin nimmi àngmeldt. Melde Èich widder àn, dànn fànge nochemol àn."
     }
   ],
   "staff.item.error.unexpected": [
     {
       "type": 0,
-      "value": "D’Ànfrooj isch nit durchgànge. Lueje Èier Verbindung nooch, dànn probiere’s nochemol."
+      "value": "D’Ànfrog isch nit durchgànge. Lueje Èier Verbindung nooch, dànn probiere’s nochemol."
     }
   ],
   "staff.item.error.wrongMode": [
     {
       "type": 0,
-      "value": "Àn dëm Dàà gìtt’s e Menü àm Plàtz, kenn Gerichter zuem Mitnëmme."
+      "value": "Àn dëm Dàà gitt’s e Menü àm Plàtz, kenn Gerichter zuem Mitnëmme."
     }
   ],
   "staff.item.group.add": [
@@ -5826,7 +5854,7 @@
   "staff.item.menuService": [
     {
       "type": 0,
-      "value": "Àn dëm Dàà gìtt’s e Menü àm Plàtz: ’r het kenn Gerichter zuem Mitnëmme."
+      "value": "Àn dëm Dàà gitt’s e Menü àm Plàtz: ’r het kenn Gerichter zuem Mitnëmme."
     }
   ],
   "staff.item.name.label": [
@@ -5872,7 +5900,7 @@
   "staff.item.options.help": [
     {
       "type": 0,
-      "value": "Freiwillig: e Bilàà nooch Wàhl, e Zuetàt zuem Ewëgnëmme… D’Optione ändere de Priis nit."
+      "value": "Freiwillig: e Bilààg nooch Wàhl, e Zuetàt zuem Ewëgnëmme… D’Optione ändere de Priis nit."
     }
   ],
   "staff.item.options.legend": [
@@ -6138,7 +6166,7 @@
   "staff.items.copy.help": [
     {
       "type": 0,
-      "value": "D’Gerichter vum üsgwählte Dàà kumme àns Ënd vun de Lischt, mit ihrem Priis, ihrer Mëng un ihre Optione. Dënoch kënne Ihr si ändere oder ewëgnëmme."
+      "value": "D’Gerichter vum üsgwählte Dàà kumme àns Ënd vun de Lischt, mit ihrem Priis, ihrer Mëng un ihre Optione. Dënoch kenne Ihr si ändere oder ewëgnëmme."
     }
   ],
   "staff.items.copy.pending": [
@@ -6691,7 +6719,7 @@
   "staff.open.cutoff.help": [
     {
       "type": 0,
-      "value": "Nooch dem Zitpunkt kënne d’Gäscht nimm reserviere, ändere oder àbsàje. S’Team kànn’s immer."
+      "value": "Nooch dem Zitpunkt kenne d’Lit nimmi reserviere, ändere oder àbsàje. S’Team kànn’s immer."
     }
   ],
   "staff.open.cutoff.late": [
@@ -6782,7 +6810,7 @@
           "value": [
             {
               "type": 0,
-              "value": "Die Dàà kënne nit àngelëjt wëre ("
+              "value": "Die Dàà kenne nit àngelëjt wëre ("
             },
             {
               "type": 1,
@@ -6878,7 +6906,7 @@
           "value": [
             {
               "type": 0,
-              "value": "Des Restaurant het àn dene Dàà schun e Service ("
+              "value": "Des Restaurant het àn dëne Dàà schun e Service ("
             },
             {
               "type": 1,
@@ -6913,13 +6941,13 @@
   "staff.open.draft.help": [
     {
       "type": 0,
-      "value": "Jeder Dàà wurd àls Entwurf àngelëjt: fer d’Gäscht unsichtbàr, bis er veréffentlicht isch. S’Menü, d’Plätz oder d’Gerichter wëre dënoch uf sinere Sit ergänzt."
+      "value": "Jeder Dàà wurd àls Entwurf àngelëjt: fer d’Lit unsichtbàr, bis er veréffentlicht isch. S’Menü, d’Plätz oder d’Gerichter wëre dënoch uf sinere Sit ergänzt."
     }
   ],
   "staff.open.error.datesRefused": [
     {
       "type": 0,
-      "value": "Mànchi Dàà kënne nit àngelëjt wëre. Lueje d’üsgwählte Dàà nooch."
+      "value": "Mànchi Dàà kenne nit àngelëjt wëre. Lueje d’üsgwählte Dàà nooch."
     }
   ],
   "staff.open.error.forbidden": [
@@ -6993,7 +7021,7 @@
   "staff.open.error.restaurantNotFound": [
     {
       "type": 0,
-      "value": "Des Restaurant gitt’s nimm. Wähle e àndres."
+      "value": "Des Restaurant gitt’s nimmi. Wähle e àndres."
     }
   ],
   "staff.open.error.textTooLong": [
@@ -7020,13 +7048,13 @@
   "staff.open.error.unauthenticated": [
     {
       "type": 0,
-      "value": "Ihr sin nimm àngemëldet. Mëlde Èich nej àn, dënoch probiere’s nochemol."
+      "value": "Ihr sin nimmi àngmeldt. Melde Èich nej àn, dënoch probiere’s nochemol."
     }
   ],
   "staff.open.error.unexpected": [
     {
       "type": 0,
-      "value": "De Dàà het nit kënne uffgemàcht wëre. Lueje Èier Verbindung nooch, dënoch probiere’s nochemol."
+      "value": "De Dàà het nit kenne uffgemàcht wëre. Lueje Èier Verbindung nooch, dënoch probiere’s nochemol."
     }
   ],
   "staff.open.menu.label": [
@@ -7793,7 +7821,7 @@
   "staff.print.cancelled": [
     {
       "type": 0,
-      "value": "De Service isch àbgsäit: do gìbt’s nix ze drucke."
+      "value": "De Service isch àbgsäit: do gitt’s nix ze drucke."
     }
   ],
   "staff.print.fileName": [
@@ -7813,13 +7841,13 @@
   "staff.print.hint": [
     {
       "type": 0,
-      "value": "S’Sààl-Blàtt lìscht d’Reservierunge noch Nàme, mit de Spàlte, wo mr vun Hànd üsfìllt; s’Kuch-Blàtt gìbt d’Plätz un d’Àmerkunge àn. Format A4 quer, ei Blàtt pro Sit."
+      "value": "S’Sààl-Blàtt lischt d’Reservierunge noch Nàme, mit de Spàlte, wo mr vun Hànd üsfillt; s’Kuch-Blàtt gitt d’Plätz un d’Àmerkunge àn. Format A4 quer, ei Blàtt pro Sit."
     }
   ],
   "staff.print.hint.items": [
     {
       "type": 0,
-      "value": "S’Àbhol-Blàtt lìscht d’Bstellunge noch Nàme, dënn d’Zàmmefàssung pro Gericht; s’Kuch-Blàtt gìbt d’Portione àn, wo mr vorbereite müess, mit ihrer Wàhl un de Bemerikunge. Format A4 quer, ei Blàtt pro Sit."
+      "value": "S’Àbhol-Blàtt lischt d’Bstellunge noch Nàme, dënn d’Zàmmefàssung pro Gericht; s’Kuch-Blàtt gitt d’Portione àn, wo mr vorbereite müess, mit ihrer Wàhl un de Bemerikunge. Format A4 quer, ei Blàtt pro Sit."
     }
   ],
   "staff.print.info.menu": [
@@ -8150,7 +8178,7 @@
   "staff.print.pickUp.column.unitPrice": [
     {
       "type": 0,
-      "value": "Stìckpriis"
+      "value": "Stickpriis"
     }
   ],
   "staff.print.pickUp.empty": [
@@ -8220,7 +8248,7 @@
   "staff.print.restaurants": [
     {
       "type": 0,
-      "value": "Lehr-Restaurants"
+      "value": "Lehrrestaurants"
     }
   ],
   "staff.print.room.column.arrived": [
@@ -8316,7 +8344,7 @@
   "staff.print.room.group.room": [
     {
       "type": 0,
-      "value": "Im Sààl üsfìlle"
+      "value": "Im Sààl üsfille"
     }
   ],
   "staff.print.room.noCount": [
@@ -8420,7 +8448,7 @@
   "staff.print.signature": [
     {
       "type": 0,
-      "value": "Unterschrìft"
+      "value": "Unterschrift"
     }
   ],
   "staff.print.tier.externals": [
@@ -8528,7 +8556,7 @@
   "staff.print.toFill": [
     {
       "type": 0,
-      "value": "Üsfìlle"
+      "value": "Üsfille"
     }
   ],
   "staff.print.toTick": [
@@ -8857,7 +8885,7 @@
           "value": [
             {
               "type": 0,
-              "value": "Wenn Ihr dër Service àbsàje, wëre d’Lit benàchrichtigt, wo sich ìngschriwwe hàn."
+              "value": "Wenn Ihr dër Service àbsàje, wëre d’Lit benàchrichtigt, wo sich ingschriwwe hàn."
             }
           ]
         }
@@ -9053,13 +9081,13 @@
   "staff.service.unpublish": [
     {
       "type": 0,
-      "value": "Wìdder zuem Entwurf màche"
+      "value": "Widder zuem Entwurf màche"
     }
   ],
   "staff.service.unpublish.done": [
     {
       "type": 0,
-      "value": "De Dàà isch wìdder e Entwurf: d’Benutzer sähn ne nìmm."
+      "value": "De Dàà isch widder e Entwurf: d’Lit sähn ne nimmi."
     }
   ],
   "staff.strip.day.cancelled": [
@@ -9225,7 +9253,7 @@
   "staff.users.description": [
     {
       "type": 0,
-      "value": "E Benutzer reserviert fer sich sëlbscht. S’Team màcht d’Dàà uf un verwàlt àlli Reservierunge. E Admin verwàlt àui d’Konte un d’Restaurants."
+      "value": "E Benutzer reserviert fer sich selwer. S’Team màcht d’Dàà uf un verwàlt àlli Reservierunge. E Admin verwàlt àui d’Konte un d’Restaurants."
     }
   ],
   "staff.users.empty": [
@@ -9427,7 +9455,7 @@
   "ui.confirm.armedAnnouncement": [
     {
       "type": 0,
-      "value": "Klicke nochemol for ze bstätige."
+      "value": "Klicke nochemol fer ze bstätige."
     }
   ],
   "ui.confirm.label": [

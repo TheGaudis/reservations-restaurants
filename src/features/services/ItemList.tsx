@@ -4,6 +4,7 @@ import { portionsState } from "@/domain/items";
 import { itemLeftText } from "@/features/services/service-messages";
 import type { PublicItem } from "@/features/services/services-query";
 import { formatCents } from "@/intl/amounts";
+import { formatList } from "@/intl/lists";
 
 import styles from "@/features/services/ItemList.module.css";
 
@@ -39,9 +40,9 @@ export function ItemList({ items, left = true }: ItemListProps) {
             <p key={group.id} className={styles["options"]}>
               {intl.formatMessage(optionText, {
                 label: group.label,
-                choices: intl.formatList(
+                choices: formatList(
                   group.choices.map((choice) => choice.label),
-                  { type: group.max === 1 ? "disjunction" : "conjunction" },
+                  group.max === 1 ? "disjunction" : "conjunction",
                 ),
               })}
             </p>

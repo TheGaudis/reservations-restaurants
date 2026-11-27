@@ -9,6 +9,7 @@ import {
 } from "@/features/staff/staff-messages";
 import type { StaffOrder } from "@/features/staff/staff-service-query";
 import { formatCents } from "@/intl/amounts";
+import { formatList } from "@/intl/lists";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { ConfirmButton } from "@/ui/button/ConfirmButton";
 
@@ -82,7 +83,7 @@ function OrderRow({ order, actions }: OrderRowProps) {
               })}
             </span>
             {line.choices.length === 0 ? null : (
-              <span className={orderStyles["choices"]}>{intl.formatList(line.choices)}</span>
+              <span className={orderStyles["choices"]}>{formatList(line.choices)}</span>
             )}
           </li>
         ))}

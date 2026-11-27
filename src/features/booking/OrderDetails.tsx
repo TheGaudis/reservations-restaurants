@@ -3,6 +3,7 @@ import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 import type { MyOrder } from "@/features/booking/bookings-query";
 import { lineKey } from "@/features/booking/order-rules";
 import { formatCents } from "@/intl/amounts";
+import { formatList } from "@/intl/lists";
 
 import styles from "@/features/booking/OrderDetails.module.css";
 
@@ -37,7 +38,7 @@ export function OrderDetails({
               })}
             </span>
             {line.choices.length === 0 ? null : (
-              <span className={styles["choices"]}>{intl.formatList(line.choices)}</span>
+              <span className={styles["choices"]}>{formatList(line.choices)}</span>
             )}
           </span>
           <span className={styles["amount"]}>{formatCents(line.quantity * line.unitPrice)}</span>

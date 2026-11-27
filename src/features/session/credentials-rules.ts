@@ -1,5 +1,7 @@
 import { defineMessage, type IntlShape } from "react-intl";
 
+import { formatList } from "@/intl/lists";
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 
 const emailRequired = defineMessage({
@@ -43,9 +45,9 @@ export function emailProblem(
   const domain = email.slice(email.lastIndexOf("@") + 1).toLowerCase();
   if (domains.includes(domain)) return undefined;
   return intl.formatMessage(emailDomain, {
-    domains: intl.formatList(
+    domains: formatList(
       domains.map((allowed) => `@${allowed}`),
-      { type: "disjunction" },
+      "disjunction",
     ),
   });
 }

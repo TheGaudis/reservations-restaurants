@@ -31,6 +31,7 @@ import { itemLeftText } from "@/features/services/service-messages";
 import type { PublicItem } from "@/features/services/services-query";
 import { formatCents } from "@/intl/amounts";
 import { intl as appIntl } from "@/intl/intl";
+import { formatList } from "@/intl/lists";
 import { Stepper } from "@/ui/button/Stepper";
 import { useAppForm, withFieldGroup } from "@/ui/form/app-form";
 import { setFormError } from "@/ui/form/errors";
@@ -346,9 +347,7 @@ export function DayOrderForm({ items, held, submitText, onSubmit, dismiss }: Day
                           {intl.formatMessage(toChooseText)}
                         </span>
                       ) : line.choices.length === 0 ? null : (
-                        <span className={styles["lineChoices"]}>
-                          {intl.formatList(line.choices)}
-                        </span>
+                        <span className={styles["lineChoices"]}>{formatList(line.choices)}</span>
                       )}
                     </span>
                     <span className={styles["amount"]}>{formatCents(line.amount)}</span>

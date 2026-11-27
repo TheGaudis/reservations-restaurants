@@ -18,6 +18,7 @@ import {
   type AgendaMonth,
 } from "@/features/services/agenda";
 import { formatDayLabel, formatMonthName, formatShortWeekday } from "@/intl/dates";
+import { formatList } from "@/intl/lists";
 import { CheckIcon } from "@/ui/icons";
 import { revealSideways } from "@/ui/reveal";
 
@@ -103,11 +104,11 @@ function RibbonDate({ date, later, today, current }: RibbonDateProps) {
   const intl = useIntl();
   const label = intl.formatMessage(dateLabel, {
     date: formatDayLabel(date.date, needsYear(date.date, today)),
-    services: intl.formatList(
+    services: formatList(
       date.entries.map((entry) =>
         intl.formatMessage(serviceLabel, { restaurant: entry.restaurantName, offer: entry.offer }),
       ),
-      { type: "conjunction" },
+      "conjunction",
     ),
   });
   return (

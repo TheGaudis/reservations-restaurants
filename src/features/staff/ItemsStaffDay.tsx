@@ -23,6 +23,7 @@ import { StaffServiceSummary } from "@/features/staff/StaffServiceSummary";
 import { UnpublishButton } from "@/features/staff/UnpublishButton";
 import { formatCents } from "@/intl/amounts";
 import { formatLongDate } from "@/intl/dates";
+import { formatList } from "@/intl/lists";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { IconButton } from "@/ui/button/IconButton";
 import { Note } from "@/ui/feedback/Alert";
@@ -375,7 +376,7 @@ function ItemSummary({ item, orders }: { item: StaffItem; orders: readonly Staff
         <p key={group.id} className={styles["group"]}>
           {intl.formatMessage(groupText, {
             label: group.label,
-            choices: intl.formatList(
+            choices: formatList(
               group.choices.map((choice) =>
                 item.ordered === 0
                   ? choice.label

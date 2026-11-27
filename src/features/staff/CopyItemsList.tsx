@@ -2,6 +2,7 @@ import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 
 import type { CopySource } from "@/features/staff/staff-service-query";
 import { formatLongDate } from "@/intl/dates";
+import { formatList } from "@/intl/lists";
 import { Button } from "@/ui/button/Button";
 
 import styles from "@/features/staff/CopyItemsList.module.css";
@@ -69,7 +70,7 @@ export function CopyItemsList({ sources, copying, onCopy }: CopyItemsListProps) 
               ) : null}
               {source.theme === "" ? null : <span className={styles["theme"]}>{source.theme}</span>}
             </p>
-            <p className={styles["dishes"]}>{intl.formatList(source.items)}</p>
+            <p className={styles["dishes"]}>{formatList(source.items)}</p>
           </div>
           <Button
             size="small"

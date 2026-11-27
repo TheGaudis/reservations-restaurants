@@ -463,6 +463,14 @@
     "defaultMessage": "{weekday, select, mon {lun.} tue {mar.} wed {mer.} thu {jeu.} fri {ven.} sat {sam.} sun {dim.} other {}}",
     "description": "nom abrégé d'un jour de la semaine (« mar. 6 oct. », en-têtes du calendrier)"
   },
+  "common.list.and": {
+    "defaultMessage": "{start} et {end}",
+    "description": "fin d'une énumération (« entrée, plat et dessert ») ; {start} : les premiers éléments, séparés par des virgules ; {end} : le dernier"
+  },
+  "common.list.or": {
+    "defaultMessage": "{start} ou {end}",
+    "description": "fin d'une liste de choix (« riz, pâtes ou frites ») ; {start} : les premiers éléments, séparés par des virgules ; {end} : le dernier"
+  },
   "common.time": {
     "defaultMessage": "{hour, number} h {minute}",
     "description": "heure (« 10 h 00 ») ; {minute} : sur deux chiffres"

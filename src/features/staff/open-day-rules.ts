@@ -6,6 +6,7 @@ import type { IsoDate } from "@/domain/paris";
 import { parsePrice, priceInput, type MenuPrices } from "@/domain/pricing";
 import { formatCents } from "@/intl/amounts";
 import { formatShortDate } from "@/intl/dates";
+import { formatList } from "@/intl/lists";
 
 // The limits of `services.createDrafts` and `services.updateMenu`: a value the forms let through is one the server
 // accepts.
@@ -293,7 +294,7 @@ export function dateFaultsMessage(intl: IntlShape, faults: readonly DateFault[])
     sentences.push(
       intl.formatMessage(message, {
         count: dates.length,
-        dates: intl.formatList([...new Set(dates)].map((date) => shown(date))),
+        dates: formatList([...new Set(dates)].map((date) => shown(date))),
       }),
     );
   }

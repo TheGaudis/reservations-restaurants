@@ -26,6 +26,7 @@ import {
 import { kitchen, type PrintSheetsProps } from "@/features/staff/PrintSheets";
 import type { ItemsStaffService, StaffOrder } from "@/features/staff/staff-service-query";
 import { formatCents } from "@/intl/amounts";
+import { formatList } from "@/intl/lists";
 
 import styles from "@/features/staff/ItemsPrintSheets.module.css";
 import frame from "@/features/staff/PrintFrame.module.css";
@@ -249,7 +250,7 @@ function PickUpTable({ orders }: { orders: readonly StaffOrder[] }) {
                       })}
                     </b>
                     {line.choices.length === 0 ? null : (
-                      <span className={styles["choices"]}>{intl.formatList(line.choices)}</span>
+                      <span className={styles["choices"]}>{formatList(line.choices)}</span>
                     )}
                   </li>
                 ))}

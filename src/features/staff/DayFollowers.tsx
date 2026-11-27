@@ -6,6 +6,7 @@ import { defineMessage, useIntl } from "react-intl";
 import type { Me } from "@/features/session/me";
 import { followRefusalMessage } from "@/features/staff/follow-errors";
 import type { StaffAccount, StaffService } from "@/features/staff/staff-service-query";
+import { formatList } from "@/intl/lists";
 import { Button } from "@/ui/button/Button";
 import { showToast } from "@/ui/feedback/toast";
 
@@ -111,7 +112,7 @@ export function DayFollowers({ service, me, accounts }: DayFollowersProps) {
         {service.followers.length === 0
           ? intl.formatMessage(nobody)
           : intl.formatMessage(followedBy, {
-              names: intl.formatList(service.followers.map((follower) => follower.name)),
+              names: formatList(service.followers.map((follower) => follower.name)),
             })}
       </p>
       <div className={styles["actions"]}>
