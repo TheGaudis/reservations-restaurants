@@ -4,6 +4,8 @@ import {
   choicesToMake,
   orderSummary,
   portionDefaults,
+  portionKeys,
+  problemsShown,
   stockNote,
 } from "@/features/booking/day-order";
 import type { OrderLineValues } from "@/features/booking/order-rules";
@@ -127,5 +129,34 @@ describe("orderSummary", () => {
     expect(orderSummary({ lines, observation: "" }, items, prices)).toMatchObject([
       { quantity: 2, choices: [], missing: true },
     ]);
+  });
+});
+
+describe("problemsShown", () => {
+  const required = "lines[0].groups[0]";
+  const added = "lines[1].groups[0]";
+  const problems = { fields: { [required]: "Faites un choix.", [added]: "Faites un choix." } };
+  const lines = [portion("a", lasagne, [[]]), portion("b", lasagne, [[]])];
+
+  it.each([
+    ["before any send: nothing is an error yet", new Set<string>(), []],
+    ["while one sends: every portion that waits", "all", [required, added]],
+    ["after a refused send with both portions there: both", new Set(["a", "b"]), [required, added]],
+    ["a portion added since the refused send waits quietly", new Set(["a"]), [required]],
+  ] as const)("%s", (_, sent, expected) => {
+    expect(
+      Object.keys(problemsShown(problems, { lines, observation: "" }, items, sent)?.fields ?? {}),
+    ).toEqual(expected);
+  });
+
+  it("keeps the problems that are not a choice to make", () => {
+    const more = {
+      fields: { "lines[1].quantity": "Plus que 1 portion.", observation: "Trop long." },
+    };
+    expect(problemsShown(more, { lines, observation: "" }, items, new Set())).toEqual(more);
+  });
+
+  it("names the portions a send took", () => {
+    expect(portionKeys({ lines, observation: "" })).toEqual(new Set(["a", "b"]));
   });
 });

@@ -135,3 +135,39 @@ export function orderSummary(
     ];
   });
 }
+
+/** The portions of the order, by key: those a send took, for `problemsShown`. */
+export function portionKeys(values: OrderValues): ReadonlySet<string> {
+  return new Set(values.lines.map((line) => line.key));
+}
+
+/**
+ * The problems of the order form to show, from `orderProblems`: a required choice not yet made is marked quietly at
+ * once (« à choisir ») and becomes an error only once one sends. So a portion that waits for a choice is an error
+ * only if it was there at the last send (`sent`, its keys); one added since waits quietly for the next send. While
+ * one sends, `"all"`: every portion counts.
+ */
+export function problemsShown(
+  problems: { fields: Record<string, string> } | undefined,
+  values: OrderValues,
+  items: readonly PublicItem[],
+  sent: ReadonlySet<string> | "all",
+): { fields: Record<string, string> } | undefined {
+  if (problems === undefined || sent === "all") return problems;
+  const waiting = new Set(
+    values.lines.flatMap((line, index) => {
+      if (sent.has(line.key)) return [];
+      const item = items.find((candidate) => candidate.id === line.itemId);
+      if (item === undefined) return [];
+      return item.optionGroups.flatMap((group, groupIndex) =>
+        waitsForChoice(group, line.groups[groupIndex] ?? [])
+          ? [`lines[${String(index)}].groups[${String(groupIndex)}]`]
+          : [],
+      );
+    }),
+  );
+  const fields = Object.fromEntries(
+    Object.entries(problems.fields).filter(([name]) => !waiting.has(name)),
+  );
+  return Object.keys(fields).length === 0 ? undefined : { fields };
+}

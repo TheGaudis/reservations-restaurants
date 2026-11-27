@@ -153,6 +153,34 @@ describe("ordering on the page of the day", () => {
     expect(calls).toEqual([]);
   });
 
+  it("keeps a portion added after a refused send quiet until the next send", async () => {
+    const calls = mockMutations();
+    const { screen } = await renderRoute(serviceUrl, cacheFor("user"));
+    const add = screen.getByRole("button", { name: "Ajouter une portion : Lasagnes" });
+    const send = screen.getByRole("button", { name: "Commander", exact: true });
+    await add.click();
+    await send.click();
+    await expect
+      .element(screen.getByRole("radiogroup", { name: "Garniture, 1 au choix" }))
+      .toHaveAccessibleDescription("Faites un choix.");
+    await expect.element(screen.getByRole("radio", { name: "Frites" })).toHaveFocus();
+
+    // A portion added after the refusal has not been sent yet: its filling is still to choose, not an error.
+    await add.click();
+    const first = screen.getByRole("radiogroup", { name: "Garniture, 1 au choix, 1re portion" });
+    const second = screen.getByRole("radiogroup", { name: "Garniture, 1 au choix, 2e portion" });
+    await expect.element(second).toHaveAccessibleDescription("à choisir");
+    await expect.element(first).toHaveAccessibleDescription("Faites un choix.");
+    await expect.element(screen.getByText("2 choix à faire")).toBeVisible();
+
+    await first.getByRole("radio", { name: "Frites" }).click();
+    await expect.element(first).not.toHaveAccessibleDescription("Faites un choix.");
+    await expect.element(second).toHaveAccessibleDescription("à choisir");
+    await second.getByRole("radio", { name: "Salade" }).click();
+    await send.click();
+    await expect.poll(() => calls).toHaveLength(1);
+  });
+
   it("says that nothing was chosen, from a bar that is not held at the bottom yet", async () => {
     const calls = mockMutations();
     const { screen } = await renderRoute(serviceUrl, cacheFor("user"));

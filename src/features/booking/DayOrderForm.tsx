@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { defineMessage, useIntl, type MessageDescriptor } from "react-intl";
 
 import { orderTotal, portionPrices, portionsAvailable } from "@/domain/pricing";
@@ -6,7 +6,9 @@ import {
   choicesToMake,
   orderSummary,
   portionDefaults,
+  portionKeys,
   portionsTaken,
+  problemsShown,
   stockNote,
   waitsForChoice,
   type StockNote,
@@ -24,7 +26,6 @@ import {
   orderLines,
   orderProblems,
   type OrderLineValues,
-  type OrderValues,
 } from "@/features/booking/order-rules";
 import { itemLeftText } from "@/features/services/service-messages";
 import type { PublicItem } from "@/features/services/services-query";
@@ -113,6 +114,7 @@ const toMakeText = defineMessage<{ count: number }>({
 });
 
 const NO_LINES: OrderLineValues[] = [];
+const NOTHING_SENT: ReadonlySet<string> = new Set();
 
 interface PortionLinesProps {
   items: readonly PublicItem[];
@@ -289,13 +291,24 @@ export function DayOrderForm({ items, held, submitText, onSubmit, dismiss }: Day
   const summaryId = useId();
   const available = portionsAvailable(items, held === null ? [] : held.lines);
   const prices = portionPrices(items, held === null ? [] : held.lines);
+  // The portions there at the last send: a choice they wait for is an error, while one added since waits quietly.
+  const [sent, setSent] = useState(NOTHING_SENT);
   const form = useAppForm({
     defaultValues: portionDefaults(items, held),
     validators: {
-      onDynamic: ({ value }: { value: OrderValues }) =>
-        orderProblems(intl, value, items, available),
+      onDynamic: ({ value, formApi }) =>
+        problemsShown(
+          orderProblems(intl, value, items, available),
+          value,
+          items,
+          formApi.state.isSubmitting ? "all" : sent,
+        ),
+    },
+    onSubmitInvalid: ({ value }) => {
+      setSent(portionKeys(value));
     },
     onSubmit: async ({ value, formApi }) => {
+      setSent(portionKeys(value));
       const lines = orderLines(value, items);
       if (lines.length === 0) {
         setFormError(formApi, intl.formatMessage(nothingOrdered));
