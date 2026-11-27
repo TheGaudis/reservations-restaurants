@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 
-import { ErrorIcon, WarningIcon } from "@/ui/icons";
+import { CheckIcon, ErrorIcon, WarningIcon } from "@/ui/icons";
 
 import styles from "@/ui/feedback/Alert.module.css";
 
 // Messages about a state of the page: the colour always comes with words.
 
 export interface AlertProps {
-  tone?: "danger" | "warning" | undefined;
+  /** `success`: something was done (an email sent), and what to do next. */
+  tone?: "danger" | "warning" | "success" | undefined;
   /**
    * Role of the message: `alert` interrupts the screen reader (load failure), `status` waits for a
    * pause; none for a text that is there from the start. Set on the text only, so the action stays
@@ -33,7 +34,9 @@ export function Alert({ variant = "box", tone = "danger", live, action, children
   return (
     <div className={styles["box"]} data-tone={tone}>
       <span className={styles["icon"]} aria-hidden="true">
-        {tone === "warning" ? <WarningIcon /> : <ErrorIcon />}
+        {tone === "warning" ? <WarningIcon /> : null}
+        {tone === "danger" ? <ErrorIcon /> : null}
+        {tone === "success" ? <CheckIcon /> : null}
       </span>
       <p className={styles["text"]} role={live}>
         {children}

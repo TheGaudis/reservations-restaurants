@@ -62,7 +62,7 @@ function SignUpPage() {
           }}
         />
       ) : (
-        <Alert tone="warning" live="status">
+        <Alert tone="success" live="status">
           <b>
             <FormattedMessage
               id="session.checkInbox"

@@ -58,3 +58,17 @@ export const Banner = meta.story({
     </ConfigBanner>
   ),
 });
+
+/** Something done, and what comes next: an email sent. */
+export const SuccessBox = meta.story({
+  args: {
+    tone: "success",
+    live: "status",
+    children: (
+      <>
+        <b>Vérifiez votre boîte de réception.</b> Un e-mail vient d'être envoyé à
+        lea.martin@example.org.
+      </>
+    ),
+  },
+});

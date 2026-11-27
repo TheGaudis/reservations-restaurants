@@ -26,6 +26,11 @@ it.each([
   ],
 
   [
+    { error: "MISSING_SECRET" },
+    "Ce lien n'est plus valable, ou il a été ouvert dans un autre navigateur que celui de la demande. Ouvrez-le dans le navigateur où vous avez fait la demande, ou recommencez ici.",
+    null,
+  ],
+  [
     { error: "OTHER_ERROR", cause: new ConvexError({ code: "domainNotAllowed" }) },
     "Seules les adresses de l'établissement peuvent se connecter.",
     null,

@@ -59,8 +59,9 @@ const domainNotAllowed = defineMessage({
 const missingSecret = defineMessage({
   id: "session.error.missingSecret",
   defaultMessage:
-    "Ce lien ne fonctionne que dans le navigateur où vous avez fait la demande. Ouvrez-le dans ce navigateur, ou recommencez ici.",
-  description: "lien reçu par e-mail ouvert dans un autre navigateur que celui de la demande",
+    "Ce lien n'est plus valable, ou il a été ouvert dans un autre navigateur que celui de la demande. Ouvrez-le dans le navigateur où vous avez fait la demande, ou recommencez ici.",
+  description:
+    "lien reçu par e-mail refusé : un code faux ou expiré, ou un autre navigateur que celui de la demande, que la page ne distingue pas",
 });
 const invalidLink = defineMessage({
   id: "session.error.invalidLink",

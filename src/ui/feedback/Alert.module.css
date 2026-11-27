@@ -11,6 +11,11 @@
   --alert-soft: var(--warning-soft);
 }
 
+:is(.box, .note)[data-tone="success"] {
+  --alert-color: var(--success);
+  --alert-soft: color-mix(in srgb, var(--success) var(--alert-tint), transparent);
+}
+
 .box {
   display: flex;
   flex-wrap: wrap;

@@ -36,4 +36,14 @@ describe("Alert", () => {
     const banner = screen.getByText("Configuration manquante.").element();
     expect(banner.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
   });
+
+  it.each(["danger", "warning", "success"] as const)(
+    "draws a %s box in its own tone, with one icon",
+    async (tone) => {
+      const { screen } = await renderWithProviders(<Alert tone={tone}>Un e-mail est parti.</Alert>);
+      const box = screen.container.querySelector("[data-tone]");
+      expect(box?.getAttribute("data-tone")).toBe(tone);
+      expect(box?.querySelectorAll("svg")).toHaveLength(1);
+    },
+  );
 });

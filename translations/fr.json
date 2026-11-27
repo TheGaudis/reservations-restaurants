@@ -848,8 +848,8 @@
     "description": "lien reçu par e-mail expiré, déjà utilisé ou incorrect"
   },
   "session.error.missingSecret": {
-    "defaultMessage": "Ce lien ne fonctionne que dans le navigateur où vous avez fait la demande. Ouvrez-le dans ce navigateur, ou recommencez ici.",
-    "description": "lien reçu par e-mail ouvert dans un autre navigateur que celui de la demande"
+    "defaultMessage": "Ce lien n'est plus valable, ou il a été ouvert dans un autre navigateur que celui de la demande. Ouvrez-le dans le navigateur où vous avez fait la demande, ou recommencez ici.",
+    "description": "lien reçu par e-mail refusé : un code faux ou expiré, ou un autre navigateur que celui de la demande, que la page ne distingue pas"
   },
   "session.error.passwordTooCommon": {
     "defaultMessage": "Ce mot de passe est trop courant. Choisissez-en un autre.",

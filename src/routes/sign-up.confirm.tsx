@@ -1,13 +1,15 @@
 import { useCompleteSignUpWithEmailPassword } from "@convex-dev/auth/methods/email-password/react";
 import { api } from "@convex/_generated/api";
-import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
 import { FormattedMessage, useIntl } from "react-intl";
 import * as v from "valibot";
 
 import { authErrorMessage } from "@/features/session/auth-errors";
 import { useReturnTarget } from "@/features/session/use-return-target";
 import { PagePending } from "@/features/shell/PagePending";
+import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Alert } from "@/ui/feedback/Alert";
+import { Actions } from "@/ui/layout/Actions";
 import { Page } from "@/ui/layout/Page";
 
 // Landing page of the link in the sign-up email.
@@ -36,15 +38,15 @@ function ConfirmSignUpPage() {
       }
     >
       <Alert live="alert">{authErrorMessage(intl, state.userError)}</Alert>
-      <p>
-        <Link to="/sign-up" search={{ redirect: target }} className="tap-area">
+      <Actions>
+        <ButtonLink to="/sign-up" search={{ redirect: target }} variant="primary">
           <FormattedMessage
             id="session.signUp.confirm.restart"
             defaultMessage="Recommencer la création du compte"
             description="lien de la page d'activation en échec vers la création de compte"
           />
-        </Link>
-      </p>
+        </ButtonLink>
+      </Actions>
     </Page>
   );
 }
