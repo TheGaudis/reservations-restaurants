@@ -12,6 +12,7 @@ import {
 import { useAppForm } from "@/ui/form/app-form";
 import { setFormError, setServerErrors } from "@/ui/form/errors";
 import { Form } from "@/ui/form/Form";
+import { Actions } from "@/ui/layout/Actions";
 
 import styles from "@/features/booking/MenuBooking.module.css";
 
@@ -82,7 +83,7 @@ export function ProfileStep({ intro, me, onSave }: ProfileStepProps) {
         </form.AppField>
       ) : null}
       <form.FormAlert />
-      <div className={styles["actions"]}>
+      <Actions>
         <form.SubmitButton>
           <FormattedMessage
             id="booking.profile.submit"
@@ -90,7 +91,7 @@ export function ProfileStep({ intro, me, onSave }: ProfileStepProps) {
             description="bouton qui enregistre le nom ou le tarif demandés avant une première réservation"
           />
         </form.SubmitButton>
-      </div>
+      </Actions>
     </Form>
   );
 }

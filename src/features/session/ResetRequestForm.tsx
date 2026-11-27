@@ -6,6 +6,7 @@ import { emailProblem } from "@/features/session/credentials-rules";
 import { useAppForm } from "@/ui/form/app-form";
 import { setFormError } from "@/ui/form/errors";
 import { Form } from "@/ui/form/Form";
+import { Actions } from "@/ui/layout/Actions";
 
 import styles from "@/features/session/AuthForm.module.css";
 
@@ -53,13 +54,15 @@ export function ResetRequestForm({ redirect, onSubmit }: ResetRequestFormProps) 
         )}
       </form.AppField>
       <form.FormAlert />
-      <form.SubmitButton>
-        <FormattedMessage
-          id="session.reset.request.submit"
-          defaultMessage="Recevoir le lien"
-          description="bouton qui demande le lien de nouveau mot de passe"
-        />
-      </form.SubmitButton>
+      <Actions>
+        <form.SubmitButton>
+          <FormattedMessage
+            id="session.reset.request.submit"
+            defaultMessage="Recevoir le lien"
+            description="bouton qui demande le lien de nouveau mot de passe"
+          />
+        </form.SubmitButton>
+      </Actions>
       <p className={styles["links"]}>
         <Link to="/sign-in" search={{ redirect }}>
           <FormattedMessage

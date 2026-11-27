@@ -6,6 +6,7 @@ import { passwordProblem } from "@/features/session/credentials-rules";
 import { useAppForm } from "@/ui/form/app-form";
 import { setServerErrors } from "@/ui/form/errors";
 import { Form } from "@/ui/form/Form";
+import { Actions } from "@/ui/layout/Actions";
 
 import styles from "@/features/session/AuthForm.module.css";
 
@@ -55,13 +56,15 @@ export function NewPasswordForm({ onSubmit }: NewPasswordFormProps) {
           />
         )}
       </form.AppField>
-      <form.SubmitButton>
-        <FormattedMessage
-          id="session.reset.confirm.submit"
-          defaultMessage="Enregistrer et me connecter"
-          description="bouton qui enregistre le nouveau mot de passe"
-        />
-      </form.SubmitButton>
+      <Actions>
+        <form.SubmitButton>
+          <FormattedMessage
+            id="session.reset.confirm.submit"
+            defaultMessage="Enregistrer et me connecter"
+            description="bouton qui enregistre le nouveau mot de passe"
+          />
+        </form.SubmitButton>
+      </Actions>
     </Form>
   );
 }

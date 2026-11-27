@@ -38,6 +38,7 @@ import { showToast } from "@/ui/feedback/toast";
 import { useAppForm } from "@/ui/form/app-form";
 import { setFormError, setServerErrors } from "@/ui/form/errors";
 import { Form } from "@/ui/form/Form";
+import { Actions } from "@/ui/layout/Actions";
 
 import styles from "@/features/booking/MenuBooking.module.css";
 
@@ -198,13 +199,15 @@ function SignInToBook() {
   const here = useLocation({ select: (location) => location.href });
   return (
     <div className={styles["block"]}>
-      <ButtonLink to="/sign-in" search={{ redirect: here }} variant="primary">
-        <FormattedMessage
-          id="booking.signIn"
-          defaultMessage="Se connecter pour réserver"
-          description="lien d'un visiteur vers la connexion, sur la page d'un service qui prend des réservations"
-        />
-      </ButtonLink>
+      <Actions>
+        <ButtonLink to="/sign-in" search={{ redirect: here }} variant="primary">
+          <FormattedMessage
+            id="booking.signIn"
+            defaultMessage="Se connecter pour réserver"
+            description="lien d'un visiteur vers la connexion, sur la page d'un service qui prend des réservations"
+          />
+        </ButtonLink>
+      </Actions>
     </div>
   );
 }
@@ -352,7 +355,7 @@ function BookForm({ service, tier, onBook }: BookFormProps) {
         </>
       ) : null}
       <form.FormAlert />
-      <div className={styles["actions"]}>
+      <Actions>
         <form.Subscribe
           selector={(state) => submitLabel(intl, guestsOf(state.values, own), service)}
         >
@@ -372,7 +375,7 @@ function BookForm({ service, tier, onBook }: BookFormProps) {
             />
           </Button>
         )}
-      </div>
+      </Actions>
     </Form>
   );
 }
@@ -435,7 +438,7 @@ function BookedView({
         />
       ) : null}
       {changeable && !editing ? (
-        <div className={styles["actions"]}>
+        <Actions>
           <Button
             onClick={() => {
               setEditing(true);
@@ -458,7 +461,7 @@ function BookedView({
               description="bouton d'annulation de sa réservation, sur la page du service"
             />
           </ConfirmButton>
-        </div>
+        </Actions>
       ) : null}
     </div>
   );
@@ -525,7 +528,7 @@ function EditForm({ service, booking, onSave, onClose }: EditFormProps) {
         )}
       </form.AppField>
       <form.FormAlert />
-      <div className={styles["actions"]}>
+      <Actions>
         <form.SubmitButton>
           <FormattedMessage
             id="booking.form.save"
@@ -536,7 +539,7 @@ function EditForm({ service, booking, onSave, onClose }: EditFormProps) {
         <Button variant="ghost" onClick={onClose}>
           <FormattedMessage {...cancelAction} />
         </Button>
-      </div>
+      </Actions>
     </Form>
   );
 }

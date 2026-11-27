@@ -16,6 +16,7 @@ import { formatCents } from "@/intl/amounts";
 import { useAppForm } from "@/ui/form/app-form";
 import { setFormError, setServerErrors } from "@/ui/form/errors";
 import { Form } from "@/ui/form/Form";
+import { Actions } from "@/ui/layout/Actions";
 
 import styles from "@/features/booking/OrderForm.module.css";
 
@@ -146,15 +147,17 @@ export function OrderForm({ items, held, submitText, onSubmit }: OrderFormProps)
         )}
       </form.AppField>
       <form.FormAlert />
-      <form.Subscribe
-        selector={(state) =>
-          intl.formatMessage(submitText, {
-            total: formatCents(orderTotal(orderLines(state.values, items), prices)),
-          })
-        }
-      >
-        {(label) => <form.SubmitButton>{label}</form.SubmitButton>}
-      </form.Subscribe>
+      <Actions>
+        <form.Subscribe
+          selector={(state) =>
+            intl.formatMessage(submitText, {
+              total: formatCents(orderTotal(orderLines(state.values, items), prices)),
+            })
+          }
+        >
+          {(label) => <form.SubmitButton>{label}</form.SubmitButton>}
+        </form.Subscribe>
+      </Actions>
     </Form>
   );
 }

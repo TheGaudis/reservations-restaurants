@@ -7,6 +7,7 @@ import { emailProblem, passwordProblem } from "@/features/session/credentials-ru
 import { useAppForm } from "@/ui/form/app-form";
 import { setFormError, setServerErrors } from "@/ui/form/errors";
 import { Form } from "@/ui/form/Form";
+import { Actions } from "@/ui/layout/Actions";
 
 import styles from "@/features/session/AuthForm.module.css";
 
@@ -91,13 +92,15 @@ export function SignUpForm({ redirect, domains, onSubmit }: SignUpFormProps) {
         )}
       </form.AppField>
       <form.FormAlert />
-      <form.SubmitButton>
-        <FormattedMessage
-          id="session.signUp.submit"
-          defaultMessage="Créer mon compte"
-          description="bouton du formulaire de création de compte"
-        />
-      </form.SubmitButton>
+      <Actions>
+        <form.SubmitButton>
+          <FormattedMessage
+            id="session.signUp.submit"
+            defaultMessage="Créer mon compte"
+            description="bouton du formulaire de création de compte"
+          />
+        </form.SubmitButton>
+      </Actions>
       <p className={styles["links"]}>
         <Link to="/sign-in" search={{ redirect }}>
           <FormattedMessage

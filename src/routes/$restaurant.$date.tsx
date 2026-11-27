@@ -33,6 +33,7 @@ import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Skeleton } from "@/ui/feedback/Skeleton";
 import { ChevronPrevIcon } from "@/ui/icons";
+import { Actions } from "@/ui/layout/Actions";
 import { Page } from "@/ui/layout/Page";
 
 import styles from "@/routes/-service.module.css";
@@ -82,7 +83,7 @@ function BackHome() {
 
 function HomeAction() {
   return (
-    <div>
+    <Actions>
       <ButtonLink to="/" variant="primary">
         <FormattedMessage
           id="service.empty.home"
@@ -90,7 +91,7 @@ function HomeAction() {
           description="lien d'une page de service vide (jour sans service, restaurant inconnu) vers l'accueil"
         />
       </ButtonLink>
-    </div>
+    </Actions>
   );
 }
 
@@ -142,9 +143,9 @@ function NoService({ restaurant, date }: { restaurant: Restaurant; date: IsoDate
       </p>
       <HomeAction />
       {me !== null && hasRole(me.role, "staff") ? (
-        <div>
+        <Actions>
           <ManageLink restaurant={restaurant.slug} date={date} />
-        </div>
+        </Actions>
       ) : null}
     </Page>
   );

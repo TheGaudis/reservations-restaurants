@@ -14,6 +14,7 @@ import { showToast } from "@/ui/feedback/toast";
 import { useAppForm } from "@/ui/form/app-form";
 import { setFormError, setServerErrors } from "@/ui/form/errors";
 import { Form } from "@/ui/form/Form";
+import { Actions } from "@/ui/layout/Actions";
 
 import styles from "@/features/session/AuthForm.module.css";
 
@@ -124,13 +125,15 @@ export function ProfileForm({ me, onSubmit }: ProfileFormProps) {
         )}
       </form.AppField>
       <form.FormAlert />
-      <form.SubmitButton>
-        <FormattedMessage
-          id="me.profile.submit"
-          defaultMessage="Enregistrer"
-          description="bouton du formulaire de profil"
-        />
-      </form.SubmitButton>
+      <Actions>
+        <form.SubmitButton>
+          <FormattedMessage
+            id="me.profile.submit"
+            defaultMessage="Enregistrer"
+            description="bouton du formulaire de profil"
+          />
+        </form.SubmitButton>
+      </Actions>
     </Form>
   );
 }

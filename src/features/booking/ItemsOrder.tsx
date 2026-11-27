@@ -21,6 +21,7 @@ import { ButtonLink } from "@/ui/button/ButtonLink";
 import { ConfirmButton } from "@/ui/button/ConfirmButton";
 import { Note } from "@/ui/feedback/Alert";
 import { showToast } from "@/ui/feedback/toast";
+import { Actions } from "@/ui/layout/Actions";
 
 import styles from "@/features/booking/MenuBooking.module.css";
 
@@ -76,7 +77,7 @@ export function ItemsOrder({ service, me, order, today, now }: ItemsOrderProps) 
     case "book": {
       return (
         <div className={styles["block"]}>
-          <div className={styles["actions"]}>
+          <Actions>
             <ButtonLink to="/$restaurant/$date/book" params={params} variant="primary">
               <FormattedMessage
                 id="order.action"
@@ -84,7 +85,7 @@ export function ItemsOrder({ service, me, order, today, now }: ItemsOrderProps) 
                 description="lien vers la page de commande d'un jour de plats à emporter"
               />
             </ButtonLink>
-          </div>
+          </Actions>
         </div>
       );
     }
@@ -116,7 +117,7 @@ export function ItemsOrder({ service, me, order, today, now }: ItemsOrderProps) 
             }
           />
           {changeable ? (
-            <div className={styles["actions"]}>
+            <Actions>
               <ButtonLink to="/$restaurant/$date/book" params={params}>
                 <FormattedMessage
                   id="order.edit"
@@ -137,7 +138,7 @@ export function ItemsOrder({ service, me, order, today, now }: ItemsOrderProps) 
                   description="bouton d'annulation de sa commande, sur la page du jour"
                 />
               </ConfirmButton>
-            </div>
+            </Actions>
           ) : null}
         </div>
       );
@@ -161,7 +162,7 @@ function SignInToOrder() {
   const here = useLocation({ select: (location) => location.href });
   return (
     <div className={styles["block"]}>
-      <div className={styles["actions"]}>
+      <Actions>
         <ButtonLink to="/sign-in" search={{ redirect: here }} variant="primary">
           <FormattedMessage
             id="order.signIn"
@@ -169,7 +170,7 @@ function SignInToOrder() {
             description="lien d'un visiteur vers la connexion, sur la page d'un jour de plats à emporter"
           />
         </ButtonLink>
-      </div>
+      </Actions>
     </div>
   );
 }

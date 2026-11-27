@@ -5,11 +5,6 @@
   min-width: 0;
 }
 
-/* The button keeps its width; the links follow under a thin rule. */
-.form > button {
-  justify-self: start;
-}
-
 /* Each link as high as a control, so that a finger reaches it even when they wrap; the rule keeps its distance
    from the text. */
 .links {

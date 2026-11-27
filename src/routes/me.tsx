@@ -17,6 +17,7 @@ import { Button } from "@/ui/button/Button";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
 import { Skeleton } from "@/ui/feedback/Skeleton";
+import { Actions } from "@/ui/layout/Actions";
 import { Page } from "@/ui/layout/Page";
 
 import styles from "@/routes/-me.module.css";
@@ -132,7 +133,7 @@ function Account({ me }: { me: Me }) {
             values={{ email: me.email }}
           />
         </p>
-        <div>
+        <Actions>
           <Button
             busy={signOut.isPending}
             onClick={() => {
@@ -145,7 +146,7 @@ function Account({ me }: { me: Me }) {
               description="bouton de déconnexion de la page du compte"
             />
           </Button>
-        </div>
+        </Actions>
       </section>
     </Page>
   );

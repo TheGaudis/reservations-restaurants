@@ -6,6 +6,7 @@ import { emailProblem, passwordProblem } from "@/features/session/credentials-ru
 import { useAppForm } from "@/ui/form/app-form";
 import { setFormError } from "@/ui/form/errors";
 import { Form } from "@/ui/form/Form";
+import { Actions } from "@/ui/layout/Actions";
 
 import styles from "@/features/session/AuthForm.module.css";
 
@@ -69,21 +70,23 @@ export function SignInForm({ redirect, onSubmit }: SignInFormProps) {
         )}
       </form.AppField>
       <form.FormAlert />
-      <form.SubmitButton
-        pendingLabel={
+      <Actions>
+        <form.SubmitButton
+          pendingLabel={
+            <FormattedMessage
+              id="session.signIn.pending"
+              defaultMessage="Connexion…"
+              description="bouton de connexion pendant l'envoi"
+            />
+          }
+        >
           <FormattedMessage
-            id="session.signIn.pending"
-            defaultMessage="Connexion…"
-            description="bouton de connexion pendant l'envoi"
+            id="session.signIn.submit"
+            defaultMessage="Se connecter"
+            description="bouton du formulaire de connexion"
           />
-        }
-      >
-        <FormattedMessage
-          id="session.signIn.submit"
-          defaultMessage="Se connecter"
-          description="bouton du formulaire de connexion"
-        />
-      </form.SubmitButton>
+        </form.SubmitButton>
+      </Actions>
       <p className={styles["links"]}>
         <Link to="/reset-password" search={{ redirect }}>
           <FormattedMessage
