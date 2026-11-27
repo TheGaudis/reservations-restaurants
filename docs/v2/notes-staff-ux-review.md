@@ -100,6 +100,10 @@ Signals of taste from this review, to apply before he has to say them again.
   with an `it.each` table; the components only draw. That is what made twelve changes in a day safe.
 - **One reviewable commit per idea**, `pnpm check` before each, the dev site deployed after each, the `v2`
   bookmark left where Quentin last reviewed.
+- **Headless screenshots hide classic scrollbars**: Playwright passes `--hide-scrollbars`, so a scrollbar that takes
+  room on a desktop with a mouse never shows in `ux-walk/`. Check a sideways list with a scratch Playwright script
+  launched with `ignoreDefaultArgs: ["--hide-scrollbars"]`, at twice the scale, then again with
+  `--enable-features=OverlayScrollbar`.
 - **Measure what the eye argues about**: the width of a control during its animation, the contrast of faded text
   (fading by opacity failed axe; muted colours and `color-mix` did not).
 

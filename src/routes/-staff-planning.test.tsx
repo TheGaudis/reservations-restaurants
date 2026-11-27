@@ -429,6 +429,36 @@ describe("the strip of a day page", () => {
       .toBe(true);
   });
 
+  // Headless Chromium hides scrollbars: a classic one, which takes its height from the strip, is played by items
+  // squeezed to a few pixels.
+  it.each([
+    ["at phone width", 390, 844, false],
+    ["at desktop width", 1280, 900, false],
+    ["with its items squeezed", 1280, 900, true],
+  ])("keeps every card whole %s", async (_, width, height, squeezed) => {
+    await page.viewport(width, height);
+    const { screen } = await renderRoute("/staff/pedagogique/2026-10-06", staffPlanning());
+    const strip = screen.getByRole("navigation", { name: "Jours proches" });
+    await expect.element(strip.getByRole("link", { name: PEDAGOGIQUE_6 })).toBeInTheDocument();
+    if (squeezed) {
+      for (const item of strip.getByRole("listitem").elements()) item.style.height = "1px";
+    }
+    const cut = strip
+      .getByRole("listitem")
+      .getByRole("link")
+      .elements()
+      .flatMap((link) => {
+        const card = link.parentElement?.getBoundingClientRect();
+        const lines = [link, ...link.querySelectorAll("span")].map((part) =>
+          part.getBoundingClientRect(),
+        );
+        return card === undefined || lines.every((line) => line.bottom <= card.bottom)
+          ? []
+          : [link.getAttribute("aria-label")];
+      });
+    expect(cut).toEqual([]);
+  });
+
   it("leads to the other restaurant of the same date", async () => {
     const { screen, router } = await renderRoute("/staff/pedagogique/2026-10-06", staffPlanning());
     await screen

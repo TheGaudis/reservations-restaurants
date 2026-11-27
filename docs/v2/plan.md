@@ -644,6 +644,14 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 
 Newest first. Date, what, why.
 
+- 2026-11-27: the strip of days broke beside a classic (non-overlay) scrollbar, which `pnpm ux:walk` and the
+  Vitest browser tests never show: Playwright launches Chromium with `--hide-scrollbars`. To see one, launch with
+  `ignoreDefaultArgs: ["--hide-scrollbars"]` (Chromium on Linux then draws classic scrollbars; add
+  `--enable-features=OverlayScrollbar` for overlay ones). The strip now keeps its cards whole whatever squeezes them
+  (`overflow: clip`, not `hidden`, on a card; the list no longer stretched by its row), always reserves a thin
+  scrollbar in the page colours, and fades its days out at both edges with a mask that leaves the scrollbar out. The
+  cards cut at the bottom on Quentin's Chrome were not reproduced here; the change removes the squeeze they need.
+
 - 2026-11-27: a draft's thick bar (list entry, strip card, month chip and bar, legend) is a `repeating-linear-gradient`
   of `--draft-dash` / `--draft-dash-period` (`tokens.css`), not `border-style: dashed`: on a list entry and a wide
   chip it sits in the background under a transparent left border so the rounded corner clips it. A past entry

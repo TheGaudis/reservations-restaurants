@@ -1,8 +1,9 @@
 /* As wide as the page frame. The way back to the planning stays at the left; the days scroll sideways beside it
-   rather than wrap, so that the page below stays where it is. */
+   rather than wrap, so that the page below stays where it is. The list is as tall as its cards and its scrollbar:
+   stretched to the row instead, a classic scrollbar would take its height from the cards. */
 .strip {
   display: flex;
-  gap: var(--space-2);
+  align-items: flex-start;
   margin-bottom: var(--space-4);
 }
 
@@ -12,6 +13,7 @@
   display: grid;
   flex: 0 0 auto;
   grid-template-rows: auto 1fr;
+  align-self: stretch;
   padding-bottom: var(--space-2);
 }
 
@@ -20,18 +22,44 @@
   font-size: var(--fs-2xs);
 }
 
+/* The days fade out at either edge where more of them lie beyond, and the date shown opens the strip just past the
+   fade, the end of the date before it showing faintly. Masks read only the alpha of their colour. The second and
+   third layers keep the scrollbar out of the fade: what lies between the border box and the padding box. */
 .list {
+  --fade: var(--space-5);
+
   display: flex;
   flex: 1 1 auto;
   min-width: 0;
   gap: var(--space-2);
   margin: 0;
-  padding: 0 0 var(--space-2);
-  overflow-x: auto;
+  padding: 0 var(--fade) var(--space-2);
+  overflow-x: scroll;
   list-style: none;
   scroll-snap-type: x proximity;
-  /* The date shown opens the strip with a little of the one before it. */
-  scroll-padding-inline-start: var(--space-8);
+  scroll-padding-inline: calc(var(--fade) + var(--space-3));
+  /* Thin, in the colours of the page, and always there so that the strip keeps its height. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hover) transparent;
+  mask-image:
+    linear-gradient(
+      to right,
+      transparent,
+      black var(--fade),
+      black calc(100% - var(--fade)),
+      transparent
+    ),
+    linear-gradient(black, black), linear-gradient(black, black);
+  mask-clip: padding-box, padding-box, border-box;
+  mask-origin: padding-box, padding-box, border-box;
+  mask-repeat: no-repeat;
+  mask-composite: add, exclude, add;
+}
+
+@media (hover: hover) {
+  .list:hover {
+    scrollbar-color: var(--outline) transparent;
+  }
 }
 
 /* An item: the start of its week above it when it opens one, then the card. */
@@ -47,13 +75,18 @@
   font-size: var(--fs-2xs);
 }
 
+/* A week starts a little further from the one before it, under its mark. */
+.item:has(.week):not(:first-child) {
+  margin-inline-start: var(--space-2);
+}
+
 /* A past date: muted words and a pale edge; opacity would take the words below the contrast they need. */
 .item[data-past] :is(.date, .restaurant, .seats) {
   color: var(--text-muted);
 }
 
 .item[data-past] .day::before {
-  border-top-color: color-mix(in srgb, var(--accent) calc(var(--past-opacity) * 100%), transparent);
+  opacity: var(--past-opacity);
 }
 
 .week {
@@ -95,7 +128,7 @@
 @media (max-width: 640px) {
   .strip {
     flex-direction: column;
-    gap: 0;
+    align-items: stretch;
   }
 
   .fixed {
@@ -121,7 +154,8 @@
   row-gap: var(--space-1);
   /* A card as tall as a stacked pair beside it keeps its words at the top. */
   align-content: start;
-  overflow: hidden;
+  /* Clipped to its rounded corners, not a scroll container: it never gets shorter than its words. */
+  overflow: clip;
   background: var(--surface);
   border: var(--border-width) solid var(--border);
   border-radius: var(--radius-sm);
@@ -131,8 +165,10 @@
   grid-template-columns: auto auto;
 }
 
+/* The card of the day shown: ringed in its colour. */
 .group:has([aria-current]) {
   border-color: var(--accent);
+  box-shadow: 0 0 0 var(--border-width) var(--accent);
 }
 
 .date {
@@ -197,9 +233,11 @@
   white-space: nowrap;
 }
 
-/* A day the account follows: a small label, in words, beside its restaurant. */
+/* A day the account follows: a small label, in words, beside its restaurant. Its tighter lines keep it, border
+   included, within the line of the name, so that it moves neither the row nor the column beside it. */
 .followed {
   padding: 0 var(--space-1);
+  line-height: var(--lh-title);
   font-size: var(--fs-xs);
   font-weight: var(--fw-semibold);
   color: var(--accent-ink);
