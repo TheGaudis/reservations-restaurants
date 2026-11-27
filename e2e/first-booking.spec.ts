@@ -50,7 +50,7 @@ test("a first booking from a signed-out visit takes at most six screens", async 
   await service.getByRole("radio", { name: "Élève" }).click();
   await service.getByRole("button", { name: "Continuer" }).click();
   await service.getByRole("button", { name: /^Réserver 1 place · 4,95\s€$/u }).click();
-  await expect(service.getByRole("region", { name: "Vous avez réservé" })).toBeVisible();
+  await expect(service.getByRole("region", { name: "Votre réservation" })).toBeVisible();
 
   expect(new URL(tab.url()).pathname).toMatch(new RegExp(`/pedagogique/${day}$`, "u"));
   test.info().annotations.push({ type: "screens", description: screens.join(" → ") });

@@ -163,7 +163,7 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   await main.getByRole("radio", { name: "Personnel" }).click();
   await main.getByRole("button", { name: "Continuer" }).click();
   await main.getByRole("button", { name: /^Réserver 1 place · 6,10\s€$/u }).click();
-  await expect(main.getByRole("region", { name: "Vous avez réservé" })).toBeVisible();
+  await expect(main.getByRole("region", { name: "Votre réservation" })).toBeVisible();
 
   await page.getByRole("link", { name: "Gérer" }).click();
   await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}$`, "u"));

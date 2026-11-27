@@ -26,25 +26,28 @@ test("an account orders two items with options, finds the order on the day and t
   await row.click();
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1, name: date })).toBeVisible();
-  await main.getByRole("link", { name: "Commander" }).click();
-  await expect(main.getByRole("heading", { level: 1, name: "Commander" })).toBeVisible();
 
-  // The profile has no name yet: the page asks for it in place.
+  // The profile has no name yet: the page asks for it under the list.
   await main.getByRole("textbox", { name: "Nom et prénom" }).fill("Ana Petit");
   await main.getByRole("radio", { name: "Élève" }).click();
   await main.getByRole("button", { name: "Continuer" }).click();
 
-  // Two lasagne with fries, a bowl without onions.
-  await main.getByRole("button", { name: "Ajouter une portion : Lasagnes maison" }).click();
-  await main.getByRole("button", { name: "Ajouter une portion : Lasagnes maison" }).click();
-  await main.getByRole("radio", { name: "Frites" }).click();
+  // The list is the form: two lasagne with fries, a bowl without onions.
+  const lasagne = main.getByRole("button", { name: "Ajouter une portion : Lasagnes maison" });
+  await lasagne.click();
+  await lasagne.click();
+  await main.getByRole("radio", { name: "Frites" }).first().click();
+  await expect(main.getByText("1 choix à faire")).toBeVisible();
+  await main.getByRole("radio", { name: "Frites" }).nth(1).click();
   await main.getByRole("button", { name: "Ajouter une portion : Bowl végétarien" }).click();
   await main.getByRole("checkbox", { name: "Oignons" }).click();
-  await main.getByRole("button", { name: /^Commander · 14,50\s€$/u }).click();
+  await expect(main.getByText(/^3 plats · 14,50\s€$/u)).toBeVisible();
+  await main.getByRole("button", { name: "Commander", exact: true }).click();
 
   await expect(page.getByText("Commande enregistrée.")).toBeVisible();
   await expect(main.getByRole("heading", { level: 1, name: date })).toBeVisible();
-  const order = main.getByRole("region", { name: "Vous avez commandé" });
+  // The ticket of the order, unfolded: the confirmation.
+  const order = main.getByRole("region", { name: "Votre commande" });
   await expect(order.getByText("2 × Lasagnes maison")).toBeVisible();
   await expect(order.getByText("Frites")).toBeVisible();
   await expect(order.getByText("1 × Bowl végétarien")).toBeVisible();
@@ -60,15 +63,14 @@ test("an account orders two items with options, finds the order on the day and t
   await expect(upcoming.getByText(/^3 plats · 14,50\s€$/u)).toBeVisible();
   await agendaRow(page, "aristide", day, "commandé, 3 plats").click();
 
-  // Change it: a cookie more.
+  // Change it, in the list: a cookie more. The ticket is folded on a later visit.
+  await main.getByRole("button", { name: /^Votre commande/u }).click();
   await main.getByRole("link", { name: "Modifier ma commande" }).click();
-  await expect(main.getByRole("heading", { level: 1, name: "Modifier ma commande" })).toBeVisible();
-  await expect(
-    main.getByRole("textbox", { name: "Quantité : Lasagnes maison", exact: true }),
-  ).toHaveValue("2");
+  await expect(main.getByRole("radio", { name: "Frites" }).nth(1)).toBeChecked();
   await expect(main.getByRole("checkbox", { name: "Oignons" })).toBeChecked();
   await main.getByRole("button", { name: "Ajouter une portion : Cookie aux noix" }).click();
-  await main.getByRole("button", { name: /^Enregistrer · 16,00\s€$/u }).click();
+  await expect(main.getByText(/^4 plats · 16,00\s€$/u)).toBeVisible();
+  await main.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Commande modifiée.")).toBeVisible();
   await expect(order.getByText("1 × Cookie aux noix")).toBeVisible();
   await expect(order.getByText(/^16,00\s€$/u)).toBeVisible();
@@ -77,5 +79,7 @@ test("an account orders two items with options, finds the order on the day and t
   await main.getByRole("button", { name: "Annuler ma commande" }).click();
   await main.getByRole("button", { name: "Oui, annuler ma commande" }).click();
   await expect(page.getByText(/^Votre commande est annulée\./u)).toBeVisible();
-  await expect(main.getByRole("link", { name: "Commander" })).toBeVisible();
+  await expect(
+    main.getByRole("button", { name: "Ajouter une portion : Cookie aux noix" }),
+  ).toBeVisible();
 });

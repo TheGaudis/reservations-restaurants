@@ -252,8 +252,9 @@ async function walkVisitor(browser: Browser, days: Days): Promise<void> {
   await visit(page, "visitor", "service-full", `./pedagogique/${days.full}`);
   await visit(page, "visitor", "service-closed", `./pedagogique/${days.closed}`);
   await refusals(page);
-  // The guard sends a visitor to sign in, and keeps the order page to come back to.
-  await page.goto(new URL(`aristide/${takeaway}/book`, BASE_URL).href);
+  // « Se connecter pour commander » keeps the day to come back to.
+  await page.goto(new URL(`aristide/${takeaway}`, BASE_URL).href);
+  await page.getByRole("main").getByRole("link", { name: "Se connecter pour commander" }).click();
   await page.waitForURL(/\/sign-in\?/u);
   await page.getByRole("heading", { level: 1 }).waitFor();
   await capture(page, "visitor", "order-asks-sign-in");
@@ -353,19 +354,21 @@ async function walkUser(browser: Browser, days: Days): Promise<number> {
   await moreExternals.click();
   await capture(page, "user", "service-with-guests");
   await main.getByRole("button", { name: /^Réserver 3 places/u }).click();
-  const booked = main.getByRole("region", { name: "Vous avez réservé" });
+  const booked = main.getByRole("region", { name: "Votre réservation" });
   await booked.waitFor();
   await capture(page, "user", "service-booked");
-  // Without the toast: what tells that it worked once the toast is gone.
+  // Without the toast: what tells that it worked once the toast is gone. A later visit folds the ticket.
   await page.reload();
   await booked.waitFor();
   await capture(page, "user", "service-booked-without-toast");
-  await main.getByRole("button", { name: "Modifier ma réservation" }).click();
+  await main.getByRole("button", { name: /^Votre réservation/u }).click();
+  await capture(page, "user", "service-booked-unfolded");
+  await main.getByRole("link", { name: "Modifier ma réservation" }).click();
   await capture(page, "user", "service-booking-edit");
   await main.getByRole("button", { name: "Diminuer : Extérieurs" }).click();
   await capture(page, "user", "service-booking-edit-changed");
   await main.getByRole("button", { name: "Enregistrer" }).click();
-  await main.getByRole("button", { name: "Modifier ma réservation" }).waitFor();
+  await main.getByRole("link", { name: "Modifier ma réservation" }).waitFor();
   await capture(page, "user", "service-booking-saved");
   await visit(page, "user", "home-with-booking", "./");
   await order(page, takeaway);
@@ -376,7 +379,6 @@ async function walkUser(browser: Browser, days: Days): Promise<number> {
   await visit(page, "user", "service-full", `./pedagogique/${days.full}`);
   await visit(page, "user", "service-closed", `./pedagogique/${days.closed}`);
   await visit(page, "user", "takeaway-sold-out", `./aristide/${days.soldOut}`);
-  await visit(page, "user", "order-sold-out", `./aristide/${days.soldOut}/book`);
   await visit(page, "user", "home-one-restaurant", "./?restaurant=aristide");
   const closesAt = await bookBeforeClosing(page, days.closedBooked);
   await page.close();
@@ -384,24 +386,28 @@ async function walkUser(browser: Browser, days: Days): Promise<number> {
 }
 
 /**
- * Opens the order page signed out, signs in where the guard sends, and captures where the sign-in lands. An account
+ * Opens the takeaway day signed out, signs in from « Se connecter pour commander », and captures where the sign-in
+ * lands. An account
  * the backend does not know yet is created first, then signed in the same way.
  */
 async function signInFromOrder(page: Page, takeaway: string): Promise<void> {
   const email = `ux-walk.user@${TEST_DOMAIN}`;
-  const title = page.getByRole("main").getByRole("heading", { level: 1, name: "Commander" });
+  const title = page
+    .getByRole("main")
+    .getByRole("button", { name: "Ajouter une portion : Lasagnes maison" });
   const open = async () => {
-    await page.goto(new URL(`aristide/${takeaway}/book`, BASE_URL).href);
+    await page.goto(new URL(`aristide/${takeaway}`, BASE_URL).href);
+    await page.getByRole("main").getByRole("link", { name: "Se connecter pour commander" }).click();
     await page.waitForURL(/\/sign-in\?/u);
   };
   if (!(await submitSignIn(page, email, open, title))) {
     await signInOrUp(page, email);
-    // Signed out again, for the guard to send to sign in.
+    // Signed out again, for the day to offer to sign in.
     await page.evaluate(() => {
       localStorage.clear();
     });
     if (!(await submitSignIn(page, email, open, title))) {
-      throw new Error(`${email} could not sign in from the order page`);
+      throw new Error(`${email} could not sign in from the takeaway day`);
     }
   }
   await capture(page, "user", "order-after-sign-in");
@@ -412,7 +418,7 @@ async function cancelBooking(page: Page, day: string): Promise<void> {
   const main = page.getByRole("main");
   await page.goto(new URL(`pedagogique/${day}`, BASE_URL).href);
   await main.getByRole("button", { name: /^Réserver 1 place/u }).click();
-  await main.getByRole("region", { name: "Vous avez réservé" }).waitFor();
+  await main.getByRole("region", { name: "Votre réservation" }).waitFor();
   const rest = main.getByRole("button", { name: "Annuler ma réservation" });
   const armed = main.getByRole("button", { name: "Oui, annuler ma réservation" });
   await capture(page, "user", "service-cancel-armed", async () => {
@@ -427,14 +433,15 @@ async function cancelBooking(page: Page, day: string): Promise<void> {
 async function cancelOrder(page: Page, takeaway: string): Promise<void> {
   const main = page.getByRole("main");
   await page.goto(new URL(`aristide/${takeaway}`, BASE_URL).href);
-  await main.getByRole("region", { name: "Vous avez commandé" }).waitFor();
+  // A later visit: the ticket is folded.
+  await main.getByRole("button", { name: /^Votre commande/u }).click();
   const rest = main.getByRole("button", { name: "Annuler ma commande" });
   const armed = main.getByRole("button", { name: "Oui, annuler ma commande" });
   await capture(page, "user", "takeaway-cancel-armed", async () => {
     if (!(await armed.isVisible())) await rest.click();
   });
   await armed.click();
-  await main.getByRole("link", { name: "Commander" }).waitFor();
+  await main.getByRole("button", { name: "Ajouter une portion : Lasagnes maison" }).waitFor();
   await capture(page, "user", "takeaway-after-cancel");
 }
 
@@ -455,33 +462,36 @@ async function bookBeforeClosing(page: Page, day: string): Promise<number> {
   const main = page.getByRole("main");
   await page.goto(new URL(`pedagogique/${day}`, BASE_URL).href);
   await main.getByRole("button", { name: /^Réserver 1 place/u }).click();
-  await main.getByRole("region", { name: "Vous avez réservé" }).waitFor();
+  await main.getByRole("region", { name: "Votre réservation" }).waitFor();
   return closesAt;
 }
 
-/** Orders on the takeaway day of the walk: two lasagne with fries, one with salad; then the order and its change. */
+/**
+ * Orders on the takeaway day of the walk, in its list: two lasagne with fries, one with salad, a bowl; on the way, a
+ * choice left to make and sent anyway. Then the order and its change.
+ */
 async function order(page: Page, takeaway: string): Promise<void> {
   const main = page.getByRole("main");
   await visit(page, "user", "takeaway-day", `./aristide/${takeaway}`);
-  await main.getByRole("link", { name: "Commander" }).click();
-  await main.getByRole("heading", { level: 1, name: "Commander" }).waitFor();
   await capture(page, "user", "order");
   const more = main.getByRole("button", { name: "Ajouter une portion : Lasagnes maison" });
   await more.click();
   await more.click();
-  await main.getByRole("radio", { name: "Frites" }).click();
-  await capture(page, "user", "order-with-options");
-  await main
-    .getByRole("button", { name: "Ajouter des Lasagnes maison avec d'autres choix" })
-    .click();
-  await main.getByRole("radio", { name: "Salade verte" }).nth(1).click();
+  await more.click();
+  await main.getByRole("radio", { name: "Frites" }).first().click();
+  await main.getByRole("radio", { name: "Frites" }).nth(1).click();
+  await capture(page, "user", "order-choice-to-make");
+  await main.getByRole("button", { name: "Commander", exact: true }).click();
+  await main.getByText("Faites un choix.").waitFor();
+  await capture(page, "user", "order-choice-missing");
+  await main.getByRole("radio", { name: "Salade verte" }).nth(2).click();
   await main.getByRole("button", { name: "Ajouter une portion : Bowl végétarien" }).click();
   await capture(page, "user", "order-two-lines");
-  await main.getByRole("button", { name: /^Commander · / }).click();
-  await main.getByRole("region", { name: "Vous avez commandé" }).waitFor();
+  await main.getByRole("button", { name: "Commander", exact: true }).click();
+  await main.getByRole("region", { name: "Votre commande" }).waitFor();
   await capture(page, "user", "takeaway-ordered");
   await main.getByRole("link", { name: "Modifier ma commande" }).click();
-  await main.getByRole("heading", { level: 1, name: "Modifier ma commande" }).waitFor();
+  await main.getByRole("link", { name: "Garder ma commande" }).waitFor();
   await capture(page, "user", "order-edit");
   await visit(page, "user", "home-with-order", "./");
 }

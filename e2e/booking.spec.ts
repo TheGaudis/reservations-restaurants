@@ -42,7 +42,8 @@ test("a visitor signs in from a service page, books one seat, edits the booking 
 
   await main.getByRole("button", { name: /^Réserver 1 place · 4,95\s€$/u }).click();
   await expect(page.getByText("Réservation enregistrée.")).toBeVisible();
-  const booking = main.getByRole("region", { name: "Vous avez réservé" });
+  // The ticket of the booking, unfolded: the confirmation.
+  const booking = main.getByRole("region", { name: "Votre réservation" });
   await expect(booking.getByText("Élèves")).toBeVisible();
   await expect(booking.getByText(/^4,95\s€$/u)).toBeVisible();
   await expect(booking.getByText(/^Modifiable jusqu'au |^Encore modifiable$/u)).toBeVisible();
@@ -56,9 +57,10 @@ test("a visitor signs in from a service page, books one seat, edits the booking 
   const booked = agendaRow(page, "pedagogique", day, "réservé, 1 place");
   await expect(booked.getByText("Réservé · 1 place")).toBeVisible();
 
-  // Edit in place: one staff member more, and a remark.
+  // Edit in the ticket, folded on a later visit: one staff member more, and a remark.
   await booked.click();
-  await main.getByRole("button", { name: "Modifier ma réservation" }).click();
+  await main.getByRole("button", { name: /^Votre réservation/u }).click();
+  await main.getByRole("link", { name: "Modifier ma réservation" }).click();
   await expect(main.getByRole("textbox", { name: /^Élèves/u })).toHaveValue("1");
   await main.getByRole("button", { name: "Augmenter : Personnels" }).click();
   await main.getByRole("textbox", { name: "Remarque (facultatif)" }).fill("Une allergie aux noix");
