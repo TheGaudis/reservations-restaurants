@@ -431,12 +431,17 @@ describe("emails about an order", () => {
     });
     const [text] = await emailsAfter(t);
     expect(text).toContain(
-      "Aristide\nmardi 6 octobre 2026\n2 × Lasagnes (Frites)\n1 × Bowl\nÀ régler sur place : 14,50\u00A0€",
+      "Aristide\nmardi 6 octobre\n2 × Lasagnes (Frites)\n1 × Bowl\nÀ régler sur place : 14,50\u00A0€",
     );
   });
 
-  it("reminds an order the evening before", async () => {
+  it("reminds an order the evening before, with the note of the day", async () => {
     const { t, ana, serviceId, bowl } = await withDay();
+    await t.run(async (ctx) => {
+      await ctx.db.patch("services", serviceId, {
+        note: "Retrait au comptoir à partir de 11 h 45",
+      });
+    });
     await ana.as.mutation(api.orders.order, {
       serviceId,
       lines: [{ itemId: bowl, quantity: 2, selections: [] }],
@@ -446,7 +451,9 @@ describe("emails about an order", () => {
     vi.setSystemTime(Date.parse("2026-10-05T15:00:00.000Z"));
     expect(await t.mutation(internal.reminders.send)).toBe(1);
     const texts = await emailsAfter(t);
-    expect(texts.at(-1)).toContain("2 × Bowl\nÀ régler sur place : 11,00\u00A0€");
+    expect(texts.at(-1)).toContain(
+      "Vous avez commandé des plats à emporter pour demain.\n\nAristide\nmardi 6 octobre\nRetrait au comptoir à partir de 11 h 45\n2 × Bowl\nÀ régler sur place : 11,00\u00A0€",
+    );
   });
 
   it("tells the account when staff cancel its order", async () => {

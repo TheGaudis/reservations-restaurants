@@ -38,6 +38,7 @@ async function noticeService(
     restaurantName: restaurant.name,
     date: service.date,
     closesAt: service.closesAt,
+    note: service.note,
     url: `${site}/${restaurant.slug}/${service.date}`,
   };
 }

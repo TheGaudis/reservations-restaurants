@@ -15,6 +15,8 @@ export interface NoticeService {
   date: string;
   /** Instant after which the account can no longer change the booking itself. */
   closesAt: number;
+  /** The practical line staff wrote for the day (a time, a place to pick up); empty when there is none. */
+  note: string;
   /** The page of the service on the site, where the booking shows. */
   url: string;
 }
@@ -36,13 +38,6 @@ export type NoticeBooking =
     };
 
 const DAY = new Intl.DateTimeFormat("fr-FR", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
-const SHORT_DAY = new Intl.DateTimeFormat("fr-FR", {
   weekday: "long",
   day: "numeric",
   month: "long",
@@ -69,12 +64,12 @@ function dayNumber(parts: Intl.DateTimeFormatPart[]): string {
   return day === "1" ? "1er" : day;
 }
 
-/** « mardi 6 octobre 2026 », or without the year: « jeudi 1er octobre ». */
-export function frenchDay(date: string, withYear = true): string {
-  const parts = (withYear ? DAY : SHORT_DAY).formatToParts(new Date(`${date}T12:00:00.000Z`));
-  const words = [part(parts, "weekday"), dayNumber(parts), part(parts, "month")];
-  if (withYear) words.push(part(parts, "year"));
-  return words.join(" ");
+/**
+ * « jeudi 1er octobre ». No year: a service is booked days ahead at most, and the weekday leaves no doubt.
+ */
+export function frenchDay(date: string): string {
+  const parts = DAY.formatToParts(new Date(`${date}T12:00:00.000Z`));
+  return [part(parts, "weekday"), dayNumber(parts), part(parts, "month")].join(" ");
 }
 
 /** « lundi 5 octobre à 10 h 00 », Paris time. */
@@ -130,17 +125,21 @@ function bookingLines(service: NoticeService, booking: NoticeBooking): string {
   return [
     service.restaurantName,
     frenchDay(service.date),
+    ...(service.note === "" ? [] : [service.note]),
     booking.mode === "menu" ? seatsLine(booking) : orderLines(booking),
     `À régler sur place : ${euros(booking.total)}`,
   ].join("\n");
 }
 
-/** Until when the account can change the booking itself, and where; at `now`, the cutoff may be past. */
+/**
+ * Until when the account can change the booking itself, and where; at `now`, the cutoff may be past. The link lands
+ * on a page that shows the booking only once signed in.
+ */
 function changeLine(service: NoticeService, mode: Mode, now: number): string {
   if (now >= service.closesAt) {
-    return `Les ${NOUN[mode]}s en ligne de ce service sont closes. Pour un changement, adressez-vous au restaurant. Votre ${NOUN[mode]} :\n${service.url}`;
+    return `Les ${NOUN[mode]}s en ligne sont closes pour ce jour. Pour tout changement, adressez-vous à l'équipe du restaurant.\n\nVotre ${NOUN[mode]} sur le site (connectez-vous pour la voir) :\n${service.url}`;
   }
-  return `Vous pouvez la modifier ou l'annuler jusqu'au ${frenchInstant(service.closesAt)}, sur la page du service :\n${service.url}`;
+  return `Vous pouvez modifier ou annuler votre ${NOUN[mode]} jusqu'au ${frenchInstant(service.closesAt)}, sur le site (connectez-vous pour la voir) :\n${service.url}`;
 }
 
 function email(subject: string, paragraphs: string[]): Email {
@@ -148,7 +147,7 @@ function email(subject: string, paragraphs: string[]): Email {
 }
 
 function subjectOf(prefix: string, service: NoticeService): string {
-  return `${prefix} : ${service.restaurantName}, ${frenchDay(service.date, false)}`;
+  return `${prefix} : ${service.restaurantName}, ${frenchDay(service.date)}`;
 }
 
 /** The account booked for itself. */
@@ -198,7 +197,7 @@ export function bookingCancelledByStaff(service: NoticeService, mode: Mode): Ema
   const noun = NOUN[mode];
   return email(subjectOf(`${capitalised(noun)} annulée`, service), [
     `L'équipe du restaurant a annulé votre ${noun} du ${frenchDay(service.date)} (${service.restaurantName}). Vous n'avez rien à régler.`,
-    `Si vous pensez qu'il s'agit d'une erreur, adressez-vous au restaurant. La page du service :\n${service.url}`,
+    `Si vous pensez qu'il s'agit d'une erreur, adressez-vous à l'équipe du restaurant. La page du jour :\n${service.url}`,
   ]);
 }
 
@@ -206,14 +205,16 @@ export function bookingCancelledByStaff(service: NoticeService, mode: Mode): Ema
 export function serviceCancelled(service: NoticeService, mode: Mode): Email {
   return email(subjectOf("Service annulé", service), [
     `Le service du ${frenchDay(service.date)} (${service.restaurantName}) est annulé, et votre ${NOUN[mode]} avec lui. Vous n'avez rien à régler.`,
-    `La page du service :\n${service.url}`,
+    `La page du jour :\n${service.url}`,
   ]);
 }
 
 /** The evening before the service. */
 export function reminder(service: NoticeService, booking: NoticeBooking, now: number): Email {
   return email(subjectOf("Rappel pour demain", service), [
-    booking.mode === "menu" ? "Vous avez réservé pour demain." : "Vous avez commandé pour demain.",
+    booking.mode === "menu"
+      ? "Vous avez réservé pour demain."
+      : "Vous avez commandé des plats à emporter pour demain.",
     bookingLines(service, booking),
     changeLine(service, booking.mode, now),
   ]);

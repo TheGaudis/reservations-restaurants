@@ -87,8 +87,8 @@ describe("the reminders", () => {
       text: [
         "Bonjour,",
         "Vous avez réservé pour demain.",
-        "Restaurant Pédagogique\njeudi 26 novembre 2026\n1 couvert (1 élève)\nÀ régler sur place : 4,95 €",
-        "Vous pouvez la modifier ou l'annuler jusqu'au jeudi 26 novembre à 10 h 00, sur la page du service :\nhttps://site.example/reservations/pedagogique/2026-11-26",
+        "Restaurant Pédagogique\njeudi 26 novembre\n1 couvert (1 élève)\nÀ régler sur place : 4,95 €",
+        "Vous pouvez modifier ou annuler votre réservation jusqu'au jeudi 26 novembre à 10 h 00, sur le site (connectez-vous pour la voir) :\nhttps://site.example/reservations/pedagogique/2026-11-26",
         "Les restaurants pédagogiques du lycée Aristide Briand",
       ].join("\n\n"),
     });

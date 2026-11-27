@@ -65,8 +65,8 @@ describe("a booking of one's own", () => {
         text: [
           "Bonjour,",
           "Votre réservation est enregistrée.",
-          "Restaurant Pédagogique\nmardi 6 octobre 2026\n3 couverts (1 élève, 2 extérieurs)\nÀ régler sur place : 24,75 €",
-          `Vous pouvez la modifier ou l'annuler jusqu'au mardi 6 octobre à 10 h 00, sur la page du service :\n${PAGE}`,
+          "Restaurant Pédagogique\nmardi 6 octobre\n3 couverts (1 élève, 2 extérieurs)\nÀ régler sur place : 24,75 €",
+          `Vous pouvez modifier ou annuler votre réservation jusqu'au mardi 6 octobre à 10 h 00, sur le site (connectez-vous pour la voir) :\n${PAGE}`,
           "Les restaurants pédagogiques du lycée Aristide Briand",
         ].join("\n\n"),
       },
@@ -142,14 +142,14 @@ describe("a booking staff write", () => {
       "2 couverts (1 élève, 1 personnel)\nÀ régler sur place : 11,05 €",
     );
     expect(changed?.text).toContain(
-      `Les réservations en ligne de ce service sont closes. Pour un changement, adressez-vous au restaurant. Votre réservation :\n${PAGE}`,
+      `Les réservations en ligne sont closes pour ce jour. Pour tout changement, adressez-vous à l'équipe du restaurant.\n\nVotre réservation sur le site (connectez-vous pour la voir) :\n${PAGE}`,
     );
     expect(cancelled).toMatchObject({
       to: [anaAddress],
       subject: "Réservation annulée : Restaurant Pédagogique, mardi 6 octobre",
     });
     expect(cancelled?.text).toContain(
-      "L'équipe du restaurant a annulé votre réservation du mardi 6 octobre 2026 (Restaurant Pédagogique). Vous n'avez rien à régler.",
+      "L'équipe du restaurant a annulé votre réservation du mardi 6 octobre (Restaurant Pédagogique). Vous n'avez rien à régler.",
     );
   });
 
@@ -210,7 +210,7 @@ describe("a cancelled service", () => {
     for (const email of emails) {
       expect(email.subject).toBe("Service annulé : Restaurant Pédagogique, mardi 6 octobre");
       expect(email.text).toContain(
-        "Le service du mardi 6 octobre 2026 (Restaurant Pédagogique) est annulé, et votre réservation avec lui. Vous n'avez rien à régler.",
+        "Le service du mardi 6 octobre (Restaurant Pédagogique) est annulé, et votre réservation avec lui. Vous n'avez rien à régler.",
       );
       expect(email.text).toContain(PAGE);
     }
