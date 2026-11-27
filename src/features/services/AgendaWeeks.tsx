@@ -3,6 +3,7 @@ import { useIntl } from "react-intl";
 import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import {
+  agendaDateId,
   byWeek,
   dayName,
   isQuietDate,
@@ -59,7 +60,12 @@ export function AgendaWeeks({ dates, lanes, today, tier }: AgendaWeeksProps) {
         </span>
       </div>
       {week.dates.map((date) => (
-        <div key={date.date} className={styles["date"]} data-quiet={isQuietDate(date) || undefined}>
+        <div
+          key={date.date}
+          id={agendaDateId(date.date)}
+          className={styles["date"]}
+          data-quiet={isQuietDate(date) || undefined}
+        >
           <h4 className={styles["dateTitle"]}>
             <DateTitle date={date.date} today={today} />
           </h4>

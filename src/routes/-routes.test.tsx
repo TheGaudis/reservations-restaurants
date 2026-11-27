@@ -156,6 +156,77 @@ describe("home page", () => {
     await expect.element(row).not.toBeInTheDocument();
   });
 
+  it("lists every open date in a ribbon above the list, folded months included, each a mark per restaurant", async () => {
+    const closed = { ...menuService(3, TODAY), closesAt: TEST_NOW };
+    const booked = aristideService();
+    const services = [closed, menuService(), booked, menuService(3, "2026-12-01")];
+    const { screen } = await renderRoute("/", sessionCache("user", services, [myBooking(booked)]));
+    const ribbon = screen.getByRole("navigation", { name: "Aller à une date" });
+    expect(
+      ribbon
+        .getByRole("link")
+        .elements()
+        .map((link) => link.getAttribute("aria-label")),
+    ).toStrictEqual([
+      "lundi 5 octobre : Restaurant Pédagogique (clos)",
+      "mardi 6 octobre : Restaurant Pédagogique (réserver)",
+      "mercredi 7 octobre : Aristide (réservé)",
+      "mardi 1er décembre : Restaurant Pédagogique (réserver)",
+    ]);
+    // Today by name, the months above their first date, the year only beyond this one.
+    await expect.element(ribbon.getByText("Auj.")).toBeVisible();
+    await expect.element(ribbon.getByText("octobre", { exact: true })).toBeInTheDocument();
+    await expect.element(ribbon.getByText("décembre", { exact: true })).toBeInTheDocument();
+    const marks = (date: string) =>
+      [
+        ...ribbon
+          .getByRole("link", { name: new RegExp(`^${date}`, "u") })
+          .element()
+          .querySelectorAll("[data-accent]"),
+      ].map((mark) => [
+        mark.getAttribute("data-accent"),
+        mark.hasAttribute("data-quiet"),
+        mark.hasAttribute("data-own"),
+      ]);
+    expect(marks("lundi 5 octobre")).toStrictEqual([["r1", true, false]]);
+    expect(marks("mardi 6 octobre")).toStrictEqual([["r1", false, false]]);
+    expect(marks("mercredi 7 octobre")).toStrictEqual([["r2", false, true]]);
+  });
+
+  it("jumps from the ribbon to a date of a folded month, unfolding it on the way", async () => {
+    // Three to book in October: December folds.
+    const services = [
+      menuService(),
+      aristideService(),
+      menuService(3, "2026-10-13"),
+      menuService(3, "2026-10-20"),
+      menuService(3, "2026-12-01"),
+    ];
+    const { screen, router } = await renderRoute(
+      "/?restaurant=pedagogique",
+      sessionCache(null, services),
+    );
+    const ribbon = screen.getByRole("navigation", { name: "Aller à une date" });
+    // Filtered: the dates of that restaurant only.
+    await expect.element(ribbon.getByRole("link")).toHaveLength(4);
+    const december = ribbon.getByRole("link", { name: /^mardi 1er décembre/u });
+    await expect.element(december).not.toHaveAttribute("aria-current");
+
+    await december.click();
+    await expect
+      .poll(() => router.state.location.search)
+      .toEqual({ restaurant: "pedagogique", months: ["2026-12"] });
+    expect(router.state.location.hash).toBe("date-2026-12-01");
+    await expect
+      .element(screen.getByRole("heading", { level: 4, name: "mardi 1er décembre" }))
+      .toBeInViewport();
+    await expect.element(december).toHaveAttribute("aria-current");
+    // The other dates are not current, though they share the address but for its hash.
+    await expect
+      .element(ribbon.getByRole("link", { name: /^mardi 6 octobre/u }))
+      .not.toHaveAttribute("aria-current");
+  });
+
   it("shows everything when nothing can be booked", async () => {
     const full = [menuService(30), menuService(30, "2026-12-01")];
     const { screen } = await renderRoute("/", sessionCache(null, full));

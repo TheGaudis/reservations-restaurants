@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import type { Locator } from "vitest/browser";
 
+import { addDays } from "@/domain/dates";
 import { liveQuery } from "@/live-query";
 import { myBooking, myOrder } from "@/test/bookings";
 import { TEST_NOW } from "@/test/clock";
@@ -91,6 +92,36 @@ describe.each<[string, string, () => QueryClient, Open?]>([
     // What a tap opens slides into place: measure where it lands.
     await Promise.all(document.getAnimations().map((animation) => animation.finished));
     expect(badTapAreas(document.body)).toEqual([]);
+    expect(pageOverflowX()).toBe(0);
+  });
+});
+
+describe("the ribbon of dates of the home page, under a finger", () => {
+  // Two menu days a week for three months: the ribbon is wider than the screen, the later months fold.
+  const term = Array.from({ length: 13 }, (_, week) => [
+    menuService(3, addDays("2026-10-06", 7 * week)),
+    menuService(3, addDays("2026-10-08", 7 * week)),
+  ]).flat();
+
+  it("gives every date a whole tap area, scrolls sideways only, and lands on the date tapped", async () => {
+    const { screen, router } = await renderRoute("/", sessionCache(null, term));
+    const ribbon = screen.getByRole("navigation", { name: "Aller à une date" });
+    await expect.element(ribbon).toBeVisible();
+    const list = ribbon.getByRole("list").element();
+    expect(list.scrollWidth).toBeGreaterThan(list.clientWidth);
+    expect(list.scrollHeight).toBe(list.clientHeight);
+    expect(badTapAreas(ribbon.element())).toEqual([]);
+    expect(pageOverflowX()).toBe(0);
+
+    // In a folded month, two screens down once unfolded: the page glides there, and the date ends at the top.
+    const far = ribbon.getByRole("link", { name: /^jeudi 3 décembre/u });
+    await far.click();
+    await expect.poll(() => router.state.location.hash).toBe("date-2026-12-03");
+    expect(router.state.location.search).toEqual({ months: ["2026-12"] });
+    const date = document.getElementById("date-2026-12-03");
+    await expect
+      .poll(() => date?.getBoundingClientRect().top, { timeout: 5000 })
+      .toBeCloseTo(16, 0);
     expect(pageOverflowX()).toBe(0);
   });
 });

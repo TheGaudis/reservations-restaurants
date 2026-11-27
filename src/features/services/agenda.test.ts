@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  anchorDate,
   byDate,
   byWeek,
   cutoffWhen,
@@ -8,11 +9,14 @@ import {
   foldAgenda,
   isQuietDate,
   itemsShown,
+  monthNeedsYear,
+  monthsToShow,
   itemStock,
   needsYear,
   offerOf,
   ownCount,
   priceShown,
+  ribbonDays,
   seatsShown,
   showsCutoff,
   weekName,
@@ -304,5 +308,80 @@ describe("foldAgenda", () => {
     expect(folded.near.length + folded.later.flatMap((month) => month.dates).length).toBe(
       dates.length,
     );
+  });
+});
+
+describe("anchorDate", () => {
+  it.each([
+    ["a date", "date-2026-12-03", "2026-12-03"],
+    ["the row of a service", "service-2026-12-03-pedagogique", "2026-12-03"],
+    ["no anchor", "", undefined],
+    ["something else", "home-agenda", undefined],
+    ["a date cut short", "date-2026-12", undefined],
+  ])("%s (%s): %s", (_, hash, expected) => {
+    expect(anchorDate(hash)).toBe(expected);
+  });
+});
+
+describe("monthsToShow", () => {
+  // In full up to 26 October, then October's tail and November fold.
+  const { later } = foldAgenda(
+    term(
+      "2026-10-05",
+      "2026-10-07",
+      "2026-10-13",
+      "2026-10-20",
+      "2026-10-25",
+      "2026-10-26",
+      "2026-10-27",
+      "2026-10-28",
+      "2026-10-29",
+      "2026-10-30",
+      "2026-11-02",
+    ),
+  );
+  it.each([
+    ["a date in full", "2026-10-13", undefined, undefined],
+    ["a date in full, others unfolded", "2026-10-13", ["2026-11"], ["2026-11"]],
+    // October is shown in full up to the 25th: only its folded tail unfolds.
+    ["a date of a folded month that started in full", "2026-10-28", undefined, ["2026-10"]],
+    ["a date of a folded month", "2026-11-02", undefined, ["2026-11"]],
+    ["beside a month already unfolded", "2026-11-02", ["2026-10"], ["2026-10", "2026-11"]],
+    ["in a month already unfolded", "2026-11-02", ["2026-11"], ["2026-11"]],
+  ])("%s (%s, %j): %j", (_, date, unfolded, expected) => {
+    expect(monthsToShow(date, later, unfolded)).toStrictEqual(expected);
+  });
+});
+
+describe("ribbonDays", () => {
+  it("names a month above its first date, and parts the weeks", () => {
+    const days = ribbonDays(
+      term("2026-10-05", "2026-10-07", "2026-10-13", "2026-11-02", "2026-12-01", "2026-12-02"),
+    );
+    expect(
+      days.map(({ date, startsMonth, aloneInMonth, startsWeek }) => [
+        date.date,
+        startsMonth,
+        aloneInMonth,
+        startsWeek,
+      ]),
+    ).toStrictEqual([
+      ["2026-10-05", true, false, false],
+      ["2026-10-07", false, false, false],
+      ["2026-10-13", false, false, true],
+      ["2026-11-02", true, true, true],
+      ["2026-12-01", true, false, true],
+      ["2026-12-02", false, false, false],
+    ]);
+  });
+});
+
+describe("monthNeedsYear", () => {
+  it.each([
+    ["this year", "2026-12-01", false],
+    ["next year", "2027-01-04", true],
+    ["far ahead", "2931-03-06", true],
+  ])("%s (%s): %s", (_, date, expected) => {
+    expect(monthNeedsYear(date, TODAY)).toBe(expected);
   });
 });

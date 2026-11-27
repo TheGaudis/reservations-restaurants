@@ -207,3 +207,12 @@ export function formatMonthLabel(anchor: IsoDate): string {
 export function formatPeriodLabel(view: CalendarView, anchor: IsoDate): string {
   return view === "mois" ? formatMonthLabel(anchor) : formatWeekLabel(anchor);
 }
+
+/** « décembre », « janvier 2027 » with its year: the month of `anchor`, in lower case. */
+export function formatMonthName(anchor: IsoDate, withYear: boolean): string {
+  return intl.formatDate(utcTime(anchor), {
+    month: "long",
+    ...(withYear ? { year: "numeric" } : {}),
+    timeZone: "UTC",
+  });
+}

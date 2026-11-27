@@ -239,6 +239,13 @@ async function walkVisitor(browser: Browser, days: Days): Promise<void> {
   const { day, takeaway } = days;
   const page = await browser.newPage(PHONE_EMULATION);
   await visit(page, "visitor", "home", "./");
+  // The ribbon of dates leads down the list to the day of the walk, its month unfolded on the way.
+  await page
+    .getByRole("navigation", { name: "Aller à une date" })
+    .locator(`a[href$="#date-${day}"]`)
+    .click();
+  await page.waitForURL((url) => url.hash === `#date-${day}`);
+  await capture(page, "visitor", "home-jumped-to-a-date");
   await visit(page, "visitor", "service", `./pedagogique/${day}`);
   await visit(page, "visitor", "takeaway-day", `./aristide/${takeaway}`);
   await visit(page, "visitor", "day-without-service", `./aristide/${day}`);

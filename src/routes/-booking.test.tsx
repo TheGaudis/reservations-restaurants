@@ -614,15 +614,16 @@ describe("home page of an account, and its filter", () => {
     await expect
       .element(filter.getByRole("link", { name: "Tous" }))
       .toHaveAttribute("aria-current", "true");
-    const rows = screen.getByRole("region", { name: "Prochains services" }).getByRole("listitem");
+    // The rows of the list, not the dates of the ribbon above it.
+    const rows = screen
+      .getByRole("region", { name: "Prochains services" })
+      .getByRole("link", { name: /, (sur place|à emporter) : /u });
     await expect.element(rows).toHaveLength(2);
 
     await filter.getByRole("link", { name: "Aristide" }).click();
     await expect.poll(() => router.state.location.searchStr).toBe("?restaurant=aristide");
     await expect.element(rows).toHaveLength(1);
-    await expect
-      .element(rows.getByRole("link", { name: /^mercredi 7 octobre, Aristide,/u }))
-      .toBeVisible();
+    await expect.element(rows).toHaveAccessibleName(/^mercredi 7 octobre, Aristide,/u);
 
     await filter.getByRole("link", { name: "Tous" }).click();
     await expect.poll(() => router.state.location.searchStr).toBe("");

@@ -9,6 +9,7 @@ import {
   monthSummaryText,
   showMonthText,
 } from "@/features/services/agenda-messages";
+import { AgendaRibbon } from "@/features/services/AgendaRibbon";
 import { AgendaWeeks } from "@/features/services/AgendaWeeks";
 import type { Tier } from "@/features/session/me";
 import { formatDayMonth, formatMonthLabel } from "@/intl/dates";
@@ -27,13 +28,14 @@ interface AgendaListProps {
 }
 
 /**
- * The agenda: the coming weeks in full (`foldAgenda` says how far), then every later month as one line, a link that
+ * The agenda: every open date in a ribbon to jump down the list, then the coming weeks in full (`foldAgenda` says how far), then every later month as one line, a link that
  * unfolds it into the same rows and keeps it unfolded in the URL.
  */
 export function AgendaList({ dates, lanes, today, tier, unfolded }: AgendaListProps) {
   const { near, later } = foldAgenda(dates);
   return (
     <div className={styles["agenda"]}>
+      <AgendaRibbon dates={dates} later={later} today={today} />
       <AgendaWeeks dates={near} lanes={lanes} today={today} tier={tier} />
       {later.map((month) => (
         <Month

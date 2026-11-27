@@ -111,6 +111,22 @@
     "defaultMessage": "Élève",
     "description": "devant le prix élève d'un menu, dans une ligne de l'agenda vue par un visiteur, qui voit les trois prix"
   },
+  "agenda.ribbon.date": {
+    "defaultMessage": "{date} : {services}",
+    "description": "nom accessible d'une date de la bande, un lien vers cette date dans la liste (« jeudi 3 décembre : Aristide (commander) et Restaurant Pédagogique (réserver) »)"
+  },
+  "agenda.ribbon.label": {
+    "defaultMessage": "Aller à une date",
+    "description": "nom accessible de la bande des dates ouvertes au-dessus de l'agenda, dont chaque date mène à sa place dans la liste"
+  },
+  "agenda.ribbon.service": {
+    "defaultMessage": "{restaurant} ({offer, select, book {réserver} order {commander} booked {réservé} ordered {commandé} closed {clos} full {complet} soldOut {épuisé} other {plats bientôt annoncés}})",
+    "description": "un restaurant ouvert à une date de la bande et ce qu'on peut y faire, dans le nom accessible de la date (« Aristide (commander) »)"
+  },
+  "agenda.ribbon.today": {
+    "defaultMessage": "Auj.",
+    "description": "aujourd'hui, en abrégé, au lieu du jour de la semaine sur une date de la bande"
+  },
   "agenda.row.label": {
     "defaultMessage": "{date}, {restaurant}, {mode, select, menu {sur place} other {à emporter}} : {offer, select, book {réserver} order {commander} booked {réservé, {count, plural, one {# place} other {# places}}} ordered {commandé, {count, plural, one {# plat} other {# plats}}} closed {{mode, select, menu {réservations closes} other {commandes closes}}} full {complet} soldOut {épuisé} other {plats bientôt annoncés}}",
     "description": "nom accessible d'une ligne de l'agenda, toute la ligne étant un lien vers la page du service : date, restaurant, sur place ou à emporter, puis l'action ou l'état (« jeudi 3 décembre, Restaurant Pédagogique, sur place : réserver »)"

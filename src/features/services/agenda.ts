@@ -272,3 +272,60 @@ export function foldAgenda(dates: readonly AgendaDate[]): {
 export function agendaRowId(restaurant: string, date: IsoDate): string {
   return `service-${date}-${restaurant}`;
 }
+
+/** The id of a date in the agenda, which a date of the ribbon links to. */
+export function agendaDateId(date: IsoDate): string {
+  return `date-${date}`;
+}
+
+/** The date an anchor of the agenda points at, the date itself or the row of a service on it; else `undefined`. */
+export function anchorDate(hash: string): IsoDate | undefined {
+  return /^(?:date|service)-(\d{4}-\d{2}-\d{2})(?:-|$)/u.exec(hash)?.[1];
+}
+
+/**
+ * The months unfolded once the ribbon has led to `date`: those already unfolded, plus the folded month that holds
+ * `date`, when one does. A date shown in full leaves them as they are.
+ */
+export function monthsToShow(
+  date: IsoDate,
+  later: readonly AgendaMonth[],
+  unfolded: readonly string[] | undefined,
+): string[] | undefined {
+  const folded = later.find((month) => month.dates.some((one) => one.date === date));
+  if (folded === undefined || unfolded?.includes(folded.month) === true) {
+    return unfolded === undefined ? undefined : [...unfolded];
+  }
+  return [...(unfolded ?? []), folded.month];
+}
+
+/** A date of the ribbon, and where it stands among the others: the first of its month, of its week. */
+export interface RibbonDay {
+  date: AgendaDate;
+  /** The first date of its month in the ribbon, which the name of the month stands above. */
+  startsMonth: boolean;
+  /** The only date of its month: the name of the month is wider than it. */
+  aloneInMonth: boolean;
+  /** The first date of its week, a little apart from the week before. */
+  startsWeek: boolean;
+}
+
+export function ribbonDays(dates: readonly AgendaDate[]): RibbonDay[] {
+  return dates.map((date, index) => {
+    const before = dates[index - 1]?.date;
+    const after = dates[index + 1]?.date;
+    const month = monthOf(date.date);
+    const startsMonth = before === undefined || monthOf(before) !== month;
+    return {
+      date,
+      startsMonth,
+      aloneInMonth: startsMonth && (after === undefined || monthOf(after) !== month),
+      startsWeek: before !== undefined && mondayOf(before) !== mondayOf(date.date),
+    };
+  });
+}
+
+/** The name of a month over the ribbon carries its year when it is not the year of today. */
+export function monthNeedsYear(date: IsoDate, today: IsoDate): boolean {
+  return date.slice(0, 4) !== today.slice(0, 4);
+}
