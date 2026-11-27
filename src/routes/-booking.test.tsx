@@ -184,13 +184,23 @@ describe("booking on the service page", () => {
       .element(screen.getByRole("button", { name: /^Réserver/u }))
       .not.toBeInTheDocument();
 
-    // « Ne rien changer » closes the form and sends nothing.
+    // The form takes the place of the booking, with the focus; « Ne rien changer » brings the booking back, with
+    // the focus, and sends nothing.
     await screen.getByRole("button", { name: "Modifier ma réservation" }).click();
+    await expect
+      .element(screen.getByRole("region", { name: "Modifier ma réservation" }))
+      .toHaveFocus();
+    await expect.element(view).not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("button", { name: "Annuler ma réservation" }))
+      .not.toBeInTheDocument();
     await screen.getByRole("button", { name: "Augmenter : Extérieurs" }).click();
     await screen.getByRole("button", { name: "Ne rien changer" }).click();
     await expect
       .element(screen.getByRole("button", { name: "Enregistrer" }))
       .not.toBeInTheDocument();
+    await expect.element(view).toBeVisible();
+    expect(view.element().parentElement).toBe(document.activeElement);
     expect(calls).toEqual([]);
 
     await screen.getByRole("button", { name: "Modifier ma réservation" }).click();

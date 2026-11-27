@@ -3,7 +3,8 @@ import { api } from "@convex/_generated/api";
 import type { AnyFormApi } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { useLocation } from "@tanstack/react-router";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { defineMessage, FormattedMessage, useIntl, type IntlShape } from "react-intl";
 
 import { remaining } from "@/domain/capacity";
@@ -70,6 +71,12 @@ const observationPlaceholder = defineMessage({
   id: "booking.form.observation.placeholder",
   defaultMessage: "Ex. table partagée, allergie…",
   description: "exemple du champ observation du formulaire de réservation",
+});
+const editTitle = defineMessage({
+  id: "booking.edit",
+  defaultMessage: "Modifier ma réservation",
+  description:
+    "bouton qui ouvre la modification de sa réservation, sur la page du service, et nom du formulaire qui prend sa place",
 });
 const booked = defineMessage({
   id: "booking.form.booked",
@@ -385,7 +392,10 @@ interface BookedViewProps {
   onCancel: () => void;
 }
 
-/** The confirmation and the view of the account's booking, with « Modifier » and cancel while it can change. */
+/**
+ * The account's booking, with « Modifier ma réservation » and cancel while it can change. The form takes the place
+ * of the booking while it is open, and the focus follows: to the form when it opens, back to the booking after.
+ */
 function BookedView({
   service,
   booking,
@@ -395,58 +405,74 @@ function BookedView({
   cancelling,
   onCancel,
 }: BookedViewProps) {
+  const intl = useIntl();
   const [editing, setEditing] = useState(false);
-  return (
-    <div className={styles["block"]}>
-      <BookingDetails
-        booking={booking}
-        foot={
-          <>
-            <ChangeLine
-              changeable={changeable}
-              beforeCutoff={beforeCutoff}
-              closesAt={service.closesAt}
-            />
-            {changeable ? null : (
-              <>
-                {" "}
-                <FormattedMessage
-                  id="booking.change.help"
-                  defaultMessage="· Pour la modifier, adressez-vous à l'équipe du restaurant."
-                  description="après « Ne peut plus être modifiée en ligne », sur la page du service"
-                />
-              </>
-            )}
-          </>
-        }
-      />
-      {changeable && editing ? (
+  const summary = useRef<HTMLDivElement>(null);
+  const form = useRef<HTMLElement>(null);
+  const toggle = (open: boolean) => {
+    flushSync(() => {
+      setEditing(open);
+    });
+    (open ? form : summary).current?.focus();
+  };
+  if (changeable && editing) {
+    return (
+      <section
+        ref={form}
+        tabIndex={-1}
+        aria-label={intl.formatMessage(editTitle)}
+        className={styles["block"]}
+      >
         <EditForm
           service={service}
           booking={booking}
           onSave={onUpdate}
           onClose={() => {
-            setEditing(false);
+            toggle(false);
           }}
         />
-      ) : null}
-      {changeable && !editing ? (
-        <Actions>
-          <Button
-            onClick={() => {
-              setEditing(true);
-            }}
-          >
-            <FormattedMessage
-              id="booking.edit"
-              defaultMessage="Modifier ma réservation"
-              description="bouton qui ouvre la modification de sa réservation, sur la page du service"
-            />
-          </Button>
-        </Actions>
-      ) : null}
-      {changeable && !editing ? (
-        <CancelBooking what="booking" busy={cancelling} onConfirm={onCancel} />
+      </section>
+    );
+  }
+  return (
+    <div className={styles["block"]}>
+      <div ref={summary} tabIndex={-1} className={styles["summary"]}>
+        <BookingDetails
+          booking={booking}
+          foot={
+            <>
+              <ChangeLine
+                changeable={changeable}
+                beforeCutoff={beforeCutoff}
+                closesAt={service.closesAt}
+              />
+              {changeable ? null : (
+                <>
+                  {" "}
+                  <FormattedMessage
+                    id="booking.change.help"
+                    defaultMessage="· Pour la modifier, adressez-vous à l'équipe du restaurant."
+                    description="après « Ne peut plus être modifiée en ligne », sur la page du service"
+                  />
+                </>
+              )}
+            </>
+          }
+        />
+      </div>
+      {changeable ? (
+        <>
+          <Actions>
+            <Button
+              onClick={() => {
+                toggle(true);
+              }}
+            >
+              {intl.formatMessage(editTitle)}
+            </Button>
+          </Actions>
+          <CancelBooking what="booking" busy={cancelling} onConfirm={onCancel} />
+        </>
       ) : null}
     </div>
   );

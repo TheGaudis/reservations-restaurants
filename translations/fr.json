@@ -121,7 +121,7 @@
   },
   "booking.edit": {
     "defaultMessage": "Modifier ma réservation",
-    "description": "bouton qui ouvre la modification de sa réservation, sur la page du service"
+    "description": "bouton qui ouvre la modification de sa réservation, sur la page du service, et nom du formulaire qui prend sa place"
   },
   "booking.error.alreadyBooked": {
     "defaultMessage": "Vous avez déjà une réservation pour ce service : modifiez-la.",
