@@ -18,6 +18,13 @@ const longDateMessage = defineMessage<{
   description: "date longue avec « 1er » (« jeudi 1er octobre 2026 ») ; majuscule initiale par CSS",
 });
 
+const ordinalDayMessage = defineMessage<{ day: number }>({
+  id: "common.date.day",
+  defaultMessage: "{day, selectordinal, one {#er} other {#}}",
+  description:
+    "quantième d'une date courte, « 1er » le premier du mois (« 1er déc. », « mar. 1er déc. »)",
+});
+
 const dayTimeMessage = defineMessage<{
   weekday: string;
   day: number;
@@ -68,9 +75,21 @@ function dayMonth(iso: IsoDate): string {
   return intl.formatDate(utcTime(iso), { format: "dayMonth" });
 }
 
-/** « 4 oct. »: a day close by, without its weekday or year. */
+/** A day in the named `format`, its day of the month written « 1er » on the first. */
+function withOrdinalDay(iso: IsoDate, format: "dayMonth" | "shortDate"): string {
+  return intl
+    .formatDateToParts(utcTime(iso), { format })
+    .map((part) =>
+      part.type === "day"
+        ? intl.formatMessage(ordinalDayMessage, { day: dayOfMonth(iso) })
+        : part.value,
+    )
+    .join("");
+}
+
+/** « 4 oct. », « 1er déc. »: a day close by, without its weekday or year. */
 export function formatDayMonth(iso: IsoDate): string {
-  return dayMonth(iso);
+  return withOrdinalDay(iso, "dayMonth");
 }
 
 /** « 30 novembre »: a day with its month in full, without its weekday or year. */
@@ -94,9 +113,9 @@ export function formatLongDate(iso: IsoDate): string {
   });
 }
 
-/** « mar. 6 oct. »: a day among others close by, without its year. */
+/** « mar. 6 oct. », « mar. 1er déc. »: a day among others close by, without its year. */
 export function formatShortDate(iso: IsoDate): string {
-  return intl.formatDate(utcTime(iso), { format: "shortDate" });
+  return withOrdinalDay(iso, "shortDate");
 }
 
 /**

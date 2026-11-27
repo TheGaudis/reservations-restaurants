@@ -105,14 +105,14 @@ const pastDates = defineMessage<{ count: number; dates: string }>({
   defaultMessage:
     "{count, plural, one {Le {dates} est passé : retirez-le.} other {Ces jours sont passés ({dates}) : retirez-les.}}",
   description:
-    "nouveau jour : des jours choisis sont passés ; {dates} : « mar. 1 déc., jeu. 3 déc. »",
+    "nouveau jour : des jours choisis sont passés ; {dates} : « mar. 1er déc., jeu. 3 déc. »",
 });
 const takenDates = defineMessage<{ count: number; dates: string }>({
   id: "staff.open.dates.taken",
   defaultMessage:
     "{count, plural, one {Ce restaurant a déjà un service le {dates} : retirez-le.} other {Ce restaurant a déjà un service ces jours-là ({dates}) : retirez-les.}}",
   description:
-    "nouveau jour : le restaurant a déjà un service (brouillon, publié ou annulé) à des jours choisis ; {dates} : « mar. 1 déc., jeu. 3 déc. »",
+    "nouveau jour : le restaurant a déjà un service (brouillon, publié ou annulé) à des jours choisis ; {dates} : « mar. 1er déc., jeu. 3 déc. »",
 });
 const invalidDates = defineMessage<{ count: number; dates: string }>({
   id: "staff.open.dates.invalid",

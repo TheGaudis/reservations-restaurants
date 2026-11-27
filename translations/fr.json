@@ -319,6 +319,10 @@
     "defaultMessage": "{startDayMonth} {startYear} – {endDayMonth} {endYear}",
     "description": "libellé d'une semaine à cheval sur deux années (« 29 déc. 2025 – 4 janv. 2026 »)"
   },
+  "common.date.day": {
+    "defaultMessage": "{day, selectordinal, one {#er} other {#}}",
+    "description": "quantième d'une date courte, « 1er » le premier du mois (« 1er déc. », « mar. 1er déc. »)"
+  },
   "common.date.dayTime": {
     "defaultMessage": "{weekday} {day, selectordinal, one {#er} other {#}} {month} à {hour, number} h {minute}",
     "description": "jour et heure d'une échéance, sans l'année (« jeudi 26 novembre à 10 h 00 ») ; {minute} : sur deux chiffres"
@@ -2053,7 +2057,7 @@
   },
   "staff.open.dates.past": {
     "defaultMessage": "{count, plural, one {Le {dates} est passé : retirez-le.} other {Ces jours sont passés ({dates}) : retirez-les.}}",
-    "description": "nouveau jour : des jours choisis sont passés ; {dates} : « mar. 1 déc., jeu. 3 déc. »"
+    "description": "nouveau jour : des jours choisis sont passés ; {dates} : « mar. 1er déc., jeu. 3 déc. »"
   },
   "staff.open.dates.required": {
     "defaultMessage": "Choisissez au moins un jour.",
@@ -2061,7 +2065,7 @@
   },
   "staff.open.dates.taken": {
     "defaultMessage": "{count, plural, one {Ce restaurant a déjà un service le {dates} : retirez-le.} other {Ce restaurant a déjà un service ces jours-là ({dates}) : retirez-les.}}",
-    "description": "nouveau jour : le restaurant a déjà un service (brouillon, publié ou annulé) à des jours choisis ; {dates} : « mar. 1 déc., jeu. 3 déc. »"
+    "description": "nouveau jour : le restaurant a déjà un service (brouillon, publié ou annulé) à des jours choisis ; {dates} : « mar. 1er déc., jeu. 3 déc. »"
   },
   "staff.open.dates.tooMany": {
     "defaultMessage": "Choisissez {max, number} jours au plus à la fois.",

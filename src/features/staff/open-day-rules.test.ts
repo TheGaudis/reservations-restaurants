@@ -66,7 +66,7 @@ describe("draftProblems", () => {
       "past days and days already open, each named",
       { dates: ["2026-10-01", "2026-10-02", "2026-10-06", "2026-10-08", "2026-10-09"] },
       "dates",
-      "Ces jours sont passés (jeu. 1 oct. et ven. 2 oct.) : retirez-les. Ce restaurant a déjà un service ces jours-là (mar. 6 oct. et ven. 9 oct.) : retirez-les.",
+      "Ces jours sont passés (jeu. 1er oct. et ven. 2 oct.) : retirez-les. Ce restaurant a déjà un service ces jours-là (mar. 6 oct. et ven. 9 oct.) : retirez-les.",
     ],
     [
       "more days than the server takes at once",

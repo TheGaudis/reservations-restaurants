@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatDayMonth,
   formatLongDate,
   formatMonthLabel,
   formatParisDayTime,
@@ -31,8 +32,22 @@ describe("formatShortDate", () => {
   it.each([
     ["2026-10-06", "mar. 6 oct."],
     ["2026-12-31", "jeu. 31 déc."],
+    // « 1er » on the first day of a month, and only there.
+    ["2026-12-01", "mar. 1er déc."],
+    ["2027-01-21", "jeu. 21 janv."],
   ])("%s → %s", (iso, expected) => {
     expect(formatShortDate(iso)).toBe(expected);
+  });
+});
+
+describe("formatDayMonth", () => {
+  it.each([
+    ["2026-12-07", "7 déc."],
+    ["2027-01-01", "1er janv."],
+    ["2026-10-11", "11 oct."],
+    ["2026-10-31", "31 oct."],
+  ])("%s → %s", (iso, expected) => {
+    expect(formatDayMonth(iso)).toBe(expected);
   });
 });
 
