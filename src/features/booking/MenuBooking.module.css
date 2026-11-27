@@ -24,3 +24,10 @@
 .summary {
   min-width: 0;
 }
+
+/* A quiet line under the main action. */
+.aside {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}

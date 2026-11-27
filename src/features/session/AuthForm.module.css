@@ -23,3 +23,9 @@
   min-height: var(--control-height);
   color: var(--accent-ink);
 }
+
+/* Above the form: why one signs in. */
+.purpose {
+  margin: 0;
+  font-size: var(--fs-md);
+}

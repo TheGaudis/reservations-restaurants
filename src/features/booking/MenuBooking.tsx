@@ -243,6 +243,13 @@ function SignInToBook() {
           />
         </ButtonLink>
       </Actions>
+      <p className={styles["aside"]}>
+        <FormattedMessage
+          id="booking.signIn.booked"
+          defaultMessage="Déjà réservé ? Connectez-vous pour voir votre réservation."
+          description="ligne discrète sous « Se connecter pour réserver », pour qui arrive d'un e-mail de sa réservation"
+        />
+      </p>
     </div>
   );
 }

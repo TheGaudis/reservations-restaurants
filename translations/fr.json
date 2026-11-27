@@ -275,6 +275,10 @@
     "defaultMessage": "Se connecter pour réserver",
     "description": "lien d'un visiteur vers la connexion, sur la page d'un service qui prend des réservations"
   },
+  "booking.signIn.booked": {
+    "defaultMessage": "Déjà réservé ? Connectez-vous pour voir votre réservation.",
+    "description": "ligne discrète sous « Se connecter pour réserver », pour qui arrive d'un e-mail de sa réservation"
+  },
   "common.action.cancel": {
     "defaultMessage": "Annuler",
     "description": "bouton de fermeture d'un formulaire"
@@ -727,6 +731,10 @@
     "defaultMessage": "Se connecter pour commander",
     "description": "lien d'un visiteur vers la connexion, sur la page d'un jour de plats à emporter"
   },
+  "order.signIn.ordered": {
+    "defaultMessage": "Déjà commandé ? Connectez-vous pour voir votre commande.",
+    "description": "ligne discrète sous « Se connecter pour commander », pour qui arrive d'un e-mail de sa commande"
+  },
   "order.unavailable.cancelled": {
     "defaultMessage": "Ce jour est annulé.",
     "description": "jour de plats à emporter annulé par l'équipe"
@@ -910,6 +918,18 @@
   "session.form.password.tooShort": {
     "defaultMessage": "Choisissez un mot de passe d''au moins {length, number} caractères.",
     "description": "nouveau mot de passe trop court"
+  },
+  "session.purpose.account": {
+    "defaultMessage": "Connectez-vous pour voir votre compte.",
+    "description": "ligne sous le titre de la connexion, quand on vient de « Mon compte »"
+  },
+  "session.purpose.day": {
+    "defaultMessage": "{action, select, signUp {Créez votre compte} other {Connectez-vous}} {kind, select, order {pour commander} bookOrOrder {pour réserver ou commander} other {pour réserver}} le {date} ({restaurant}).",
+    "description": "ligne sous le titre de la connexion ou de la création de compte, quand on vient d'un jour ; {date} : « jeudi 3 décembre 2026 », {restaurant} : son nom"
+  },
+  "session.purpose.staff": {
+    "defaultMessage": "Connectez-vous pour accéder à l'espace de l'équipe.",
+    "description": "ligne sous le titre de la connexion, quand on vient d'une page de l'équipe"
   },
   "session.reset.confirm.restart": {
     "defaultMessage": "Demander un nouveau lien",

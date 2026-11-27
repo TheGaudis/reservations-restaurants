@@ -7,10 +7,15 @@ import { FormattedMessage } from "react-intl";
 import { meQuery } from "@/features/session/me";
 import { RedirectSearch } from "@/features/session/redirect";
 import { SignInForm } from "@/features/session/SignInForm";
+import { loadPurpose, SignInPurpose } from "@/features/session/SignInPurpose";
+import { PagePending } from "@/features/shell/PagePending";
 import { Page } from "@/ui/layout/Page";
 
 export const Route = createFileRoute("/sign-in")({
   validateSearch: RedirectSearch,
+  loaderDeps: ({ search }) => ({ redirect: search.redirect }),
+  loader: ({ context, deps }) => loadPurpose(context.queryClient, deps.redirect),
+  pendingComponent: PagePending,
   component: SignInPage,
 });
 
@@ -36,6 +41,7 @@ function SignIn({ redirect }: { redirect: string | undefined }) {
         />
       }
     >
+      <SignInPurpose target={redirect} action="signIn" />
       <SignInForm
         redirect={redirect}
         onSubmit={async (credentials) => {

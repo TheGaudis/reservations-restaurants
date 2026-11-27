@@ -8,6 +8,7 @@ import { FormattedMessage } from "react-intl";
 import { meQuery } from "@/features/session/me";
 import { RedirectSearch } from "@/features/session/redirect";
 import { rememberReturnTarget } from "@/features/session/return-target";
+import { loadPurpose, SignInPurpose } from "@/features/session/SignInPurpose";
 import { SignUpForm } from "@/features/session/SignUpForm";
 import { liveQuery } from "@/live-query";
 import { Alert } from "@/ui/feedback/Alert";
@@ -17,7 +18,13 @@ const domainsQuery = liveQuery(api.users.signUpDomains, {});
 
 export const Route = createFileRoute("/sign-up/")({
   validateSearch: RedirectSearch,
-  loader: ({ context }) => context.queryClient.ensureQueryData(domainsQuery),
+  loaderDeps: ({ search }) => ({ redirect: search.redirect }),
+  loader: async ({ context, deps }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(domainsQuery),
+      loadPurpose(context.queryClient, deps.redirect),
+    ]);
+  },
   component: SignUpPage,
 });
 
@@ -40,6 +47,7 @@ function SignUpPage() {
         />
       }
     >
+      {sentTo === null ? <SignInPurpose target={redirect} action="signUp" /> : null}
       {sentTo === null ? (
         <SignUpForm
           redirect={redirect}

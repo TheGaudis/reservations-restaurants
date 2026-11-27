@@ -38,6 +38,9 @@ function cacheFor(
 describe("a takeaway day on its page", () => {
   it("asks a visitor to sign in, and the sign-in page comes back to the day", async () => {
     const { screen, router } = await renderRoute(serviceUrl, cacheFor(null));
+    await expect
+      .element(screen.getByText("Déjà commandé ? Connectez-vous pour voir votre commande."))
+      .toBeVisible();
     await screen.getByRole("link", { name: "Se connecter pour commander" }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/sign-in");
     expect(router.state.location.search).toEqual({ redirect: serviceUrl });

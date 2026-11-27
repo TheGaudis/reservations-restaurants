@@ -185,6 +185,13 @@ function SignInToOrder() {
           />
         </ButtonLink>
       </Actions>
+      <p className={styles["aside"]}>
+        <FormattedMessage
+          id="order.signIn.ordered"
+          defaultMessage="Déjà commandé ? Connectez-vous pour voir votre commande."
+          description="ligne discrète sous « Se connecter pour commander », pour qui arrive d'un e-mail de sa commande"
+        />
+      </p>
     </div>
   );
 }

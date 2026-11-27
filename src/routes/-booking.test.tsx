@@ -51,6 +51,9 @@ describe("booking on the service page", () => {
 
   it("asks a visitor to sign in, and the sign-in page knows where to come back", async () => {
     const { screen, router } = await renderRoute(serviceUrl, cacheFor(null, menu));
+    await expect
+      .element(screen.getByText("Déjà réservé ? Connectez-vous pour voir votre réservation."))
+      .toBeVisible();
     await screen.getByRole("link", { name: "Se connecter pour réserver" }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/sign-in");
     expect(router.state.location.search).toEqual({ redirect: serviceUrl });
