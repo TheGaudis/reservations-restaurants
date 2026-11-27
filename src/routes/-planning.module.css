@@ -1,0 +1,14 @@
+/* The month calendar takes the width of the frame; the list, a column and a half. */
+.planning {
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+}
+
+.planning[data-view="list"] {
+  max-width: calc(var(--column-max-width) + var(--agenda-card-min-width) / 2);
+}
+
+.bar {
+  margin-top: var(--space-4);
+}

@@ -310,8 +310,10 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 /:restaurant/:date/book        `items` mode only: the order form, also used to edit the order
 /me                            profile, notification settings, past bookings, sign out
 
-/staff                         the next service: totals, bookings, add by hand, print; the other days as a strip
+/staff                         the next service: totals, bookings, add by hand, print; the days around it as a strip
 /staff/:restaurant/:date       the same view for any day; edit or cancel the service
+/staff/planning                every day of both restaurants, drafts included: a list by week (default) or a month
+                               calendar (`view=month`)
 /staff/:restaurant/:date/edit  edit the service
 /staff/:restaurant/:date/cancel
                                cancel the service, after a confirmation that counts its bookings
@@ -341,8 +343,22 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 - The staff page of a draft says so at its top (« Brouillon : invisible pour les usagers »), with « Publier » and
   what is still missing, and « Supprimer le brouillon ». Days the staff member follows are marked wherever days
   are listed, « Mes jours » and the restaurant are filters kept in the URL, and `/staff` opens on their next
-  followed day when there is one. How staff browse days (strip, list by week, calendar) is not settled: variants
-  are being compared (plan « Phase 5b »).
+  followed day when there is one.
+- How staff browse days (decided 27 November 2026; the views kept by Quentin; the tap rule and the rule for a date
+  where both restaurants open decided without him, cheap to reverse):
+  - `/staff/planning` (« Planning » in the staff navigation) is where one browses a term. Two views, switched like
+    a calendar app's and kept in the URL across the staff area (`view`): « Liste », whole weeks with one row per
+    date, a quiet « Rien de prévu » row with « Créer » on an empty weekday, earlier and later weeks on demand; and
+    « Mois », a month grid whose cells carry one mark per restaurant (drafts dashed, cancelled days hatched,
+    followed days ringed), beside or below the week of the picked date, drawn with the same rows as the list.
+    Tapping a date of the grid always picks it, never opens a day: days open from the rows.
+  - A day page shows a strip above the day: the four weeks around it (the week before to two weeks after), opened
+    on it, past days faded, its first link « Planning » leading to the planning on that date in the view one left.
+    The strip is the context of one day, not a way to browse a term.
+  - The unit of browsing is the date. When both restaurants open on the same date, they show under one date in the
+    order of the restaurants, each in its colour: one head and two rows in the list, two marks in a cell, one card
+    holding two links in the strip, so that the other restaurant of a day is one tap away. A service page stays
+    one restaurant on one day; there is no page of a date.
 - Staff pages are a separate area because they show other people's bookings; public pages are the same for
   every role except the link to the staff page.
 - Not kept: `/:restaurant` and its calendar. A short text about each restaurant sits below the agenda.

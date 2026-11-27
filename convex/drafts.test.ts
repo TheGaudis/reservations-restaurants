@@ -471,7 +471,7 @@ describe("access to drafts", () => {
       [ana.as, "forbidden"],
     ] as const) {
       await expect(
-        caller.query(api.services.staffList, { from: "2026-10-05" }),
+        caller.query(api.services.staffList, { from: "2026-10-05", to: "2026-10-25" }),
       ).rejects.toMatchObject({
         data: { code },
       });
@@ -509,6 +509,16 @@ describe("a draft does not exist outside staff", () => {
       [itemsId, "draft"],
       [menuId, "draft"],
     ]);
+  });
+
+  it.each([
+    ["a range ending on its date", { from: "2026-09-28", to: "2026-10-08" }, 2],
+    ["a range of its date alone", { from: "2026-10-08", to: "2026-10-08" }, 2],
+    ["a range ending the day before", { from: "2026-09-28", to: "2026-10-07" }, 0],
+    ["a range starting the day after", { from: "2026-10-09", to: "2026-11-01" }, 0],
+  ])("is in the staff list of %s, both ends included", async (_, range, count) => {
+    const { staff } = await drafts();
+    expect(await staff.as.query(api.services.staffList, range)).toHaveLength(count);
   });
 
   it("takes no booking and no order, from a user or from staff", async () => {

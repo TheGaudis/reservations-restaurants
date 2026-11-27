@@ -1,0 +1,130 @@
+import { Link } from "@tanstack/react-router";
+import { defineMessage, useIntl } from "react-intl";
+
+import { addDays, mondayOf } from "@/domain/dates";
+import type { IsoDate } from "@/domain/paris";
+import type { Restaurant } from "@/features/restaurants/restaurant-query";
+import {
+  EARLIER_DAYS,
+  LATER_DAYS,
+  plannedWeeks,
+  type DayRange,
+  type PlannedWeek,
+} from "@/features/staff/browse";
+import type { DayFilters } from "@/features/staff/next-service";
+import { PlannedDateRow } from "@/features/staff/PlannedDateRow";
+import type { StaffListDay } from "@/features/staff/staff-service-query";
+import { formatDayLongMonth } from "@/intl/dates";
+
+import styles from "@/features/staff/PlanningList.module.css";
+
+const weekTitle = defineMessage<{ monday: string }>({
+  id: "staff.planning.week",
+  defaultMessage: "Semaine du {monday}",
+  description: "titre d'une semaine du planning de l'équipe (« Semaine du 30 novembre »)",
+});
+const thisWeekText = defineMessage({
+  id: "staff.planning.thisWeek",
+  defaultMessage: "Cette semaine",
+  description: "repère de la semaine en cours dans le planning de l'équipe",
+});
+const noneFollowed = defineMessage({
+  id: "staff.planning.week.noneMine",
+  defaultMessage: "Aucun jour suivi cette semaine.",
+  description: "semaine du planning de l'équipe filtré sur « Mes jours », sans jour suivi",
+});
+const earlierText = defineMessage({
+  id: "staff.planning.earlier",
+  defaultMessage: "↑ Semaines précédentes",
+  description: "lien du planning de l'équipe qui ajoute deux semaines passées en haut",
+});
+const laterText = defineMessage({
+  id: "staff.planning.later",
+  defaultMessage: "↓ Semaines suivantes",
+  description: "lien du planning de l'équipe qui ajoute quatre semaines en bas",
+});
+
+interface PlanningListProps {
+  days: readonly StaffListDay[];
+  restaurants: readonly Restaurant[];
+  filters: DayFilters;
+  today: IsoDate;
+  range: DayRange;
+}
+
+/** Week after week, each date with its days or a quiet row that offers to create one; earlier and later weeks on demand. */
+export function PlanningList({ days, restaurants, filters, today, range }: PlanningListProps) {
+  const intl = useIntl();
+  const weeks = plannedWeeks(
+    days,
+    filters,
+    range,
+    restaurants.map((restaurant) => restaurant.slug),
+  );
+  return (
+    <div className={styles["planning"]}>
+      <Link
+        to="/staff/planning"
+        search={(previous) => ({ ...previous, from: addDays(range.from, -EARLIER_DAYS) })}
+        resetScroll={false}
+        className={styles["more"]}
+      >
+        {intl.formatMessage(earlierText)}
+      </Link>
+      {weeks.map((week) => (
+        <Week
+          key={week.monday}
+          week={week}
+          restaurants={restaurants}
+          filters={filters}
+          today={today}
+        />
+      ))}
+      <Link
+        to="/staff/planning"
+        search={(previous) => ({ ...previous, to: addDays(range.to, LATER_DAYS) })}
+        resetScroll={false}
+        className={styles["more"]}
+      >
+        {intl.formatMessage(laterText)}
+      </Link>
+    </div>
+  );
+}
+
+interface WeekProps {
+  week: PlannedWeek<StaffListDay>;
+  restaurants: readonly Restaurant[];
+  filters: DayFilters;
+  today: IsoDate;
+}
+
+function Week({ week, restaurants, filters, today }: WeekProps) {
+  const intl = useIntl();
+  const current = week.monday === mondayOf(today);
+  return (
+    <section className={styles["week"]} data-past={addDays(week.monday, 6) < today || undefined}>
+      <h2 className={styles["title"]}>
+        <span>{intl.formatMessage(weekTitle, { monday: formatDayLongMonth(week.monday) })}</span>
+        {current ? (
+          <span className={styles["current"]}>{intl.formatMessage(thisWeekText)}</span>
+        ) : null}
+      </h2>
+      {week.dates.length === 0 ? (
+        <p className={styles["none"]}>{intl.formatMessage(noneFollowed)}</p>
+      ) : (
+        <ul className={styles["dates"]}>
+          {week.dates.map((planned) => (
+            <PlannedDateRow
+              key={planned.date}
+              planned={planned}
+              restaurants={restaurants}
+              today={today}
+              at={filters.at}
+            />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}

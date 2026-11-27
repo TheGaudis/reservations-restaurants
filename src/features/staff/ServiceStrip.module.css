@@ -12,26 +12,121 @@
   overflow-x: auto;
   list-style: none;
   scroll-snap-type: x proximity;
+  /* The date shown opens the strip with a little of the one before it. */
+  scroll-padding-inline-start: var(--space-8);
 }
 
-.list > li {
+/* An item: the start of its week above it when it opens one, then the card. */
+.item {
+  display: grid;
   flex: 0 0 auto;
+  grid-template-rows: auto 1fr;
   scroll-snap-align: start;
 }
 
-/* One day: its date, its restaurant in its colour, the seats booked. */
-.day {
+.item:not(:has(.week))::before {
+  content: "\00a0";
+  font-size: var(--fs-2xs);
+}
+
+/* A past date: muted words and a pale edge; opacity would take the words below the contrast they need. */
+.item[data-past] :is(.date, .restaurant, .seats) {
+  color: var(--text-muted);
+}
+
+.item[data-past] .day::before {
+  border-top-color: color-mix(in srgb, var(--accent) calc(var(--past-opacity) * 100%), transparent);
+}
+
+.week {
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-caps);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.planning {
   display: grid;
-  gap: var(--space-1);
+  align-items: center;
   min-height: var(--touch-target);
   padding: var(--space-2) var(--space-3);
-  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--accent-ink);
+  white-space: nowrap;
   text-decoration: none;
+  border: var(--border-width) dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+@media (hover: hover) {
+  .planning:hover {
+    background: var(--tint);
+  }
+}
+
+/* One date: written once across the card, then one column per restaurant, each a link under its colour. The date
+   lies over the top of the links, so that a tap on it opens the restaurant below. */
+.group {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  grid-template-columns: auto;
+  row-gap: var(--space-1);
+  overflow: hidden;
   background: var(--surface);
   border: var(--border-width) solid var(--border);
-  border-top: var(--note-bar) solid var(--accent);
   border-radius: var(--radius-sm);
+}
+
+.group[data-count="2"] {
+  grid-template-columns: auto auto;
+}
+
+.group:has([aria-current]) {
+  border-color: var(--accent);
+}
+
+.date {
+  z-index: 1;
+  grid-row: 1;
+  grid-column: 1 / -1;
+  padding: calc(var(--note-bar) + var(--space-2)) var(--space-3) 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+.day {
+  position: relative;
+  display: grid;
+  grid-row: 1 / span 3;
+  grid-column: 1;
+  grid-template-rows: subgrid;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3) var(--space-2);
+  color: var(--text);
+  text-decoration: none;
   transition: background-color var(--dur) var(--ease);
+}
+
+.day:nth-of-type(2) {
+  grid-column: 2;
+  border-left: var(--border-width) solid var(--border);
+}
+
+/* The colour of the restaurant along the top of its column. */
+.day::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  border-top: var(--note-bar) solid var(--accent);
 }
 
 @media (hover: hover) {
@@ -40,24 +135,21 @@
   }
 }
 
-.day[aria-current] {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-}
-
 .top {
   display: flex;
+  grid-row: 2;
   gap: var(--space-2);
   align-items: baseline;
   justify-content: space-between;
 }
 
-.date {
-  font-size: var(--fs-md);
-  font-weight: var(--fw-semibold);
+.restaurant {
+  font-size: var(--fs-xs);
+  color: var(--accent-ink);
+  white-space: nowrap;
 }
 
-/* A day the account follows: a small label, in words, beside its date. */
+/* A day the account follows: a small label, in words, beside its restaurant. */
 .followed {
   padding: 0 var(--space-1);
   font-size: var(--fs-xs);
@@ -67,19 +159,12 @@
   border-radius: var(--radius-sm);
 }
 
-.date::first-letter {
-  text-transform: uppercase;
-}
-
-.restaurant {
-  font-size: var(--fs-xs);
-  color: var(--accent-ink);
-}
-
 .seats {
+  grid-row: 3;
   font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .day[data-status="cancelled"] .seats {
@@ -90,7 +175,9 @@
 /* A draft: dashed, on the page background, and said in words. */
 .day[data-status="draft"] {
   background: var(--bg);
-  border-style: dashed;
+}
+
+.day[data-status="draft"]::before {
   border-top-style: dashed;
 }
 
@@ -98,4 +185,14 @@
   font-weight: var(--fw-semibold);
   font-style: italic;
   color: var(--text);
+}
+
+.group[data-count="1"]:has([data-status="draft"]) {
+  background: var(--bg);
+  border-style: dashed;
+}
+
+/* The day the page shows, draft or not. */
+.day[aria-current] {
+  background: var(--accent-soft);
 }

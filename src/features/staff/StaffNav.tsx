@@ -28,6 +28,13 @@ export function StaffNav({ admin }: { admin: boolean }) {
           description="lien de la navigation de l'équipe vers son accueil, le prochain service"
         />
       </Link>
+      <Link to="/staff/planning" className={styles["link"]}>
+        <FormattedMessage
+          id="staff.nav.planning"
+          defaultMessage="Planning"
+          description="lien de la navigation de l'équipe vers le planning de tous les jours, en liste ou par mois"
+        />
+      </Link>
       <Link to="/staff/open" className={styles["link"]}>
         <FormattedMessage
           id="staff.nav.open"

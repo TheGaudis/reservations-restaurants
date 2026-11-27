@@ -3,12 +3,12 @@ import { ConvexError } from "convex/values";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { MenuService } from "@/features/services/services-query";
-import { staffDaysQuery, staffServiceQuery } from "@/features/staff/staff-service-query";
-import { TEST_NOW, TODAY } from "@/test/clock";
+import { staffServiceQuery } from "@/features/staff/staff-service-query";
+import { TEST_NOW } from "@/test/clock";
 import { mockMutations } from "@/test/mutations";
 import { renderRoute } from "@/test/render";
 import { aristideService, menuService } from "@/test/services";
-import { sessionCache } from "@/test/session";
+import { fillStaffDays, sessionCache } from "@/test/session";
 import { followedBy, STAFF_ME, staffDay, staffService } from "@/test/staff-services";
 
 // The loaders read « today » from the clock.
@@ -32,8 +32,8 @@ function staffFollowing(followed: MenuService[]): QueryClient {
   const services = [PEDAGOGIQUE, ARISTIDE, LATER];
   const cache = sessionCache("staff", services);
   const follows = (service: MenuService) => followed.includes(service);
-  cache.setQueryData(
-    staffDaysQuery(TODAY).queryKey,
+  fillStaffDays(
+    cache,
     services.map((service) =>
       staffDay(service, { following: follows(service), openerName: "Florian Durand" }),
     ),
@@ -61,7 +61,7 @@ describe("followed days in the staff area", () => {
       .element(main.getByRole("heading", { level: 1, name: "mercredi 7 octobre 2026" }))
       .toBeVisible();
     await expect.element(main.getByText("Prochain jour suivi · Aristide")).toBeVisible();
-    const strip = screen.getByRole("navigation", { name: "Jours à venir" });
+    const strip = screen.getByRole("navigation", { name: "Jours proches" });
     const followed = strip.getByRole("link", {
       name: "mercredi 7 octobre 2026, Aristide : 3 / 30 réservés, suivi par vous",
     });
@@ -83,8 +83,8 @@ describe("followed days in the staff area", () => {
     const { screen, router } = await renderRoute("/staff", staffFollowing([ARISTIDE, LATER]));
     await screen.getByRole("button", { name: "Mes jours" }).click();
     await expect.poll(() => router.state.location.search).toEqual({ days: "mine" });
-    const strip = screen.getByRole("navigation", { name: "Jours à venir" });
-    await expect.element(strip.getByRole("link")).toHaveLength(2);
+    const strip = screen.getByRole("navigation", { name: "Jours proches" });
+    await expect.element(strip.getByRole("link", { name: /2026/u })).toHaveLength(2);
     await strip.getByRole("link", { name: /jeudi 8 octobre 2026/u }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/staff/pedagogique/2026-10-08");
     expect(router.state.location.search).toEqual({ days: "mine" });
@@ -103,13 +103,15 @@ describe("followed days in the staff area", () => {
     await expect
       .element(screen.getByRole("heading", { level: 1, name: "mardi 6 octobre 2026" }))
       .toBeVisible();
-    const strip = screen.getByRole("navigation", { name: "Jours à venir" });
-    await expect.element(strip.getByRole("link")).toHaveLength(2);
+    const strip = screen.getByRole("navigation", { name: "Jours proches" });
+    await expect.element(strip.getByRole("link", { name: /2026/u })).toHaveLength(2);
   });
 
   it("says when the account follows no coming day, with a way back to every day", async () => {
     const { screen, router } = await renderRoute("/staff?days=mine", staffFollowing([]));
-    await expect.element(screen.getByText("Aucun jour suivi à venir.")).toBeVisible();
+    await expect
+      .element(screen.getByText("Aucun jour suivi sur ces quatre semaines."))
+      .toBeVisible();
     await expect
       .element(screen.getByRole("heading", { level: 1, name: "Aucun service à venir" }))
       .toBeVisible();
@@ -126,7 +128,11 @@ describe("followed days in the staff area", () => {
       .element(screen.getByRole("heading", { level: 1, name: "mardi 6 octobre 2026" }))
       .toBeVisible();
     await expect
-      .element(screen.getByRole("navigation", { name: "Jours à venir" }).getByRole("link"))
+      .element(
+        screen
+          .getByRole("navigation", { name: "Jours proches" })
+          .getByRole("link", { name: /2026/u }),
+      )
       .toHaveLength(3);
   });
 });

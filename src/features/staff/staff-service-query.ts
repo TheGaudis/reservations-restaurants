@@ -30,9 +30,9 @@ export function isMenuStaffService(service: StaffService): service is MenuStaffS
 /** What a draft still lacks before it can be published. */
 export type MissingPart = StaffService["missing"][number];
 
-/** The days staff browse from `from` on, drafts included, in date order. */
-export function staffDaysQuery(from: IsoDate) {
-  return liveQuery(api.services.staffList, { from });
+/** The days staff browse from `from` on, up to `to` when given, drafts included, in date order. */
+export function staffDaysQuery(from: IsoDate, to?: IsoDate) {
+  return liveQuery(api.services.staffList, to === undefined ? { from } : { from, to });
 }
 
 /** A day of the staff list: what the public reads of it, with the drafts. */
@@ -62,14 +62,18 @@ export async function loadStaffService(
   }
 }
 
-/** Loader step: the staff list of days from `from` on; `null` for someone who is not staff, or on a failure. */
+/**
+ * Loader step: the staff list of days from `from` on, up to `to` when given; `null` for someone who is not staff,
+ * or on a failure.
+ */
 export async function loadStaffDays(
   queryClient: QueryClient,
   from: IsoDate,
+  to?: IsoDate,
 ): Promise<StaffListDay[] | null> {
   if (!(await isStaffSession(queryClient))) return null;
   try {
-    return await queryClient.ensureQueryData(staffDaysQuery(from));
+    return await queryClient.ensureQueryData(staffDaysQuery(from, to));
   } catch {
     // Read again by the page.
     return null;

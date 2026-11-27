@@ -4,6 +4,7 @@ import { isIsoDate } from "@/domain/dates";
 import { parisDate } from "@/domain/paris";
 import { loadRestaurant } from "@/features/restaurants/restaurant-query";
 import { PagePending } from "@/features/shell/PagePending";
+import { stripRange } from "@/features/staff/browse";
 import {
   loadStaffAccounts,
   loadStaffDays,
@@ -19,9 +20,10 @@ export const Route = createFileRoute("/staff/$restaurant/$date/")({
   },
   loader: async ({ context, params }) => {
     const today = parisDate(Date.now());
+    const strip = stripRange(params.date);
     await Promise.all([
       loadRestaurant(context.queryClient, params.restaurant),
-      loadStaffDays(context.queryClient, today),
+      loadStaffDays(context.queryClient, strip.from, strip.to),
       loadStaffService(context.queryClient, params.restaurant, params.date),
       loadStaffAccounts(context.queryClient),
     ]);

@@ -52,7 +52,9 @@ A base component that no v2 screen uses goes away with its tests.
   development `http://localhost:5173/reservations-restaurants`): unset, each refuses every sign-up. Without `RESEND_API_KEY`, emails are kept in the
   `devOutbox` table: `pnpm exec convex data devOutbox` shows the link of a sign-up.
 - `pnpm exec convex run seed:demo` fills an empty development backend: the two restaurants and sample services.
-  `seed:restaurants` creates the restaurants alone.
+  `seed:restaurants` creates the restaurants alone. `pnpm exec convex run seed:term '{"follower":"<address>"}'` adds a
+  term of days around today, past ones included, some followed by that staff account (local backend or development
+  site only).
 - `pnpm deploy:cloudflare`: the development site of v2 on Cloudflare Workers (`wrangler.jsonc`, served at `/`). It
   pushes `convex/` to the cloud development deployment whose deploy key is in `.env.cloudflare.local`
   (`CONVEX_DEPLOY_KEY=dev:…`, refused unless it starts with `dev:`), builds against it and uploads `dist/`. It needs

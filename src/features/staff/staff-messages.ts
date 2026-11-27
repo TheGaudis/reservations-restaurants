@@ -1,4 +1,8 @@
-import { defineMessage } from "react-intl";
+import { defineMessage, type IntlShape } from "react-intl";
+
+import { dayState } from "@/features/staff/browse";
+import type { StaffListDay } from "@/features/staff/staff-service-query";
+import { formatLongDate } from "@/intl/dates";
 
 /** Kicker of the pages under a day of the staff area: the restaurant and the day. */
 export const dayKicker = defineMessage<{ restaurant: string; date: string }>({
@@ -42,3 +46,31 @@ export const cancelRowAction = defineMessage({
   description:
     "liste des réservations côté équipe : bouton qui annule une réservation, à confirmer d'un second appui",
 });
+
+const dayLinkLabel = defineMessage<{
+  date: string;
+  restaurant: string;
+  status: string;
+  booked: number;
+  capacity: number;
+  followed: string;
+}>({
+  id: "staff.day.link.label",
+  defaultMessage:
+    "{date}, {restaurant} : {status, select, draft {brouillon} cancelled {annulé} takeaway {plats à emporter} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}{followed, select, yes {, suivi par vous} other {}}",
+  description:
+    "nom accessible d'un lien vers la page d'un jour côté équipe, dans la bande des jours et le planning (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés, suivi par vous ») ; {status} : draft, cancelled, takeaway ou open ; {followed} : yes quand le compte suit le jour",
+});
+
+/** The accessible name of a link to the staff page of `day`: its date, its restaurant, how it stands. */
+export function dayLinkName(intl: IntlShape, day: StaffListDay, restaurant: string): string {
+  const { detail } = day;
+  return intl.formatMessage(dayLinkLabel, {
+    date: formatLongDate(day.date),
+    restaurant,
+    status: dayState(day),
+    booked: detail.mode === "menu" ? detail.seatsBooked : 0,
+    capacity: detail.mode === "menu" ? detail.capacity : 0,
+    followed: day.following ? "yes" : "no",
+  });
+}

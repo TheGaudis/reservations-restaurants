@@ -563,8 +563,10 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 - [x] Followed days, screens: « Ouvert par … » and the followers on the day page, with « Suivre » and a picker of
       staff accounts; followed days marked; « Mes jours » and restaurant filters in the URL; `/staff` opens on the
       next followed day when there is one
-- [ ] How staff browse days: variants compared in a private page (improved strip, list by week, month calendar,
-      each with drafts, followed days, past days and the days nothing is open), Quentin picks, then the build
+- [x] How staff browse days: `/staff/planning` in two views, « Liste » (whole weeks) and « Mois » (a month grid
+      beside the week of the picked date), kept in `view` across the staff area; the strip of a day page bounded to
+      the four weeks around it, opened on it, with « Planning » as its first link; both restaurants of a date under
+      one date everywhere, in the order of the restaurants
 - [ ] Left from the review, not scheduled: copy the items of a past takeaway day; create several drafts at once;
       the toast covers the buttons on a phone; « Ajouter une réservation » below a long list; whether online
       booking is still open, stated at the top of the day page; « Annuler le service » looks routine; an order
@@ -629,6 +631,19 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-27: how staff browse days, built from the variants of `ux/staff-days` (left as it was). `view` is `list`
+  (absent) or `month`, on the `/staff` layout with the filters; `from`, `to` and `on` belong to `/staff/planning`
+  alone and are not retained, so the « Planning » of the navigation opens on today. `browse.ts` holds the ranges
+  (`weeksRange`, `monthRange`, `stripRange`), where the planning opens for a date (`planningTarget`) and the grouping
+  by date (`plannedDates`, `plannedWeeks`, `stripDates`), every one ordered by the restaurants list. Gone: `DayNav`,
+  `ViewSwitcher`, the « Jours passés » card and `neighbours`. The strip is a `<nav>` named « Jours proches » (it was
+  « Jours à venir »); a date is one card whose date lies over its links (CSS subgrid), and `revealSideways`
+  (`src/ui/reveal.ts`, a ref callback, no effect) opens it on the date shown with `scrollIntoView`, so its scroll
+  snapping does not pull it back. `seed:term` (from that bookmark) fills a local or development backend with a term. A cell of the month is a `<Link>` that
+  sets `on`; TanStack marks the picked one `aria-current="page"`, so the cell of today sets `on` to `undefined`.
+  Links to a day, in the strip and the planning, share one accessible name (`dayLinkName`, `staff-messages.ts`).
+  Route tests fill the staff list with `fillStaffDays` (`src/test/session.ts`): one cache key per range read.
 
 - 2026-11-26: how staff browse days waits for Quentin's pick. Three working variants behind `?view=` (`strip`,
   `weeks`, `month`) are one commit on the bookmark `ux/staff-days`, beside the main stack: material to read, not

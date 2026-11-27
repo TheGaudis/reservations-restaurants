@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { parisDate } from "@/domain/paris";
 import { restaurantsQuery } from "@/features/restaurants/restaurant-query";
 import { PagePending } from "@/features/shell/PagePending";
+import { stripRange } from "@/features/staff/browse";
 import { knownFilters, landingDay } from "@/features/staff/next-service";
 import {
   loadStaffAccounts,
@@ -29,7 +30,13 @@ export const Route = createFileRoute("/staff/")({
       restaurants.map((restaurant) => restaurant.slug),
     );
     const next = days === null ? undefined : landingDay(days, filters);
-    if (next !== undefined) await loadStaffService(context.queryClient, next.restaurant, next.date);
+    const strip = stripRange(next?.date ?? today);
+    await Promise.all([
+      next === undefined
+        ? undefined
+        : loadStaffService(context.queryClient, next.restaurant, next.date),
+      loadStaffDays(context.queryClient, strip.from, strip.to),
+    ]);
     return { today };
   },
   pendingComponent: PagePending,

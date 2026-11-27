@@ -6,6 +6,7 @@ import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery, type Restaurant } from "@/features/restaurants/restaurant-query";
 import { meQuery } from "@/features/session/me";
+import { stripRange } from "@/features/staff/browse";
 import { DayFollowers } from "@/features/staff/DayFollowers";
 import { ItemsStaffDay } from "@/features/staff/ItemsStaffDay";
 import { filterDays, knownFilters, type DayFilters } from "@/features/staff/next-service";
@@ -48,7 +49,7 @@ export function useDayFilters(): DayFilters {
 }
 
 interface StaffDayScreenProps {
-  /** Today in Paris: the strip lists the days from it on, drafts included. */
+  /** Today in Paris: past days fade in the strip. */
   today: IsoDate;
   restaurant: string;
   date: IsoDate;
@@ -57,16 +58,14 @@ interface StaffDayScreenProps {
 }
 
 /**
- * The staff screen of one day, shared by `/staff` and `/staff/:restaurant/:date`: the coming days as a strip, then
+ * The staff screen of one day, shared by `/staff` and `/staff/:restaurant/:date`: the days around it as a strip, then
  * the service, or a way to create the day when the restaurant does not open it. Rendered for staff only: the parent
  * route guards it.
  */
 export function StaffDayScreen({ today, restaurant: slug, date, context }: StaffDayScreenProps) {
   const intl = useIntl();
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
-  const { data: days } = useSuspenseQuery(staffDaysQuery(today));
   const { data: service } = useSuspenseQuery(staffServiceQuery(slug, date));
-  const filters = useDayFilters();
   const restaurant = restaurants.find((candidate) => candidate.slug === slug);
   if (restaurant === undefined) throw notFound();
   let kicker = restaurant.name;
@@ -78,12 +77,7 @@ export function StaffDayScreen({ today, restaurant: slug, date, context }: Staff
   }
   return (
     <>
-      <StaffDays
-        days={days}
-        restaurants={restaurants}
-        filters={filters}
-        current={service === null ? undefined : service.id}
-      />
+      <DayStrip today={today} date={date} current={service === null ? undefined : service.id} />
       {service === null ? (
         <Page accent={accentOf(slug)} kicker={restaurant.name} title={formatLongDate(date)}>
           <Note tone="warning">
@@ -109,6 +103,33 @@ export function StaffDayScreen({ today, restaurant: slug, date, context }: Staff
         <ServiceDay restaurant={restaurant} service={service} today={today} kicker={kicker} />
       )}
     </>
+  );
+}
+
+interface DayStripProps {
+  today: IsoDate;
+  /** The date the page shows. */
+  date: IsoDate;
+  current: StaffService["id"] | undefined;
+}
+
+/** The filters and the strip above a day: four weeks around `date`, read on their own. */
+function DayStrip({ today, date, current }: DayStripProps) {
+  const { view = "list" } = useSearch({ from: "/staff" });
+  const filters = useDayFilters();
+  const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
+  const range = stripRange(date);
+  const { data: days } = useSuspenseQuery(staffDaysQuery(range.from, range.to));
+  return (
+    <StaffDays
+      days={days}
+      restaurants={restaurants}
+      filters={filters}
+      date={date}
+      current={current}
+      today={today}
+      view={view}
+    />
   );
 }
 
@@ -148,7 +169,7 @@ const noneText = defineMessage({
 const draftsOnlyText = defineMessage({
   id: "staff.next.none.drafts",
   defaultMessage:
-    "Aucun jour n'est encore publié. Les brouillons, invisibles pour les usagers, sont dans la bande ci-dessus.",
+    "Aucun jour n'est encore publié. Les brouillons, invisibles pour les usagers, sont dans le planning.",
   description: "accueil de l'équipe sans service publié à venir, mais avec des brouillons",
 });
 const noneFiltered = defineMessage({
@@ -174,7 +195,6 @@ interface NoUpcomingServiceProps {
  */
 export function NoUpcomingService({ today }: NoUpcomingServiceProps) {
   const intl = useIntl();
-  const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: days } = useSuspenseQuery(staffDaysQuery(today));
   const filters = useDayFilters();
   const filtered = filters.days !== undefined || filters.at !== undefined;
@@ -184,7 +204,7 @@ export function NoUpcomingService({ today }: NoUpcomingServiceProps) {
   }
   return (
     <>
-      <StaffDays days={days} restaurants={restaurants} filters={filters} />
+      <DayStrip today={today} date={today} current={undefined} />
       <Page title={intl.formatMessage(noneTitle)}>
         <p className={styles["empty"]}>{text}</p>
         <div className={styles["actions"]}>

@@ -60,7 +60,7 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   await expect(draft.getByText("Ajoutez le menu")).toBeVisible();
   await expect(draft.getByRole("button", { name: "Publier" })).toBeDisabled();
   await expect(main.getByRole("link", { name: "Voir la page publique" })).toHaveCount(0);
-  const strip = page.getByRole("navigation", { name: "Jours à venir" });
+  const strip = page.getByRole("navigation", { name: "Jours proches" });
   await expect(
     strip.getByRole("link", {
       name: `${longDay}, Restaurant Pédagogique : brouillon, suivi par vous`,
@@ -112,6 +112,25 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   await expect(draft.getByText("Il est prêt", { exact: false })).toBeVisible();
   await draft.getByRole("button", { name: "Publier" }).click();
   await expect(main.getByText("0 / 24 réservé")).toBeVisible();
+
+  // The planning, from the strip: the list on the week of the day, then the month. A tapped date is picked, and its
+  // day opens from the week beside the grid; the month stays the view of the staff area.
+  await strip.getByRole("link", { name: "Planning" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Planning" })).toBeVisible();
+  const planned = new RegExp(`^${longDay}, Restaurant Pédagogique : 0 / 24 réservé`, "u");
+  await expect(main.getByRole("link", { name: planned })).toBeVisible();
+  await main.getByRole("button", { name: "Mois" }).click();
+  await expect(page).toHaveURL(/\/staff\/planning\?view=month&on=/u);
+  await main.getByRole("link", { name: new RegExp(`^${longDay} :`, "u") }).click();
+  await expect(page).toHaveURL(new RegExp(`/staff/planning\\?view=month&on=${day}$`, "u"));
+  await main
+    .getByRole("region", { name: /^Semaine du/u })
+    .getByRole("link", { name: planned })
+    .click();
+  await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}\\?view=month$`, "u"));
+  await strip.getByRole("link", { name: "Planning" }).click();
+  await expect(page).toHaveURL(new RegExp(`/staff/planning\\?view=month&on=${day}$`, "u"));
+  await page.goto(`./staff/pedagogique/${day}`);
 
   // The same day cannot be created twice.
   await page.goto(`./staff/open?restaurant=pedagogique&date=${day}`);

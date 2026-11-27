@@ -11,6 +11,7 @@ import {
   type Service,
 } from "@/features/services/services-query";
 import { meQuery, type Me, type Role } from "@/features/session/me";
+import { monthRange, stripRange, weeksRange } from "@/features/staff/browse";
 import {
   staffAccountsQuery,
   staffDaysQuery,
@@ -49,8 +50,8 @@ export function sessionCache(
   const coming = services.filter((service) => service.date >= TODAY);
   queryClient.setQueryData(servicesFromQuery(TODAY).queryKey, coming);
   if (who === "staff" || who === "admin") {
-    queryClient.setQueryData(
-      staffDaysQuery(TODAY).queryKey,
+    fillStaffDays(
+      queryClient,
       coming.map((service) => staffDay(service)),
     );
     queryClient.setQueryData(staffAccountsQuery.queryKey, STAFF_ACCOUNTS);
@@ -72,10 +73,31 @@ export function patchMe(queryClient: QueryClient, patch: Partial<Me>): QueryClie
   return queryClient;
 }
 
+/**
+ * Fills the staff list of days with `days` (in date order) as the staff pages read it: from `TODAY` on, the four weeks
+ * of the strip around today and around each of them, the weeks of the planning list and the month of today.
+ */
+export function fillStaffDays(queryClient: QueryClient, days: StaffListDay[]): QueryClient {
+  const between = (range: { from: IsoDate; to: IsoDate }) =>
+    queryClient.setQueryData(
+      staffDaysQuery(range.from, range.to).queryKey,
+      days.filter((day) => day.date >= range.from && day.date <= range.to),
+    );
+  queryClient.setQueryData(
+    staffDaysQuery(TODAY).queryKey,
+    days.filter((day) => day.date >= TODAY),
+  );
+  for (const date of new Set([TODAY, ...days.map((day) => day.date)])) between(stripRange(date));
+  between(weeksRange({}, TODAY));
+  between(monthRange(TODAY));
+  return queryClient;
+}
+
 /** Adds `drafts` to the staff list of days of `queryClient`, in date order. */
 export function withDrafts(queryClient: QueryClient, drafts: StaffListDay[]): QueryClient {
-  queryClient.setQueryData(staffDaysQuery(TODAY).queryKey, (days) =>
-    [...(days ?? []), ...drafts].toSorted((a, b) => a.date.localeCompare(b.date)),
+  const days = queryClient.getQueryData(staffDaysQuery(TODAY).queryKey) ?? [];
+  return fillStaffDays(
+    queryClient,
+    [...days, ...drafts].toSorted((a, b) => a.date.localeCompare(b.date)),
   );
-  return queryClient;
 }

@@ -3,7 +3,12 @@ import { ConvexError } from "convex/values";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { serviceQuery, type MenuService } from "@/features/services/services-query";
-import { staffServiceQuery, type StaffService } from "@/features/staff/staff-service-query";
+import { stripRange } from "@/features/staff/browse";
+import {
+  staffDaysQuery,
+  staffServiceQuery,
+  type StaffService,
+} from "@/features/staff/staff-service-query";
 import { TEST_NOW } from "@/test/clock";
 import { mockMutations } from "@/test/mutations";
 import { renderRoute } from "@/test/render";
@@ -149,7 +154,7 @@ describe("staff home", () => {
     const cache = staffWithServices();
     withStaffView(cache, "aristide", "2026-10-07", aristideService());
     const { screen, router } = await renderRoute("/staff", cache);
-    const strip = screen.getByRole("navigation", { name: "Jours à venir" });
+    const strip = screen.getByRole("navigation", { name: "Jours proches" });
     await expect
       .element(
         strip.getByRole("link", { name: "lundi 5 octobre 2026, Restaurant Pédagogique : annulé" }),
@@ -199,7 +204,7 @@ describe("staff home", () => {
       .element(screen.getByRole("heading", { level: 1, name: "Aucun service à venir" }))
       .toBeVisible();
     await expect.element(screen.getByText(/Aucun jour n'est encore publié/u)).toBeVisible();
-    const strip = screen.getByRole("navigation", { name: "Jours à venir" });
+    const strip = screen.getByRole("navigation", { name: "Jours proches" });
     await strip
       .getByRole("link", { name: "jeudi 8 octobre 2026, Restaurant Pédagogique : brouillon" })
       .click();
@@ -282,6 +287,8 @@ describe("staff page of a day", () => {
 
   it("does not offer to create a past day", async () => {
     const cache = withStaffView(sessionCache("staff"), "aristide", "2026-10-02", null);
+    const strip = stripRange("2026-10-02");
+    cache.setQueryData(staffDaysQuery(strip.from, strip.to).queryKey, []);
     const { screen } = await renderRoute("/staff/aristide/2026-10-02", cache);
     await expect
       .element(screen.getByText("Ce restaurant n'est pas ouvert ce jour-là."))
@@ -397,7 +404,7 @@ describe("the page of a draft", () => {
     await expect
       .element(
         screen
-          .getByRole("navigation", { name: "Jours à venir" })
+          .getByRole("navigation", { name: "Jours proches" })
           .getByRole("link", { name: "jeudi 8 octobre 2026, Restaurant Pédagogique : brouillon" }),
       )
       .toHaveAttribute("aria-current", "page");

@@ -11,7 +11,7 @@ import type {
   StaffItem,
   StaffOrder,
 } from "@/features/staff/staff-service-query";
-import { FILLING, itemsService, menuService } from "@/test/services";
+import { aristideService, FILLING, itemsService, menuService } from "@/test/services";
 
 // Test doubles: only the backend mints ids, which are branded strings. Free of Vitest: stories import them too.
 const bookingId = (text: string) => text as StaffBooking["id"];
@@ -343,4 +343,21 @@ export function followedBy<Day extends StaffService>(
     followers: chosen.map(({ id, name }) => ({ id, name })),
     following: chosen.some((candidate) => candidate.id === STAFF_ME),
   };
+}
+
+/**
+ * The staff list of days around `TODAY` (Monday 5 October 2026), in date order as `services.staffList` answers it: a
+ * past day, today cancelled, both restaurants on Tuesday 6 (the Restaurant Pédagogique followed, Aristide takeaway),
+ * Aristide on Wednesday 7, a takeaway draft of Aristide on Friday 9, a full day the week after.
+ */
+export function planningDays(): StaffListDay[] {
+  return [
+    staffDay(menuService(26, "2026-10-01"), { openerName: "Florian Durand" }),
+    { ...staffDay(menuService(3, "2026-10-05")), status: "cancelled" },
+    staffDay(itemsService("2026-10-06")),
+    staffDay(menuService(22, "2026-10-06"), { following: true, openerName: "Florian Durand" }),
+    staffDay(aristideService()),
+    { ...staffDay(itemsService("2026-10-09", [])), status: "draft" },
+    staffDay(menuService(30, "2026-10-14")),
+  ];
 }

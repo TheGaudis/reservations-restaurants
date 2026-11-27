@@ -68,6 +68,21 @@ function dayMonth(iso: IsoDate): string {
   return intl.formatDate(utcTime(iso), { format: "dayMonth" });
 }
 
+/** « 4 oct. »: a day close by, without its weekday or year. */
+export function formatDayMonth(iso: IsoDate): string {
+  return dayMonth(iso);
+}
+
+/** « 30 novembre »: a day with its month in full, without its weekday or year. */
+export function formatDayLongMonth(iso: IsoDate): string {
+  return intl.formatDate(utcTime(iso), { day: "numeric", month: "long", timeZone: "UTC" });
+}
+
+/** « mar. »: the weekday of a day, short. */
+export function formatShortWeekday(iso: IsoDate): string {
+  return intl.formatDate(utcTime(iso), { weekday: "short", timeZone: "UTC" });
+}
+
 /** « jeudi 1er octobre 2026 », in lower case: the capital comes from CSS (`::first-letter`). */
 export function formatLongDate(iso: IsoDate): string {
   const time = utcTime(iso);

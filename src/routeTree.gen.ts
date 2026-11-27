@@ -20,6 +20,7 @@ import { Route as SignUpIndexRouteImport } from './routes/sign-up.index'
 import { Route as SignUpConfirmRouteImport } from './routes/sign-up.confirm'
 import { Route as StaffIndexRouteImport } from './routes/staff.index'
 import { Route as StaffOpenRouteImport } from './routes/staff.open'
+import { Route as StaffPlanningRouteImport } from './routes/staff.planning'
 import { Route as StaffRestaurantsRouteImport } from './routes/staff.restaurants'
 import { Route as StaffUsersRouteImport } from './routes/staff.users'
 import { Route as RestaurantDateBookRouteImport } from './routes/$restaurant.$date_.book'
@@ -85,6 +86,11 @@ const StaffIndexRoute = StaffIndexRouteImport.update({
 const StaffOpenRoute = StaffOpenRouteImport.update({
   id: '/open',
   path: '/open',
+  getParentRoute: () => StaffRoute,
+} as any)
+const StaffPlanningRoute = StaffPlanningRouteImport.update({
+  id: '/planning',
+  path: '/planning',
   getParentRoute: () => StaffRoute,
 } as any)
 const StaffRestaurantsRoute = StaffRestaurantsRouteImport.update({
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/reset-password/confirm': typeof ResetPasswordConfirmRoute
   '/sign-up/confirm': typeof SignUpConfirmRoute
   '/staff/open': typeof StaffOpenRoute
+  '/staff/planning': typeof StaffPlanningRoute
   '/staff/restaurants': typeof StaffRestaurantsRoute
   '/staff/users': typeof StaffUsersRoute
   '/reset-password/': typeof ResetPasswordIndexRoute
@@ -181,6 +188,7 @@ export interface FileRoutesByTo {
   '/reset-password/confirm': typeof ResetPasswordConfirmRoute
   '/sign-up/confirm': typeof SignUpConfirmRoute
   '/staff/open': typeof StaffOpenRoute
+  '/staff/planning': typeof StaffPlanningRoute
   '/staff/restaurants': typeof StaffRestaurantsRoute
   '/staff/users': typeof StaffUsersRoute
   '/reset-password': typeof ResetPasswordIndexRoute
@@ -206,6 +214,7 @@ export interface FileRoutesById {
   '/reset-password/confirm': typeof ResetPasswordConfirmRoute
   '/sign-up/confirm': typeof SignUpConfirmRoute
   '/staff/open': typeof StaffOpenRoute
+  '/staff/planning': typeof StaffPlanningRoute
   '/staff/restaurants': typeof StaffRestaurantsRoute
   '/staff/users': typeof StaffUsersRoute
   '/reset-password/': typeof ResetPasswordIndexRoute
@@ -232,6 +241,7 @@ export interface FileRouteTypes {
     | '/reset-password/confirm'
     | '/sign-up/confirm'
     | '/staff/open'
+    | '/staff/planning'
     | '/staff/restaurants'
     | '/staff/users'
     | '/reset-password/'
@@ -255,6 +265,7 @@ export interface FileRouteTypes {
     | '/reset-password/confirm'
     | '/sign-up/confirm'
     | '/staff/open'
+    | '/staff/planning'
     | '/staff/restaurants'
     | '/staff/users'
     | '/reset-password'
@@ -279,6 +290,7 @@ export interface FileRouteTypes {
     | '/reset-password/confirm'
     | '/sign-up/confirm'
     | '/staff/open'
+    | '/staff/planning'
     | '/staff/restaurants'
     | '/staff/users'
     | '/reset-password/'
@@ -387,6 +399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffOpenRouteImport
       parentRoute: typeof StaffRoute
     }
+    '/staff/planning': {
+      id: '/staff/planning'
+      path: '/planning'
+      fullPath: '/staff/planning'
+      preLoaderRoute: typeof StaffPlanningRouteImport
+      parentRoute: typeof StaffRoute
+    }
     '/staff/restaurants': {
       id: '/staff/restaurants'
       path: '/restaurants'
@@ -469,6 +488,7 @@ declare module '@tanstack/react-router' {
 
 interface StaffRouteChildren {
   StaffOpenRoute: typeof StaffOpenRoute
+  StaffPlanningRoute: typeof StaffPlanningRoute
   StaffRestaurantsRoute: typeof StaffRestaurantsRoute
   StaffUsersRoute: typeof StaffUsersRoute
   StaffIndexRoute: typeof StaffIndexRoute
@@ -484,6 +504,7 @@ interface StaffRouteChildren {
 
 const StaffRouteChildren: StaffRouteChildren = {
   StaffOpenRoute: StaffOpenRoute,
+  StaffPlanningRoute: StaffPlanningRoute,
   StaffRestaurantsRoute: StaffRestaurantsRoute,
   StaffUsersRoute: StaffUsersRoute,
   StaffIndexRoute: StaffIndexRoute,

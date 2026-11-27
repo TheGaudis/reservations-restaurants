@@ -15,7 +15,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { chromium } from "playwright";
 import type { Browser, Page } from "playwright";
 
-import { addDays } from "../src/domain/dates.ts";
+import { addDays, mondayOf } from "../src/domain/dates.ts";
 
 const OUT_DIR = "ux-walk";
 const PORT = Number(process.env["UX_WALK_PORT"] ?? 4312);
@@ -237,6 +237,7 @@ async function walkStaff(browser: Browser, day: string): Promise<void> {
   await visit(page, "staff", "day-without-service", `./staff/aristide/${day}`);
   await menuDraft(page, addDays(day, 2));
   await openTakeawayDay(page, day);
+  await browseDays(page, day);
   await visit(page, "staff", "next-service-with-drafts", "./staff");
   await followedDays(page, day);
   await visit(page, "staff", "public-service", `./pedagogique/${day}`);
@@ -360,6 +361,34 @@ async function menuDraft(page: Page, day: string): Promise<void> {
   await draft.waitFor();
   await visit(page, "staff", "add-booking-on-draft", `./staff/pedagogique/${left}/add`);
   await visit(page, "staff", "public-page-of-draft", `./pedagogique/${left}`);
+}
+
+/**
+ * The planning, as a list and as a month, around today and around the day of the walk, where both restaurants are now
+ * open; then the strip of that day, the two restaurants in one card.
+ */
+async function browseDays(page: Page, day: string): Promise<void> {
+  await visit(page, "staff", "planning-list", "./staff/planning");
+  await visit(page, "staff", "planning-month", "./staff/planning?view=month");
+  await visit(
+    page,
+    "staff",
+    "planning-list-both-restaurants",
+    `./staff/planning?from=${mondayOf(day)}`,
+  );
+  await visit(
+    page,
+    "staff",
+    "planning-month-both-restaurants",
+    `./staff/planning?view=month&on=${day}`,
+  );
+  await visit(page, "staff", "day-of-both-restaurants", `./staff/pedagogique/${day}`);
+  await visit(
+    page,
+    "staff",
+    "day-of-both-restaurants-month-view",
+    `./staff/aristide/${day}?view=month`,
+  );
 }
 
 /**

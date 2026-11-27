@@ -1,92 +1,130 @@
 import { Link } from "@tanstack/react-router";
 import { defineMessage, useIntl } from "react-intl";
 
+import { mondayOf } from "@/domain/dates";
+import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
+import {
+  dayState,
+  planningTarget,
+  type PlanningView,
+  type StripDate,
+} from "@/features/staff/browse";
+import { dayLinkName } from "@/features/staff/staff-messages";
 import type { StaffListDay } from "@/features/staff/staff-service-query";
-import { formatLongDate, formatShortDate } from "@/intl/dates";
+import { formatDayMonth, formatShortDate } from "@/intl/dates";
+import { revealSideways } from "@/ui/reveal";
 
 import styles from "@/features/staff/ServiceStrip.module.css";
 
 const stripLabel = defineMessage({
   id: "staff.strip.label",
-  defaultMessage: "Jours à venir",
-  description: "nom accessible de la bande des prochains services, en haut de l'espace de l'équipe",
+  defaultMessage: "Jours proches",
+  description:
+    "nom accessible de la bande des jours en haut d'une page de jour côté équipe : la semaine d'avant, celle du jour et les deux suivantes",
 });
 
-const dayLabel = defineMessage<{
-  date: string;
-  restaurant: string;
-  status: string;
-  booked: number;
-  capacity: number;
-  followed: string;
-}>({
-  id: "staff.strip.day.label",
-  defaultMessage:
-    "{date}, {restaurant} : {status, select, draft {brouillon} cancelled {annulé} takeaway {plats à emporter} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}{followed, select, yes {, suivi par vous} other {}}",
+const planningText = defineMessage({
+  id: "staff.strip.planning",
+  defaultMessage: "Planning",
   description:
-    "nom accessible d'un jour de la bande des prochains services (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés, suivi par vous ») ; {status} : draft, cancelled, takeaway ou open ; {followed} : yes quand le compte suit le jour",
+    "premier lien de la bande des jours côté équipe : ouvre le planning (liste ou mois) sur le jour affiché",
 });
 
 const followedText = defineMessage({
   id: "staff.strip.day.followed",
   defaultMessage: "Suivi",
-  description: "marque d'un jour que le compte suit, sur la bande des prochains jours",
+  description: "marque d'un jour que le compte suit, sur la bande des jours",
 });
 
 const cancelledText = defineMessage({
   id: "staff.strip.day.cancelled",
   defaultMessage: "Annulé",
-  description: "état d'un service annulé, sur la bande des prochains services",
+  description: "état d'un service annulé, sur la bande des jours",
 });
 
 const draftText = defineMessage({
   id: "staff.strip.day.draft",
   defaultMessage: "Brouillon",
-  description:
-    "jour encore en brouillon, invisible pour les usagers, sur la bande des prochains jours",
+  description: "jour encore en brouillon, invisible pour les usagers, sur la bande des jours",
 });
 
 const takeawayText = defineMessage({
   id: "staff.strip.day.takeaway",
   defaultMessage: "À emporter",
-  description: "jour de plats à emporter, sur la bande des prochains services",
+  description: "jour de plats à emporter, sur la bande des jours",
 });
 
 const seatsText = defineMessage<{ booked: number; capacity: number }>({
   id: "staff.strip.day.seats",
   defaultMessage: "{booked, number} / {capacity, number}",
-  description: "couverts réservés sur la capacité, sur un jour de la bande des prochains services",
+  description: "couverts réservés sur la capacité, sur un jour de la bande des jours",
+});
+
+const weekText = defineMessage<{ monday: string }>({
+  id: "staff.strip.week",
+  defaultMessage: "Sem. du {monday}",
+  description:
+    "repère du début d'une semaine dans la bande des jours côté équipe (« Sem. du 30 nov. »)",
 });
 
 interface ServiceStripProps {
-  /** Days from today on, drafts included, in date order. */
-  services: readonly StaffListDay[];
+  /** The dates of the strip, each with its days in the order of the restaurants. */
+  dates: readonly StripDate<StaffListDay>[];
   restaurants: readonly Restaurant[];
+  /** The date the page shows: the strip opens on it, and the planning link leads to it. */
+  date: IsoDate;
   /** The service the page shows, marked in the strip. */
-  current?: StaffListDay["id"] | undefined;
+  current: StaffListDay["id"] | undefined;
+  today: IsoDate;
+  /** The view of the planning the link opens. */
+  view: PlanningView;
 }
 
 /**
- * The coming days of both restaurants, drafts included, one link each to its staff page. Scrolls sideways when they
- * overflow.
+ * The days around the one a page shows, drafts included: first a link to the planning on that date, then one card per
+ * date, holding a link per restaurant open that day. Scrolls sideways, opened on the date shown.
  */
-export function ServiceStrip({ services, restaurants, current }: ServiceStripProps) {
+export function ServiceStrip({
+  dates,
+  restaurants,
+  date,
+  current,
+  today,
+  view,
+}: ServiceStripProps) {
   const intl = useIntl();
-  if (services.length === 0) return null;
+  const planning = planningTarget(view, date, today);
   const nameOf = (slug: string) =>
     restaurants.find((restaurant) => restaurant.slug === slug)?.name ?? slug;
+  const opening = dates.find((planned) => planned.date >= date)?.date;
   return (
     <nav aria-label={intl.formatMessage(stripLabel)} className={styles["strip"]}>
       <ul className={styles["list"]}>
-        {services.map((service) => (
-          <li key={service.id}>
-            <StripDay
-              service={service}
-              restaurantName={nameOf(service.restaurant)}
-              current={service.id === current}
-            />
+        <li className={styles["item"]}>
+          <Link
+            to="/staff/planning"
+            search={(previous) => ({ ...previous, ...planning.search })}
+            hash={planning.hash}
+            className={styles["planning"]}
+          >
+            {intl.formatMessage(planningText)}
+          </Link>
+        </li>
+        {dates.map((planned) => (
+          <li
+            key={planned.date}
+            ref={planned.date === opening ? revealSideways : undefined}
+            className={styles["item"]}
+            data-past={planned.date < today || undefined}
+          >
+            {planned.firstOfWeek ? (
+              <span className={styles["week"]}>
+                {intl.formatMessage(weekText, { monday: formatDayMonth(mondayOf(planned.date)) })}
+              </span>
+            ) : null}
+            <StripDateGroup planned={planned} nameOf={nameOf} current={current} />
           </li>
         ))}
       </ul>
@@ -94,24 +132,51 @@ export function ServiceStrip({ services, restaurants, current }: ServiceStripPro
   );
 }
 
+interface StripDateGroupProps {
+  planned: StripDate<StaffListDay>;
+  nameOf: (slug: string) => string;
+  current: StaffListDay["id"] | undefined;
+}
+
+/** One date: written once, above a link per restaurant open that day, side by side in one card. */
+function StripDateGroup({ planned, nameOf, current }: StripDateGroupProps) {
+  const shown = planned.days.find((day) => day.id === current) ?? planned.days[0];
+  return (
+    <div
+      className={styles["group"]}
+      data-count={planned.days.length}
+      data-accent={shown === undefined ? undefined : accentOf(shown.restaurant)}
+    >
+      <span className={styles["date"]} aria-hidden="true">
+        {formatShortDate(planned.date)}
+      </span>
+      {planned.days.map((day) => (
+        <StripDay
+          key={day.id}
+          day={day}
+          restaurantName={nameOf(day.restaurant)}
+          current={day.id === current}
+        />
+      ))}
+    </div>
+  );
+}
+
 interface StripDayProps {
-  service: StaffListDay;
+  day: StaffListDay;
   restaurantName: string;
   current: boolean;
 }
 
-/** One day of the strip: its date, its restaurant, and its seats booked, or what replaces them (a draft, …). */
-function StripDay({ service, restaurantName, current }: StripDayProps) {
+/** One restaurant on one date: its name, and its seats booked or what replaces them (a draft, …). */
+function StripDay({ day, restaurantName, current }: StripDayProps) {
   const intl = useIntl();
-  const { detail } = service;
+  const { detail } = day;
   const counts =
     detail.mode === "menu"
       ? { booked: detail.seatsBooked, capacity: detail.capacity }
       : { booked: 0, capacity: 0 };
-  let status: "draft" | "cancelled" | "takeaway" | "open" = "open";
-  if (service.status === "draft") status = "draft";
-  else if (service.status === "cancelled") status = "cancelled";
-  else if (detail.mode === "items") status = "takeaway";
+  const status = dayState(day);
   const shown = {
     draft: () => intl.formatMessage(draftText),
     cancelled: () => intl.formatMessage(cancelledText),
@@ -121,26 +186,19 @@ function StripDay({ service, restaurantName, current }: StripDayProps) {
   return (
     <Link
       to="/staff/$restaurant/$date"
-      params={{ restaurant: service.restaurant, date: service.date }}
+      params={{ restaurant: day.restaurant, date: day.date }}
       className={styles["day"]}
-      data-accent={accentOf(service.restaurant)}
-      data-status={service.status}
+      data-accent={accentOf(day.restaurant)}
+      data-status={day.status}
       aria-current={current ? "page" : undefined}
-      aria-label={intl.formatMessage(dayLabel, {
-        date: formatLongDate(service.date),
-        restaurant: restaurantName,
-        status,
-        ...counts,
-        followed: service.following ? "yes" : "no",
-      })}
+      aria-label={dayLinkName(intl, day, restaurantName)}
     >
       <span className={styles["top"]}>
-        <span className={styles["date"]}>{formatShortDate(service.date)}</span>
-        {service.following ? (
+        <span className={styles["restaurant"]}>{restaurantName}</span>
+        {day.following ? (
           <span className={styles["followed"]}>{intl.formatMessage(followedText)}</span>
         ) : null}
       </span>
-      <span className={styles["restaurant"]}>{restaurantName}</span>
       <span className={styles["seats"]}>{shown}</span>
     </Link>
   );

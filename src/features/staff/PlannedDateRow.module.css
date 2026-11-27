@@ -1,0 +1,191 @@
+/* One date: its weekday and number in a narrow column, its days beside it. */
+.row {
+  display: grid;
+  grid-template-columns: var(--space-10) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-2) 0;
+  border-top: var(--border-width) solid var(--border);
+  scroll-margin-top: var(--space-10);
+}
+
+.row[aria-current] {
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+}
+
+.date {
+  display: grid;
+  justify-items: center;
+  line-height: var(--lh-tight);
+}
+
+.weekday {
+  font-size: var(--fs-2xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-caps);
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.number {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Today: its number on the accent, as in the calendars. */
+.row[data-today] .number {
+  min-width: calc(var(--space-6) + var(--space-2));
+  color: var(--text-on-accent);
+  text-align: center;
+  background: var(--accent);
+  border-radius: var(--radius-full);
+}
+
+/* A past date: muted text and a pale edge. Opacity would take the text below the contrast it needs. */
+.row[data-past] .number,
+.row[data-past] .restaurant,
+.row[data-past] .summary {
+  color: var(--text-muted);
+}
+
+.row[data-past] .entry {
+  background: transparent;
+  border-left-color: color-mix(
+    in srgb,
+    var(--accent) calc(var(--past-opacity) * 100%),
+    transparent
+  );
+}
+
+.entries {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* A day with nothing planned: quiet, one line. */
+.nothing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--control-height);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.nothing > span {
+  font-style: italic;
+}
+
+.row[data-empty] .number {
+  font-size: var(--fs-xl);
+  color: var(--text-muted);
+}
+
+/* A day of one restaurant, as the cards of the strip: its colour on the edge. */
+.entry {
+  display: grid;
+  grid-template-areas:
+    "restaurant marks"
+    "summary summary"
+    "extra extra";
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-left: var(--note-bar) solid var(--accent);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--dur) var(--ease);
+}
+
+@media (hover: hover) {
+  .entry:hover {
+    background: var(--tint);
+  }
+}
+
+.entry[data-status="draft"] {
+  background: var(--bg);
+  border-style: dashed;
+}
+
+.entry[data-status="cancelled"] .restaurant,
+.entry[data-status="cancelled"] .summary {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+/* Wide enough, a day takes one line: restaurant, fill, theme and opener, marks. */
+@container (min-width: 520px) {
+  .entry {
+    grid-template-areas: "restaurant summary extra marks";
+    grid-template-columns: calc(5 * var(--space-10)) auto minmax(0, 1fr) auto;
+  }
+}
+
+.restaurant {
+  grid-area: restaurant;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-ink);
+}
+
+.marks {
+  grid-area: marks;
+  display: flex;
+  gap: var(--space-1);
+}
+
+.mark {
+  padding: 0 var(--space-1);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+  border: var(--border-width) solid currentColor;
+  border-radius: var(--radius-sm);
+}
+
+.mark[data-mark="followed"] {
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.mark[data-mark="draft"] {
+  font-style: italic;
+  color: var(--text);
+  border-style: dashed;
+}
+
+.mark[data-mark="cancelled"] {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: var(--danger-border);
+}
+
+.summary {
+  grid-area: summary;
+  display: flex;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.extra {
+  grid-area: extra;
+  overflow: hidden;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
