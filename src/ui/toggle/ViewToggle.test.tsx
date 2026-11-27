@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 
 import { renderWithProviders } from "@/test/render";
+import { spread, widthsDuring } from "@/test/widths";
 import { ViewToggle } from "@/ui/toggle/ViewToggle";
 
 type View = "week" | "month";
@@ -114,4 +115,52 @@ describe("ViewToggle", () => {
       screen.getByRole("button", { name: "Mois" }).element().getAttribute("tabindex"),
     ).not.toBe("-1");
   });
+});
+
+describe("ViewToggle, sized by its labels", () => {
+  function Filter({ items }: { items: ReadonlyArray<{ value: string; label: string }> }) {
+    const [value, setValue] = useState(items[0]?.value ?? "");
+    return (
+      <div>
+        <ViewToggle
+          aria-label="Filtre"
+          items={items}
+          value={value}
+          onValueChange={setValue}
+          size="small"
+        />
+      </div>
+    );
+  }
+
+  it.each([
+    [
+      "two segments",
+      [
+        { value: "mine", label: "Mes jours" },
+        { value: "all", label: "Tous" },
+      ],
+      "Tous",
+    ],
+    [
+      "three segments",
+      [
+        { value: "all", label: "Tous" },
+        { value: "aristide", label: "Aristide" },
+        { value: "pedagogique", label: "Restaurant Pédagogique" },
+      ],
+      "Restaurant Pédagogique",
+    ],
+  ])(
+    "keeps its width, frame after frame, while the selection moves (%s)",
+    async (_, items, next) => {
+      const { screen } = await renderWithProviders(<Filter items={items} />);
+      const group = screen.getByRole("group", { name: "Filtre" }).element();
+      const target = screen.getByRole("button", { name: next });
+      await expect.element(target).toBeVisible();
+      const widths = await widthsDuring(group, () => userEvent.click(target));
+      await expect.element(target).toHaveAttribute("aria-pressed", "true");
+      expect(spread(widths)).toBeLessThanOrEqual(0.5);
+    },
+  );
 });

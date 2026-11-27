@@ -15,7 +15,3 @@
 .segment {
   composes: segment from "../segmented.module.css";
 }
-
-.check {
-  composes: check from "../segmented.module.css";
-}

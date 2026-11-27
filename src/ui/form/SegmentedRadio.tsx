@@ -6,9 +6,11 @@ import type { ReactNode } from "react";
 import { FieldShell, leaveField, useFieldMessages } from "@/ui/form/FieldShell";
 import { useFieldContext } from "@/ui/form/form-context";
 import { CheckIcon } from "@/ui/icons";
+import { SegmentLabel } from "@/ui/SegmentLabel";
 
 import fieldStyles from "@/ui/form/Field.module.css";
 import styles from "@/ui/form/SegmentedRadio.module.css";
+import segmented from "@/ui/segmented.module.css";
 
 interface SegmentedRadioOption<T extends string> {
   value: T;
@@ -67,10 +69,10 @@ export function SegmentedRadio<T extends string>({
               }}
               className={styles["segment"]}
             >
-              <Radio.Indicator keepMounted className={styles["check"]}>
+              <Radio.Indicator keepMounted className={segmented["check"]}>
                 <CheckIcon />
               </Radio.Indicator>
-              <span>{option.label}</span>
+              <SegmentLabel>{option.label}</SegmentLabel>
             </Radio.Root>
           ))}
         </div>

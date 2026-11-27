@@ -89,8 +89,12 @@
 }
 
 /* The check opens in width, the label slides, then the check grows. It never shrinks: with `overflow: hidden` its
-   least width would be 0, and a segment sized by equal shares would squeeze it to a dot. */
+   least width would be 0, and a segment sized by equal shares would squeeze it to a dot.
+   The check that opens and the one that closes share one duration and one curve for their width and margin: at
+   every frame their widths add up to the same sum, and a group sized by its labels keeps its width. */
 .check {
+  --check-open: var(--dur-slow) var(--ease-standard);
+
   display: inline-flex;
   flex-shrink: 0;
   overflow: hidden;
@@ -99,8 +103,8 @@
   opacity: 0;
   transform: scale(0.4);
   transition:
-    width var(--dur) var(--ease-exit),
-    margin-right var(--dur) var(--ease-exit),
+    width var(--check-open),
+    margin-right var(--check-open),
     opacity var(--dur-fast) linear,
     transform var(--dur) var(--ease-exit);
 }
@@ -108,18 +112,33 @@
 .check svg {
   display: block;
   flex: 0 0 auto;
-  width: var(--check-size);
-  height: var(--check-size);
+  width: var(--segment-check, var(--check-size));
+  height: var(--segment-check, var(--check-size));
 }
 
 .segment:is([data-pressed], [data-checked]) .check {
-  width: var(--check-size);
+  width: var(--segment-check, var(--check-size));
   margin-right: var(--space-2);
   opacity: 1;
   transform: none;
   transition:
-    width var(--dur-slow) var(--ease-enter),
-    margin-right var(--dur-slow) var(--ease-enter),
+    width var(--check-open),
+    margin-right var(--check-open),
     opacity var(--dur) linear,
     transform var(--dur-slow) var(--ease-enter);
+}
+
+/* The label and a hidden bold copy in one cell: the cell is as wide as the bold one, selected or not. */
+.label {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.label > * {
+  grid-area: 1 / 1;
+}
+
+.labelBold {
+  font-weight: var(--fw-semibold);
+  visibility: hidden;
 }

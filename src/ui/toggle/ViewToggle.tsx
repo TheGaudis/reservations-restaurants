@@ -3,7 +3,9 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 
 import { CheckIcon } from "@/ui/icons";
+import { SegmentLabel } from "@/ui/SegmentLabel";
 
+import segmented from "@/ui/segmented.module.css";
 import styles from "@/ui/toggle/ViewToggle.module.css";
 
 interface ViewToggleItem<V extends string> {
@@ -65,10 +67,10 @@ export function ViewToggle<V extends string>({
           data-pop={popped === item.value || undefined}
           className={styles["segment"]}
         >
-          <span className={styles["check"]} aria-hidden="true">
+          <span className={segmented["check"]} aria-hidden="true">
             <CheckIcon />
           </span>
-          <span>{item.label}</span>
+          <SegmentLabel>{item.label}</SegmentLabel>
         </Toggle>
       ))}
     </fieldset>
