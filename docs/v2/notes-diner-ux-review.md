@@ -144,3 +144,27 @@ Each is cheap to reverse.
 - Sign-in has no way back to the page it came from. `formatWeekLabel` still writes « 1 – 7 févr. ».
 - Nothing in the data says who to contact after the cutoff, nor who cancelled a booking, nor a meal time.
 - The walk has no `/me` with real past bookings; `e2e` and the walk leave far-century days behind.
+
+## What Quentin chose (27 November, afternoon)
+
+Asked through the question dialog with the comparison page open; built the same afternoon, no switch left.
+
+- **Order form**: on the day page; one row of pills per portion, the sticky bar, the summary before sending; an
+  unpicked required choice « marked right away » (he asked what « choice before portion » meant: a preview of the
+  three behaviours settled it).
+- **Booked state**: « Visually I like the ticket, I wonder if we should just have a variant of this which is
+  collapsed by default and unfolds? », then the one-line ticket: « the unfolded version looks like what we had; you
+  can even go fancy with view transitions ». Built as a CSS height transition instead: say so if he wants the
+  view transition tried.
+- **Agenda**: richer rows (« honestly your call, I'll let you try things »), the ribbon to jump, « Les restaurants »
+  in the brand card. The denser row that was dropped is `altB-1-visitor-phone.png` of the session's screenshots:
+  items in one sentence, « dès 4,95 € ».
+
+For him to look at: the term is 3,513 px on a phone with the richer rows (3,100 px before, 6,721 px at the start);
+the ribbon is not sticky and its ring does not follow the scroll; a visitor's first screen ends 12 px after the
+first bookable row; the open ticket right after booking (focus ring around it); the bar's « N choix à faire ».
+
+Found on the way, not fixed: a fresh load of `/?months=…#service-…` overshoots its row by about 200 px;
+`AgendaPending` still draws a grid of cards; the ribbon has two values of `aria-current`; after one refused
+send a new portion shows « Faites un choix. » at once; a sold-out refusal shows above the button, not on its item.
+The bookmarks `ux/diner-agenda`, `ux/diner-order` and `ux/diner-booked` can go once he agrees.

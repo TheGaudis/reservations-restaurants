@@ -644,6 +644,13 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 
 Newest first. Date, what, why.
 
+- 2026-11-27, afternoon: Quentin compared the diner variants and chose; built on the main line with no switch
+  (`design.md` § 9, « After Quentin compared the variants »). `/:restaurant/:date/book` is now a redirect;
+  `OrderLines` moved to `features/staff`, its only user. `Panel` clips with `overflow: clip` so that a sticky bar
+  inside it sticks. Traps: `pkill -f` with a pattern that also matches the shell running it kills that shell;
+  `E2E_NO_PURGE=1` leaves accounts named like the staff spec's (« Dominique Lambert ») and that spec then finds
+  three: run it with the purge when nothing else uses the backend. A subagent that leaves `serve-pages.ts`
+  running in the background does not hand back.
 - 2026-11-27: UX review of the diner side, unattended (`notes-diner-ux-review.md`: findings, what changed, what
   waits for Quentin; decisions in `design.md` § 9, « The diner side »). Variants not merged, on `ux/diner-agenda`
   (`?agenda=`), `ux/diner-order` (`?order=`) and `ux/diner-booked` (`?booked=`). Traps: a toast fixed in the top

@@ -311,12 +311,13 @@ Decided on 25 November 2026 after an audit of the phase 4 screens on a phone. Di
 restaurant (§ 3, point 10), and the first screen must show what is open.
 
 ```
-/                              agenda of open days of both restaurants, as a list by week, later months folded;
-                               restaurant as a filter. Signed in: « Vos réservations » (the soonest three) above it
-/:restaurant/:date             the service: menu or items, prices, seats left, cutoff.
-                               `menu` mode: book here, then this page shows the booking with edit and cancel.
-                               Staff also see a link to the staff page of the day
-/:restaurant/:date/book        `items` mode only: the order form, also used to edit the order
+/                              agenda of open days of both restaurants, as a list by week, later months folded,
+                               under a ribbon of the open dates; restaurant as a filter. Signed in: « Vos
+                               réservations » (the soonest three) above it
+/:restaurant/:date             the service: menu or items, prices, seats left, cutoff. One books or orders here;
+                               the booking then shows as a ticket above, with change and cancel (`ticket`,
+                               `change` in the URL). Staff also see a link to the staff page of the day
+/:restaurant/:date/book        redirects to the day page (the order form lived here until 27 November 2026)
 /me                            profile, notification settings, past bookings, sign out
 
 /staff                         the planning: the next service pinned on top, then every day of both restaurants,
@@ -356,9 +357,8 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
   counters in place. Without an account the button leads to sign-in and comes back (§ 6).
 - A booking has no page of its own: the service page of a booked day is the confirmation, the view and the target
   of notifications. It states the seats, the amount to pay on site and until when the booking can change.
-- The order form of `items` mode is a page, not a dialog: it works with the back button and leaves room for item
-  options on a phone. A takeaway day in the agenda is a row like any other, which opens its day page, where « Commander » is; the service page of an order shows its lines,
-  their choices and the total to pay on site (decided without Quentin on 26 November 2026, plan « Phase 6 »).
+- Ordering in `items` mode happens on the day page (Quentin, 27 November 2026; until then it was a page of its
+  own, `/book`): see « After Quentin compared the variants » below.
 - The diner side after its UX review (27 November 2026; Quentin gave a free hand on the agenda short of a calendar
   or a page per restaurant, and asked for fixes without waiting: everything here was decided without him and is
   cheap to reverse; `notes-diner-ux-review.md` has the findings and the variants he has yet to choose from):
@@ -404,6 +404,41 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
     at least 44 px on a narrow or touch screen (`--control-height`), held by a test over the diner routes. The
     actions of a form or a card stack full width under 640 px and sit in a row above (`Actions`). The emails call
     a takeaway order a « commande » and carry the note of the day.
+- After Quentin compared the variants (27 November 2026; « Quentin »: his choice, the rest decided without him,
+  cheap to reverse). It replaces what the block above says of the booked state, the order form, the rows and
+  « Les restaurants »:
+  - The booking is a ticket above the service card, one line by default that unfolds (Quentin): « Votre
+    réservation » or « Votre commande », a state chip (Confirmée, Annulée, Service annulé) and « 1 place ·
+    4,95 € sur place ». Unfolded: the lines, the amount to pay on site, until when it can change, the change
+    link, and the cancel zone at its foot. It repeats neither the date nor the restaurant; once it shows, the
+    card drops the prices and the seats or portions left.
+  - The ticket opens on its own right after booking, ordering, changing or cancelling, while a booking changes,
+    when the service was cancelled under it, and past the cutoff until the day is over. Otherwise it is folded,
+    and the account's choice is kept in the URL (`ticket=open|closed`); each act clears `ticket` and `change`.
+    A booking the account cancels shows as an « Annulée » ticket while the page stays open; a later visit shows
+    none. Emails link the plain day page.
+  - The fold may be animated (Quentin). It is a CSS grid-row transition, as is the cancel zone sliding to its
+    question, not a view transition: those cross-fade snapshots and block input. A test samples every frame.
+  - Ordering happens on the day page (Quentin): the list of the day is the form, each portion of an item with
+    options has its row of choice pills, a bar stuck to the bottom of the screen holds the count, the amount and
+    « Commander », and « Votre commande » shows the order as it will read before sending. A required choice not
+    yet made is marked at once (« à choisir » on the row, « N choix à faire » in the bar) and becomes an error
+    only once one sends (Quentin). Portions with the same choices merge when sent: what the server receives did
+    not change. − removes the last portion of an item. The stock line counts what + can still add. The bar sticks
+    only while something is chosen or an order is changed. Changing an order turns the list back into the form
+    (`change=true`), with « Garder ma commande » under the bar. Staff keep their own order form.
+  - The footer's sentence about live counts shows only while the page counts seats or portions.
+  - A row of the agenda (his answer: « your call »): each takeaway item on its own line with its price, and its
+    stock when low (four and a count beyond five items); a menu row shows the three prices to whoever has no
+    tier, the account's own price otherwise; seats left always, stressed under half.
+  - Above the list, a ribbon of every open date of the term to jump down the list (Quentin; details without
+    him): folded months included, filtered like the list, one line that scrolls sideways on every screen, never
+    wrapped, so that it stays a timeline and not the calendar § 3 rules out. A date shows its weekday (« Auj. »),
+    its day, a mark per restaurant (faint when nothing can be booked, a check when booked), the month above its
+    first date. It links to its place in the list and unfolds its month on the way; the date in the address is
+    ringed. It does not stick to the top.
+  - The card a visitor sees at the top names each restaurant in its colour with its description, and « Les
+    restaurants » under the agenda is gone (Quentin). A signed-in account no longer sees those sentences.
 - The staff page of a draft says so at its top (« Brouillon : invisible pour les usagers »), with « Publier » and
   what is still missing, and « Supprimer le brouillon ». Days the staff member follows are marked wherever days
   are listed. « Mes jours » and the restaurant are filters of the planning, kept in the URL.
