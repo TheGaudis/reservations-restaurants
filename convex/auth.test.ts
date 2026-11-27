@@ -247,6 +247,16 @@ describe("sign-in", () => {
     });
     expect(result.status).toBe("complete");
   });
+
+  // The reset page shows this answer as « sent », the same as for an address with an account.
+  it("emails nobody for a reset of an address without an account, and answers EMAIL_NOT_FOUND", async () => {
+    const t = browser();
+    const started = await t.mutation(api.auth.startPasswordRecovery, {
+      email: "nobody@lycee.example",
+    });
+    expect(started).toEqual({ success: false, userError: { error: "EMAIL_NOT_FOUND" } });
+    expect(await sentEmails(t)).toEqual([]);
+  });
 });
 
 describe("email.deliver without a Resend key", () => {

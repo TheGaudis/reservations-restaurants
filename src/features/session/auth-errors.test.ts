@@ -1,7 +1,7 @@
 import { ConvexError } from "convex/values";
 import { expect, it } from "vitest";
 
-import { authErrorField, authErrorMessage } from "@/features/session/auth-errors";
+import { authErrorField, authErrorMessage, recoveryRefusal } from "@/features/session/auth-errors";
 import { intl } from "@/intl/intl";
 
 it.each([
@@ -38,4 +38,18 @@ it.each([
 ])("%j: « %s », field %s", (refusal, message, field) => {
   expect(authErrorMessage(intl, refusal)).toBe(message);
   expect(authErrorField(refusal)).toBe(field);
+});
+
+it.each([
+  [{ error: "EMAIL_NOT_FOUND" }, null],
+  [
+    { error: "RATE_LIMITED", retryAfterMs: 61_000 },
+    { error: "RATE_LIMITED", retryAfterMs: 61_000 },
+  ],
+  [
+    { error: "OTHER_ERROR", cause: new ConvexError({ code: "domainNotAllowed" }) },
+    { error: "OTHER_ERROR", cause: new ConvexError({ code: "domainNotAllowed" }) },
+  ],
+])("a request of a new password refused with %j shows %j", (refusal, shown) => {
+  expect(recoveryRefusal(refusal)).toEqual(shown);
 });

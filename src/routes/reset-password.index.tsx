@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { FormattedMessage } from "react-intl";
 
+import { recoveryRefusal } from "@/features/session/auth-errors";
 import { RedirectSearch } from "@/features/session/redirect";
 import { ResetRequestForm } from "@/features/session/ResetRequestForm";
 import { rememberReturnTarget } from "@/features/session/return-target";
@@ -51,7 +52,8 @@ function ResetPasswordPage() {
             // The emailed link opens a page of its own: it finds the target in this browser.
             rememberReturnTarget("passwordRecovery", redirect);
             const result = await startPasswordRecovery({ email });
-            if (!result.success) return result.userError;
+            const refusal = result.success ? null : recoveryRefusal(result.userError);
+            if (refusal !== null) return refusal;
             setSent(true);
             return null;
           }}

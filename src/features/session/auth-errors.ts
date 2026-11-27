@@ -116,6 +116,15 @@ export function authErrorMessage(intl: IntlShape, refusal: AuthError): string {
   }
 }
 
+/**
+ * The refusal to show for a request of a new password, or `null` when the page shows the link as sent. Convex Auth
+ * answers `EMAIL_NOT_FOUND` for an address without an account and sends nothing; the page says the same as for one
+ * with an account, so as not to tell which.
+ */
+export function recoveryRefusal(refusal: AuthError): AuthError | null {
+  return refusal.error === "EMAIL_NOT_FOUND" ? null : refusal;
+}
+
 /** The field of a form a refusal is about, when it is about one. */
 export function authErrorField(refusal: AuthError): "email" | "password" | null {
   if (refusal.error === "EMAIL_TAKEN" || refusal.error === "INVALID_EMAIL") return "email";
