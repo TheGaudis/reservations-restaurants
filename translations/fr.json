@@ -463,10 +463,6 @@
     "defaultMessage": "Restaurant affiché",
     "description": "nom du groupe de liens qui filtre les services de l'accueil par restaurant"
   },
-  "home.restaurants.title": {
-    "defaultMessage": "Les restaurants",
-    "description": "titre de la section de l'accueil qui présente chaque restaurant en une phrase"
-  },
   "home.title": {
     "defaultMessage": "Réservations",
     "description": "titre de la page d'accueil, lu par les lecteurs d'écran : la barre du haut montre déjà le nom du site"
@@ -1194,10 +1190,6 @@
   "shell.pending.slow": {
     "defaultMessage": "La connexion est lente. Vérifiez votre réseau : la page s'affichera dès que le service répondra.",
     "description": "message qui apparaît après quelques secondes sous une page qui n'arrive pas à charger"
-  },
-  "shell.subtitle": {
-    "defaultMessage": "{names} · Menu servi sur place ou plats à emporter, selon le jour",
-    "description": "sous-titre de la carte de présentation : les noms des restaurants (« Aristide et Restaurant Pédagogique »), puis ce qu'ils servent"
   },
   "staff.addBooking.cancelled": {
     "defaultMessage": "Ce service est annulé : il ne prend plus de réservation.",

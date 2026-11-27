@@ -29,13 +29,25 @@ describe("home page", () => {
     await expect.element(main.getByRole("img", { name: "Lycée Aristide Briand" })).toBeVisible();
     await expect.element(main.getByText("Lycée professionnel Aristide Briand")).toBeVisible();
     await expect.element(main.getByText("Réservations des restaurants pédagogiques")).toBeVisible();
+    // Each restaurant in a line, with the words an admin wrote, in the order of the agenda.
+    const lines = main
+      .getByRole("listitem")
+      .filter({ hasText: /^(Aristide|Restaurant Pédagogique) / });
     await expect
-      .element(
-        main.getByText(
-          "Aristide et Restaurant Pédagogique · Menu servi sur place ou plats à emporter, selon le jour",
-        ),
-      )
-      .toBeVisible();
+      .element(lines.first())
+      .toHaveTextContent(
+        "Aristide Selon les jours, un menu servi sur place ou des plats à emporter.",
+      );
+    await expect
+      .element(lines.nth(1))
+      .toHaveTextContent(
+        "Restaurant Pédagogique Un menu servi à table, réservé par nombre de couverts.",
+      );
+    // No section about them under the agenda, and no page of their own.
+    await expect
+      .element(main.getByRole("heading", { name: "Les restaurants" }))
+      .not.toBeInTheDocument();
+    await expect.element(lines.first().getByRole("link")).not.toBeInTheDocument();
   });
 
   it("does not present the site again to a signed-in account", async () => {
@@ -46,6 +58,7 @@ describe("home page", () => {
     await expect
       .element(screen.getByText("Réservations des restaurants pédagogiques"))
       .not.toBeInTheDocument();
+    await expect.element(screen.getByText(/^Un menu servi à table/u)).not.toBeInTheDocument();
   });
 
   it("lists the open services by week and date, one row per restaurant, with what one needs to decide", async () => {
@@ -249,21 +262,6 @@ describe("home page", () => {
         )
         .toBeVisible();
     });
-  });
-
-  it("presents each restaurant under the services, without a page of its own", async () => {
-    const { screen } = await renderRoute("/", sessionCache(null));
-    const section = screen.getByRole("region", { name: "Les restaurants" });
-    await expect
-      .element(section.getByRole("heading", { level: 3, name: "Restaurant Pédagogique" }))
-      .toBeVisible();
-    await expect
-      .element(section.getByText("Un menu servi à table, réservé par nombre de couverts."))
-      .toBeVisible();
-    await expect
-      .element(section.getByRole("heading", { level: 3, name: "Aristide" }))
-      .toBeVisible();
-    await expect.element(section.getByRole("link")).not.toBeInTheDocument();
   });
 
   it("says so when no service is open", async () => {

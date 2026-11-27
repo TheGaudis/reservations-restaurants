@@ -9,7 +9,6 @@ import { activeBookingOn, loadMyBookings } from "@/features/booking/bookings-que
 import { BookingsErrorLine } from "@/features/booking/BookingsError";
 import { UpcomingBookings } from "@/features/booking/UpcomingBookings";
 import { useMyBookings } from "@/features/booking/use-my-bookings";
-import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery } from "@/features/restaurants/restaurant-query";
 import { byDate, offerOf, type AgendaEntry } from "@/features/services/agenda";
 import { AgendaList } from "@/features/services/AgendaList";
@@ -73,7 +72,7 @@ export const Route = createFileRoute("/")({
 });
 
 // From top to bottom: what the account booked, then the open days of both restaurants in date order, whatever the
-// width of the screen, then a word about each restaurant.
+// width of the screen.
 function HomePage() {
   const intl = useIntl();
   const { today, now } = Route.useLoaderData();
@@ -111,9 +110,7 @@ function HomePage() {
         />
       </h1>
       {/* Not while the stored session is being checked: the card would flash before a signed-in account. */}
-      {me === null && !session.loading ? (
-        <BrandCard restaurantNames={restaurants.map((restaurant) => restaurant.name)} />
-      ) : null}
+      {me === null && !session.loading ? <BrandCard restaurants={restaurants} /> : null}
       {failed ? <BookingsErrorLine onRetry={retry} /> : null}
       {me === null || upcoming.length === 0 ? null : (
         <section className={styles["section"]} aria-labelledby="home-bookings">
@@ -189,23 +186,6 @@ function HomePage() {
             unfolded={search.months ?? []}
           />
         )}
-      </section>
-      <section className={styles["section"]} aria-labelledby="home-restaurants">
-        <h2 id="home-restaurants" className={styles["title"]}>
-          <FormattedMessage
-            id="home.restaurants.title"
-            defaultMessage="Les restaurants"
-            description="titre de la section de l'accueil qui présente chaque restaurant en une phrase"
-          />
-        </h2>
-        <ul className={styles["restaurants"]}>
-          {restaurants.map((restaurant) => (
-            <li key={restaurant.slug} data-accent={accentOf(restaurant.slug)}>
-              <h3 className={styles["restaurantName"]}>{restaurant.name}</h3>
-              <p className={styles["restaurantText"]}>{restaurant.description}</p>
-            </li>
-          ))}
-        </ul>
       </section>
     </main>
   );

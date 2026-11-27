@@ -42,27 +42,3 @@
   text-align: center;
   color: var(--text-muted);
 }
-
-.restaurants {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--agenda-card-min-width)), 1fr));
-  gap: var(--space-3) var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.restaurantName {
-  margin: 0;
-  font-size: var(--fs-xl);
-  font-weight: var(--fw-semibold);
-  line-height: var(--lh-title);
-  color: var(--accent-ink);
-}
-
-.restaurantText {
-  max-width: var(--measure-desc);
-  margin: var(--space-1) 0 0;
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-}
