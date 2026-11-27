@@ -4,6 +4,7 @@ import type { Page } from "@playwright/test";
 
 import { formatLongDate } from "@/intl/dates";
 
+import { agendaRow, openAgendaAt } from "./agenda";
 import { openTestDay, requestSignUp, signUpLink, unusedDay } from "./backend";
 import { expect, test } from "./fixtures";
 
@@ -31,11 +32,8 @@ test("a first booking from a signed-out visit takes at most six screens", async 
   const screens: string[] = [];
   recordScreens(page, screens);
 
-  await page.goto("./");
-  const card = page
-    .getByRole("article")
-    .filter({ has: page.getByRole("heading", { level: 3, name: formatLongDate(day) }) });
-  await card.getByRole("link", { name: /^Réserver le/u }).click();
+  await openAgendaAt(page, "pedagogique", day);
+  await agendaRow(page, "pedagogique", day, "réserver").click();
   const main = page.getByRole("main");
   await main.getByRole("link", { name: "Se connecter pour réserver" }).click();
   await page.getByRole("link", { name: "Créer un compte" }).click();

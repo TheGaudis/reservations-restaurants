@@ -25,6 +25,19 @@ const ordinalDayMessage = defineMessage<{ day: number }>({
     "quantième d'une date courte, « 1er » le premier du mois (« 1er déc. », « mar. 1er déc. »)",
 });
 
+const dayMonthMessage = defineMessage<{ weekday: string; day: number; month: string }>({
+  id: "common.date.dayMonth",
+  defaultMessage: "{weekday} {day, selectordinal, one {#er} other {#}} {month}",
+  description:
+    "date sans l'année (« jeudi 3 décembre », « mardi 1er décembre ») ; majuscule initiale par CSS",
+});
+
+const timeMessage = defineMessage<{ hour: number; minute: string }>({
+  id: "common.time",
+  defaultMessage: "{hour, number} h {minute}",
+  description: "heure (« 10 h 00 ») ; {minute} : sur deux chiffres",
+});
+
 const dayTimeMessage = defineMessage<{
   weekday: string;
   day: number;
@@ -111,6 +124,25 @@ export function formatLongDate(iso: IsoDate): string {
     month: intl.formatDate(time, { format: "month" }),
     year: intl.formatDate(time, { format: "year" }),
   });
+}
+
+/** « jeudi 3 décembre », or with its year when `withYear`; lower case, the capital comes from CSS. */
+export function formatDayLabel(iso: IsoDate, withYear: boolean): string {
+  if (withYear) return formatLongDate(iso);
+  const time = utcTime(iso);
+  return intl.formatMessage(dayMonthMessage, {
+    weekday: intl.formatDate(time, { format: "weekday" }),
+    day: dayOfMonth(iso),
+    month: intl.formatDate(time, { format: "month" }),
+  });
+}
+
+/** « 10 h 00 »: the Paris time of `instant` (ms since epoch). */
+export function formatParisTime(instant: number): string {
+  const parts = intl.formatDateToParts(instant, { format: "parisTime" });
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((candidate) => candidate.type === type)?.value ?? "";
+  return intl.formatMessage(timeMessage, { hour: Number(part("hour")), minute: part("minute") });
 }
 
 /** « mar. 6 oct. », « mar. 1er déc. »: a day among others close by, without its year. */

@@ -1,0 +1,141 @@
+.week {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+/* The name of a week: small capitals over a rule, a separator rather than a title. */
+.weekHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: var(--space-1);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  border-bottom: var(--border-width) solid var(--border);
+}
+
+.weekTitle {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  color: var(--text-muted);
+}
+
+/* On a phone every row names its restaurant: no columns to name. */
+.laneNames {
+  display: none;
+}
+
+.laneName {
+  min-width: 0;
+  padding-left: var(--space-4);
+  color: var(--accent-ink);
+}
+
+.date {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.dateTitle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  align-items: baseline;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-title);
+}
+
+/* A date where nothing can be booked: its name steps back with its rows. */
+.date[data-quiet] .dateTitle {
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+.day::first-letter {
+  text-transform: uppercase;
+}
+
+.sub {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows > li {
+  display: grid;
+  min-width: 0;
+}
+
+/*
+ * A wide screen: the date in a column of its own, then one column per restaurant, each always the same one. A date
+ * without one of them leaves its column empty; filtered on one restaurant, the rows keep a readable width.
+ */
+@media (min-width: 840px) {
+  .date {
+    grid-template-columns: var(--agenda-date-width) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .weekHead {
+    grid-template-columns: var(--agenda-date-width) minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .laneNames {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .week[data-lanes="1"] .laneNames {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: var(--agenda-lane-width);
+  }
+
+  .dateTitle {
+    flex-direction: column;
+    gap: 0;
+    padding-top: var(--space-3);
+  }
+
+  .date[data-quiet] .dateTitle {
+    padding-top: var(--space-2);
+  }
+
+  .week[data-lanes="1"] .rows {
+    max-width: var(--agenda-lane-width);
+  }
+
+  .week[data-lanes="2"] .rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .rows > li[data-lane="1"] {
+    grid-column: 1;
+  }
+
+  .week[data-lanes="2"] .rows > li[data-lane="2"] {
+    grid-column: 2;
+  }
+}

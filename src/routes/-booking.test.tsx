@@ -8,10 +8,10 @@ import { addDays } from "@/domain/dates";
 import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-query";
 import type { Service } from "@/features/services/services-query";
 import type { Role } from "@/features/session/me";
-import { myBooking } from "@/test/bookings";
+import { myBooking, myOrder } from "@/test/bookings";
 import { TEST_NOW, TODAY } from "@/test/clock";
 import { renderRoute } from "@/test/render";
-import { aristideService, menuService } from "@/test/services";
+import { aristideService, itemsService, menuService } from "@/test/services";
 import { fillService, patchMe, sessionCache } from "@/test/session";
 
 // The loaders read « today » and « now » from the clock.
@@ -490,25 +490,32 @@ describe("home page of an account, and its filter", () => {
   const menu = menuService(22);
   const aristide = aristideService();
 
-  it("leads to the booking of a service the account booked, instead of « Réserver »", async () => {
+  it("marks a service the account booked in its row, which leads to the booking", async () => {
     const cache = sessionCache("user", [menu, aristide], [myBooking(menu)]);
-    fillService(cache, "pedagogique", menu.date, menu);
     const { screen, router } = await renderRoute("/", cache);
-    const cards = screen.getByRole("article");
-    await expect.element(cards.nth(1).getByRole("link", { name: /^Réserver/u })).toBeVisible();
+    const agenda = screen.getByRole("region", { name: "Prochains services" });
     await expect
-      .element(cards.nth(1).getByRole("link", { name: /^Voir ma réservation/u }))
-      .not.toBeInTheDocument();
-    await expect
-      .element(cards.nth(0).getByRole("link", { name: /^Réserver/u }))
-      .not.toBeInTheDocument();
-    await cards
-      .nth(0)
-      .getByRole("link", {
-        name: "Voir ma réservation du mardi 6 octobre 2026, Restaurant Pédagogique",
-      })
-      .click();
+      .element(
+        agenda.getByRole("link", { name: "mercredi 7 octobre, Aristide, sur place : réserver" }),
+      )
+      .toBeVisible();
+    const booked = agenda.getByRole("link", {
+      name: "mardi 6 octobre, Restaurant Pédagogique, sur place : réservé, 3 places",
+    });
+    await expect.element(booked.getByText("Réservé · 3 places")).toBeVisible();
+    await expect.element(booked.getByText("Réserver")).not.toBeInTheDocument();
+    await booked.click();
     await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
+  });
+
+  it("marks an order in the row of its takeaway day", async () => {
+    const takeaway = itemsService();
+    const cache = sessionCache("user", [takeaway], [myOrder(takeaway)]);
+    const { screen } = await renderRoute("/", cache);
+    const ordered = screen.getByRole("region", { name: "Prochains services" }).getByRole("link", {
+      name: "jeudi 8 octobre, Aristide, à emporter : commandé, 3 plats",
+    });
+    await expect.element(ordered.getByText("Commandé · 3 plats")).toBeVisible();
   });
 
   it("lists the bookings to come above the services, the soonest first", async () => {
@@ -566,13 +573,11 @@ describe("home page of an account, and its filter", () => {
     ["an account with nothing to come", "user"],
   ] as const)("shows no bookings to %s", async (_, who) => {
     const { screen } = await renderRoute("/", sessionCache(who, [menu, aristide]));
-    await expect.element(screen.getByRole("article")).toHaveLength(2);
+    await expect.element(screen.getByRole("link", { name: / : réserver$/u })).toHaveLength(2);
     await expect
       .element(screen.getByRole("heading", { name: "Vos réservations" }))
       .not.toBeInTheDocument();
-    await expect
-      .element(screen.getByRole("link", { name: /^Voir ma réservation/u }))
-      .not.toBeInTheDocument();
+    await expect.element(screen.getByRole("link", { name: / : réservé/u })).not.toBeInTheDocument();
   });
 
   it("filters the services by restaurant, in the URL", async () => {
@@ -581,16 +586,19 @@ describe("home page of an account, and its filter", () => {
     await expect
       .element(filter.getByRole("link", { name: "Tous" }))
       .toHaveAttribute("aria-current", "true");
-    await expect.element(screen.getByRole("article")).toHaveLength(2);
+    const rows = screen.getByRole("region", { name: "Prochains services" }).getByRole("listitem");
+    await expect.element(rows).toHaveLength(2);
 
     await filter.getByRole("link", { name: "Aristide" }).click();
     await expect.poll(() => router.state.location.searchStr).toBe("?restaurant=aristide");
-    await expect.element(screen.getByRole("article")).toHaveLength(1);
-    await expect.element(screen.getByRole("article").getByText("Aristide")).toBeVisible();
+    await expect.element(rows).toHaveLength(1);
+    await expect
+      .element(rows.getByRole("link", { name: /^mercredi 7 octobre, Aristide,/u }))
+      .toBeVisible();
 
     await filter.getByRole("link", { name: "Tous" }).click();
     await expect.poll(() => router.state.location.searchStr).toBe("");
-    await expect.element(screen.getByRole("article")).toHaveLength(2);
+    await expect.element(rows).toHaveLength(2);
   });
 
   it("reads the filter from the URL, and shows every service for an unknown restaurant", async () => {
@@ -604,7 +612,11 @@ describe("home page of an account, and its filter", () => {
     await one.screen.unmount();
 
     const fallback = await renderRoute("/?restaurant=nowhere", cache);
-    await expect.element(fallback.screen.getByRole("article")).toHaveLength(1);
+    await expect
+      .element(
+        fallback.screen.getByRole("link", { name: /^mardi 6 octobre, Restaurant Pédagogique,/u }),
+      )
+      .toBeVisible();
     await expect
       .element(fallback.screen.getByRole("link", { name: "Tous", exact: true }))
       .toHaveAttribute("aria-current", "true");

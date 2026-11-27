@@ -103,7 +103,7 @@ describe("announcement of a page", () => {
     const cache = sessionCache("user", [menu]);
     fillService(cache, "pedagogique", menu.date, menu);
     const { screen } = await renderRoute("/", cache);
-    await screen.getByRole("link", { name: "mardi 6 octobre 2026" }).click();
+    await screen.getByRole("link", { name: /^mardi 6 octobre, Restaurant Pédagogique/u }).click();
     const day = screen.getByRole("heading", { level: 1, name: "mardi 6 octobre 2026" });
     await expect.element(day).toHaveFocus();
     expect(document.title).toBe(
@@ -168,7 +168,11 @@ describe("bookings that cannot be read", () => {
       .element(screen.getByRole("region", { name: "Vos réservations" }))
       .not.toBeInTheDocument();
     await expect
-      .element(screen.getByRole("region", { name: "Prochains services" }).getByRole("article"))
+      .element(
+        screen
+          .getByRole("region", { name: "Prochains services" })
+          .getByRole("link", { name: /^mardi 6 octobre, Restaurant Pédagogique/u }),
+      )
       .toBeVisible();
 
     answer = () => [myBooking(menu)];

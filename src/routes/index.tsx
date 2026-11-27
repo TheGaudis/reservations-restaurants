@@ -11,7 +11,8 @@ import { UpcomingBookings } from "@/features/booking/UpcomingBookings";
 import { useMyBookings } from "@/features/booking/use-my-bookings";
 import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery } from "@/features/restaurants/restaurant-query";
-import { AgendaCard } from "@/features/services/AgendaCard";
+import { byDate, offerOf, type AgendaEntry } from "@/features/services/agenda";
+import { AgendaWeeks } from "@/features/services/AgendaWeeks";
 import { bookingState } from "@/features/services/service-state";
 import { servicesFromQuery } from "@/features/services/services-query";
 import { meQuery } from "@/features/session/me";
@@ -78,6 +79,17 @@ function HomePage() {
   const open = services.filter(
     (service) => service.status === "open" && (only === ALL || service.restaurant === only),
   );
+  const role = me?.role ?? null;
+  const entries = open.map((service): AgendaEntry => {
+    const booking = activeBookingOn(bookings, service.id);
+    return {
+      service,
+      restaurantName: names.get(service.restaurant) ?? service.restaurant,
+      offer: offerOf(service, bookingState(service, today, now, role), booking !== undefined),
+      booking,
+    };
+  });
+  const slugs = restaurants.map((restaurant) => restaurant.slug);
   return (
     <main className={styles["main"]}>
       <h1 className="visually-hidden">
@@ -158,18 +170,14 @@ function HomePage() {
             )}
           </p>
         ) : (
-          <ul className={styles["list"]}>
-            {open.map((service) => (
-              <li key={service.id} className={styles["item"]}>
-                <AgendaCard
-                  service={service}
-                  restaurantName={names.get(service.restaurant) ?? service.restaurant}
-                  state={bookingState(service, today, now, me?.role ?? null)}
-                  booked={activeBookingOn(bookings, service.id) !== undefined}
-                />
-              </li>
-            ))}
-          </ul>
+          <div className={styles["agenda"]}>
+            <AgendaWeeks
+              dates={byDate(entries, slugs)}
+              lanes={restaurants.filter((restaurant) => only === ALL || restaurant.slug === only)}
+              today={today}
+              tier={me?.tier ?? null}
+            />
+          </div>
         )}
       </section>
       <section className={styles["section"]} aria-labelledby="home-restaurants">

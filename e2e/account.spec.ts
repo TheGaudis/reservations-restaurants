@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { formatLongDate } from "@/intl/dates";
 
+import { agendaRow, openAgendaAt } from "./agenda";
 import {
   createAccount,
   emailedCode,
@@ -60,11 +61,8 @@ test("someone who signs up from a service page comes back to it from the emailed
   const day = unusedDay();
   openTestDay("pedagogique", day);
   const date = formatLongDate(day);
-  await page.goto("./?restaurant=pedagogique");
-  const service = page
-    .getByRole("article")
-    .filter({ has: page.getByRole("heading", { level: 3, name: date }) });
-  await service.getByRole("link", { name: /^Réserver le/u }).click();
+  await openAgendaAt(page, "pedagogique", day);
+  await agendaRow(page, "pedagogique", day, "réserver").click();
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1, name: date })).toBeVisible();
   const serviceUrl = page.url();

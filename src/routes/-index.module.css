@@ -35,18 +35,11 @@
   flex: 1 1 auto;
 }
 
-/* One list in date order: a single column on a phone, cards side by side where they fit, read row by row. */
-.list {
+/* The agenda: weeks of dates in date order, whatever the width of the screen. */
+.agenda {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--agenda-card-min-width)), 1fr));
-  gap: var(--space-4) var(--space-5);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.item {
-  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
 }
 
 .empty {

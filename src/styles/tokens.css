@@ -153,6 +153,8 @@
   --page-max-width: 1040px;
   --column-max-width: 520px; /* a page made of one column */
   --agenda-card-min-width: 400px; /* under it, the cards of the home page take one column */
+  --agenda-date-width: 11rem; /* the column of the dates of the home agenda, on a wide screen */
+  --agenda-lane-width: 34rem; /* a column of rows of the home agenda filtered on one restaurant */
   --stripe-height: 6px; /* .ab-stripe, top edge of a column */
   --shell-bar-height: 56px; /* top bar of every page, under its stripe */
   --shell-logo-height: 34px;

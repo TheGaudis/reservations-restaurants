@@ -1,0 +1,185 @@
+// What the agenda of the home page shows where: dates grouped by week, the names of days and weeks, what a service
+// offers whoever looks at it, the price, the seats and portions worth saying, and the cutoff. Without React.
+import { capacityClass, remaining } from "@/domain/capacity";
+import { addDays, mondayOf } from "@/domain/dates";
+import { portionsState } from "@/domain/items";
+import { parisDate, type IsoDate } from "@/domain/paris";
+import { portionCount } from "@/domain/pricing";
+import type { MyBooking } from "@/features/booking/bookings-query";
+import type { BookingState } from "@/features/services/service-state";
+import type { PublicItem, Service } from "@/features/services/services-query";
+import type { Tier } from "@/features/session/me";
+
+/**
+ * What a service offers whoever looks at it: `book` and `order` are the actions; `booked` and `ordered` the account's
+ * own; the rest are why there is nothing to do (`soon`: a takeaway day whose items are not announced yet).
+ */
+export type Offer =
+  | "book"
+  | "order"
+  | "booked"
+  | "ordered"
+  | "closed"
+  | "full"
+  | "soldOut"
+  | "soon";
+
+export function offerOf(
+  service: Pick<Service, "detail">,
+  state: BookingState,
+  booked: boolean,
+): Offer {
+  const { detail } = service;
+  if (booked) return detail.mode === "menu" ? "booked" : "ordered";
+  if (state === "open") return detail.mode === "menu" ? "book" : "order";
+  if (state === "closed") return "closed";
+  if (detail.mode === "menu") return "full";
+  return detail.items.length === 0 ? "soon" : "soldOut";
+}
+
+/** Nothing to do and nothing of one's own: drawn as one quiet line. */
+export function isQuiet(offer: Offer): boolean {
+  return offer === "closed" || offer === "full" || offer === "soldOut" || offer === "soon";
+}
+
+/** One can book or order it now. */
+function isActionable(offer: Offer): boolean {
+  return offer === "book" || offer === "order";
+}
+
+/** A service as the agenda draws it: its restaurant's name, what it offers, and the account's booking on it. */
+export interface AgendaEntry {
+  service: Service;
+  restaurantName: string;
+  offer: Offer;
+  booking: MyBooking | undefined;
+}
+
+/** One date and its services, at most one per restaurant, in the order of the restaurants. */
+export interface AgendaDate {
+  date: IsoDate;
+  entries: AgendaEntry[];
+}
+
+/** `entries` (in date order) grouped by date, each date's entries in the order of `restaurants` (slugs). */
+export function byDate(
+  entries: readonly AgendaEntry[],
+  restaurants: readonly string[],
+): AgendaDate[] {
+  const rank = (entry: AgendaEntry) => {
+    const index = restaurants.indexOf(entry.service.restaurant);
+    return index === -1 ? restaurants.length : index;
+  };
+  const dates: AgendaDate[] = [];
+  for (const entry of entries) {
+    const last = dates.at(-1);
+    if (last?.date === entry.service.date) last.entries.push(entry);
+    else dates.push({ date: entry.service.date, entries: [entry] });
+  }
+  return dates.map((date) => ({
+    date: date.date,
+    entries: date.entries.toSorted((a, b) => rank(a) - rank(b)),
+  }));
+}
+
+/** A date where every service is quiet: its heading is quiet too. */
+export function isQuietDate(date: AgendaDate): boolean {
+  return date.entries.every((entry) => isQuiet(entry.offer));
+}
+
+/** How a date is named: « Aujourd'hui », « Demain », or by itself. */
+export type DayName = "today" | "tomorrow" | "date";
+
+export function dayName(date: IsoDate, today: IsoDate): DayName {
+  if (date === today) return "today";
+  if (date === addDays(today, 1)) return "tomorrow";
+  return "date";
+}
+
+/** Whether a date is written with its year: only from the same day next year on, past the coming twelve months. */
+export function needsYear(date: IsoDate, today: IsoDate): boolean {
+  const sameDayNextYear = `${String(Number(today.slice(0, 4)) + 1)}${today.slice(4)}`;
+  return date >= sameDayNextYear;
+}
+
+/** How a week is named: « Cette semaine », « Semaine prochaine », or by its Monday. */
+export type WeekName = "thisWeek" | "nextWeek" | "later";
+
+export function weekName(date: IsoDate, today: IsoDate): WeekName {
+  const monday = mondayOf(today);
+  if (mondayOf(date) === monday) return "thisWeek";
+  if (mondayOf(date) === addDays(monday, 7)) return "nextWeek";
+  return "later";
+}
+
+export interface AgendaWeek {
+  monday: IsoDate;
+  name: WeekName;
+  dates: AgendaDate[];
+}
+
+/** Dates grouped by week, Monday to Sunday. A week without a date is not listed. */
+export function byWeek(dates: readonly AgendaDate[], today: IsoDate): AgendaWeek[] {
+  const weeks: AgendaWeek[] = [];
+  for (const date of dates) {
+    const monday = mondayOf(date.date);
+    const last = weeks.at(-1);
+    if (last?.monday === monday) last.dates.push(date);
+    else weeks.push({ monday, name: weekName(date.date, today), dates: [date] });
+  }
+  return weeks;
+}
+
+/** The price a row shows: the account's tier, or the lowest one on offer (« dès »). */
+export type PriceShown = { kind: "tier"; cents: number } | { kind: "from"; cents: number } | null;
+
+export function priceShown(service: Pick<Service, "detail">, tier: Tier | null): PriceShown {
+  const { detail } = service;
+  if (detail.mode === "menu") {
+    if (tier !== null) return { kind: "tier", cents: detail.prices[tier] };
+    return {
+      kind: "from",
+      cents: Math.min(detail.prices.student, detail.prices.staff, detail.prices.external),
+    };
+  }
+  const prices = detail.items.filter((item) => item.left > 0).map((item) => item.price);
+  return prices.length === 0 ? null : { kind: "from", cents: Math.min(...prices) };
+}
+
+/** Seats left, when few enough to say so; `null` otherwise, and on a takeaway day. */
+export function fewSeatsLeft(service: Pick<Service, "detail">): number | null {
+  const { detail } = service;
+  if (detail.mode !== "menu") return null;
+  return capacityClass(detail.capacity, detail.seatsBooked) === "almostFull"
+    ? remaining(detail.capacity, detail.seatsBooked)
+    : null;
+}
+
+/** What a row says of the stock of an item beside its name: nothing while plenty is left. */
+export type ItemStock = { kind: "few"; left: number } | { kind: "soldOut" } | null;
+
+export function itemStock(item: Pick<PublicItem, "left">): ItemStock {
+  const state = portionsState(item.left);
+  if (state === "full") return { kind: "soldOut" };
+  return state === "almostFull" ? { kind: "few", left: item.left } : null;
+}
+
+/** When the cutoff falls, relative to the day of the service: the heading already says that day. */
+export type CutoffWhen = "sameDay" | "dayBefore" | "other";
+
+export function cutoffWhen(date: IsoDate, closesAt: number): CutoffWhen {
+  const day = parisDate(closesAt);
+  if (day === date) return "sameDay";
+  if (day === addDays(date, -1)) return "dayBefore";
+  return "other";
+}
+
+/** A row states its cutoff while it matters: when one can still book or order. */
+export function showsCutoff(offer: Offer): boolean {
+  return isActionable(offer);
+}
+
+/** What the account holds on a service, for its mark: seats of a booking, portions of an order. */
+export function ownCount(booking: MyBooking): number {
+  return booking.detail.mode === "menu" ? booking.detail.seats : portionCount(booking.detail.lines);
+}

@@ -32,7 +32,7 @@ export function ItemsDetails({ service, facts }: ItemsDetailsProps) {
       {items.length === 0 ? (
         <p className={styles["note"]}>{intl.formatMessage(noItemsText)}</p>
       ) : (
-        <ItemList items={items} detail="full" left={facts.seats} />
+        <ItemList items={items} left={facts.seats} />
       )}
       {facts.cutoff === null ? null : (
         <div className={styles["facts"]}>

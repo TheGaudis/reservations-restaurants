@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { formatLongDate } from "@/intl/dates";
 
+import { agendaRow, openAgendaAt } from "./agenda";
 import { createAccount, openTestDay, unusedDay } from "./backend";
 import { expect, test } from "./fixtures";
 
@@ -18,13 +19,14 @@ test("an account orders two items with options, finds the order on the day and t
   const day = unusedDay();
   openTestDay("aristide", day, "items");
   const date = formatLongDate(day);
-  await page.goto("./?restaurant=aristide");
-  const card = page
-    .getByRole("article")
-    .filter({ has: page.getByRole("heading", { level: 3, name: date }) });
-  await expect(card.getByText("Lasagnes maison")).toBeVisible();
-  await card.getByRole("link", { name: /^Commander le/u }).click();
+  await openAgendaAt(page, "aristide", day);
+  const row = agendaRow(page, "aristide", day, "commander");
+  await expect(row.getByText("Lasagnes maison")).toBeVisible();
+  // A row opens its day, where the items are read in full and ordered.
+  await row.click();
   const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: date })).toBeVisible();
+  await main.getByRole("link", { name: "Commander" }).click();
   await expect(main.getByRole("heading", { level: 1, name: "Commander" })).toBeVisible();
 
   // The profile has no name yet: the page asks for it in place.
@@ -49,14 +51,14 @@ test("an account orders two items with options, finds the order on the day and t
   await expect(order.getByText("Oignons")).toBeVisible();
   await expect(order.getByText(/^14,50\s€$/u)).toBeVisible();
 
-  // The home page lists it with the bookings to come, and its card leads to it.
-  await page.getByRole("link", { name: "Restaurants pédagogiques, accueil" }).click();
+  // The home page lists it with the bookings to come, and marks it in its row, which leads to it.
+  await openAgendaAt(page, "aristide", day);
   const upcoming = page
     .getByRole("region", { name: "Vos réservations" })
     .getByRole("listitem")
     .filter({ hasText: date });
   await expect(upcoming.getByText(/^3 plats · 14,50\s€ à régler sur place$/u)).toBeVisible();
-  await card.getByRole("link", { name: /^Voir ma commande/u }).click();
+  await agendaRow(page, "aristide", day, "commandé, 3 plats").click();
 
   // Change it: a cookie more.
   await main.getByRole("link", { name: "Modifier ma commande" }).click();

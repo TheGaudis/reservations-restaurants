@@ -1,67 +1,111 @@
 {
-  "agenda.card.book": {
-    "defaultMessage": "Réserver",
-    "description": "lien d'un service de l'agenda vers sa page, où l'on réserve"
-  },
-  "agenda.card.book.label": {
-    "defaultMessage": "Réserver le {date}, {restaurant}",
-    "description": "nom accessible du lien « Réserver » d'un service de l'agenda"
-  },
-  "agenda.card.closed": {
-    "defaultMessage": "Réservations closes",
-    "description": "à la place de « Réserver », sur un service de l'agenda dont l'heure limite est passée"
-  },
   "agenda.card.cutoff": {
     "defaultMessage": "Réservation jusqu'au {cutoff}",
     "description": "échéance d'un service ; {cutoff} : jour et heure (« jeudi 26 novembre à 10 h 00 »)"
-  },
-  "agenda.card.order": {
-    "defaultMessage": "Commander",
-    "description": "lien d'un jour de plats à emporter de l'agenda vers sa page de commande"
-  },
-  "agenda.card.order.label": {
-    "defaultMessage": "Commander le {date}, {restaurant}",
-    "description": "nom accessible du lien « Commander » d'un jour de plats à emporter de l'agenda"
-  },
-  "agenda.card.ordersClosed": {
-    "defaultMessage": "Commandes closes",
-    "description": "sur un jour de plats à emporter de l'agenda dont l'heure limite est passée"
-  },
-  "agenda.card.ownBooking": {
-    "defaultMessage": "Voir ma réservation",
-    "description": "lien d'un service de l'agenda sur lequel le compte a déjà réservé, vers la page du service"
-  },
-  "agenda.card.ownBooking.label": {
-    "defaultMessage": "Voir ma réservation du {date}, {restaurant}",
-    "description": "nom accessible du lien « Voir ma réservation » d'un service de l'agenda"
-  },
-  "agenda.card.ownOrder": {
-    "defaultMessage": "Voir ma commande",
-    "description": "lien d'un jour de plats à emporter de l'agenda sur lequel le compte a commandé, vers la page du jour"
-  },
-  "agenda.card.ownOrder.label": {
-    "defaultMessage": "Voir ma commande du {date}, {restaurant}",
-    "description": "nom accessible du lien « Voir ma commande » d'un jour de plats à emporter de l'agenda"
-  },
-  "agenda.card.prices": {
-    "defaultMessage": "Élève {student} · Personnel {staff} · Extérieur {external}",
-    "description": "prix d'un couvert selon le tarif, sur une ligne d'un service de l'agenda (« Élève 4,95 € · Personnel 6,10 € · Extérieur 9,90 € »)"
   },
   "agenda.card.seatsLeft": {
     "defaultMessage": "{left, plural, =0 {Complet} one {# place restante} other {# places restantes}}",
     "description": "places encore libres d'un service, en toutes lettres ; « Complet » quand il n'en reste pas"
   },
-  "agenda.card.soldOut": {
-    "defaultMessage": "Épuisé",
-    "description": "à la place de « Commander », sur un jour de plats à emporter dont tous les plats sont épuisés"
-  },
-  "agenda.card.takeaway": {
-    "defaultMessage": "À emporter",
-    "description": "pied de la carte d'un jour de plats à emporter dans l'agenda, à la place des places restantes"
-  },
   "agenda.card.theme": {
     "defaultMessage": "Thème : {theme}",
     "description": "ligne d'un service qui a un thème (« Thème : Automne »)"
+  },
+  "agenda.cutoff.dayBefore": {
+    "defaultMessage": "Jusqu'à la veille à {time}",
+    "description": "heure limite pour réserver ou commander, la veille du service (« Jusqu'à la veille à 18 h 00 »)"
+  },
+  "agenda.cutoff.other": {
+    "defaultMessage": "Jusqu'au {cutoff}",
+    "description": "heure limite pour réserver ou commander, un autre jour que la veille (« Jusqu'au lundi 30 novembre à 10 h 00 »)"
+  },
+  "agenda.cutoff.sameDay": {
+    "defaultMessage": "Jusqu'à {time} le jour même",
+    "description": "heure limite pour réserver ou commander, le jour du service que la date au-dessus dit déjà (« Jusqu'à 10 h 00 le jour même »)"
+  },
+  "agenda.day.today": {
+    "defaultMessage": "Aujourd'hui",
+    "description": "nom du jour d'aujourd'hui en tête d'une date de l'agenda, devant la date courte"
+  },
+  "agenda.day.tomorrow": {
+    "defaultMessage": "Demain",
+    "description": "nom du jour de demain en tête d'une date de l'agenda, devant la date courte"
+  },
+  "agenda.item.few": {
+    "defaultMessage": "({left, plural, one {# restant} other {# restants}})",
+    "description": "après le nom d'un plat dans une ligne de l'agenda, quand il en reste peu (« Lasagnes (2 restants) »)"
+  },
+  "agenda.item.soldOut": {
+    "defaultMessage": "(épuisé)",
+    "description": "après le nom d'un plat épuisé dans une ligne de l'agenda (« Bowl végétarien (épuisé) »)"
+  },
+  "agenda.mode.onSite": {
+    "defaultMessage": "Sur place",
+    "description": "un jour où l'on mange un menu sur place, à côté du nom du restaurant dans l'agenda"
+  },
+  "agenda.mode.takeaway": {
+    "defaultMessage": "À emporter",
+    "description": "un jour de plats à emporter, à côté du nom du restaurant dans l'agenda"
+  },
+  "agenda.offer.book": {
+    "defaultMessage": "Réserver",
+    "description": "action dessinée au bout d'une ligne de l'agenda : réserver sa place sur ce service"
+  },
+  "agenda.offer.booked": {
+    "defaultMessage": "Réservé · {count, plural, one {# place} other {# places}}",
+    "description": "au bout de la ligne d'un service de l'agenda où le compte a réservé, après une coche (« Réservé · 1 place »)"
+  },
+  "agenda.offer.closed": {
+    "defaultMessage": "Réservations closes",
+    "description": "ligne discrète d'un service de l'agenda dont l'heure limite est passée"
+  },
+  "agenda.offer.full": {
+    "defaultMessage": "Complet",
+    "description": "ligne discrète d'un service de l'agenda sans place libre"
+  },
+  "agenda.offer.order": {
+    "defaultMessage": "Commander",
+    "description": "action dessinée au bout d'une ligne de l'agenda : commander des plats ce jour-là"
+  },
+  "agenda.offer.ordered": {
+    "defaultMessage": "Commandé · {count, plural, one {# plat} other {# plats}}",
+    "description": "au bout de la ligne d'un jour de plats de l'agenda où le compte a commandé, après une coche (« Commandé · 3 plats »)"
+  },
+  "agenda.offer.ordersClosed": {
+    "defaultMessage": "Commandes closes",
+    "description": "ligne discrète d'un jour de plats de l'agenda dont l'heure limite est passée"
+  },
+  "agenda.offer.soldOut": {
+    "defaultMessage": "Épuisé",
+    "description": "ligne discrète d'un jour de plats de l'agenda dont tous les plats sont épuisés"
+  },
+  "agenda.offer.soon": {
+    "defaultMessage": "Plats bientôt annoncés",
+    "description": "ligne discrète d'un jour de plats de l'agenda dont les plats ne sont pas encore annoncés"
+  },
+  "agenda.price.from": {
+    "defaultMessage": "dès {price}",
+    "description": "prix le plus bas d'un service, dans une ligne de l'agenda, pour un visiteur ou un jour de plats (« dès 4,95 € »)"
+  },
+  "agenda.row.label": {
+    "defaultMessage": "{date}, {restaurant}, {mode, select, menu {sur place} other {à emporter}} : {offer, select, book {réserver} order {commander} booked {réservé, {count, plural, one {# place} other {# places}}} ordered {commandé, {count, plural, one {# plat} other {# plats}}} closed {{mode, select, menu {réservations closes} other {commandes closes}}} full {complet} soldOut {épuisé} other {plats bientôt annoncés}}",
+    "description": "nom accessible d'une ligne de l'agenda, toute la ligne étant un lien vers la page du service : date, restaurant, sur place ou à emporter, puis l'action ou l'état (« jeudi 3 décembre, Restaurant Pédagogique, sur place : réserver »)"
+  },
+  "agenda.seats.few": {
+    "defaultMessage": "{left, plural, one {# place restante} other {# places restantes}}",
+    "description": "places restantes d'un service de l'agenda, dites seulement quand il en reste peu"
+  },
+  "agenda.week.next": {
+    "defaultMessage": "Semaine prochaine",
+    "description": "séparateur de l'agenda avant les dates de la semaine suivante"
+  },
+  "agenda.week.of": {
+    "defaultMessage": "Semaine du {monday}",
+    "description": "séparateur de l'agenda avant les dates d'une semaine plus lointaine ; {monday} : son lundi (« Semaine du 14 déc. »)"
+  },
+  "agenda.week.this": {
+    "defaultMessage": "Cette semaine",
+    "description": "séparateur de l'agenda avant les dates de la semaine en cours"
   },
   "booking.book.submit": {
     "defaultMessage": "Réserver {seats, plural, one {# place} other {# places}} · {total}",
@@ -323,6 +367,10 @@
     "defaultMessage": "{day, selectordinal, one {#er} other {#}}",
     "description": "quantième d'une date courte, « 1er » le premier du mois (« 1er déc. », « mar. 1er déc. »)"
   },
+  "common.date.dayMonth": {
+    "defaultMessage": "{weekday} {day, selectordinal, one {#er} other {#}} {month}",
+    "description": "date sans l'année (« jeudi 3 décembre », « mardi 1er décembre ») ; majuscule initiale par CSS"
+  },
   "common.date.dayTime": {
     "defaultMessage": "{weekday} {day, selectordinal, one {#er} other {#}} {month} à {hour, number} h {minute}",
     "description": "jour et heure d'une échéance, sans l'année (« jeudi 26 novembre à 10 h 00 ») ; {minute} : sur deux chiffres"
@@ -330,6 +378,10 @@
   "common.date.long": {
     "defaultMessage": "{weekday} {day, selectordinal, one {#er} other {#}} {month} {year}",
     "description": "date longue avec « 1er » (« jeudi 1er octobre 2026 ») ; majuscule initiale par CSS"
+  },
+  "common.time": {
+    "defaultMessage": "{hour, number} h {minute}",
+    "description": "heure (« 10 h 00 ») ; {minute} : sur deux chiffres"
   },
   "home.agenda.title": {
     "defaultMessage": "Prochains services",

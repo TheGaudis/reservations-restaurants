@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatDayLabel,
   formatDayMonth,
   formatLongDate,
   formatMonthLabel,
   formatParisDayTime,
+  formatParisTime,
   formatPeriodLabel,
   formatShortDate,
   formatWeekLabel,
@@ -98,5 +100,25 @@ describe("formatPeriodLabel", () => {
     ["mois", "2026-09-30", "Septembre 2026"],
   ] as const)("%s of %s → %s", (view, iso, expected) => {
     expect(formatPeriodLabel(view, iso)).toBe(expected);
+  });
+});
+
+describe("formatDayLabel", () => {
+  it.each([
+    ["2026-12-03", false, "jeudi 3 décembre"],
+    ["2026-12-01", false, "mardi 1er décembre"],
+    ["2931-03-06", true, "mardi 6 mars 2931"],
+  ])("%s, year %s → %s", (iso, withYear, expected) => {
+    expect(formatDayLabel(iso, withYear)).toBe(expected);
+  });
+});
+
+describe("formatParisTime", () => {
+  it.each([
+    ["2026-11-26T09:00:00.000Z", `10${NBSP}h${NBSP}00`],
+    ["2026-10-06T07:05:00.000Z", `9${NBSP}h${NBSP}05`],
+    ["2026-10-06T21:59:00.000Z", `23${NBSP}h${NBSP}59`],
+  ])("%s → %s", (instant, expected) => {
+    expect(formatParisTime(Date.parse(instant))).toBe(expected);
   });
 });

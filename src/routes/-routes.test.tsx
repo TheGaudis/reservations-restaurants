@@ -48,46 +48,69 @@ describe("home page", () => {
       .not.toBeInTheDocument();
   });
 
-  it("lists the open services in date order, with what one needs to decide", async () => {
+  it("lists the open services by week and date, one row per restaurant, with what one needs to decide", async () => {
     const hidden = cancelled(menuService(3, "2026-10-08"));
     const cache = sessionCache(null, [menuService(), aristideService(), hidden]);
     const { screen } = await renderRoute("/", cache);
     const agenda = screen.getByRole("region", { name: "Prochains services" });
-    const cards = agenda.getByRole("article");
-    await expect.element(cards).toHaveLength(2);
-
-    const menu = cards.nth(0);
     await expect
-      .element(menu.getByRole("heading", { level: 3, name: "mardi 6 octobre 2026" }))
+      .element(agenda.getByRole("heading", { level: 3, name: "Cette semaine" }))
       .toBeVisible();
+    await expect
+      .element(agenda.getByRole("heading", { level: 4, name: "Demain mar. 6 oct." }))
+      .toBeVisible();
+    await expect
+      .element(agenda.getByRole("heading", { level: 4, name: "mercredi 7 octobre" }))
+      .toBeVisible();
+    // The cancelled service is not listed.
+    await expect.element(agenda.getByRole("heading", { level: 4 })).toHaveLength(2);
+
+    const menu = agenda.getByRole("link", {
+      name: "mardi 6 octobre, Restaurant Pédagogique, sur place : réserver",
+    });
     await expect.element(menu.getByText("Restaurant Pédagogique")).toBeVisible();
-    await expect.element(menu.getByText("Thème : Automne")).toBeVisible();
+    await expect.element(menu.getByText("Sur place")).toBeVisible();
+    await expect.element(menu.getByText("Automne")).toBeVisible();
     await expect
       .element(menu.getByText("Velouté de potimarron, suprême de volaille, tarte fine"))
       .toBeVisible();
-    await expect
-      .element(menu.getByText(/^Élève 4,95\s€ · Personnel 6,10\s€ · Extérieur 9,90\s€$/u))
-      .toBeVisible();
+    // A visitor has no tier: the lowest price.
+    await expect.element(menu.getByText(/^dès 4,95\s€$/u)).toBeVisible();
     await expect.element(menu.getByText("8 places restantes")).toBeVisible();
-    await expect
-      .element(menu.getByText(/^Réservation jusqu'au mardi 6 octobre à 10\sh\s00$/u))
-      .toBeVisible();
-    // The gauge is for the staff.
-    await expect.element(menu.getByText(/couverts/u)).not.toBeInTheDocument();
+    await expect.element(menu.getByText(/^Jusqu'à 10\sh\s00 le jour même$/u)).toBeVisible();
+    await expect.element(menu.getByText("Réserver")).toBeVisible();
+    // Read after the name of the row.
+    await expect.element(menu).toHaveAccessibleDescription(/^Automne Velouté de potimarron/u);
 
-    const aristide = cards.nth(1);
-    await expect
-      .element(aristide.getByRole("heading", { level: 3, name: "mercredi 7 octobre 2026" }))
-      .toBeVisible();
-    await expect.element(aristide.getByText("Aristide")).toBeVisible();
-    await expect.element(aristide.getByText("27 places restantes")).toBeVisible();
+    const aristide = agenda.getByRole("link", {
+      name: "mercredi 7 octobre, Aristide, sur place : réserver",
+    });
+    await expect.element(aristide).toBeVisible();
+    // Most seats are free: the row does not count them.
+    await expect.element(aristide.getByText(/places restantes/u)).not.toBeInTheDocument();
   });
 
-  it("leads from a service to its page", async () => {
+  it("shows the price of the account's tier", async () => {
+    const { screen } = await renderRoute("/", sessionCache("user", [menuService()]));
+    const row = screen.getByRole("link", { name: /^mardi 6 octobre, Restaurant Pédagogique/u });
+    await expect.element(row.getByText(/^4,95\s€$/u)).toBeVisible();
+  });
+
+  it("names a week after its Monday from two weeks on, and a date without its year", async () => {
+    const later = menuService(3, "2026-12-01");
+    const { screen } = await renderRoute("/", sessionCache(null, [later]));
+    await expect
+      .element(screen.getByRole("heading", { level: 3, name: "Semaine du 30 nov." }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("heading", { level: 4, name: "mardi 1er décembre" }))
+      .toBeVisible();
+  });
+
+  it("leads from a row to the page of its service", async () => {
     const cache = sessionCache(null, [menuService()]);
-    fillService(cache, "pedagogique", "2026-10-06", menuService());
     const { screen, router } = await renderRoute("/", cache);
-    await screen.getByRole("link", { name: "mardi 6 octobre 2026", exact: true }).click();
+    await screen.getByRole("link", { name: /^mardi 6 octobre, Restaurant Pédagogique/u }).click();
     await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
   });
 
@@ -95,7 +118,7 @@ describe("home page", () => {
   it.each([
     ["hovered", (link: Locator) => link.hover()],
     ["focused", (link: Locator) => link.element().focus()],
-  ])("preloads the page of a service whose link is %s", async (_, intent) => {
+  ])("preloads the page of a service whose row is %s", async (_, intent) => {
     const service = menuService();
     const cache = sessionCache(null, [service]);
     const { queryKey } = serviceQuery("pedagogique", "2026-10-06");
@@ -104,46 +127,44 @@ describe("home page", () => {
     const { screen, router } = await renderRoute("/", cache);
     expect(cache.getQueryData(queryKey)).toBeUndefined();
 
-    await intent(screen.getByRole("link", { name: "mardi 6 octobre 2026", exact: true }));
+    await intent(screen.getByRole("link", { name: /^mardi 6 octobre, Restaurant Pédagogique/u }));
     await expect.poll(() => cache.getQueryData(queryKey)).toStrictEqual(service);
     expect(router.state.location.pathname).toBe("/");
   });
 
-  it("offers to book a service that takes bookings", async () => {
-    const cache = sessionCache(null, [menuService()]);
-    fillService(cache, "pedagogique", "2026-10-06", menuService());
-    const { screen, router } = await renderRoute("/", cache);
-    await screen
-      .getByRole("link", { name: "Réserver le mardi 6 octobre 2026, Restaurant Pédagogique" })
-      .click();
-    await expect.poll(() => router.state.location.pathname).toBe("/pedagogique/2026-10-06");
-  });
-
-  it("says that a service is full instead of offering to book it", async () => {
+  it("draws a full service as one quiet line, without the action", async () => {
     const { screen } = await renderRoute("/", sessionCache(null, [menuService(30)]));
-    const card = screen.getByRole("article");
-    await expect.element(card.getByText("Complet")).toBeVisible();
-    await expect.element(card.getByRole("link", { name: /Réserver/u })).not.toBeInTheDocument();
+    const row = screen.getByRole("link", {
+      name: "mardi 6 octobre, Restaurant Pédagogique, sur place : complet",
+    });
+    await expect.element(row).toHaveTextContent("Restaurant PédagogiqueComplet");
+    await expect.element(row.getByText("Réserver")).not.toBeInTheDocument();
   });
 
   // Every state and who it stops: the tables of `service-state.test.ts`.
   describe("after the closing time of a service", () => {
     const closed = { ...menuService(3, TODAY), closesAt: TEST_NOW };
 
-    it("says so to a visitor instead of offering to book", async () => {
+    it("draws it as one quiet line for a visitor", async () => {
       const { screen } = await renderRoute("/", sessionCache(null, [closed]));
-      const card = screen.getByRole("article");
-      await expect.element(card.getByText("Réservations closes")).toBeVisible();
-      await expect.element(card.getByText("27 places restantes")).toBeVisible();
-      await expect.element(card.getByText(/^Réservation jusqu'au/u)).not.toBeInTheDocument();
-      await expect.element(card.getByRole("link", { name: /Réserver/u })).not.toBeInTheDocument();
+      const row = screen.getByRole("link", {
+        name: "lundi 5 octobre, Restaurant Pédagogique, sur place : réservations closes",
+      });
+      await expect.element(row).toHaveTextContent("Restaurant PédagogiqueRéservations closes");
+      await expect
+        .element(screen.getByRole("heading", { level: 4, name: "Aujourd'hui lun. 5 oct." }))
+        .toBeVisible();
     });
 
     it("still offers staff to book", async () => {
       const { screen } = await renderRoute("/", sessionCache("staff", [closed]));
-      const card = screen.getByRole("article");
-      await expect.element(card.getByRole("link", { name: /Réserver/u })).toBeVisible();
-      await expect.element(card.getByText("Réservations closes")).not.toBeInTheDocument();
+      await expect
+        .element(
+          screen.getByRole("link", {
+            name: "lundi 5 octobre, Restaurant Pédagogique, sur place : réserver",
+          }),
+        )
+        .toBeVisible();
     });
   });
 
@@ -468,18 +489,21 @@ describe("account page", () => {
 describe("a takeaway day", () => {
   const takeaway = itemsService("2026-10-07");
 
-  it("lists its items with their price and the portions left in the agenda, without a seat count", async () => {
-    const { screen } = await renderRoute("/", sessionCache(null, [takeaway]));
-    const card = screen.getByRole("article").filter({ hasText: "mercredi 7 octobre 2026" });
-    await expect.element(card.getByText("Lasagnes")).toBeVisible();
-    await expect.element(card.getByText("3 restants")).toBeVisible();
-    await expect.element(card.getByText("Épuisé")).toBeVisible();
-    await expect.element(card.getByText("20 restants")).toBeVisible();
-    await expect.element(card.getByText("À emporter")).toBeVisible();
-    await expect.element(card.getByText(/places restantes/u)).not.toBeInTheDocument();
-    await expect.element(card.getByText(/^Commande jusqu'au mercredi 7 octobre/u)).toBeVisible();
-    // No order page yet: no action, the date leads to the items.
-    await expect.element(card.getByRole("link", { name: /^Réserver/u })).not.toBeInTheDocument();
+  it("names its items in its row, with their stock when low or out, and leads to its page", async () => {
+    const { screen, router } = await renderRoute("/", sessionCache(null, [takeaway]));
+    const row = screen.getByRole("link", {
+      name: "mercredi 7 octobre, Aristide, à emporter : commander",
+    });
+    await expect.element(row.getByText("À emporter")).toBeVisible();
+    await expect.element(row.getByText("Lasagnes(3 restants)")).toBeVisible();
+    await expect.element(row.getByText("(3 restants)")).toBeVisible();
+    await expect.element(row.getByText("Bowl végétarien(épuisé)")).toBeVisible();
+    await expect.element(row.getByText("Cookie", { exact: true })).toBeVisible();
+    await expect.element(row.getByText(/^dès 1,50\s€$/u)).toBeVisible();
+    await expect.element(row.getByText(/places restantes/u)).not.toBeInTheDocument();
+    await expect.element(row.getByText("Commander")).toBeVisible();
+    await row.click();
+    await expect.poll(() => router.state.location.pathname).toBe("/aristide/2026-10-07");
   });
 
   it("shows its items with their options and the cutoff on its page", async () => {

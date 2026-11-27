@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { formatLongDate } from "@/intl/dates";
 
+import { agendaRow, openAgendaAt } from "./agenda";
 import { createAccount, openTestDay, PASSWORD, signIn, unusedDay } from "./backend";
 import { expect, test } from "./fixtures";
 
@@ -23,11 +24,8 @@ test("a visitor signs in from a service page, books one seat, edits the booking 
   const day = unusedDay();
   openTestDay("pedagogique", day);
   const date = formatLongDate(day);
-  await page.goto("./?restaurant=pedagogique");
-  const service = page
-    .getByRole("article")
-    .filter({ has: page.getByRole("heading", { level: 3, name: date }) });
-  await service.getByRole("link", { name: /^Réserver le/u }).click();
+  await openAgendaAt(page, "pedagogique", day);
+  await agendaRow(page, "pedagogique", day, "réserver").click();
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 1, name: date })).toBeVisible();
   const serviceUrl = page.url();
@@ -49,20 +47,17 @@ test("a visitor signs in from a service page, books one seat, edits the booking 
   await expect(booking.getByText(/^4,95\s€$/u)).toBeVisible();
   await expect(booking.getByText(/^Modifiable jusqu'au |^Encore modifiable$/u)).toBeVisible();
 
-  await page.getByRole("link", { name: "Restaurants pédagogiques, accueil" }).click();
-  // The home page lists the booking above the agenda, and its card of the agenda leads to it.
+  await openAgendaAt(page, "pedagogique", day);
+  // The home page lists the booking above the agenda, and marks it in its row, which leads to it.
   const upcoming = page.getByRole("region", { name: "Vos réservations" }).getByRole("listitem");
   await expect(upcoming).toHaveCount(1);
   await expect(upcoming.getByText(date)).toBeVisible();
   await expect(upcoming.getByText(/^1 place · 4,95\s€ à régler sur place$/u)).toBeVisible();
-  const booked = page
-    .getByRole("article")
-    .filter({ has: page.getByRole("link", { name: /^Voir ma réservation/u }) });
-  await expect(booked).toHaveCount(1);
-  await expect(booked.getByRole("heading", { level: 3 })).toHaveText(date);
+  const booked = agendaRow(page, "pedagogique", day, "réservé, 1 place");
+  await expect(booked.getByText("Réservé · 1 place")).toBeVisible();
 
   // Edit in place: one staff member more, and a remark.
-  await booked.getByRole("link", { name: /^Voir ma réservation/u }).click();
+  await booked.click();
   await main.getByRole("button", { name: "Modifier ma réservation" }).click();
   await expect(main.getByRole("textbox", { name: /^Élèves/u })).toHaveValue("1");
   await main.getByRole("button", { name: "Augmenter : Personnels" }).click();
