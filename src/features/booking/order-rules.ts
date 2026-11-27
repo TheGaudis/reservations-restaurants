@@ -119,6 +119,26 @@ export function orderDefaults(
   return { lines, observation: held === null ? "" : held.observation };
 }
 
+/**
+ * Whether an item offers « Ajouter avec d'autres choix »: it has options, its last line holds portions and a first
+ * choice (other choices mean nothing before it), and `max` leaves room for one portion more.
+ */
+export function canAddLine(
+  item: PublicItem,
+  own: readonly OrderLineValues[],
+  max: number,
+): boolean {
+  const last = own.at(-1);
+  const taken = own.reduce((sum, line) => sum + (line.quantity ?? 0), 0);
+  return (
+    item.optionGroups.length > 0 &&
+    last !== undefined &&
+    (last.quantity ?? 0) > 0 &&
+    last.groups.some((choices) => choices.length > 0) &&
+    taken < max
+  );
+}
+
 /** What tells two lines apart: their item and their choices. */
 export function lineKey(line: { itemId: string; selections: readonly Selection[] }): string {
   return JSON.stringify([line.itemId, line.selections]);

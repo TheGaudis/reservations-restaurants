@@ -696,12 +696,12 @@
     "description": "formulaire de commande : plus de portions d'un plat que ce qu'il en reste ; {max} : portions disponibles"
   },
   "order.form.save": {
-    "defaultMessage": "Enregistrer · {total}",
-    "description": "bouton qui enregistre la modification d'une commande, avec son montant"
+    "defaultMessage": "{empty, select, yes {Enregistrer} other {Enregistrer · {total}}}",
+    "description": "bouton qui enregistre la modification d'une commande, avec son montant quand un plat est choisi"
   },
   "order.form.submit": {
-    "defaultMessage": "Commander · {total}",
-    "description": "bouton qui envoie une commande à emporter, avec son montant (« Commander · 9,00 € »)"
+    "defaultMessage": "{empty, select, yes {Commander} other {Commander · {total}}}",
+    "description": "bouton qui envoie une commande à emporter, avec son montant quand un plat est choisi (« Commander · 9,00 € »)"
   },
   "order.form.updated": {
     "defaultMessage": "Commande modifiée.",

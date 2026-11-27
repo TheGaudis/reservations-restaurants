@@ -1,7 +1,12 @@
 import { defineMessage } from "react-intl";
 
 import { portionsState } from "@/domain/items";
-import { emptyLine, groupLegend, type OrderLineValues } from "@/features/booking/order-rules";
+import {
+  canAddLine,
+  emptyLine,
+  groupLegend,
+  type OrderLineValues,
+} from "@/features/booking/order-rules";
 import { itemLeftText } from "@/features/services/service-messages";
 import type { PublicItem } from "@/features/services/services-query";
 import { formatCents } from "@/intl/amounts";
@@ -86,12 +91,11 @@ export const OrderLines = withFieldGroup({
               );
               const max = available.get(item.id) ?? 0;
               const taken = own.reduce((sum, { line }) => sum + (line.quantity ?? 0), 0);
-              const last = own.at(-1);
-              const canAdd =
-                item.optionGroups.length > 0 &&
-                last !== undefined &&
-                (last.line.quantity ?? 0) > 0 &&
-                taken < max;
+              const canAdd = canAddLine(
+                item,
+                own.map(({ line }) => line),
+                max,
+              );
               return (
                 <section
                   key={item.id}

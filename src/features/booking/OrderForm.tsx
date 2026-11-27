@@ -31,16 +31,18 @@ export const observationPlaceholder = defineMessage({
   defaultMessage: "Ex. allergie, heure de passage…",
   description: "exemple du champ remarque d'une commande à emporter",
 });
-export const orderSubmit = defineMessage<{ total: string }>({
+// The button says its amount, or only its action while nothing is chosen (`empty: "yes"`).
+export const orderSubmit = defineMessage<{ empty: "yes" | "no"; total: string }>({
   id: "order.form.submit",
-  defaultMessage: "Commander · {total}",
+  defaultMessage: "{empty, select, yes {Commander} other {Commander · {total}}}",
   description:
-    "bouton qui envoie une commande à emporter, avec son montant (« Commander · 9,00 € »)",
+    "bouton qui envoie une commande à emporter, avec son montant quand un plat est choisi (« Commander · 9,00 € »)",
 });
-export const updateSubmit = defineMessage<{ total: string }>({
+export const updateSubmit = defineMessage<{ empty: "yes" | "no"; total: string }>({
   id: "order.form.save",
-  defaultMessage: "Enregistrer · {total}",
-  description: "bouton qui enregistre la modification d'une commande, avec son montant",
+  defaultMessage: "{empty, select, yes {Enregistrer} other {Enregistrer · {total}}}",
+  description:
+    "bouton qui enregistre la modification d'une commande, avec son montant quand un plat est choisi",
 });
 export const nothingOrdered = defineMessage({
   id: "order.form.empty",
@@ -101,7 +103,7 @@ interface OrderFormProps {
   items: readonly PublicItem[];
   /** The order being changed; `null` for a new one. */
   held: HeldOrder | null;
-  /** The button's text, from the amount (« Commander · {total} »). */
+  /** The button's text, from the amount (« Commander · {total} »), without it while nothing is chosen. */
   submitText: MessageDescriptor;
   /** Sends the order; throws the refusal of the backend. */
   onSubmit: (input: OrderInput) => Promise<unknown>;
@@ -152,11 +154,13 @@ export function OrderForm({ items, held, submitText, onSubmit, dismiss }: OrderF
       <form.FormAlert />
       <Actions>
         <form.Subscribe
-          selector={(state) =>
-            intl.formatMessage(submitText, {
-              total: formatCents(orderTotal(orderLines(state.values, items), prices)),
-            })
-          }
+          selector={(state) => {
+            const lines = orderLines(state.values, items);
+            return intl.formatMessage(submitText, {
+              empty: lines.length === 0 ? "yes" : "no",
+              total: formatCents(orderTotal(lines, prices)),
+            });
+          }}
         >
           {(label) => <form.SubmitButton>{label}</form.SubmitButton>}
         </form.Subscribe>

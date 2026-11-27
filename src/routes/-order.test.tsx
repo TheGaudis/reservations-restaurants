@@ -181,9 +181,16 @@ describe("the order page", () => {
     await screen.getByRole("button", { name: "Ajouter une portion : Lasagnes" }).click();
     await expect.element(screen.getByRole("button", { name: "Commander · 9,00 €" })).toBeVisible();
 
-    // Without a filling, the form says so and sends nothing.
+    // Other choices mean nothing before a first one.
+    await expect
+      .element(screen.getByRole("button", { name: "Ajouter des Lasagnes avec d'autres choix" }))
+      .not.toBeInTheDocument();
+    // Without a filling, the form says so at the filling, which takes the focus, and sends nothing.
     await screen.getByRole("button", { name: "Commander · 9,00 €" }).click();
+    const filling = screen.getByRole("radiogroup", { name: "Garniture, 1 au choix" });
     await expect.element(screen.getByText("Faites un choix.")).toBeVisible();
+    await expect.element(filling).toHaveAccessibleDescription("Faites un choix.");
+    await expect.element(screen.getByRole("radio", { name: "Frites" })).toHaveFocus();
     expect(calls).toEqual([]);
     await screen.getByRole("radio", { name: "Frites" }).click();
 
@@ -245,8 +252,13 @@ describe("the order page", () => {
   it("says that nothing was chosen", async () => {
     const calls = mockMutations();
     const { screen } = await renderRoute(orderUrl, cacheFor("user"));
-    await screen.getByRole("button", { name: "Commander · 0,00 €" }).click();
+    // The button states no amount while nothing is chosen, and stays the same button.
+    const submit = screen.getByRole("button", { name: "Commander", exact: true });
+    await expect.element(submit).toBeEnabled();
+    await submit.click();
     await expect.element(screen.getByText("Choisissez au moins un plat.")).toBeVisible();
+    await screen.getByRole("button", { name: "Ajouter une portion : Cookie" }).click();
+    await expect.element(screen.getByRole("button", { name: "Commander · 1,50 €" })).toBeVisible();
     expect(calls).toEqual([]);
   });
 

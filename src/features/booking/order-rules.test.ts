@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { portionsAvailable } from "@/domain/pricing";
 import {
+  canAddLine,
   groupLegend,
   orderDefaults,
   orderLines,
@@ -156,5 +157,25 @@ describe("orderProblems", () => {
     expect(orderProblems(intl, { lines: [line(bowl, 2)], observation: "" }, items, held)).toBe(
       undefined,
     );
+  });
+});
+
+describe("canAddLine", () => {
+  it.each([
+    ["no line", lasagne, [], 3, false],
+    ["a line without portion", lasagne, [line(lasagne, null, [[]])], 3, false],
+    ["a portion without a choice yet", lasagne, [line(lasagne, 1, [[]])], 3, false],
+    ["a portion with its choice", lasagne, [line(lasagne, 1, [["fries"]])], 3, true],
+    [
+      "a second line, still without a choice",
+      lasagne,
+      [line(lasagne, 1, [["fries"]]), line(lasagne, 1, [[]])],
+      3,
+      false,
+    ],
+    ["every portion taken", lasagne, [line(lasagne, 3, [["fries"]])], 3, false],
+    ["an item without options", cookie, [line(cookie, 1)], 20, false],
+  ] as const)("%s: %s", (_, item, own, max, expected) => {
+    expect(canAddLine(item, own, max)).toBe(expected);
   });
 });
