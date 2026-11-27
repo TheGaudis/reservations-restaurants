@@ -73,7 +73,7 @@ test("an account orders two items with options, finds the order on the day and t
 
   // Cancel: two clicks, the first one arms the button.
   await main.getByRole("button", { name: "Annuler ma commande" }).click();
-  await main.getByRole("button", { name: "Confirmer l'annulation de ma commande" }).click();
+  await main.getByRole("button", { name: "Oui, annuler ma commande" }).click();
   await expect(page.getByText("Commande annulée.")).toBeVisible();
   await expect(main.getByRole("link", { name: "Commander" })).toBeVisible();
 });

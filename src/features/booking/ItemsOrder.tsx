@@ -12,13 +12,13 @@ import {
   type BookingBlockState,
 } from "@/features/booking/booking-state";
 import type { MyOrder } from "@/features/booking/bookings-query";
+import { CancelBooking } from "@/features/booking/CancelBooking";
 import { ChangeLine } from "@/features/booking/ChangeLine";
 import { orderRefusal } from "@/features/booking/order-errors";
 import { OrderDetails } from "@/features/booking/OrderDetails";
 import type { ItemsService } from "@/features/services/services-query";
 import type { Me } from "@/features/session/me";
 import { ButtonLink } from "@/ui/button/ButtonLink";
-import { ConfirmButton } from "@/ui/button/ConfirmButton";
 import { Note } from "@/ui/feedback/Alert";
 import { showToast } from "@/ui/feedback/toast";
 import { Actions } from "@/ui/layout/Actions";
@@ -29,11 +29,6 @@ const cancelled = defineMessage({
   id: "order.cancel.done",
   defaultMessage: "Commande annulée.",
   description: "confirmation après l'annulation d'une commande à emporter",
-});
-const cancelDetail = defineMessage({
-  id: "order.cancel.confirm",
-  defaultMessage: "Confirmer l'annulation de ma commande",
-  description: "nom du bouton d'annulation d'une commande une fois armé",
 });
 
 interface ItemsOrderProps {
@@ -125,20 +120,16 @@ export function ItemsOrder({ service, me, order, today, now }: ItemsOrderProps) 
                   description="lien de la page d'un jour vers la page de commande, pour changer sa commande"
                 />
               </ButtonLink>
-              <ConfirmButton
-                detail={intl.formatMessage(cancelDetail)}
-                busy={cancel.isPending}
-                onConfirm={() => {
-                  cancel.mutate({ serviceId: service.id });
-                }}
-              >
-                <FormattedMessage
-                  id="order.cancel.action"
-                  defaultMessage="Annuler ma commande"
-                  description="bouton d'annulation de sa commande, sur la page du jour"
-                />
-              </ConfirmButton>
             </Actions>
+          ) : null}
+          {changeable ? (
+            <CancelBooking
+              what="order"
+              busy={cancel.isPending}
+              onConfirm={() => {
+                cancel.mutate({ serviceId: service.id });
+              }}
+            />
           ) : null}
         </div>
       );

@@ -23,6 +23,7 @@ import {
 } from "@/features/booking/booking-state";
 import { BookingDetails } from "@/features/booking/BookingDetails";
 import type { MyMenuBooking } from "@/features/booking/bookings-query";
+import { CancelBooking } from "@/features/booking/CancelBooking";
 import { ChangeLine } from "@/features/booking/ChangeLine";
 import { ProfileStep } from "@/features/booking/ProfileStep";
 import { SeatCounters } from "@/features/booking/SeatCounters";
@@ -31,7 +32,6 @@ import type { Me, Tier } from "@/features/session/me";
 import { formatCents } from "@/intl/amounts";
 import { Button } from "@/ui/button/Button";
 import { ButtonLink } from "@/ui/button/ButtonLink";
-import { ConfirmButton } from "@/ui/button/ConfirmButton";
 import { Note } from "@/ui/feedback/Alert";
 import { showToast } from "@/ui/feedback/toast";
 import { useAppForm } from "@/ui/form/app-form";
@@ -85,11 +85,6 @@ const cancelled = defineMessage({
   id: "booking.cancel.done",
   defaultMessage: "Réservation annulée.",
   description: "confirmation après l'annulation d'une réservation",
-});
-const cancelDetail = defineMessage({
-  id: "booking.cancel.confirm",
-  defaultMessage: "Confirmer l'annulation de ma réservation",
-  description: "nom du bouton d'annulation d'une réservation une fois armé",
 });
 
 interface BookingInput {
@@ -400,7 +395,6 @@ function BookedView({
   cancelling,
   onCancel,
 }: BookedViewProps) {
-  const intl = useIntl();
   const [editing, setEditing] = useState(false);
   return (
     <div className={styles["block"]}>
@@ -449,18 +443,10 @@ function BookedView({
               description="bouton qui ouvre la modification de sa réservation, sur la page du service"
             />
           </Button>
-          <ConfirmButton
-            detail={intl.formatMessage(cancelDetail)}
-            busy={cancelling}
-            onConfirm={onCancel}
-          >
-            <FormattedMessage
-              id="booking.cancel.action"
-              defaultMessage="Annuler ma réservation"
-              description="bouton d'annulation de sa réservation, sur la page du service"
-            />
-          </ConfirmButton>
         </Actions>
+      ) : null}
+      {changeable && !editing ? (
+        <CancelBooking what="booking" busy={cancelling} onConfirm={onCancel} />
       ) : null}
     </div>
   );

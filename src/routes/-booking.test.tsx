@@ -223,7 +223,7 @@ describe("booking on the service page", () => {
 
     // Two clicks to cancel: the first one only arms the button.
     await screen.getByRole("button", { name: "Annuler ma réservation" }).click();
-    await screen.getByRole("button", { name: "Confirmer l'annulation de ma réservation" }).click();
+    await screen.getByRole("button", { name: "Oui, annuler ma réservation" }).click();
     await expect.poll(() => calls).toHaveLength(2);
     expect(calls[1]).toEqual(["bookings:cancel", { serviceId: menu.id }]);
     await expect.element(screen.getByText("Réservation annulée.")).toBeVisible();

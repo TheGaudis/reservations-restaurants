@@ -1,0 +1,34 @@
+/* Apart from the booking, under a rule, as the staff page sets « Annuler le service » apart. */
+.zone {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border);
+}
+
+/* Both steps in one cell: the zone keeps the size of the larger one, so arming moves nothing. */
+.step {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.step[data-hidden] {
+  visibility: hidden;
+}
+
+.text,
+.question {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+.text {
+  color: var(--text-muted);
+}
+
+.question {
+  font-weight: var(--fw-medium);
+}

@@ -407,37 +407,32 @@ async function signInFromOrder(page: Page, takeaway: string): Promise<void> {
   await capture(page, "user", "order-after-sign-in");
 }
 
-/** Books a seat on `day`, arms its cancellation, confirms it, and captures what the service page shows after. */
+/** Books a seat on `day`, asks to cancel it, confirms, and captures what the service page shows after. */
 async function cancelBooking(page: Page, day: string): Promise<void> {
   const main = page.getByRole("main");
   await page.goto(new URL(`pedagogique/${day}`, BASE_URL).href);
   await main.getByRole("button", { name: /^Réserver 1 place/u }).click();
   await main.getByRole("region", { name: "Vous avez réservé" }).waitFor();
   const rest = main.getByRole("button", { name: "Annuler ma réservation" });
-  const armed = main.getByRole("button", { name: "Confirmer l'annulation de ma réservation" });
+  const armed = main.getByRole("button", { name: "Oui, annuler ma réservation" });
   await capture(page, "user", "service-cancel-armed", async () => {
     if (!(await armed.isVisible())) await rest.click();
   });
-  // Armed again from rest, so that the 4 s of the confirmation do not end between two clicks.
-  await rest.waitFor();
-  await rest.click();
   await armed.click();
   await main.getByRole("button", { name: /^Réserver 1 place/u }).waitFor();
   await capture(page, "user", "service-after-cancel");
 }
 
-/** Arms the cancellation of the order of the walk on the takeaway day, confirms it, and captures the day after. */
+/** Asks to cancel the order of the walk on the takeaway day, confirms, and captures the day after. */
 async function cancelOrder(page: Page, takeaway: string): Promise<void> {
   const main = page.getByRole("main");
   await page.goto(new URL(`aristide/${takeaway}`, BASE_URL).href);
   await main.getByRole("region", { name: "Vous avez commandé" }).waitFor();
   const rest = main.getByRole("button", { name: "Annuler ma commande" });
-  const armed = main.getByRole("button", { name: "Confirmer l'annulation de ma commande" });
+  const armed = main.getByRole("button", { name: "Oui, annuler ma commande" });
   await capture(page, "user", "takeaway-cancel-armed", async () => {
     if (!(await armed.isVisible())) await rest.click();
   });
-  await rest.waitFor();
-  await rest.click();
   await armed.click();
   await main.getByRole("link", { name: "Commander" }).waitFor();
   await capture(page, "user", "takeaway-after-cancel");

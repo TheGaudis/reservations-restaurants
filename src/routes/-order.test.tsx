@@ -77,7 +77,7 @@ describe("a takeaway day on its page", () => {
       .toHaveAttribute("href", orderUrl);
 
     await screen.getByRole("button", { name: "Annuler ma commande" }).click();
-    await screen.getByRole("button", { name: "Confirmer l'annulation de ma commande" }).click();
+    await screen.getByRole("button", { name: "Oui, annuler ma commande" }).click();
     await expect.poll(() => calls).toEqual([["bookings:cancel", { serviceId: day.id }]]);
     await expect.element(screen.getByText("Commande annulée.")).toBeVisible();
     await expect.element(screen.getByRole("link", { name: "Commander" })).toBeVisible();
