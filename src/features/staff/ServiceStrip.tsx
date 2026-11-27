@@ -194,7 +194,8 @@ function StripDay({ day, restaurantName, current }: StripDayProps) {
       params={{ restaurant: day.restaurant, date: day.date }}
       className={styles["day"]}
       data-accent={accentOf(day.restaurant)}
-      data-status={day.status}
+      // Not `data-status`: the router's `Link` sets it to « active » on the current page.
+      data-day-status={day.status}
       aria-current={current ? "page" : undefined}
       aria-label={dayLinkName(intl, day, restaurantName)}
     >

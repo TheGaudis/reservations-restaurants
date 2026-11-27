@@ -186,9 +186,14 @@
   border-radius: var(--radius-full);
 }
 
+/* A draft: its bar in fine dashes. */
 .chip[data-status="draft"] {
-  background: transparent;
-  border: calc(2 * var(--border-width)) dashed var(--mark-line);
+  background: repeating-linear-gradient(
+    to right,
+    var(--mark-line) 0 var(--draft-dash),
+    transparent 0 var(--draft-dash-period)
+  );
+  border-radius: 0;
 }
 
 .chip[data-status="cancelled"] {
@@ -213,10 +218,17 @@
     border-radius: var(--radius-xs);
   }
 
+  /* Its thin edges dashed, its bar in fine dashes painted under a transparent border. */
   .chip[data-status="draft"] {
-    background: transparent;
+    background: repeating-linear-gradient(
+        to bottom,
+        var(--mark-line) 0 var(--draft-dash),
+        transparent 0 var(--draft-dash-period)
+      )
+      left top / var(--note-bar) 100% no-repeat border-box;
     border: var(--border-width) dashed var(--mark-line);
-    border-left: var(--note-bar) dashed var(--mark-line);
+    border-left: var(--note-bar) solid transparent;
+    border-radius: var(--radius-xs);
   }
 
   .chip[data-status="cancelled"] {
@@ -275,8 +287,12 @@
 }
 
 .sample[data-status="draft"] {
-  background: transparent;
-  border: calc(2 * var(--border-width)) dashed var(--text-muted);
+  background: repeating-linear-gradient(
+    to right,
+    var(--text-muted) 0 var(--draft-dash),
+    transparent 0 var(--draft-dash-period)
+  );
+  border-radius: 0;
 }
 
 .sample[data-status="cancelled"] {

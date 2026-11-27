@@ -173,7 +173,8 @@
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  border-top: var(--note-bar) solid var(--accent);
+  height: var(--note-bar);
+  background: var(--accent);
 }
 
 @media (hover: hover) {
@@ -214,27 +215,31 @@
   white-space: nowrap;
 }
 
-.day[data-status="cancelled"] .seats {
+.day[data-day-status="cancelled"] .seats {
   font-weight: var(--fw-semibold);
   color: var(--danger);
 }
 
 /* A draft: dashed, on the page background, and said in words. */
-.day[data-status="draft"] {
+.day[data-day-status="draft"] {
   background: var(--bg);
 }
 
-.day[data-status="draft"]::before {
-  border-top-style: dashed;
+.day[data-day-status="draft"]::before {
+  background: repeating-linear-gradient(
+    to right,
+    var(--accent) 0 var(--draft-dash),
+    transparent 0 var(--draft-dash-period)
+  );
 }
 
-.day[data-status="draft"] .seats {
+.day[data-day-status="draft"] .seats {
   font-weight: var(--fw-semibold);
   font-style: italic;
   color: var(--text);
 }
 
-.group[data-count="1"]:has([data-status="draft"]) {
+.group[data-count="1"]:has([data-day-status="draft"]) {
   background: var(--bg);
   border-style: dashed;
 }

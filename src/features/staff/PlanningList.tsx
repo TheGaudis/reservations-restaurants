@@ -4,20 +4,21 @@ import { defineMessage, useIntl } from "react-intl";
 import { addDays, mondayOf } from "@/domain/dates";
 import type { IsoDate } from "@/domain/paris";
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
+import { AddDayLinks } from "@/features/staff/AddDayLinks";
 import {
   EARLIER_DAYS,
   emptyWeekCreateDate,
   foldPastDates,
   LATER_DAYS,
   plannedWeeks,
+  restaurantsToAdd,
   type DayRange,
   type ListWeek,
 } from "@/features/staff/browse";
 import type { DayFilters } from "@/features/staff/next-service";
 import { PlannedDateRow } from "@/features/staff/PlannedDateRow";
 import type { StaffListDay } from "@/features/staff/staff-service-query";
-import { formatDayLongMonth, formatLongDate } from "@/intl/dates";
-import { ButtonLink } from "@/ui/button/ButtonLink";
+import { formatDayLongMonth } from "@/intl/dates";
 
 import styles from "@/features/staff/PlanningList.module.css";
 
@@ -48,18 +49,6 @@ const emptyWeekText = defineMessage({
   defaultMessage: "Rien de prévu cette semaine",
   description: "seule ligne d'une semaine du planning de l'équipe où aucun jour n'est prévu",
 });
-const createText = defineMessage({
-  id: "staff.planning.week.create",
-  defaultMessage: "Créer",
-  description:
-    "lien d'une semaine vide du planning de l'équipe vers la création d'un brouillon, le lundi ou aujourd'hui",
-});
-const createLabel = defineMessage<{ date: string }>({
-  id: "staff.planning.week.create.label",
-  defaultMessage: "Créer un jour le {date}",
-  description:
-    "nom accessible du lien « Créer » d'une semaine vide du planning de l'équipe ; {date} : le lundi, ou aujourd'hui",
-});
 const earlierText = defineMessage({
   id: "staff.planning.earlier",
   defaultMessage: "↑ Semaines précédentes",
@@ -83,7 +72,7 @@ interface PlanningListProps {
 
 /**
  * Week after week, opened on today: the past dates of this week folded into one line, a week with nothing planned as
- * one row, each other date with its days or a quiet row that offers to create one; earlier and later weeks on demand.
+ * one row, each other date with its days and a quiet link per restaurant that could still open it; earlier and later weeks on demand.
  */
 export function PlanningList({
   days,
@@ -156,7 +145,9 @@ function Week({ week, restaurants, filters, today }: WeekProps) {
           <span className={styles["current"]}>{intl.formatMessage(thisWeekText)}</span>
         ) : null}
       </h2>
-      {week.empty ? <EmptyWeek monday={week.monday} today={today} at={filters.at} /> : null}
+      {week.empty ? (
+        <EmptyWeek monday={week.monday} today={today} restaurants={restaurants} filters={filters} />
+      ) : null}
       {week.folded > 0 ? (
         <Link
           to="/staff"
@@ -188,28 +179,32 @@ function Week({ week, restaurants, filters, today }: WeekProps) {
 interface EmptyWeekProps {
   monday: IsoDate;
   today: IsoDate;
-  /** The restaurant of the « Créer » link: the one the filter keeps, else the form asks. */
-  at: string | undefined;
+  restaurants: readonly Restaurant[];
+  /** Which restaurants the row offers to add. */
+  filters: DayFilters;
 }
 
-/** A week with nothing planned: one quiet row, and a way to create a day on its Monday, or today. */
-function EmptyWeek({ monday, today, at }: EmptyWeekProps) {
+/** A week with nothing planned: one quiet row, and a link per restaurant to create a day on its Monday, or today. */
+function EmptyWeek({ monday, today, restaurants, filters }: EmptyWeekProps) {
   const intl = useIntl();
   const date = emptyWeekCreateDate(monday, today);
+  const toAdd =
+    date === undefined
+      ? []
+      : restaurantsToAdd(
+          { date, days: [] },
+          restaurants.map((restaurant) => restaurant.slug),
+          filters,
+          today,
+        );
   return (
-    <p className={styles["empty"]}>
-      <span>{intl.formatMessage(emptyWeekText)}</span>
-      {date === undefined ? null : (
-        <ButtonLink
-          to="/staff/open"
-          search={{ restaurant: at, date }}
-          size="small"
-          variant="ghost"
-          aria-label={intl.formatMessage(createLabel, { date: formatLongDate(date) })}
-        >
-          {intl.formatMessage(createText)}
-        </ButtonLink>
+    <div className={styles["empty"]}>
+      <p className={styles["emptyText"]}>{intl.formatMessage(emptyWeekText)}</p>
+      {date === undefined || toAdd.length === 0 ? null : (
+        <p className={styles["add"]}>
+          <AddDayLinks date={date} slugs={toAdd} restaurants={restaurants} />
+        </p>
       )}
-    </p>
+    </div>
   );
 }

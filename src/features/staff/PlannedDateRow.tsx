@@ -5,13 +5,13 @@ import { dayOfMonth } from "@/domain/dates";
 import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
+import { AddDayLinks } from "@/features/staff/AddDayLinks";
 import { dayState, restaurantsToAdd, type PlannedDate } from "@/features/staff/browse";
 import type { DayFilters } from "@/features/staff/next-service";
 import { SeatsPill } from "@/features/staff/SeatsPill";
 import { dayLinkName } from "@/features/staff/staff-messages";
 import type { StaffListDay } from "@/features/staff/staff-service-query";
 import { formatLongDate, formatShortWeekday } from "@/intl/dates";
-import { ButtonLink } from "@/ui/button/ButtonLink";
 
 import styles from "@/features/staff/PlannedDateRow.module.css";
 
@@ -63,30 +63,7 @@ const bookedText = defineMessage<{ booked: number; capacity: number }>({
 const nothingText = defineMessage({
   id: "staff.planning.nothing",
   defaultMessage: "Rien de prévu",
-  description: "jour de semaine sans service dans le planning de l'équipe",
-});
-const createText = defineMessage({
-  id: "staff.planning.create",
-  defaultMessage: "Créer",
-  description:
-    "lien d'un jour sans service du planning de l'équipe vers la création d'un brouillon",
-});
-const createLabel = defineMessage<{ date: string }>({
-  id: "staff.planning.create.label",
-  defaultMessage: "Créer un jour le {date}",
-  description: "nom accessible du lien « Créer » d'un jour sans service du planning de l'équipe",
-});
-const addText = defineMessage<{ restaurant: string }>({
-  id: "staff.planning.addRestaurant",
-  defaultMessage: "+ {restaurant}",
-  description:
-    "lien discret sous les jours d'une date du planning de l'équipe : crée un jour de l'autre restaurant à la même date",
-});
-const addLabel = defineMessage<{ restaurant: string; date: string }>({
-  id: "staff.planning.addRestaurant.label",
-  defaultMessage: "Créer un jour {restaurant} le {date}",
-  description:
-    "nom accessible du lien « + restaurant » d'une date du planning de l'équipe (« Créer un jour Aristide le mardi 6 octobre 2026 »)",
+  description: "jour de semaine passé sans service dans le planning de l'équipe",
 });
 const todayText = defineMessage({
   id: "staff.planning.today",
@@ -140,7 +117,7 @@ function DayEntry({ day, restaurant, past }: DayEntryProps) {
       params={{ restaurant: day.restaurant, date: day.date }}
       className={styles["entry"]}
       data-accent={accentOf(day.restaurant)}
-      data-status={day.status}
+      data-day-status={day.status}
       aria-label={dayLinkName(intl, day, restaurant)}
     >
       <span className={styles["restaurant"]}>{restaurant}</span>
@@ -173,13 +150,16 @@ interface PlannedDateRowProps {
   planned: PlannedDate<StaffListDay>;
   restaurants: readonly Restaurant[];
   today: IsoDate;
-  /** The filters of the planning: the restaurant of the « Créer » link, and which restaurants can be added. */
+  /** The filters of the planning: which restaurants the date offers to add. */
   filters: DayFilters;
   /** The date picked in the month calendar. */
   selected?: boolean | undefined;
 }
 
-/** One date: its weekday and number, then its days, or « Rien de prévu » and a way to create one. */
+/**
+ * One date: its weekday and number, then its days and, from today on, a quiet « + Aristide » per restaurant that
+ * could still open that date. A date with neither says « Rien de prévu ».
+ */
 export function PlannedDateRow({
   planned,
   restaurants,
@@ -218,21 +198,8 @@ export function PlannedDateRow({
           <span className="visually-hidden">{intl.formatMessage(todayText)}</span>
         ) : null}
       </span>
-      {planned.days.length === 0 ? (
-        <span className={styles["nothing"]}>
-          <span>{intl.formatMessage(nothingText)}</span>
-          {date < today ? null : (
-            <ButtonLink
-              to="/staff/open"
-              search={{ restaurant: filters.at, date }}
-              size="small"
-              variant="ghost"
-              aria-label={intl.formatMessage(createLabel, { date: formatLongDate(date) })}
-            >
-              {intl.formatMessage(createText)}
-            </ButtonLink>
-          )}
-        </span>
+      {planned.days.length === 0 && toAdd.length === 0 ? (
+        <span className={styles["nothing"]}>{intl.formatMessage(nothingText)}</span>
       ) : (
         <span className={styles["entries"]}>
           {planned.days.map((day) => (
@@ -245,21 +212,7 @@ export function PlannedDateRow({
           ))}
           {toAdd.length === 0 ? null : (
             <span className={styles["add"]}>
-              {toAdd.map((slug) => (
-                <Link
-                  key={slug}
-                  to="/staff/open"
-                  search={{ restaurant: slug, date }}
-                  className={styles["addLink"]}
-                  data-accent={accentOf(slug)}
-                  aria-label={intl.formatMessage(addLabel, {
-                    restaurant: nameOf(slug),
-                    date: formatLongDate(date),
-                  })}
-                >
-                  {intl.formatMessage(addText, { restaurant: nameOf(slug) })}
-                </Link>
-              ))}
+              <AddDayLinks date={date} slugs={toAdd} restaurants={restaurants} />
             </span>
           )}
         </span>

@@ -21,7 +21,7 @@ const meta = preview.meta({
  */
 export const Month = meta.story();
 
-/** A date without a service picked: its row in the week offers « Créer ». */
+/** A date without a service picked: its row in the week offers « + » each restaurant. */
 export const EmptyDatePicked = meta.story({ args: { on: "2026-10-08" } });
 
 /** A month further on: the dates of September and November around it have no cell. */

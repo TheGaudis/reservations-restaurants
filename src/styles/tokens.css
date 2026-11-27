@@ -122,6 +122,10 @@
   --alert-ink: 75%;
   --note-ink: 70%;
   --note-bar: 4px;
+  /* A draft's bar, drawn dashed with a repeating gradient: square dashes, a shorter gap. A native dashed border as
+     thick as the bar draws long, heavy dashes. */
+  --draft-dash: var(--note-bar);
+  --draft-dash-period: calc(var(--note-bar) * 1.75);
   --icon-glyph: 70%;
   --toast-scale: 0.96;
 

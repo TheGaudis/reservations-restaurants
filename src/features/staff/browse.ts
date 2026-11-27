@@ -175,16 +175,15 @@ export function foldPastDates<Day>(
   });
 }
 
-/** The date « Créer » offers on an empty week: its Monday, or today once the Monday is past; none for a past week. */
+/** The date an empty week offers to create a day on: its Monday, or today once the Monday is past; none for a past week. */
 export function emptyWeekCreateDate(monday: IsoDate, today: IsoDate): IsoDate | undefined {
   if (monday >= today) return monday;
   return addDays(monday, 6) < today ? undefined : today;
 }
 
 /**
- * The restaurants that could still open on a date that already has a day: those the filter leaves without a day
- * that date, drafts and cancelled days included. None on a past date, on a date with nothing planned (its row offers
- * « Créer » already) or with `days=mine`.
+ * The restaurants that could still open on a date: those the filter leaves without a day that date, drafts and
+ * cancelled days included; every one of them on a date with nothing planned. None on a past date or with `days=mine`.
  */
 export function restaurantsToAdd<Day extends ListedDay>(
   planned: Pick<PlannedDate<Day>, "date" | "days">,
@@ -192,7 +191,7 @@ export function restaurantsToAdd<Day extends ListedDay>(
   filters: DayFilters,
   today: IsoDate,
 ): string[] {
-  if (planned.date < today || planned.days.length === 0 || filters.days === "mine") return [];
+  if (planned.date < today || filters.days === "mine") return [];
   return restaurants.filter(
     (slug) =>
       (filters.at === undefined || filters.at === slug) &&

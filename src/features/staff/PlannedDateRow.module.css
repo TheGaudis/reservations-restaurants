@@ -54,12 +54,9 @@
 }
 
 .row[data-past] .entry {
-  background: transparent;
-  border-left-color: color-mix(
-    in srgb,
-    var(--accent) calc(var(--past-opacity) * 100%),
-    transparent
-  );
+  --bar: color-mix(in srgb, var(--accent) calc(var(--past-opacity) * 100%), transparent);
+
+  background-color: transparent;
 }
 
 .entries {
@@ -68,20 +65,14 @@
   gap: var(--space-2);
 }
 
-/* A day with nothing planned: quiet, one line. */
+/* A past date with nothing planned: quiet, one line. */
 .nothing {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
   align-items: center;
-  justify-content: space-between;
   min-height: var(--control-height);
   font-size: var(--fs-sm);
-  color: var(--text-muted);
-}
-
-.nothing > span {
   font-style: italic;
+  color: var(--text-muted);
 }
 
 .row[data-empty] .number {
@@ -91,6 +82,8 @@
 
 /* A day of one restaurant, as the cards of the strip: its colour on the edge. */
 .entry {
+  --bar: var(--accent);
+
   display: grid;
   grid-template-areas:
     "restaurant marks"
@@ -102,26 +95,39 @@
   padding: var(--space-2) var(--space-3);
   color: var(--text);
   text-decoration: none;
-  background: var(--surface);
+  background-color: var(--surface);
   border: var(--border-width) solid var(--border);
-  border-left: var(--note-bar) solid var(--accent);
+  border-left: var(--note-bar) solid var(--bar);
   border-radius: var(--radius-sm);
   transition: background-color var(--dur) var(--ease);
 }
 
 @media (hover: hover) {
   .entry:hover {
-    background: var(--tint);
+    background-color: var(--tint);
   }
 }
 
-.entry[data-status="draft"] {
-  background: var(--bg);
+/* A draft: its thin edges dashed, its bar in fine dashes painted under a transparent border, so that the card's
+   rounded corners clip it as they would a solid bar. */
+.entry[data-day-status="draft"] {
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--bar) 0 var(--draft-dash),
+    transparent 0 var(--draft-dash-period)
+  );
+  background-repeat: no-repeat;
+  background-position: left top;
+  background-size: var(--note-bar) 100%;
+  background-origin: border-box;
   border-style: dashed;
+  border-left-style: solid;
+  border-left-color: transparent;
 }
 
-.entry[data-status="cancelled"] .restaurant,
-.entry[data-status="cancelled"] .summary {
+.entry[data-day-status="cancelled"] .restaurant,
+.entry[data-day-status="cancelled"] .summary {
   text-decoration: line-through;
   color: var(--text-muted);
 }
@@ -190,7 +196,7 @@
   text-overflow: ellipsis;
 }
 
-/* The restaurants that could still open that date: quiet links under its days. */
+/* The restaurants that could still open that date: quiet links under its days, or alone on the date's line. */
 .add {
   display: flex;
   margin-top: calc(-1 * var(--space-1));
@@ -198,19 +204,8 @@
   gap: var(--space-1) var(--space-3);
 }
 
-/* Small but still a tap target: it sits under the cards, away from other links. */
-.addLink {
-  display: inline-flex;
+.row[data-empty] .add {
   align-items: center;
-  min-height: var(--space-6);
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .addLink:hover {
-    color: var(--accent-ink);
-    text-decoration: underline;
-  }
+  min-height: var(--control-height);
+  margin-top: 0;
 }

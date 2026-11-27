@@ -2205,7 +2205,7 @@
   },
   "staff.planning.addRestaurant": {
     "defaultMessage": "+ {restaurant}",
-    "description": "lien discret sous les jours d'une date du planning de l'équipe : crée un jour de l'autre restaurant à la même date"
+    "description": "lien discret d'une date du planning de l'équipe : crée un jour de ce restaurant à cette date"
   },
   "staff.planning.addRestaurant.label": {
     "defaultMessage": "Créer un jour {restaurant} le {date}",
@@ -2218,14 +2218,6 @@
   "staff.planning.cancelled": {
     "defaultMessage": "Annulé",
     "description": "marque d'un service annulé dans le planning de l'équipe"
-  },
-  "staff.planning.create": {
-    "defaultMessage": "Créer",
-    "description": "lien d'un jour sans service du planning de l'équipe vers la création d'un brouillon"
-  },
-  "staff.planning.create.label": {
-    "defaultMessage": "Créer un jour le {date}",
-    "description": "nom accessible du lien « Créer » d'un jour sans service du planning de l'équipe"
   },
   "staff.planning.draft": {
     "defaultMessage": "Brouillon",
@@ -2281,7 +2273,7 @@
   },
   "staff.planning.nothing": {
     "defaultMessage": "Rien de prévu",
-    "description": "jour de semaine sans service dans le planning de l'équipe"
+    "description": "jour de semaine passé sans service dans le planning de l'équipe"
   },
   "staff.planning.takeaway": {
     "defaultMessage": "À emporter · {items, plural, =0 {aucun plat} one {# plat} other {# plats}}",
@@ -2318,14 +2310,6 @@
   "staff.planning.week": {
     "defaultMessage": "Semaine du {monday}",
     "description": "titre d'une semaine du planning de l'équipe (« Semaine du 30 novembre »)"
-  },
-  "staff.planning.week.create": {
-    "defaultMessage": "Créer",
-    "description": "lien d'une semaine vide du planning de l'équipe vers la création d'un brouillon, le lundi ou aujourd'hui"
-  },
-  "staff.planning.week.create.label": {
-    "defaultMessage": "Créer un jour le {date}",
-    "description": "nom accessible du lien « Créer » d'une semaine vide du planning de l'équipe ; {date} : le lundi, ou aujourd'hui"
   },
   "staff.planning.week.empty": {
     "defaultMessage": "Rien de prévu cette semaine",

@@ -1,0 +1,16 @@
+/* Small but still a tap target: it sits away from other links, at the end of its row. */
+.addLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-6);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .addLink:hover {
+    color: var(--accent-ink);
+    text-decoration: underline;
+  }
+}

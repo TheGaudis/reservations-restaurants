@@ -18,8 +18,8 @@ const meta = preview.meta({
 
 /**
  * Four weeks from the week before: a past week faded, this week marked, both restaurants on Tuesday 6 one under the
- * other, « + Restaurant Pédagogique » under Aristide alone on Wednesday 7, weekdays with nothing planned as quiet rows
- * offering « Créer », and a week with nothing planned as one row.
+ * other, « + Restaurant Pédagogique » under Aristide alone on Wednesday 7, a coming weekday with nothing planned
+ * offering both restaurants, a past one saying « Rien de prévu », and a week with nothing planned as one row.
  */
 export const Weeks = meta.story();
 

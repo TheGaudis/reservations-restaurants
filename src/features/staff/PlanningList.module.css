@@ -85,21 +85,31 @@
   }
 }
 
-/* A week with nothing planned: one quiet row instead of five. */
+/* A week with nothing planned: one quiet row instead of five. Its links start where the links of a date do, after
+   the column of the dates. */
 .empty {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: center;
-  justify-content: space-between;
-  min-height: var(--control-height);
-  margin: 0;
+  display: grid;
+  grid-template-columns: var(--space-10) minmax(0, 1fr);
+  column-gap: var(--space-3);
   padding: var(--space-2) 0;
   font-size: var(--fs-sm);
   color: var(--text-muted);
   border-top: var(--border-width) solid var(--border);
 }
 
-.empty > span {
+.emptyText {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  margin: 0;
   font-style: italic;
+}
+
+.add {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: calc(-1 * var(--space-2)) 0 0;
 }

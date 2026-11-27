@@ -122,11 +122,31 @@ describe("the planning, as a list", () => {
     const friday = screen.getByRole("listitem").filter({ hasText: "vendredi 9 octobre 2026" });
     await expect.element(friday.getByText("À emporter · aucun plat")).toBeVisible();
 
+    // An empty coming weekday offers each restaurant, nothing else.
     const thursday = screen.getByRole("listitem").filter({ hasText: "jeudi 8 octobre 2026" });
-    await expect.element(thursday.getByText("Rien de prévu")).toBeVisible();
-    await thursday.getByRole("link", { name: "Créer un jour le jeudi 8 octobre 2026" }).click();
+    await expect.element(thursday.getByRole("link")).toHaveLength(2);
+    await expect
+      .element(thursday.getByRole("link").nth(0))
+      .toHaveAccessibleName("Créer un jour Aristide le jeudi 8 octobre 2026");
+    await expect.element(thursday.getByRole("link").nth(0)).toHaveTextContent("+ Aristide");
+    await expect
+      .element(thursday.getByRole("link").nth(1))
+      .toHaveAccessibleName("Créer un jour Restaurant Pédagogique le jeudi 8 octobre 2026");
+    await expect.element(thursday.getByText("Rien de prévu")).not.toBeInTheDocument();
+    await thursday
+      .getByRole("link", { name: "Créer un jour Aristide le jeudi 8 octobre 2026" })
+      .click();
     await expect.poll(() => router.state.location.pathname).toBe("/staff/open");
-    expect(router.state.location.search).toEqual({ date: "2026-10-08" });
+    expect(router.state.location.search).toEqual({ restaurant: "aristide", date: "2026-10-08" });
+  });
+
+  it("offers only the restaurant the filter leaves on an empty coming date", async () => {
+    const { screen } = await renderRoute("/staff?at=pedagogique", staffPlanning());
+    const thursday = screen.getByRole("listitem").filter({ hasText: "jeudi 8 octobre 2026" });
+    await expect.element(thursday.getByRole("link")).toHaveLength(1);
+    await expect
+      .element(thursday.getByRole("link"))
+      .toHaveAccessibleName("Créer un jour Restaurant Pédagogique le jeudi 8 octobre 2026");
   });
 
   it("opens a day from its row", async () => {
@@ -203,9 +223,15 @@ describe("the planning, as a list, opened on today", () => {
     await expect
       .element(main.getByRole("listitem").filter({ hasText: "lundi 19 octobre 2026" }))
       .not.toBeInTheDocument();
-    await main.getByRole("link", { name: "Créer un jour le lundi 19 octobre 2026" }).click();
+    const links = main.getByRole("link", { name: /^Créer un jour .* le lundi 19 octobre 2026$/u });
+    await expect.element(links).toHaveLength(2);
+    await expect
+      .element(links.nth(0))
+      .toHaveAccessibleName("Créer un jour Aristide le lundi 19 octobre 2026");
+    await expect.element(links.nth(1)).toHaveTextContent("+ Restaurant Pédagogique");
+    await links.nth(1).click();
     await expect.poll(() => router.state.location.pathname).toBe("/staff/open");
-    expect(router.state.location.search).toEqual({ date: "2026-10-19" });
+    expect(router.state.location.search).toEqual({ restaurant: "pedagogique", date: "2026-10-19" });
   });
 
   it("keeps the weeks without a followed day in words with « Mes jours »", async () => {
@@ -289,8 +315,16 @@ describe("the planning, as a month", () => {
     const { screen } = await renderRoute("/staff?view=month&on=2026-10-08", staffPlanning());
     const week = screen.getByRole("region", { name: "Semaine du 5 octobre" });
     await expect
-      .element(week.getByRole("link", { name: "Créer un jour le jeudi 8 octobre 2026" }))
+      .element(week.getByRole("link", { name: "Créer un jour Aristide le jeudi 8 octobre 2026" }))
       .toBeVisible();
+  });
+
+  it("says « Rien de prévu » on an empty past date of the week, without a link", async () => {
+    const { screen } = await renderRoute("/staff?view=month&on=2026-10-02", staffPlanning());
+    const week = screen.getByRole("region", { name: "Semaine du 28 septembre" });
+    const friday = week.getByRole("listitem").filter({ hasText: "vendredi 2 octobre 2026" });
+    await expect.element(friday.getByText("Rien de prévu")).toBeVisible();
+    await expect.element(friday.getByRole("link")).not.toBeInTheDocument();
   });
 
   it("offers the restaurant missing from a date of the week", async () => {

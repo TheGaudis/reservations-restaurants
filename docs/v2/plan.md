@@ -644,6 +644,11 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 
 Newest first. Date, what, why.
 
+- 2026-11-27: a draft's thick bar (list entry, strip card, month chip and bar, legend) is a `repeating-linear-gradient`
+  of `--draft-dash` / `--draft-dash-period` (`tokens.css`), not `border-style: dashed`: on a list entry and a wide
+  chip it sits in the background under a transparent left border so the rounded corner clips it. A past entry
+  fades its bar through `--bar`, so a rule that resets `background` on `.entry` would erase a draft's dashes.
+
 - 2026-11-27: several drafts at once (details mine, cheap to reverse, in design § 2 and § 9).
   `services.createDrafts({ restaurant, dates, mode })` replaces `createDraft`; backend tests create one draft with
   `createDraft` of `convex/test.setup.ts`. A refused date is `{ code: "datesRefused", dates: [{ date, reason }] }`
