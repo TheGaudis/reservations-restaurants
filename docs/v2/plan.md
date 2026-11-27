@@ -644,6 +644,17 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 
 Newest first. Date, what, why.
 
+- 2026-11-27: UX review of the diner side, unattended (`notes-diner-ux-review.md`: findings, what changed, what
+  waits for Quentin; decisions in `design.md` § 9, « The diner side »). Variants not merged, on `ux/diner-agenda`
+  (`?agenda=`), `ux/diner-order` (`?order=`) and `ux/diner-booked` (`?booked=`). Traps: a toast fixed in the top
+  bar covers the page once it scrolls, so focus moved inside the booking block uses `preventScroll`; a test that
+  passed alone failed under the load of the whole suite for that reason. Convex Auth answers `EMAIL_NOT_FOUND` to a
+  reset for an unknown address on purpose and has no option for it: the page maps it to the « sent » state
+  (`recoveryRefusal`). `testing:openDay` takes `closesAt` and `soldOut` for the walk. `pnpm deploy:cloudflare`
+  leaves `dist/` built against the cloud backend: `pnpm build` again before `pnpm ux:walk` or `pnpm test:e2e`.
+  Sign-in allows five tries per account, refilled one a minute; the walk waits and retries. The local backend holds
+  dozens of far-century days and bookings from walks and E2E runs: they lengthen the agenda and « Vos réservations »
+  of the test account, purge before judging a screenshot of the home page.
 - 2026-11-27: « touch targets and scrolling feel weird on mobile », about the strip of days. Measured at 390 × 844
   with touch emulation (raw `Input.dispatchTouchEvent`; `Input.synthesizeScrollGesture` does nothing in headless
   Chromium), not guessed. Wrong: proximity snapping moved the list on its own after a drag or a programmatic scroll

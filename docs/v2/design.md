@@ -311,8 +311,8 @@ Decided on 25 November 2026 after an audit of the phase 4 screens on a phone. Di
 restaurant (§ 3, point 10), and the first screen must show what is open.
 
 ```
-/                              agenda of open days of both restaurants, soonest first; restaurant as a filter.
-                               Signed in: « Vos réservations » (upcoming) above the agenda
+/                              agenda of open days of both restaurants, as a list by week, later months folded;
+                               restaurant as a filter. Signed in: « Vos réservations » (the soonest three) above it
 /:restaurant/:date             the service: menu or items, prices, seats left, cutoff.
                                `menu` mode: book here, then this page shows the booking with edit and cancel.
                                Staff also see a link to the staff page of the day
@@ -343,8 +343,9 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 
 - Navigation is a slim top bar: the site name leads home, the account on the right, « Équipe » for staff. No tab
   bar: a diner has two destinations.
-- A card of the agenda and the service page state what one needs to decide: day, restaurant, menu, the price of
-  one's tier (all three for a visitor), seats left, the cutoff as a day and a time, and a visible action. Seats
+- The service page states what one needs to decide: day, restaurant, menu, the price of
+  one's tier (all three for a visitor), seats left, the cutoff as a day and a time, and a visible action. The rows
+  of the agenda say less: see « The diner side » below. Seats
   left are written in words (« 8 places restantes ») and stressed only when few remain. Staff screens count the
   other way, seats booked out of capacity, and say so (« 22 / 30 réservés »). A published takeaway day counts its
   active orders instead (« À emporter · 3 commandes » in the planning, « 3 commandes » in the strip; the month
@@ -356,9 +357,53 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 - A booking has no page of its own: the service page of a booked day is the confirmation, the view and the target
   of notifications. It states the seats, the amount to pay on site and until when the booking can change.
 - The order form of `items` mode is a page, not a dialog: it works with the back button and leaves room for item
-  options on a phone. A takeaway day in the agenda lists its items with their price and « N restants » or
-  « Épuisé », no tier prices, and « Commander » leads to that page; the service page of an order shows its lines,
+  options on a phone. A takeaway day in the agenda is a row like any other, which opens its day page, where « Commander » is; the service page of an order shows its lines,
   their choices and the total to pay on site (decided without Quentin on 26 November 2026, plan « Phase 6 »).
+- The diner side after its UX review (27 November 2026; Quentin gave a free hand on the agenda short of a calendar
+  or a page per restaurant, and asked for fixes without waiting: everything here was decided without him and is
+  cheap to reverse; `notes-diner-ux-review.md` has the findings and the variants he has yet to choose from):
+  - The agenda is a list by week: week separators (« Cette semaine », « Semaine prochaine », « Semaine du
+    7 déc. »), each date once (« Aujourd'hui », « Demain », or the date, its year only beyond twelve months), one
+    compact row per restaurant open that day in the order of the restaurants, each in its colour. On a wide screen
+    the date has its column and each restaurant always the same one, named in the week separator.
+  - A row says the restaurant, « Sur place » or « À emporter », the theme, the menu or the item names (with
+    « N restants » when three or fewer, « épuisé ») on three lines at most, the price at the account's tier or
+    « dès », the seats left only when fewer than half, the cutoff without the date while one can act (« Jusqu'à
+    10 h 00 le jour même »), and the action drawn at its end. The whole row is one link to the service page on
+    both kinds of day (a row opens its day), named « date, restaurant, mode : action ». A service one cannot act
+    on (closed, full, sold out) is one quiet line.
+  - The week of the first service one can book and the two after it show in full, longer until three services to
+    book show, plus the rest of that month when it is three services or fewer. Each later month is one line
+    (« Décembre 2026 · 4 services, du 16 au 19 déc. · Afficher ») that unfolds in place; the unfolded months are
+    kept in the URL (`months`).
+  - « Vos réservations » names the soonest three bookings to come, each a link to its service, then « Voir les
+    N autres » (`bookings=all`); four show at once. Each booking is also marked in its row (« ✓ Réservé ·
+    1 place »).
+  - « Prochains services », at the top of a service page, returns to the agenda as this tab last showed it
+    (filter, unfolded months), on the row of that service; a service page reached from elsewhere leads to the
+    plain agenda. The URL of a service page carries no state. « Les restaurants » stays below the agenda.
+  - One name per act on both kinds of day: « Modifier ma réservation » / « Modifier ma commande »; « Ne rien
+    changer » and « Garder ma commande » give up a change; « Annuler ma réservation » / « Annuler ma commande »
+    sit in a zone of their own at the foot of the booking, under a rule and a sentence, and ask a second step
+    without a timer (« Oui, annuler ma réservation », « Garder ma réservation »). Changing a menu booking replaces
+    its summary with the form.
+  - A service page says what is true for its state. Cancelled by staff: no seats, prices or cutoff, and the
+    account's booking named as cancelled with nothing to pay. Past the cutoff: « Les réservations en ligne sont
+    closes depuis le … », no seats or portions counted for someone who cannot book (staff still can and still
+    see them), and for an account with a booking, to tell the restaurant's team. Full: said once. After the
+    account cancels, the page says so, while it stays open, and offers to book again. The cutoff is said once per
+    page: in the facts when one has not booked, at the foot of the booking when one has.
+  - The order form refuses an empty order on submit (« Choisissez au moins un plat. ») like the other forms; its
+    button names an amount only once something is chosen; « Ajouter avec d'autres choix » waits for a first choice.
+  - Sign-in and sign-up say what for, from the page one comes back to (« Connectez-vous pour réserver le … »);
+    their loaders read that day's service to say « réserver » or « commander ». A visitor's service page adds
+    « Déjà réservé ? Connectez-vous pour voir votre réservation. », for whoever arrives from an email.
+  - `/me` opens on the profile; past bookings follow, ten at a time (`past`), with one line pointing to the
+    upcoming ones on the home page.
+  - A toast shows in the top bar, on both sides; cancelling one's booking has none, the page says it. Targets are
+    at least 44 px on a narrow or touch screen (`--control-height`), held by a test over the diner routes. The
+    actions of a form or a card stack full width under 640 px and sit in a row above (`Actions`). The emails call
+    a takeaway order a « commande » and carry the note of the day.
 - The staff page of a draft says so at its top (« Brouillon : invisible pour les usagers »), with « Publier » and
   what is still missing, and « Supprimer le brouillon ». Days the staff member follows are marked wherever days
   are listed. « Mes jours » and the restaurant are filters of the planning, kept in the URL.

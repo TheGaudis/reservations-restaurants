@@ -83,3 +83,64 @@ booking and an account with one. Each is a mismatch with a rule of the staff rev
 33. **A success is drawn as a warning**: « Vérifiez votre boîte de réception. » has the orange triangle.
 34. **An armed confirmation changes the layout**: on a takeaway day « Modifier la commande » and « Confirmer ? »
     stack at different widths.
+
+## What changed on the main line
+
+In the order of the commits; the decisions are in `design.md` § 9, « The diner side ».
+
+- **Tooling**: `pnpm ux:walk` covers the diner states (full, closed, sold out, guests, cancel, sign-up from a
+  service) and writes `ux-walk/tap-areas.md`, the targets under 44 px on a phone.
+- **Emails** (25): a takeaway order is a « commande »; no year; the note of the day; the link says to sign in.
+- **Password reset** (31): an unknown address gets the « sent » state. Fixed on the page: Convex Auth answers
+  `EMAIL_NOT_FOUND` on purpose.
+- **Batch 1** (10, 15, 17, 23, 24): targets of 44 px with a test over the diner routes; the toast in the top bar;
+  `Actions` for the action rows; `BackLink` on both sides; the footer sentence only where counts show.
+- **Batch 2** (11 to 16, 21, 22, 26, 28 to 30, 32 to 34): one name per act; cancel in its own zone with a second
+  step and no timer; the form replaces the summary; cancelled, closed, full and after-cancel states; the empty
+  order refused; sign-in says what for; a success drawn as one; `/me` on the profile with past bookings by ten.
+- **The agenda** (1 to 7, 9): a list by week, one row per restaurant and one link per row, later months folded,
+  bookings marked in place, « Vos réservations » capped at three, the way back to the agenda as one left it. On a
+  phone the seeded term went from 6,721 px to 3,100 px, and Thursday 3 December from 1,409 px down to 728 px.
+
+Not changed: 8 (« Les restaurants » stays at the bottom: under the filter it pushed the first bookable row below
+the fold), 18 (meal time, for Florian), 19 and 20 (the order form: variants), 27 (the sign-up link bound to one
+browser is how Convex Auth works; the page now says why a link is refused).
+
+## Variants, for Quentin to pick pieces from
+
+Compared side by side at https://claude.ai/artifact/SV1jggdLLsQj2TtfPVDy1y (private to him), each with the pieces
+worth keeping. None is merged.
+
+- `ux/diner-agenda`, `?agenda=list|near|strip`. The main line took the list with the folding of « near ». Open:
+  how much a row says; the ribbon of dates as a way to jump, which comes close to the calendar § 3 rules out.
+- `ux/diner-order`, `?order=inplace|basket|repaired`. Open: whether ordering moves onto the day page (no `/book`
+  for diners), or the page stays and gets the repairs. The agenda's rows already open the day page.
+- `ux/diner-booked`, `?booked=first|ticket|status`. Open: whether the booked page turns round (the booking
+  first), keeps one shape with a status band, or shows a ticket that the home page and `/me` could reuse. The
+  names of the acts and the cancel zone, common to all three, are on the main line.
+
+## Decided without Quentin, to look at
+
+Each is cheap to reverse.
+
+- The toast in the top bar: on a phone it covers the logo and « Mon compte » for 3.5 s. No toast after cancelling.
+- A row of the agenda opens the day page on a takeaway day too: ordering is one tap further than before.
+- The near window of the agenda (three weeks from the first bookable service, at least three services).
+- The year is dropped from dates within twelve months; short dates say « 1er », on the staff side too.
+- The cancel zone keeps about 56 px of empty room at rest on a phone, so that nothing moves when it is armed.
+- The order form refuses on submit instead of disabling its button.
+- « Réservations passées » on `/me` also lists cancelled bookings of future dates.
+- Staff pages under a day carry the day in their tab title, from the shared back link.
+
+## Still open
+
+- Staff targets under 44 px: « + Restaurant » of the planning (24 px), « Mes jours / Tous » (42 px),
+  « Aujourd'hui » (22 px), the day cells of the month (43 px wide). Staff forms do not use `Actions` yet, and still
+  close a form with « Annuler ».
+- A toast shown just before a navigation outlives it (« Commande enregistrée. » over the order page reached within
+  3.5 s). Closing toasts on navigation would kill the many that are meant to cross one.
+- The footer sentence about live counts shows on a service page that no longer counts (cancelled, closed).
+- On the order page, after one refused submit, « Faites un choix. » shows as soon as a portion is added.
+- Sign-in has no way back to the page it came from. `formatWeekLabel` still writes « 1 – 7 févr. ».
+- Nothing in the data says who to contact after the cutoff, nor who cancelled a booking, nor a meal time.
+- The walk has no `/me` with real past bookings; `e2e` and the walk leave far-century days behind.
