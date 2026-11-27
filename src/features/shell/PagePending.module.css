@@ -17,20 +17,173 @@
   }
 }
 
+/* The home page while it loads: the boxes of the page (`-index.module.css`, `AgendaList`, `AgendaRibbon`,
+   `AgendaWeeks`), each line one `lh` of the type it stands for and its bar about as tall as its letters, so that the
+   title and the first row stay where they are when the page arrives. */
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.home > .slow {
+  margin: 0;
+}
+
 .agenda {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--agenda-card-min-width)), 1fr));
-  gap: var(--space-4) var(--space-5);
+.agendaHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
 }
 
-.agenda > .slow {
-  margin: 0;
+.agendaTitle {
+  display: block;
+  width: 8em;
+  height: 1lh;
+  padding-block: 0.15em;
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-title);
+}
+
+/* The filter: small segments in their border. */
+.filter {
+  display: block;
+  width: min(100%, 20rem);
+  height: calc(var(--space-8) + 2 * var(--border-width));
+}
+
+.weeks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+/* The ribbon keeps the scrollbar room of the real one, unseen. */
+.ribbon {
+  margin-bottom: calc(var(--space-4) - var(--space-6));
+  padding: 0 var(--space-5) var(--space-2);
+  overflow: scroll hidden;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.ribbonMonth {
+  display: block;
+  width: 6em;
+  height: 1lh;
+  padding-block: 0.4em;
+  font-size: var(--fs-2xs);
+  line-height: var(--lh-body);
+}
+
+/* A row of dates: each the card of one, its weekday, its day and its marks. */
+.ribbonDates {
+  display: block;
+  height: calc(
+    2 * var(--border-width) + 3 * var(--space-1) + var(--space-3) + (var(--fs-xs) + var(--fs-xl)) *
+      var(--lh-title)
+  );
+  mask-image: repeating-linear-gradient(
+    to right,
+    black 0 var(--touch-target),
+    transparent var(--touch-target) calc(var(--touch-target) + var(--space-1))
+  );
+}
+
+.week {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+/* The name of the week over its rule. */
+.weekHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-bottom: var(--space-1);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+  border-bottom: var(--border-width) solid var(--border);
+}
+
+.weekName,
+.laneName {
+  display: block;
+  width: 8em;
+  height: 1lh;
+  padding-block: 0.4em;
+}
+
+.laneNames {
+  display: none;
+}
+
+.date {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.dateTitle {
+  display: block;
+  width: 9em;
+  height: 1lh;
+  padding-block: 0.2em;
+  font-size: var(--fs-xl);
+  line-height: var(--lh-title);
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+/* A row that can be booked: its restaurant, what it serves on two lines, its prices, its seats and the action. */
+.row {
+  display: block;
+  height: calc(var(--skeleton-card) + var(--space-8));
+}
+
+@media (min-width: 840px) {
+  .weekHead {
+    grid-template-columns: var(--agenda-date-width) minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .laneNames {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .laneName {
+    margin-left: var(--space-4);
+  }
+
+  .date {
+    grid-template-columns: var(--agenda-date-width) minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .dateTitle {
+    width: 6em;
+    margin-top: var(--space-3);
+  }
+
+  .rows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
 }
 
 .head {

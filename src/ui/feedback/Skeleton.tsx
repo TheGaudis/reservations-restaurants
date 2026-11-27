@@ -2,9 +2,10 @@ import styles from "@/ui/feedback/Skeleton.module.css";
 
 export interface SkeletonProps {
   /**
-   * `line` 14 px, `title` 32 px, `card` 120 px.
+   * `line` 14 px, `title` 32 px, `card` 120 px; `fill`: the height of its container, which sizes it like what it
+   * stands for.
    */
-  shape?: "line" | "title" | "card" | undefined;
+  shape?: "line" | "title" | "card" | "fill" | undefined;
   /** Width of a line or a title, as a share of its container (« 40% »); full width otherwise. */
   width?: `${number}%` | undefined;
   /** Load failure: the shimmer stops. */
