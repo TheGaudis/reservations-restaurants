@@ -17,7 +17,10 @@ import type * as domains from "../domains.js";
 import type * as email from "../email.js";
 import type * as emailCopy from "../emailCopy.js";
 import type * as functions from "../functions.js";
+import type * as http from "../http.js";
 import type * as items from "../items.js";
+import type * as mcp from "../mcp.js";
+import type * as mcpTools from "../mcpTools.js";
 import type * as notificationCopy from "../notificationCopy.js";
 import type * as notifications from "../notifications.js";
 import type * as orders from "../orders.js";
@@ -48,7 +51,10 @@ declare const fullApi: ApiFromModules<{
   email: typeof email;
   emailCopy: typeof emailCopy;
   functions: typeof functions;
+  http: typeof http;
   items: typeof items;
+  mcp: typeof mcp;
+  mcpTools: typeof mcpTools;
   notificationCopy: typeof notificationCopy;
   notifications: typeof notifications;
   orders: typeof orders;
@@ -96,4 +102,5 @@ export declare const components: {
   authEmail: import("@convex-dev/auth/components/email/_generated/component.js").ComponentApi<"authEmail">;
   resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
   posthog: import("@posthog/convex/_generated/component.js").ComponentApi<"posthog">;
+  mcp: import("@convex-dev/mcp/_generated/component.js").ComponentApi<"mcp">;
 };

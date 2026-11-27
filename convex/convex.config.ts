@@ -1,6 +1,7 @@
 import authEmail from "@convex-dev/auth/components/email/convex.config.js";
 import authPassword from "@convex-dev/auth/components/password/convex.config.js";
 import auth from "@convex-dev/auth/convex.config.js";
+import mcp from "@convex-dev/mcp/convex.config.js";
 import resend from "@convex-dev/resend/convex.config.js";
 import posthog from "@posthog/convex/convex.config.js";
 import { defineApp } from "convex/server";
@@ -40,5 +41,6 @@ app.use(posthog, {
     POSTHOG_PERSONAL_API_KEY: app.env.POSTHOG_PERSONAL_API_KEY,
   },
 });
+app.use(mcp);
 
 export default app;
