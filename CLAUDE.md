@@ -18,6 +18,8 @@ and stays untouched until the switch.
   `jj file show -r v1-react <path>`. Reference for wording and existing UX, no longer binding. No parity requirement
   with version 1.
 - `docs/v2/notes-discussion-florian.md`: raw notes behind the design.
+- `docs/v2/notes-staff-ux-review.md`: what the UX review of the staff area changed and why, the method, and what
+  carries over to a review of the diner side.
 
 ## Who works here
 
