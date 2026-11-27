@@ -296,7 +296,15 @@ Details:
 - Email (sign-in codes, notifications): Resend. Needs a sender domain.
 - Tests: backend functions (capacity, stock, access rules, cutoff) in Vitest with `convex-test`; components against
   mocked query data; a few Playwright flows against a local Convex backend.
-- Language: commits, PRs, `CLAUDE.md` and developer docs in English from v2 on. Only displayed text stays French.
+- Language: commits, PRs, `CLAUDE.md` and developer docs in English from v2 on. Displayed text is written in French.
+- Display languages: French, the default and the source of every text, and Alsatian (Bas-Rhin, Orthal spelling,
+  `<html lang="gsw-FR">`), for the diner side, the staff area and the print sheets. The choice is per device: a
+  quiet switch in the foot of every page stores it in `localStorage` and reloads the page, so one `intl` is created
+  at startup for the chosen language. Alsatian formats numbers, lists and plurals with German data (`de`: « 12,50 € »,
+  `one` is exactly 1), because the browsers' `gsw` data is Swiss German or missing; names of days and months come
+  from messages in both languages. Its catalogue, `translations/gsw.json`, must hold every French message with the
+  same arguments: a test fails otherwise, and a message that slipped through shows in French. Emails stay French.
+  Texts typed by staff (restaurant descriptions, menus, dishes) and messages from the server are not translated.
 - Notifications: web push from day one, email for everyone who has not enabled it. The site becomes installable, with
   a screen that explains how to install it and turn notifications on (required on iPhone).
 - Switch: build v2 alongside, import the Sheets data, replace the site in one go during a school break. The old site

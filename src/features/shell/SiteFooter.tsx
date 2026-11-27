@@ -2,6 +2,7 @@ import { useMatches } from "@tanstack/react-router";
 import type { Ref } from "react";
 import { FormattedMessage } from "react-intl";
 
+import { LanguageSwitch } from "@/features/shell/LanguageSwitch";
 import { LiveCountsText } from "@/features/shell/live-counts";
 
 import styles from "@/features/shell/SiteFooter.module.css";
@@ -27,6 +28,7 @@ export function SiteFooter({ slot }: { slot: Ref<HTMLDivElement> }) {
           description="signature du pied de page, entre deux traits aux trois couleurs du lycée"
         />
       </p>
+      <LanguageSwitch />
     </footer>
   );
 }

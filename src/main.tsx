@@ -4,10 +4,12 @@ import { createRoot } from "react-dom/client";
 
 import { connectClients } from "@/clients";
 import { AuthSession } from "@/features/session/AuthSession";
+import { activeLocale, LANGUAGE_TAGS } from "@/intl/locale";
 import { createAppRouter } from "@/router";
 
 const container = document.getElementById("root");
 if (container === null) throw new Error("index.html has no #root");
+document.documentElement.lang = LANGUAGE_TAGS[activeLocale];
 
 // Written to .env.local by `pnpm dev:backend`; a repository variable in CI.
 const convexUrl = import.meta.env.VITE_CONVEX_URL;

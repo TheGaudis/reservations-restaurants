@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite dev",
     "dev:backend": "convex dev",
-    "build": "vite build && node scripts/post-build.ts",
+    "build": "pnpm i18n:compile && vite build && node scripts/post-build.ts",
     "serve": "node scripts/serve-pages.ts --root dist --port 4311 --port-env E2E_REACT_PORT",
     "deploy:cloudflare": "node scripts/deploy-cloudflare.ts && wrangler deploy",
     "typecheck": "tsc && tsc -p convex",
@@ -14,7 +14,8 @@
     "lint:fix": "oxlint --fix && oxfmt",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "i18n:extract": "formatjs extract 'src/**/*.{ts,tsx}' --ignore 'src/**/*.test.{ts,tsx}' --ignore 'src/**/*.stories.tsx' --ignore 'src/test/**' --throws --preserve-whitespace --out-file translations/fr.json",
+    "i18n:extract": "formatjs extract 'src/**/*.{ts,tsx}' --ignore 'src/**/*.test.{ts,tsx}' --ignore 'src/**/*.stories.tsx' --ignore 'src/test/**' --throws --preserve-whitespace --out-file translations/fr.json && pnpm i18n:compile",
+    "i18n:compile": "formatjs compile translations/gsw.json --format simple --ast --out-file translations/gsw.compiled.json",
     "test": "vitest run",
     "test:node": "vitest run --project node",
     "test:backend": "vitest run --project convex",

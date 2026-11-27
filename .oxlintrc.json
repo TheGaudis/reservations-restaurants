@@ -169,6 +169,11 @@
       "rules": { "import/no-nodejs-modules": "off", "react/rules-of-hooks": "off" }
     },
     {
+      // The catalogue check runs the formatjs CLI, which parses ICU: the parser is no direct dependency.
+      "files": ["src/intl/catalogue.test.ts"],
+      "rules": { "import/no-nodejs-modules": "off" }
+    },
+    {
       // Garde réseau de Node (node:net).
       "files": ["src/test/setup-node.ts"],
       "rules": { "import/no-nodejs-modules": "off" }

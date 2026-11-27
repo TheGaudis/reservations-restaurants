@@ -1,0 +1,9577 @@
+{
+  "agenda.card.cutoff": [
+    {
+      "type": 0,
+      "value": "Reservierung bis "
+    },
+    {
+      "type": 1,
+      "value": "cutoff"
+    }
+  ],
+  "agenda.card.seatsLeft": [
+    {
+      "type": 6,
+      "value": "left",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Voll"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plàtz frei"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plätz frei"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "agenda.card.theme": [
+    {
+      "type": 0,
+      "value": "Thema: "
+    },
+    {
+      "type": 1,
+      "value": "theme"
+    }
+  ],
+  "agenda.cutoff.dayBefore": [
+    {
+      "type": 0,
+      "value": "Bis de Dàà devor um "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    }
+  ],
+  "agenda.cutoff.other": [
+    {
+      "type": 0,
+      "value": "Bis "
+    },
+    {
+      "type": 1,
+      "value": "cutoff"
+    }
+  ],
+  "agenda.cutoff.sameDay": [
+    {
+      "type": 0,
+      "value": "Bis "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    },
+    {
+      "type": 0,
+      "value": " àm sëlwe Dàà"
+    }
+  ],
+  "agenda.day.today": [
+    {
+      "type": 0,
+      "value": "Hit"
+    }
+  ],
+  "agenda.day.tomorrow": [
+    {
+      "type": 0,
+      "value": "Morn"
+    }
+  ],
+  "agenda.item.few": [
+    {
+      "type": 6,
+      "value": "left",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "noch "
+            },
+            {
+              "type": 7
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "noch "
+            },
+            {
+              "type": 7
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "agenda.item.more": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "un noch "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Gericht"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "un noch "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Gerichter"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "agenda.item.soldOut": [
+    {
+      "type": 0,
+      "value": "üsverkauift"
+    }
+  ],
+  "agenda.mode.onSite": [
+    {
+      "type": 0,
+      "value": "Àm Plàtz"
+    }
+  ],
+  "agenda.mode.takeaway": [
+    {
+      "type": 0,
+      "value": "Zuem Mitnëmme"
+    }
+  ],
+  "agenda.month.hide": [
+    {
+      "type": 0,
+      "value": "Züeklàppe"
+    }
+  ],
+  "agenda.month.show": [
+    {
+      "type": 0,
+      "value": "Ànzeije"
+    }
+  ],
+  "agenda.month.summary": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Service"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Services"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 5,
+      "value": "single",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": "àm "
+            },
+            {
+              "type": 1,
+              "value": "last"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "vum "
+            },
+            {
+              "type": 2,
+              "value": "first",
+              "style": null
+            },
+            {
+              "type": 0,
+              "value": ". bis "
+            },
+            {
+              "type": 1,
+              "value": "last"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "agenda.offer.book": [
+    {
+      "type": 0,
+      "value": "Reserviere"
+    }
+  ],
+  "agenda.offer.booked": [
+    {
+      "type": 0,
+      "value": "Reserviert · "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plàtz"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plätz"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "agenda.offer.closed": [
+    {
+      "type": 0,
+      "value": "Reservierunge gschlosse"
+    }
+  ],
+  "agenda.offer.full": [
+    {
+      "type": 0,
+      "value": "Voll"
+    }
+  ],
+  "agenda.offer.order": [
+    {
+      "type": 0,
+      "value": "Bstelle"
+    }
+  ],
+  "agenda.offer.ordered": [
+    {
+      "type": 0,
+      "value": "Bstellt · "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Gericht"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Gerichter"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "agenda.offer.ordersClosed": [
+    {
+      "type": 0,
+      "value": "Bstellunge gschlosse"
+    }
+  ],
+  "agenda.offer.soldOut": [
+    {
+      "type": 0,
+      "value": "Üsverkauift"
+    }
+  ],
+  "agenda.offer.soon": [
+    {
+      "type": 0,
+      "value": "Gerichter kumme bàll"
+    }
+  ],
+  "agenda.price.external": [
+    {
+      "type": 0,
+      "value": "Üswärtigi"
+    }
+  ],
+  "agenda.price.staff": [
+    {
+      "type": 0,
+      "value": "Personàl"
+    }
+  ],
+  "agenda.price.student": [
+    {
+      "type": 0,
+      "value": "Schüeler"
+    }
+  ],
+  "agenda.ribbon.date": [
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "services"
+    }
+  ],
+  "agenda.ribbon.label": [
+    {
+      "type": 0,
+      "value": "Zue me Dàà springe"
+    }
+  ],
+  "agenda.ribbon.service": [
+    {
+      "type": 1,
+      "value": "restaurant"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 5,
+      "value": "offer",
+      "options": {
+        "book": {
+          "value": [
+            {
+              "type": 0,
+              "value": "reserviere"
+            }
+          ]
+        },
+        "order": {
+          "value": [
+            {
+              "type": 0,
+              "value": "bstelle"
+            }
+          ]
+        },
+        "booked": {
+          "value": [
+            {
+              "type": 0,
+              "value": "reserviert"
+            }
+          ]
+        },
+        "ordered": {
+          "value": [
+            {
+              "type": 0,
+              "value": "bstellt"
+            }
+          ]
+        },
+        "closed": {
+          "value": [
+            {
+              "type": 0,
+              "value": "gschlosse"
+            }
+          ]
+        },
+        "full": {
+          "value": [
+            {
+              "type": 0,
+              "value": "voll"
+            }
+          ]
+        },
+        "soldOut": {
+          "value": [
+            {
+              "type": 0,
+              "value": "üsverkauift"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Gerichter kumme bàll"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ")"
+    }
+  ],
+  "agenda.ribbon.today": [
+    {
+      "type": 0,
+      "value": "Hit"
+    }
+  ],
+  "agenda.row.label": [
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "restaurant"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 5,
+      "value": "mode",
+      "options": {
+        "menu": {
+          "value": [
+            {
+              "type": 0,
+              "value": "àm Plàtz"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "zuem Mitnëmme"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 5,
+      "value": "offer",
+      "options": {
+        "book": {
+          "value": [
+            {
+              "type": 0,
+              "value": "reserviere"
+            }
+          ]
+        },
+        "order": {
+          "value": [
+            {
+              "type": 0,
+              "value": "bstelle"
+            }
+          ]
+        },
+        "booked": {
+          "value": [
+            {
+              "type": 0,
+              "value": "reserviert, "
+            },
+            {
+              "type": 6,
+              "value": "count",
+              "options": {
+                "one": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " Plàtz"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " Plätz"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            }
+          ]
+        },
+        "ordered": {
+          "value": [
+            {
+              "type": 0,
+              "value": "bstellt, "
+            },
+            {
+              "type": 6,
+              "value": "count",
+              "options": {
+                "one": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " Gericht"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " Gerichter"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            }
+          ]
+        },
+        "closed": {
+          "value": [
+            {
+              "type": 5,
+              "value": "mode",
+              "options": {
+                "menu": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "Reservierunge gschlosse"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "Bstellunge gschlosse"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "full": {
+          "value": [
+            {
+              "type": 0,
+              "value": "voll"
+            }
+          ]
+        },
+        "soldOut": {
+          "value": [
+            {
+              "type": 0,
+              "value": "üsverkauift"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Gerichter kumme bàll"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "agenda.seats": [
+    {
+      "type": 6,
+      "value": "left",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plàtz frei"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plätz frei"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "agenda.week.next": [
+    {
+      "type": 0,
+      "value": "Nächschti Wuch"
+    }
+  ],
+  "agenda.week.of": [
+    {
+      "type": 0,
+      "value": "Wuch vum "
+    },
+    {
+      "type": 1,
+      "value": "monday"
+    }
+  ],
+  "agenda.week.this": [
+    {
+      "type": 0,
+      "value": "Die Wuch"
+    }
+  ],
+  "booking.book.submit": [
+    {
+      "type": 6,
+      "value": "seats",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plàtz"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plätz"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " reserviere · "
+    },
+    {
+      "type": 1,
+      "value": "total"
+    }
+  ],
+  "booking.cancel.action": [
+    {
+      "type": 0,
+      "value": "Mini Reservierung àbsàje"
+    }
+  ],
+  "booking.cancel.intro": [
+    {
+      "type": 0,
+      "value": "Ihr kumme nimmi? Sàje Èire Reservierung àb: Èier Plàtz geht àn d’àndere zeruck."
+    }
+  ],
+  "booking.cancel.keep": [
+    {
+      "type": 0,
+      "value": "Mini Reservierung bhàlte"
+    }
+  ],
+  "booking.cancel.question": [
+    {
+      "type": 0,
+      "value": "Èier Plàtz geht àn d’àndere zeruck. Ihr kenne widder reserviere, so lang d’Reservierunge offe sin."
+    }
+  ],
+  "booking.cancel.yes": [
+    {
+      "type": 0,
+      "value": "Jo, mini Reservierung àbsàje"
+    }
+  ],
+  "booking.change.fixed": [
+    {
+      "type": 0,
+      "value": "Kànn online nimmi gändert wëre"
+    }
+  ],
+  "booking.change.staff": [
+    {
+      "type": 0,
+      "value": "Kànn noch gändert wëre"
+    }
+  ],
+  "booking.change.until": [
+    {
+      "type": 0,
+      "value": "Änderbàr bis "
+    },
+    {
+      "type": 1,
+      "value": "cutoff"
+    }
+  ],
+  "booking.details.observation": [
+    {
+      "type": 0,
+      "value": "Bemerikung"
+    }
+  ],
+  "booking.details.total": [
+    {
+      "type": 0,
+      "value": "Àm Plàtz z’bezàhle"
+    }
+  ],
+  "booking.edit": [
+    {
+      "type": 0,
+      "value": "Mini Reservierung ändere"
+    }
+  ],
+  "booking.error.alreadyBooked": [
+    {
+      "type": 0,
+      "value": "Ihr hàn schun e Reservierung fer dëne Service: ändere se."
+    }
+  ],
+  "booking.error.bookingNotFound": [
+    {
+      "type": 0,
+      "value": "Die Reservierung gìtt’s nimmi: villicht isch se schun àbgsäit wore."
+    }
+  ],
+  "booking.error.full": [
+    {
+      "type": 6,
+      "value": "remaining",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Àn dëm Dàà isch kenn Plàtz meh frei."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Àn dëm Dàà isch nur noch "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plàtz frei."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Àn dëm Dàà sin nur noch "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plätz frei."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "booking.error.invalidGuests": [
+    {
+      "type": 0,
+      "value": "Gëwwe mindeschtens eini Person àn."
+    }
+  ],
+  "booking.error.observationTooLong": [
+    {
+      "type": 0,
+      "value": "D’Bemerikung isch ze lang."
+    }
+  ],
+  "booking.error.profileIncomplete": [
+    {
+      "type": 0,
+      "value": "Gëwwe Èire Nàme un Vornàme in Èierem Konto àn, bevor Ihr reserviere."
+    }
+  ],
+  "booking.error.serviceCancelled": [
+    {
+      "type": 0,
+      "value": "Dëre Service isch gràd àbgsäit wore."
+    }
+  ],
+  "booking.error.serviceNotFound": [
+    {
+      "type": 0,
+      "value": "Dëre Service gìtt’s nimmi."
+    }
+  ],
+  "booking.error.tooLate": [
+    {
+      "type": 0,
+      "value": "D’Online-Reservierunge sin fer dëne Dàà gschlosse. Wënde Èich àn s’Team vum Restaurant."
+    }
+  ],
+  "booking.error.unauthenticated": [
+    {
+      "type": 0,
+      "value": "Èier Ànmeldung isch àbgelöife. Mëlde Èich nej àn un probiere’s nochemol."
+    }
+  ],
+  "booking.error.unexpected": [
+    {
+      "type": 0,
+      "value": "D’Àfröj het nit geklàppt. Lueje Èier Verbindung nooch un probiere’s nochemol."
+    }
+  ],
+  "booking.error.wrongMode": [
+    {
+      "type": 0,
+      "value": "Dëre Dàà wurd nit so reserviert. Làde d’Sit nej."
+    }
+  ],
+  "booking.extras.open": [
+    {
+      "type": 0,
+      "value": "Gäscht odder e Bemerikung dezüefüeje"
+    }
+  ],
+  "booking.form.booked": [
+    {
+      "type": 0,
+      "value": "Reservierung gspichert."
+    }
+  ],
+  "booking.form.keep": [
+    {
+      "type": 0,
+      "value": "Nix ändere"
+    }
+  ],
+  "booking.form.observation.label": [
+    {
+      "type": 0,
+      "value": "Bemerikung (freiwillig)"
+    }
+  ],
+  "booking.form.observation.placeholder": [
+    {
+      "type": 0,
+      "value": "Z. B. gmeinsàmer Tisch, Allergie…"
+    }
+  ],
+  "booking.form.observation.tooLong": [
+    {
+      "type": 0,
+      "value": "Hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Zeiche."
+    }
+  ],
+  "booking.form.save": [
+    {
+      "type": 0,
+      "value": "Spichere"
+    }
+  ],
+  "booking.form.seats.decrement": [
+    {
+      "type": 0,
+      "value": "Wenjer: "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    }
+  ],
+  "booking.form.seats.increment": [
+    {
+      "type": 0,
+      "value": "Meh: "
+    },
+    {
+      "type": 1,
+      "value": "label"
+    }
+  ],
+  "booking.form.seats.legend": [
+    {
+      "type": 0,
+      "value": "Àzàhl Persone (hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")"
+    }
+  ],
+  "booking.form.seats.max": [
+    {
+      "type": 0,
+      "value": "Hëchschtens "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plàtz"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plätz"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " (so vìel Plätz sin àn dëm Dàà noch frei)."
+    }
+  ],
+  "booking.form.seats.required": [
+    {
+      "type": 0,
+      "value": "Gëwwe mindeschtens eini Person àn."
+    }
+  ],
+  "booking.form.seats.withPrice": [
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "price"
+    }
+  ],
+  "booking.form.total": [
+    {
+      "type": 1,
+      "value": "seats"
+    },
+    {
+      "type": 0,
+      "value": " · Totàl: "
+    },
+    {
+      "type": 1,
+      "value": "total"
+    }
+  ],
+  "booking.form.updated": [
+    {
+      "type": 0,
+      "value": "Reservierung gändert."
+    }
+  ],
+  "booking.guests.externals": [
+    {
+      "type": 0,
+      "value": "Üswärtigi"
+    }
+  ],
+  "booking.guests.legend": [
+    {
+      "type": 0,
+      "value": "Gäscht, zue Èich dezüe (hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")"
+    }
+  ],
+  "booking.guests.staff": [
+    {
+      "type": 0,
+      "value": "Personàl"
+    }
+  ],
+  "booking.guests.students": [
+    {
+      "type": 0,
+      "value": "Schüeler"
+    }
+  ],
+  "booking.mine.error.lead": [
+    {
+      "type": 0,
+      "value": "Èier Reservierunge hàn nit glàde wëre kenne."
+    }
+  ],
+  "booking.mine.error.text": [
+    {
+      "type": 0,
+      "value": "Lueje Èier Verbindung nooch un probiere’s nochemol. Wenn’s Problem bliibt, gëwwe de Schuel Bscheid."
+    }
+  ],
+  "booking.profile.failed": [
+    {
+      "type": 0,
+      "value": "Èier Profil het nit gspichert wëre kenne. Lueje Èier Verbindung nooch un probiere’s nochemol."
+    }
+  ],
+  "booking.profile.intro": [
+    {
+      "type": 0,
+      "value": "Vor Èierer erschte Reservierung fìlle Èier Profil üs."
+    }
+  ],
+  "booking.profile.submit": [
+    {
+      "type": 0,
+      "value": "Widderscht"
+    }
+  ],
+  "booking.signIn": [
+    {
+      "type": 0,
+      "value": "Ànmelde fer ze reserviere"
+    }
+  ],
+  "booking.signIn.booked": [
+    {
+      "type": 0,
+      "value": "Schun reserviert? Mëlde Èich àn, fer Èier Reservierung ze sehn."
+    }
+  ],
+  "booking.ticket.cancelled": [
+    {
+      "type": 5,
+      "value": "mode",
+      "options": {
+        "menu": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Èier Reservierung isch àbgsäit. Ihr kenne widder reserviere, so lang d’Reservierunge offe sin."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Èier Bstellung isch àbgsäit. Ihr kenne widder bstelle, so lang d’Bstellunge offe sin."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "booking.ticket.fixed.help": [
+    {
+      "type": 5,
+      "value": "mode",
+      "options": {
+        "menu": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ihr kenne nit kumme, odder Ihr bringe noch e Gàscht mit? Sàje’s em Team vum Restaurant: s’kànn Èier Reservierung noch ändere."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ihr kenne nit kumme? Sàje’s em Team vum Restaurant: s’kànn Èier Bstellung noch ändere."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "booking.ticket.kind": [
+    {
+      "type": 5,
+      "value": "mode",
+      "options": {
+        "menu": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Èier Reservierung"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Èier Bstellung"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "booking.ticket.portions": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Gericht"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Gerichter"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 5,
+      "value": "paid",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": " · "
+            },
+            {
+              "type": 1,
+              "value": "total"
+            },
+            {
+              "type": 0,
+              "value": " beim Àbhole"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    }
+  ],
+  "booking.ticket.seats": [
+    {
+      "type": 6,
+      "value": "seats",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plàtz"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plätz"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 5,
+      "value": "paid",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": " · "
+            },
+            {
+              "type": 1,
+              "value": "total"
+            },
+            {
+              "type": 0,
+              "value": " àm Plàtz"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    }
+  ],
+  "booking.ticket.serviceCancelled": [
+    {
+      "type": 5,
+      "value": "mode",
+      "options": {
+        "menu": {
+          "value": [
+            {
+              "type": 0,
+              "value": "S’Restaurant het dëne Service àbgsäit, un Èier Reservierung mit: Ihr hàn nix ze bezàhle."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "S’Restaurant het dëne Dàà àbgsäit, un Èier Bstellung mit: Ihr hàn nix ze bezàhle."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "booking.ticket.status": [
+    {
+      "type": 5,
+      "value": "status",
+      "options": {
+        "confirmed": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Bstätigt"
+            }
+          ]
+        },
+        "cancelled": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Àbgsäit"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Service àbgsäit"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "common.action.cancel": [
+    {
+      "type": 0,
+      "value": "Àbbreche"
+    }
+  ],
+  "common.action.retry": [
+    {
+      "type": 0,
+      "value": "Nochemol probiere"
+    }
+  ],
+  "common.amount.portions": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Gericht"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Gerichter"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "common.amount.seats": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plàtz"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plätz"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "common.amount.seatsAndTotal": [
+    {
+      "type": 1,
+      "value": "seats"
+    },
+    {
+      "type": 0,
+      "value": " — "
+    },
+    {
+      "type": 1,
+      "value": "total"
+    }
+  ],
+  "common.back.day": [
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "restaurant"
+    }
+  ],
+  "common.back.day.label": [
+    {
+      "type": 0,
+      "value": "Zeruck: "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "restaurant"
+    }
+  ],
+  "common.calendar.week.sameMonth": [
+    {
+      "type": 2,
+      "value": "startDay",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ". – "
+    },
+    {
+      "type": 1,
+      "value": "endDayMonth"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "endYear"
+    }
+  ],
+  "common.calendar.week.twoMonths": [
+    {
+      "type": 1,
+      "value": "startDayMonth"
+    },
+    {
+      "type": 0,
+      "value": " – "
+    },
+    {
+      "type": 1,
+      "value": "endDayMonth"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "endYear"
+    }
+  ],
+  "common.calendar.week.twoYears": [
+    {
+      "type": 1,
+      "value": "startDayMonth"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "startYear"
+    },
+    {
+      "type": 0,
+      "value": " – "
+    },
+    {
+      "type": 1,
+      "value": "endDayMonth"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "endYear"
+    }
+  ],
+  "common.date.dayLongMonth": [
+    {
+      "type": 2,
+      "value": "day",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ". "
+    },
+    {
+      "type": 1,
+      "value": "month"
+    }
+  ],
+  "common.date.dayMonth": [
+    {
+      "type": 1,
+      "value": "weekday"
+    },
+    {
+      "type": 0,
+      "value": ", de "
+    },
+    {
+      "type": 2,
+      "value": "day",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ". "
+    },
+    {
+      "type": 1,
+      "value": "month"
+    }
+  ],
+  "common.date.dayMonth.short": [
+    {
+      "type": 2,
+      "value": "day",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ". "
+    },
+    {
+      "type": 1,
+      "value": "month"
+    }
+  ],
+  "common.date.dayTime": [
+    {
+      "type": 1,
+      "value": "weekday"
+    },
+    {
+      "type": 0,
+      "value": ", de "
+    },
+    {
+      "type": 2,
+      "value": "day",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ". "
+    },
+    {
+      "type": 1,
+      "value": "month"
+    },
+    {
+      "type": 0,
+      "value": " um "
+    },
+    {
+      "type": 2,
+      "value": "hour",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Ühr "
+    },
+    {
+      "type": 1,
+      "value": "minute"
+    }
+  ],
+  "common.date.long": [
+    {
+      "type": 1,
+      "value": "weekday"
+    },
+    {
+      "type": 0,
+      "value": ", de "
+    },
+    {
+      "type": 2,
+      "value": "day",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ". "
+    },
+    {
+      "type": 1,
+      "value": "month"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "year"
+    }
+  ],
+  "common.date.month.long": [
+    {
+      "type": 5,
+      "value": "month",
+      "options": {
+        "jan": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Jänner"
+            }
+          ]
+        },
+        "feb": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Feebrüàr"
+            }
+          ]
+        },
+        "mar": {
+          "value": [
+            {
+              "type": 0,
+              "value": "März"
+            }
+          ]
+        },
+        "apr": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Àpril"
+            }
+          ]
+        },
+        "may": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Mai"
+            }
+          ]
+        },
+        "jun": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Jüni"
+            }
+          ]
+        },
+        "jul": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Jüli"
+            }
+          ]
+        },
+        "aug": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Äugscht"
+            }
+          ]
+        },
+        "sep": {
+          "value": [
+            {
+              "type": 0,
+              "value": "September"
+            }
+          ]
+        },
+        "oct": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Oktower"
+            }
+          ]
+        },
+        "nov": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Nowember"
+            }
+          ]
+        },
+        "dec": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Dezember"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    }
+  ],
+  "common.date.month.short": [
+    {
+      "type": 5,
+      "value": "month",
+      "options": {
+        "jan": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Jän."
+            }
+          ]
+        },
+        "feb": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Feb."
+            }
+          ]
+        },
+        "mar": {
+          "value": [
+            {
+              "type": 0,
+              "value": "März"
+            }
+          ]
+        },
+        "apr": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Àpr."
+            }
+          ]
+        },
+        "may": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Mai"
+            }
+          ]
+        },
+        "jun": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Jüni"
+            }
+          ]
+        },
+        "jul": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Jüli"
+            }
+          ]
+        },
+        "aug": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Äug."
+            }
+          ]
+        },
+        "sep": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sept."
+            }
+          ]
+        },
+        "oct": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Okt."
+            }
+          ]
+        },
+        "nov": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Now."
+            }
+          ]
+        },
+        "dec": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Dez."
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    }
+  ],
+  "common.date.monthYear": [
+    {
+      "type": 1,
+      "value": "month"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "year"
+    }
+  ],
+  "common.date.short": [
+    {
+      "type": 1,
+      "value": "weekday"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 2,
+      "value": "day",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ". "
+    },
+    {
+      "type": 1,
+      "value": "month"
+    }
+  ],
+  "common.date.weekday.long": [
+    {
+      "type": 5,
+      "value": "weekday",
+      "options": {
+        "mon": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Mändi"
+            }
+          ]
+        },
+        "tue": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Zischdi"
+            }
+          ]
+        },
+        "wed": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Mittwuch"
+            }
+          ]
+        },
+        "thu": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Dunnerschdi"
+            }
+          ]
+        },
+        "fri": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Fridi"
+            }
+          ]
+        },
+        "sat": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sàmschdi"
+            }
+          ]
+        },
+        "sun": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sunndi"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    }
+  ],
+  "common.date.weekday.narrow": [
+    {
+      "type": 5,
+      "value": "weekday",
+      "options": {
+        "mon": {
+          "value": [
+            {
+              "type": 0,
+              "value": "M"
+            }
+          ]
+        },
+        "tue": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Z"
+            }
+          ]
+        },
+        "wed": {
+          "value": [
+            {
+              "type": 0,
+              "value": "M"
+            }
+          ]
+        },
+        "thu": {
+          "value": [
+            {
+              "type": 0,
+              "value": "D"
+            }
+          ]
+        },
+        "fri": {
+          "value": [
+            {
+              "type": 0,
+              "value": "F"
+            }
+          ]
+        },
+        "sat": {
+          "value": [
+            {
+              "type": 0,
+              "value": "S"
+            }
+          ]
+        },
+        "sun": {
+          "value": [
+            {
+              "type": 0,
+              "value": "S"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    }
+  ],
+  "common.date.weekday.short": [
+    {
+      "type": 5,
+      "value": "weekday",
+      "options": {
+        "mon": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Mä."
+            }
+          ]
+        },
+        "tue": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Zi."
+            }
+          ]
+        },
+        "wed": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Mi."
+            }
+          ]
+        },
+        "thu": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Du."
+            }
+          ]
+        },
+        "fri": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Fr."
+            }
+          ]
+        },
+        "sat": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Sà."
+            }
+          ]
+        },
+        "sun": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Su."
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    }
+  ],
+  "common.time": [
+    {
+      "type": 2,
+      "value": "hour",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Ühr "
+    },
+    {
+      "type": 1,
+      "value": "minute"
+    }
+  ],
+  "home.agenda.title": [
+    {
+      "type": 0,
+      "value": "Nächschti Services"
+    }
+  ],
+  "home.bookings.label": [
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "restaurant"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "what"
+    }
+  ],
+  "home.bookings.lead": [
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "restaurant"
+    }
+  ],
+  "home.bookings.showAll": [
+    {
+      "type": 0,
+      "value": "Die "
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " àndere ànlueje"
+    }
+  ],
+  "home.bookings.showFew": [
+    {
+      "type": 0,
+      "value": "Nur drei ànlueje"
+    }
+  ],
+  "home.bookings.title": [
+    {
+      "type": 0,
+      "value": "Èier Reservierunge"
+    }
+  ],
+  "home.empty": [
+    {
+      "type": 0,
+      "value": "Im Momänt isch kenn Service offe."
+    }
+  ],
+  "home.empty.filtered": [
+    {
+      "type": 0,
+      "value": "Im Momänt isch in dëm Restaurant kenn Service offe."
+    }
+  ],
+  "home.filter.all": [
+    {
+      "type": 0,
+      "value": "Àlli"
+    }
+  ],
+  "home.filter.label": [
+    {
+      "type": 0,
+      "value": "Àngezeigts Restaurant"
+    }
+  ],
+  "home.title": [
+    {
+      "type": 0,
+      "value": "Reservierunge"
+    }
+  ],
+  "items.closedSince": [
+    {
+      "type": 0,
+      "value": "D’Online-Bstellunge sin sitt "
+    },
+    {
+      "type": 1,
+      "value": "cutoff"
+    },
+    {
+      "type": 0,
+      "value": " gschlosse."
+    }
+  ],
+  "items.cutoff": [
+    {
+      "type": 0,
+      "value": "Bstellung bis "
+    },
+    {
+      "type": 1,
+      "value": "cutoff"
+    }
+  ],
+  "items.left": [
+    {
+      "type": 6,
+      "value": "left",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Üsverkauift"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "noch "
+            },
+            {
+              "type": 7
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "noch "
+            },
+            {
+              "type": 7
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "items.none": [
+    {
+      "type": 0,
+      "value": "D’Gerichter fer dëne Dàà sin noch nit àngekìndigt."
+    }
+  ],
+  "items.option": [
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "choices"
+    }
+  ],
+  "me.bookings.status.cancelled": [
+    {
+      "type": 0,
+      "value": "Àbgsäit"
+    }
+  ],
+  "me.bookings.status.confirmed": [
+    {
+      "type": 0,
+      "value": "Bstätigt"
+    }
+  ],
+  "me.bookings.status.serviceCancelled": [
+    {
+      "type": 0,
+      "value": "Service àbgsäit"
+    }
+  ],
+  "me.bookings.upcoming.link": [
+    {
+      "type": 0,
+      "value": "Èier kummendi Reservierunge sin uf de Stàrtsit"
+    }
+  ],
+  "me.past.empty": [
+    {
+      "type": 0,
+      "value": "Kenn vergàngeni odder àbgsäiti Reservierunge."
+    }
+  ],
+  "me.past.more": [
+    {
+      "type": 0,
+      "value": "Älteri ànlueje"
+    }
+  ],
+  "me.past.title": [
+    {
+      "type": 0,
+      "value": "Vergàngeni Reservierunge"
+    }
+  ],
+  "me.profile.class.help": [
+    {
+      "type": 0,
+      "value": "Freiwillig. Steht uf Èiere Reservierunge."
+    }
+  ],
+  "me.profile.class.label": [
+    {
+      "type": 0,
+      "value": "Klàss odder Àbteilung"
+    }
+  ],
+  "me.profile.failed": [
+    {
+      "type": 0,
+      "value": "S’Profil het nit gspichert wëre kenne. Lueje Èier Verbindung nooch un probiere’s nochemol."
+    }
+  ],
+  "me.profile.incomplete": [
+    {
+      "type": 0,
+      "value": "Gëwwe Èire Nàme un Vornàme àn, un eb Ihr Schüeler odder Personàl sin: Èier Nàme steht dànn uf Èiere Reservierunge, un Èier Plàtz wurd zue Èierem Priis gerechnet."
+    }
+  ],
+  "me.profile.name.label": [
+    {
+      "type": 0,
+      "value": "Nàme un Vornàme"
+    }
+  ],
+  "me.profile.name.refused": [
+    {
+      "type": 0,
+      "value": "Gëwwe Èire Nàme un Vornàme àn, mit hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Zeiche."
+    }
+  ],
+  "me.profile.name.required": [
+    {
+      "type": 0,
+      "value": "Gëwwe Èire Nàme un Vornàme àn."
+    }
+  ],
+  "me.profile.saved": [
+    {
+      "type": 0,
+      "value": "Profil gspichert."
+    }
+  ],
+  "me.profile.submit": [
+    {
+      "type": 0,
+      "value": "Spichere"
+    }
+  ],
+  "me.profile.tier.help": [
+    {
+      "type": 0,
+      "value": "Èier eijener Plàtz wurd zue dëm Priis gerechnet."
+    }
+  ],
+  "me.profile.tier.label": [
+    {
+      "type": 0,
+      "value": "Ihr sin"
+    }
+  ],
+  "me.profile.tier.required": [
+    {
+      "type": 0,
+      "value": "Gëwwe àn, eb Ihr Schüeler odder Personàl sin."
+    }
+  ],
+  "me.profile.tier.staff": [
+    {
+      "type": 0,
+      "value": "Personàl"
+    }
+  ],
+  "me.profile.tier.student": [
+    {
+      "type": 0,
+      "value": "Schüeler"
+    }
+  ],
+  "me.profile.title": [
+    {
+      "type": 0,
+      "value": "Profil"
+    }
+  ],
+  "me.profile.tooLong": [
+    {
+      "type": 0,
+      "value": "Hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Zeiche."
+    }
+  ],
+  "me.profile.unauthenticated": [
+    {
+      "type": 0,
+      "value": "Èier Ànmeldung isch àbgelöife. Mëlde Èich nej àn un probiere’s nochemol."
+    }
+  ],
+  "me.session.email": [
+    {
+      "type": 0,
+      "value": "Àngemëldet mit "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": "."
+    }
+  ],
+  "me.session.signOut": [
+    {
+      "type": 0,
+      "value": "Àbmelde"
+    }
+  ],
+  "me.session.title": [
+    {
+      "type": 0,
+      "value": "Ànmeldung"
+    }
+  ],
+  "me.title": [
+    {
+      "type": 0,
+      "value": "Mi Konto"
+    }
+  ],
+  "notFound.home": [
+    {
+      "type": 0,
+      "value": "Zeruck zuer Stàrtsit"
+    }
+  ],
+  "notFound.text": [
+    {
+      "type": 0,
+      "value": "Zue dëre Àdress gìtt’s kenn Sit uf dëre Websit."
+    }
+  ],
+  "notFound.title": [
+    {
+      "type": 0,
+      "value": "Sit nit gfunde"
+    }
+  ],
+  "order.cancel.action": [
+    {
+      "type": 0,
+      "value": "Mini Bstellung àbsàje"
+    }
+  ],
+  "order.cancel.intro": [
+    {
+      "type": 0,
+      "value": "Ihr kumme nit? Sàje Èire Bstellung àb: d’Gerichter gehn àn d’àndere zeruck."
+    }
+  ],
+  "order.cancel.keep": [
+    {
+      "type": 0,
+      "value": "Mini Bstellung bhàlte"
+    }
+  ],
+  "order.cancel.question": [
+    {
+      "type": 0,
+      "value": "D’Gerichter gehn àn d’àndere zeruck. Ihr kenne widder bstelle, so lang d’Bstellunge offe sin."
+    }
+  ],
+  "order.cancel.yes": [
+    {
+      "type": 0,
+      "value": "Jo, mini Bstellung àbsàje"
+    }
+  ],
+  "order.day.bar.toMake": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Wàhl noch ze treffe"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Wàhle noch ze treffe"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "order.day.bar.total": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ke Gericht üsgwählt"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Gericht · "
+            },
+            {
+              "type": 1,
+              "value": "total"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Gerichter · "
+            },
+            {
+              "type": 1,
+              "value": "total"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "order.day.choice.none": [
+    {
+      "type": 0,
+      "value": "Kens"
+    }
+  ],
+  "order.day.choice.pending": [
+    {
+      "type": 0,
+      "value": "üszewähle"
+    }
+  ],
+  "order.day.portion.add": [
+    {
+      "type": 0,
+      "value": "E Portion dezüefüeje: "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "order.day.portion.legend": [
+    {
+      "type": 5,
+      "value": "several",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 1,
+              "value": "legend"
+            },
+            {
+              "type": 0,
+              "value": ", "
+            },
+            {
+              "type": 2,
+              "value": "rank",
+              "style": null
+            },
+            {
+              "type": 0,
+              "value": ". Portion"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "legend"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "order.day.portion.rank": [
+    {
+      "type": 2,
+      "value": "rank",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": "."
+    }
+  ],
+  "order.day.portion.remove": [
+    {
+      "type": 0,
+      "value": "E Portion ewëgnëmme: "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "order.day.stock.allTaken": [
+    {
+      "type": 6,
+      "value": "taken",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "D’letscht Portion isch in Èierer Bstellung"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "D’letschte "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Portione sin in Èierer Bstellung"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "order.day.stock.over": [
+    {
+      "type": 6,
+      "value": "left",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "S’isch kenni meh do: nëmme "
+            },
+            {
+              "type": 6,
+              "value": "extra",
+              "options": {
+                "one": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "se"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "se"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            },
+            {
+              "type": 0,
+              "value": " ewëg."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "S’isch nur noch eini do: nëmme "
+            },
+            {
+              "type": 2,
+              "value": "extra",
+              "style": null
+            },
+            {
+              "type": 0,
+              "value": " ewëg."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "S’sin nur noch "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " do: nëmme "
+            },
+            {
+              "type": 2,
+              "value": "extra",
+              "style": null
+            },
+            {
+              "type": 0,
+              "value": " ewëg."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "order.day.summary.line": [
+    {
+      "type": 2,
+      "value": "quantity",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " × "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "order.day.summary.title": [
+    {
+      "type": 5,
+      "value": "changing",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Èier gändert Bstellung"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Èier Bstellung"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "order.details.line": [
+    {
+      "type": 2,
+      "value": "quantity",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " × "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "order.details.observation": [
+    {
+      "type": 0,
+      "value": "Bemerikung"
+    }
+  ],
+  "order.details.removed": [
+    {
+      "type": 0,
+      "value": "Gericht ewëggnumme"
+    }
+  ],
+  "order.edit": [
+    {
+      "type": 0,
+      "value": "Mini Bstellung ändere"
+    }
+  ],
+  "order.error.alreadyBooked": [
+    {
+      "type": 0,
+      "value": "Ihr hàn schun e Bstellung for de Dàà: ändere se."
+    }
+  ],
+  "order.error.bookingNotFound": [
+    {
+      "type": 0,
+      "value": "Die Bstellung gibt’s nimm: villicht isch se schun àbgsäit wore."
+    }
+  ],
+  "order.error.invalidLines": [
+    {
+      "type": 0,
+      "value": "Wähle mindeschtens ei Gericht üs."
+    }
+  ],
+  "order.error.invalidSelections": [
+    {
+      "type": 0,
+      "value": "D’Optione vun eme Gericht hàn sich in de Zwìschezit gändert. Lueje Èier Wàhl nooch."
+    }
+  ],
+  "order.error.observationTooLong": [
+    {
+      "type": 0,
+      "value": "D’Bemerikung isch ze lang."
+    }
+  ],
+  "order.error.profileIncomplete": [
+    {
+      "type": 0,
+      "value": "Gëwwe Èire Nàme un Vornàme in Èierem Konto àn, bevor Ihr bstelle."
+    }
+  ],
+  "order.error.serviceCancelled": [
+    {
+      "type": 0,
+      "value": "De Dàà isch grad àbgsäit wore."
+    }
+  ],
+  "order.error.serviceNotFound": [
+    {
+      "type": 0,
+      "value": "De Dàà gibt’s nimm."
+    }
+  ],
+  "order.error.soldOut": [
+    {
+      "type": 6,
+      "value": "left",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 1,
+              "value": "item"
+            },
+            {
+              "type": 0,
+              "value": ": s’isch kenni meh do."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 1,
+              "value": "item"
+            },
+            {
+              "type": 0,
+              "value": ": s’isch nur noch ei Portion do."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "item"
+            },
+            {
+              "type": 0,
+              "value": ": s’sin nur noch "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Portione do."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "order.error.soldOut.unknown": [
+    {
+      "type": 0,
+      "value": "E Gericht het nimm genue Portione. Passe d’Bstellung àn."
+    }
+  ],
+  "order.error.tooLate": [
+    {
+      "type": 0,
+      "value": "D’Online-Bstellunge sin for de Dàà gschlosse. Wende Èich àn s’Team vum Restaurant."
+    }
+  ],
+  "order.error.unknownItem": [
+    {
+      "type": 0,
+      "value": "E Gericht isch in de Zwìschezit vun de Kàrt ewëggnumme wore. Làde d’Sit nej."
+    }
+  ],
+  "order.error.wrongMode": [
+    {
+      "type": 0,
+      "value": "De Dàà kànn mr nit so bstelle. Làde d’Sit nej."
+    }
+  ],
+  "order.form.choice.max": [
+    {
+      "type": 0,
+      "value": "Wähle hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " üs."
+    }
+  ],
+  "order.form.choice.min": [
+    {
+      "type": 0,
+      "value": "Wähle mindeschtens "
+    },
+    {
+      "type": 2,
+      "value": "min",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " üs."
+    }
+  ],
+  "order.form.choice.none": [
+    {
+      "type": 0,
+      "value": "Kens"
+    }
+  ],
+  "order.form.choice.required": [
+    {
+      "type": 0,
+      "value": "Treffe e Wàhl."
+    }
+  ],
+  "order.form.empty": [
+    {
+      "type": 0,
+      "value": "Wähle mindeschtens ei Gericht üs."
+    }
+  ],
+  "order.form.group.legend": [
+    {
+      "type": 5,
+      "value": "rule",
+      "options": {
+        "exact": {
+          "value": [
+            {
+              "type": 1,
+              "value": "label"
+            },
+            {
+              "type": 0,
+              "value": ", "
+            },
+            {
+              "type": 2,
+              "value": "min",
+              "style": null
+            },
+            {
+              "type": 0,
+              "value": " zuer Wàhl"
+            }
+          ]
+        },
+        "optionalOne": {
+          "value": [
+            {
+              "type": 1,
+              "value": "label"
+            },
+            {
+              "type": 0,
+              "value": ", 1 zuer Wàhl, freiwillig"
+            }
+          ]
+        },
+        "any": {
+          "value": [
+            {
+              "type": 1,
+              "value": "label"
+            },
+            {
+              "type": 0,
+              "value": ", zuer Wàhl"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "label"
+            },
+            {
+              "type": 0,
+              "value": ", "
+            },
+            {
+              "type": 2,
+              "value": "min",
+              "style": null
+            },
+            {
+              "type": 0,
+              "value": " bis "
+            },
+            {
+              "type": 2,
+              "value": "max",
+              "style": null
+            },
+            {
+              "type": 0,
+              "value": " zuer Wàhl"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "order.form.keep": [
+    {
+      "type": 0,
+      "value": "Mini Bstellung bhàlte"
+    }
+  ],
+  "order.form.line.add": [
+    {
+      "type": 0,
+      "value": "Mit àndrer Wàhl dezüefüeje"
+    }
+  ],
+  "order.form.line.add.label": [
+    {
+      "type": 0,
+      "value": "Noch "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " mit àndrer Wàhl dezüefüeje"
+    }
+  ],
+  "order.form.line.other": [
+    {
+      "type": 0,
+      "value": "Àndri Wàhl"
+    }
+  ],
+  "order.form.line.remove": [
+    {
+      "type": 0,
+      "value": "Die Wàhl ewëgnëmme"
+    }
+  ],
+  "order.form.observation.label": [
+    {
+      "type": 0,
+      "value": "Bemerikung (freiwillig)"
+    }
+  ],
+  "order.form.observation.placeholder": [
+    {
+      "type": 0,
+      "value": "Z. B. Allergie, Ühr vum Àbhole…"
+    }
+  ],
+  "order.form.observation.tooLong": [
+    {
+      "type": 0,
+      "value": "Hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Zeiche."
+    }
+  ],
+  "order.form.ordered": [
+    {
+      "type": 0,
+      "value": "Bstellung gspichert."
+    }
+  ],
+  "order.form.quantity.decrement": [
+    {
+      "type": 0,
+      "value": "E Portion ewëgnëmme: "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "order.form.quantity.increment": [
+    {
+      "type": 0,
+      "value": "E Portion dezüefüeje: "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "order.form.quantity.label": [
+    {
+      "type": 6,
+      "value": "line",
+      "options": {
+        "=1": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ànzàhl: "
+            },
+            {
+              "type": 1,
+              "value": "name"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ànzàhl: "
+            },
+            {
+              "type": 1,
+              "value": "name"
+            },
+            {
+              "type": 0,
+              "value": ", Wàhl "
+            },
+            {
+              "type": 7
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "order.form.quantity.max": [
+    {
+      "type": 6,
+      "value": "max",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ke Portion meh do."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Hëchschtens "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Portion (wo àn dem Dàà noch do isch)."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Hëchschtens "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Portione (wo àn dem Dàà noch do sin)."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "order.form.save": [
+    {
+      "type": 0,
+      "value": "Spichere"
+    }
+  ],
+  "order.form.submit": [
+    {
+      "type": 0,
+      "value": "Bstelle"
+    }
+  ],
+  "order.form.updated": [
+    {
+      "type": 0,
+      "value": "Bstellung gändert."
+    }
+  ],
+  "order.profile.intro": [
+    {
+      "type": 0,
+      "value": "Vor Èierer erschte Bstellung fìlle Èier Profil üs."
+    }
+  ],
+  "order.signIn": [
+    {
+      "type": 0,
+      "value": "Ànmelde for ze bstelle"
+    }
+  ],
+  "order.signIn.ordered": [
+    {
+      "type": 0,
+      "value": "Schun bstellt? Melde Èich àn, for Èier Bstellung ze sähn."
+    }
+  ],
+  "order.unavailable.cancelled": [
+    {
+      "type": 0,
+      "value": "De Dàà isch àbgsäit."
+    }
+  ],
+  "order.unavailable.closed": [
+    {
+      "type": 0,
+      "value": "For noch ze bstelle, wende Èich àn s’Team vum Restaurant."
+    }
+  ],
+  "order.unavailable.past": [
+    {
+      "type": 0,
+      "value": "De Dàà isch verbei."
+    }
+  ],
+  "order.unavailable.soldOut": [
+    {
+      "type": 0,
+      "value": "Àlli Gerichter vun dem Dàà sin üsverkauift."
+    }
+  ],
+  "public.dayCard.status.almostFull": [
+    {
+      "type": 0,
+      "value": "Bàll voll"
+    }
+  ],
+  "public.dayCard.status.full": [
+    {
+      "type": 0,
+      "value": "Voll"
+    }
+  ],
+  "service.back": [
+    {
+      "type": 0,
+      "value": "Nächschti Services"
+    }
+  ],
+  "service.cancelled": [
+    {
+      "type": 0,
+      "value": "De Service isch àbgsäit."
+    }
+  ],
+  "service.closed": [
+    {
+      "type": 0,
+      "value": "For noch ze reserviere, wende Èich àn s’Team vum Restaurant."
+    }
+  ],
+  "service.closedSince": [
+    {
+      "type": 0,
+      "value": "D’Online-Reservierunge sin sit "
+    },
+    {
+      "type": 1,
+      "value": "cutoff"
+    },
+    {
+      "type": 0,
+      "value": " gschlosse."
+    }
+  ],
+  "service.empty.home": [
+    {
+      "type": 0,
+      "value": "D’nächschte Services ànlueje"
+    }
+  ],
+  "service.full": [
+    {
+      "type": 0,
+      "value": "De Service isch voll."
+    }
+  ],
+  "service.manage": [
+    {
+      "type": 0,
+      "value": "Verwàlte"
+    }
+  ],
+  "service.none": [
+    {
+      "type": 0,
+      "value": "S’Restaurant het àn dem Dàà züe."
+    }
+  ],
+  "service.past": [
+    {
+      "type": 0,
+      "value": "De Service isch verbei."
+    }
+  ],
+  "service.price.external": [
+    {
+      "type": 0,
+      "value": "Üswärtigi"
+    }
+  ],
+  "service.price.own": [
+    {
+      "type": 0,
+      "value": "Èier Tàrif"
+    }
+  ],
+  "service.price.staff": [
+    {
+      "type": 0,
+      "value": "Personàl"
+    }
+  ],
+  "service.price.student": [
+    {
+      "type": 0,
+      "value": "Schüeler"
+    }
+  ],
+  "service.prices.label": [
+    {
+      "type": 0,
+      "value": "Priis vun eme Plàtz"
+    }
+  ],
+  "service.unknownRestaurant.text": [
+    {
+      "type": 0,
+      "value": "Die Àdress passt zue kenem vun de zwei Restaurants."
+    }
+  ],
+  "service.unknownRestaurant.title": [
+    {
+      "type": 0,
+      "value": "Restaurant nit gfunde"
+    }
+  ],
+  "session.checkInbox": [
+    {
+      "type": 0,
+      "value": "Lueje in Èier Postfàch."
+    }
+  ],
+  "session.error.domainNotAllowed": [
+    {
+      "type": 0,
+      "value": "Nur d’Àdresse vun de Schuel kenne sich ànmelde."
+    }
+  ],
+  "session.error.emailTaken": [
+    {
+      "type": 0,
+      "value": "For die Àdress gibt’s schun e Konto. Melde Èich àn."
+    }
+  ],
+  "session.error.invalidCredentials": [
+    {
+      "type": 0,
+      "value": "Àdress oder Pàsswort fàlsch."
+    }
+  ],
+  "session.error.invalidEmail": [
+    {
+      "type": 0,
+      "value": "Lueje Èier E-Mail-Àdress nooch."
+    }
+  ],
+  "session.error.invalidLink": [
+    {
+      "type": 0,
+      "value": "De Link gilt nimm. Fànge nochemol àn, for e neje ze bekumme."
+    }
+  ],
+  "session.error.missingSecret": [
+    {
+      "type": 0,
+      "value": "De Link gilt nimm, oder er isch in eme àndre Browser gëffnet wore àls in dem vun de Àfrog. Màche ne in dem Browser uff, wo Ihr d’Àfrog gemàcht hàn, oder fànge do nochemol àn."
+    }
+  ],
+  "session.error.passwordTooCommon": [
+    {
+      "type": 0,
+      "value": "S’Pàsswort isch ze gängig. Wähle e àndres üs."
+    }
+  ],
+  "session.error.passwordTooLong": [
+    {
+      "type": 0,
+      "value": "Wähle e Pàsswort mit hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "length",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Zeiche."
+    }
+  ],
+  "session.error.passwordTooShort": [
+    {
+      "type": 0,
+      "value": "Wähle e Pàsswort mit mindeschtens "
+    },
+    {
+      "type": 2,
+      "value": "length",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Zeiche."
+    }
+  ],
+  "session.error.passwordWhitespace": [
+    {
+      "type": 0,
+      "value": "S’Pàsswort derf nit mit eme Leerzeiche ànfànge oder ufhöre."
+    }
+  ],
+  "session.error.rateLimited": [
+    {
+      "type": 0,
+      "value": "Ze vieli Versüech. Probiere’s in "
+    },
+    {
+      "type": 6,
+      "value": "minutes",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Minüt"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Minüte"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " nochemol."
+    }
+  ],
+  "session.error.unexpected": [
+    {
+      "type": 0,
+      "value": "D’Àfrog het nit geklappt. Lueje Èier Verbindung nooch, un probiere’s nochemol."
+    }
+  ],
+  "session.forbidden.text": [
+    {
+      "type": 0,
+      "value": "Èier Konto het ke Zuegàng zue dere Sit."
+    }
+  ],
+  "session.forbidden.title": [
+    {
+      "type": 0,
+      "value": "Zuegàng beschränkt"
+    }
+  ],
+  "session.form.email.domain": [
+    {
+      "type": 0,
+      "value": "Nëmme Èier Àdress vun de Schuel ("
+    },
+    {
+      "type": 1,
+      "value": "domains"
+    },
+    {
+      "type": 0,
+      "value": "). Mit àndre Àdresse kànn mr ke Konto ànlëje."
+    }
+  ],
+  "session.form.email.invalid": [
+    {
+      "type": 0,
+      "value": "Lueje Èier E-Mail-Àdress nooch (z. B. vornàme.nàme@bispiel.fr)."
+    }
+  ],
+  "session.form.email.label": [
+    {
+      "type": 0,
+      "value": "E-Mail-Àdress"
+    }
+  ],
+  "session.form.email.required": [
+    {
+      "type": 0,
+      "value": "Gëwwe Èier E-Mail-Àdress àn."
+    }
+  ],
+  "session.form.newPassword.help": [
+    {
+      "type": 0,
+      "value": "Mindeschtens "
+    },
+    {
+      "type": 2,
+      "value": "length",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Zeiche."
+    }
+  ],
+  "session.form.newPassword.label": [
+    {
+      "type": 0,
+      "value": "Pàsswort"
+    }
+  ],
+  "session.form.password.label": [
+    {
+      "type": 0,
+      "value": "Pàsswort"
+    }
+  ],
+  "session.form.password.required": [
+    {
+      "type": 0,
+      "value": "Gëwwe Èier Pàsswort àn."
+    }
+  ],
+  "session.form.password.tooShort": [
+    {
+      "type": 0,
+      "value": "Wähle e Pàsswort mit mindeschtens "
+    },
+    {
+      "type": 2,
+      "value": "length",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Zeiche."
+    }
+  ],
+  "session.purpose.account": [
+    {
+      "type": 0,
+      "value": "Melde Èich àn, for Èier Konto ze sähn."
+    }
+  ],
+  "session.purpose.day": [
+    {
+      "type": 5,
+      "value": "action",
+      "options": {
+        "signUp": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Lëje Èier Konto àn"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Melde Èich àn"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 5,
+      "value": "kind",
+      "options": {
+        "order": {
+          "value": [
+            {
+              "type": 0,
+              "value": "for ze bstelle"
+            }
+          ]
+        },
+        "bookOrOrder": {
+          "value": [
+            {
+              "type": 0,
+              "value": "for ze reserviere oder ze bstelle"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "for ze reserviere"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " àm "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " ("
+    },
+    {
+      "type": 1,
+      "value": "restaurant"
+    },
+    {
+      "type": 0,
+      "value": ")."
+    }
+  ],
+  "session.purpose.staff": [
+    {
+      "type": 0,
+      "value": "Melde Èich àn, for in de Team-Bereich ze kumme."
+    }
+  ],
+  "session.reset.confirm.restart": [
+    {
+      "type": 0,
+      "value": "E neje Link àfrooje"
+    }
+  ],
+  "session.reset.confirm.submit": [
+    {
+      "type": 0,
+      "value": "Spichere un mich ànmelde"
+    }
+  ],
+  "session.reset.confirm.title": [
+    {
+      "type": 0,
+      "value": "Nej Pàsswort"
+    }
+  ],
+  "session.reset.newPassword.label": [
+    {
+      "type": 0,
+      "value": "Nej Pàsswort"
+    }
+  ],
+  "session.reset.request.submit": [
+    {
+      "type": 0,
+      "value": "Link bekumme"
+    }
+  ],
+  "session.reset.sent": [
+    {
+      "type": 0,
+      "value": "Wenn’s for die Àdress e Konto gibt, isch grad e E-Mail àn se gschickt wore. Màche de Link drin in dem Browser uff, uf dem Gerät: er gilt 10 Minüte."
+    }
+  ],
+  "session.reset.title": [
+    {
+      "type": 0,
+      "value": "Pàsswort vergësse"
+    }
+  ],
+  "session.reset.toSignIn": [
+    {
+      "type": 0,
+      "value": "Zeruck zuer Ànmeldung"
+    }
+  ],
+  "session.signIn.forgot": [
+    {
+      "type": 0,
+      "value": "Pàsswort vergësse"
+    }
+  ],
+  "session.signIn.pending": [
+    {
+      "type": 0,
+      "value": "Ànmeldung…"
+    }
+  ],
+  "session.signIn.submit": [
+    {
+      "type": 0,
+      "value": "Ànmelde"
+    }
+  ],
+  "session.signIn.title": [
+    {
+      "type": 0,
+      "value": "Ànmeldung"
+    }
+  ],
+  "session.signIn.toSignUp": [
+    {
+      "type": 0,
+      "value": "E Konto ànlëje"
+    }
+  ],
+  "session.signUp.confirm.failed": [
+    {
+      "type": 0,
+      "value": "S’Konto het nit aktiviert wëre kenne"
+    }
+  ],
+  "session.signUp.confirm.restart": [
+    {
+      "type": 0,
+      "value": "S’Konto nochemol ànlëje"
+    }
+  ],
+  "session.signUp.email.help": [
+    {
+      "type": 0,
+      "value": "Èier Àdress vun de Schuel. Dort hìn wurd e Link gschickt, for s’Konto ze aktiviere."
+    }
+  ],
+  "session.signUp.sent": [
+    {
+      "type": 0,
+      "value": "E E-Mail isch grad àn "
+    },
+    {
+      "type": 1,
+      "value": "email"
+    },
+    {
+      "type": 0,
+      "value": " gschickt wore. Màche de Link drin in dem Browser uff, uf dem Gerät, for Èier Konto ze aktiviere."
+    }
+  ],
+  "session.signUp.submit": [
+    {
+      "type": 0,
+      "value": "Mi Konto ànlëje"
+    }
+  ],
+  "session.signUp.title": [
+    {
+      "type": 0,
+      "value": "E Konto ànlëje"
+    }
+  ],
+  "session.signUp.toSignIn": [
+    {
+      "type": 0,
+      "value": "Ich hàb schun e Konto"
+    }
+  ],
+  "shell.brand": [
+    {
+      "type": 0,
+      "value": "Reservierunge vun de Lehrrestaurants"
+    }
+  ],
+  "shell.documentTitle": [
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " · Lehrrestaurants"
+    }
+  ],
+  "shell.documentTitle.context": [
+    {
+      "type": 1,
+      "value": "page"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "context"
+    },
+    {
+      "type": 0,
+      "value": " · Lehrrestaurants"
+    }
+  ],
+  "shell.error.lead": [
+    {
+      "type": 0,
+      "value": "De Reservierungs-Service àntwortet nit."
+    }
+  ],
+  "shell.error.text": [
+    {
+      "type": 0,
+      "value": "Lueje Èier Verbindung nooch, un probiere’s nochemol. Wenn’s Problem bliebt, sàje’s de Schuel."
+    }
+  ],
+  "shell.error.title": [
+    {
+      "type": 0,
+      "value": "Sit nit verfüegbàr"
+    }
+  ],
+  "shell.footer.note": [
+    {
+      "type": 0,
+      "value": "D’freie Plätz wëre live àktualisiert, ohne d’Sit nej ze làde."
+    }
+  ],
+  "shell.footer.signature": [
+    {
+      "type": 0,
+      "value": "Lycée professionnel Aristide Briand · Lehrrestaurants"
+    }
+  ],
+  "shell.home.label": [
+    {
+      "type": 0,
+      "value": "Lehrrestaurants, Stàrtsit"
+    }
+  ],
+  "shell.kicker": [
+    {
+      "type": 0,
+      "value": "Lycée professionnel Aristide Briand"
+    }
+  ],
+  "shell.language.fr": [
+    {
+      "type": 0,
+      "value": "Français"
+    }
+  ],
+  "shell.language.gsw": [
+    {
+      "type": 0,
+      "value": "Elsässisch"
+    }
+  ],
+  "shell.language.label": [
+    {
+      "type": 0,
+      "value": "Sproch vun de Sit"
+    }
+  ],
+  "shell.logoAlt": [
+    {
+      "type": 0,
+      "value": "Lycée Aristide Briand"
+    }
+  ],
+  "shell.name": [
+    {
+      "type": 0,
+      "value": "Lehrrestaurants"
+    }
+  ],
+  "shell.nav.label": [
+    {
+      "type": 0,
+      "value": "Hauptnavigation"
+    }
+  ],
+  "shell.nav.me": [
+    {
+      "type": 0,
+      "value": "Mi Konto"
+    }
+  ],
+  "shell.nav.signIn": [
+    {
+      "type": 0,
+      "value": "Ànmelde"
+    }
+  ],
+  "shell.nav.staff": [
+    {
+      "type": 0,
+      "value": "Team"
+    }
+  ],
+  "shell.pending.slow": [
+    {
+      "type": 0,
+      "value": "D’Verbindung isch làngsàm. Lueje Èier Netz nooch: d’Sit kummt, sobàld de Service àntwortet."
+    }
+  ],
+  "staff.addBooking.cancelled": [
+    {
+      "type": 0,
+      "value": "Dër Service isch àbgsäit: ’r nimmt kenn Reservierunge meh àn."
+    }
+  ],
+  "staff.addBooking.submit": [
+    {
+      "type": 0,
+      "value": "Reservierung dezüefüeje"
+    }
+  ],
+  "staff.addBooking.success": [
+    {
+      "type": 0,
+      "value": "Reservierung fër "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " dezüegfüegt."
+    }
+  ],
+  "staff.addBooking.title": [
+    {
+      "type": 0,
+      "value": "E Reservierung dezüefüeje"
+    }
+  ],
+  "staff.addOrder.submit": [
+    {
+      "type": 0,
+      "value": "Bstellung dezüefüeje · "
+    },
+    {
+      "type": 1,
+      "value": "total"
+    }
+  ],
+  "staff.addOrder.success": [
+    {
+      "type": 0,
+      "value": "Bstellung fër "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " dezüegfüegt."
+    }
+  ],
+  "staff.addOrder.title": [
+    {
+      "type": 0,
+      "value": "E Bstellung dezüefüeje"
+    }
+  ],
+  "staff.admin.error.accountNotFound": [
+    {
+      "type": 0,
+      "value": "Des Konto gìtt’s nimmi."
+    }
+  ],
+  "staff.admin.error.descriptionTooLong": [
+    {
+      "type": 0,
+      "value": "D’Beschriewung isch ze lang. Màche se kirzer."
+    }
+  ],
+  "staff.admin.error.forbidden": [
+    {
+      "type": 0,
+      "value": "Èier Konto isch nimmi Admin."
+    }
+  ],
+  "staff.admin.error.invalidPrices": [
+    {
+      "type": 0,
+      "value": "Einer vun de Priise wurd nit àngnumme. Gëwwe Priise zwische 0 un "
+    },
+    {
+      "type": 1,
+      "value": "max"
+    },
+    {
+      "type": 0,
+      "value": " àn."
+    }
+  ],
+  "staff.admin.error.lastAdmin": [
+    {
+      "type": 0,
+      "value": "Des isch s’letschte Admin-Konto: gëwwe zerscht ebber ànderem d’Roll Admin."
+    }
+  ],
+  "staff.admin.error.nameTooLong": [
+    {
+      "type": 0,
+      "value": "De Nàme isch ze lang. Màche ne kirzer."
+    }
+  ],
+  "staff.admin.error.restaurantNotFound": [
+    {
+      "type": 0,
+      "value": "Des Restaurant gìtt’s nimmi."
+    }
+  ],
+  "staff.admin.error.unauthenticated": [
+    {
+      "type": 0,
+      "value": "Ihr sin nimmi àngmeldt. Melde Èich wìdder àn, dànn fànge nochemol àn."
+    }
+  ],
+  "staff.admin.error.unexpected": [
+    {
+      "type": 0,
+      "value": "D’Änderung het nit gspichert wëre kenne. Lueje Èier Verbindung nooch, dànn probiere’s nochemol."
+    }
+  ],
+  "staff.back.planning": [
+    {
+      "type": 0,
+      "value": "Plànning"
+    }
+  ],
+  "staff.booking.account.change": [
+    {
+      "type": 0,
+      "value": "Ànstàtt dëssen e Nàme ingëwwe"
+    }
+  ],
+  "staff.booking.account.help": [
+    {
+      "type": 0,
+      "value": "D’Person sieht die Reservierung in ihrem Konto un kànn se bis zuer Frischt ändere."
+    }
+  ],
+  "staff.booking.account.kicker": [
+    {
+      "type": 0,
+      "value": "Fër s’Konto vun"
+    }
+  ],
+  "staff.booking.account.removed": [
+    {
+      "type": 0,
+      "value": "Konto gelescht"
+    }
+  ],
+  "staff.booking.accounts.intro": [
+    {
+      "type": 0,
+      "value": "Oder reserviere fër e Konto: d’Person sieht d’Reservierung un kànn se ändere."
+    }
+  ],
+  "staff.booking.accounts.label": [
+    {
+      "type": 0,
+      "value": "Pàssendi Konte"
+    }
+  ],
+  "staff.booking.accounts.pick": [
+    {
+      "type": 0,
+      "value": "Fër s’Konto vun "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " reserviere"
+    }
+  ],
+  "staff.booking.className.label": [
+    {
+      "type": 0,
+      "value": "Klàss oder Service (freiwillig)"
+    }
+  ],
+  "staff.booking.error.accountAlreadyBooked": [
+    {
+      "type": 0,
+      "value": "Des Konto het schun e Reservierung fër dër Service: ändere se in de Lischt vum Dàà."
+    }
+  ],
+  "staff.booking.error.accountNotFound": [
+    {
+      "type": 0,
+      "value": "Des Konto gìtt’s nimmi. Wähle e ànders üs oder gëwwe de Nàme in."
+    }
+  ],
+  "staff.booking.error.classTooLong": [
+    {
+      "type": 0,
+      "value": "Die Klàss isch ze lang."
+    }
+  ],
+  "staff.booking.error.identityFromAccount": [
+    {
+      "type": 0,
+      "value": "De Nàme vun dëre Reservierung kummt vum Konto vun de Person."
+    }
+  ],
+  "staff.booking.error.nameRequired": [
+    {
+      "type": 0,
+      "value": "Gëwwe de Nàme vun de Person àn."
+    }
+  ],
+  "staff.booking.error.nameTooLong": [
+    {
+      "type": 0,
+      "value": "Dër Nàme isch ze lang."
+    }
+  ],
+  "staff.booking.name.help": [
+    {
+      "type": 0,
+      "value": "D’Konte, wo de Nàme oder d’Àdress pàsst, wëre drunter àngezäigt."
+    }
+  ],
+  "staff.booking.name.label": [
+    {
+      "type": 0,
+      "value": "Nàme un Vornàme"
+    }
+  ],
+  "staff.booking.name.required": [
+    {
+      "type": 0,
+      "value": "Gëwwe de Nàme vun de Person àn."
+    }
+  ],
+  "staff.booking.observation.label": [
+    {
+      "type": 0,
+      "value": "Bemerikung (freiwillig)"
+    }
+  ],
+  "staff.booking.observation.placeholder": [
+    {
+      "type": 0,
+      "value": "Z. B. gedeilter Disch, Allergie…"
+    }
+  ],
+  "staff.booking.seats.legend": [
+    {
+      "type": 0,
+      "value": "Àhzàhl vun Persone (hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")"
+    }
+  ],
+  "staff.booking.tooLong": [
+    {
+      "type": 0,
+      "value": "Hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Zeiche."
+    }
+  ],
+  "staff.bookings.cancel": [
+    {
+      "type": 0,
+      "value": "Àbsàje"
+    }
+  ],
+  "staff.bookings.cancel.confirm": [
+    {
+      "type": 0,
+      "value": "D’Reservierung vun "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " àbsàje?"
+    }
+  ],
+  "staff.bookings.cancel.done": [
+    {
+      "type": 0,
+      "value": "Reservierung vun "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " àbgsäit."
+    }
+  ],
+  "staff.bookings.cancelled": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " àbgsäiti Reservierung"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " àbgsäiti Reservierunge"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.bookings.edit": [
+    {
+      "type": 0,
+      "value": "Ändere"
+    }
+  ],
+  "staff.bookings.edit.label": [
+    {
+      "type": 0,
+      "value": "D’Reservierung vun "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ändere"
+    }
+  ],
+  "staff.bookings.empty": [
+    {
+      "type": 0,
+      "value": "Noch kenn Reservierung."
+    }
+  ],
+  "staff.bookings.externals": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Üswärtiger"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Üswärtigi"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.bookings.removedAccount": [
+    {
+      "type": 0,
+      "value": "Konto gelescht"
+    }
+  ],
+  "staff.bookings.seats": [
+    {
+      "type": 6,
+      "value": "seats",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plàtz"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plätz"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.bookings.staff": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Personàl"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Personàl"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.bookings.students": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Schüeler"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Schüeler"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.cancel.already": [
+    {
+      "type": 0,
+      "value": "Dër Service isch schun àbgsäit."
+    }
+  ],
+  "staff.cancel.confirm": [
+    {
+      "type": 0,
+      "value": "Service àbsàje"
+    }
+  ],
+  "staff.cancel.consequence": [
+    {
+      "type": 6,
+      "value": "bookings",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Niemes het fër dër Service reserviert."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Wënn Ihr dër Service àbsàje, wurd ä sini offeni Reservierung àbgsäit ("
+            },
+            {
+              "type": 6,
+              "value": "seats",
+              "options": {
+                "one": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " Plàtz"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " Plätz"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            },
+            {
+              "type": 0,
+              "value": ")."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Wënn Ihr dër Service àbsàje, wëre ä sini "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " offene Reservierunge àbgsäit ("
+            },
+            {
+              "type": 6,
+              "value": "seats",
+              "options": {
+                "one": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " Plàtz"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " Plätz"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            },
+            {
+              "type": 0,
+              "value": ")."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.cancel.consequence.orders": [
+    {
+      "type": 6,
+      "value": "bookings",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Niemes het àn dëm Dàà bstellt."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Wënn Ihr dër Service àbsàje, wurd ä sini offeni Bstellung àbgsäit."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Wënn Ihr dër Service àbsàje, wëre ä sini "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " offene Bstellunge àbgsäit."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.cancel.done": [
+    {
+      "type": 6,
+      "value": "bookings",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Service àbgsäit."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Service àbgsäit, mìt sinere Reservierung."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Service àbgsäit, mìt sine "
+            },
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Reservierunge."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.cancel.keep": [
+    {
+      "type": 0,
+      "value": "Service bhàlte"
+    }
+  ],
+  "staff.cancel.lasting": [
+    {
+      "type": 0,
+      "value": "De Service un sini Reservierunge blieve sichtbàr, àls àbgsäit markiert. Dër Dàà kànn nimmi ufgmàcht wëre."
+    }
+  ],
+  "staff.cancel.notified": [
+    {
+      "type": 0,
+      "value": "D’Persone mìt eme Konto krieje e E-Mail. D’Nàme, wo vun Hànd ingegëwwe sin, nit: gëwwe dene selwer Bscheid."
+    }
+  ],
+  "staff.cancel.past": [
+    {
+      "type": 0,
+      "value": "Dër Service isch vorbei: ’r kànn nimmi àbgsäit wëre."
+    }
+  ],
+  "staff.cancel.title": [
+    {
+      "type": 0,
+      "value": "Service àbsàje?"
+    }
+  ],
+  "staff.day.link.label": [
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "restaurant"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 5,
+      "value": "status",
+      "options": {
+        "draft": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Entwurf"
+            }
+          ]
+        },
+        "cancelled": {
+          "value": [
+            {
+              "type": 0,
+              "value": "àbgsäit"
+            }
+          ]
+        },
+        "takeaway": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Gerichter zuem Mitnëmme, "
+            },
+            {
+              "type": 6,
+              "value": "orders",
+              "options": {
+                "=0": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "kenn Bstellung"
+                    }
+                  ]
+                },
+                "one": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " Bstellung"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " Bstellunge"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 2,
+              "value": "booked",
+              "style": null
+            },
+            {
+              "type": 0,
+              "value": " / "
+            },
+            {
+              "type": 2,
+              "value": "capacity",
+              "style": null
+            },
+            {
+              "type": 0,
+              "value": " "
+            },
+            {
+              "type": 6,
+              "value": "booked",
+              "options": {
+                "one": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "reserviert"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "reserviert"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 5,
+      "value": "followed",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": ", vun Èich verfolgt"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    }
+  ],
+  "staff.days.filter.all": [
+    {
+      "type": 0,
+      "value": "Àlli"
+    }
+  ],
+  "staff.days.filter.mine": [
+    {
+      "type": 0,
+      "value": "Mini Dàà"
+    }
+  ],
+  "staff.days.filter.restaurant": [
+    {
+      "type": 0,
+      "value": "Restaurant"
+    }
+  ],
+  "staff.days.filter.restaurant.all": [
+    {
+      "type": 0,
+      "value": "Àlli"
+    }
+  ],
+  "staff.days.filter.which": [
+    {
+      "type": 0,
+      "value": "Àngezäigti Dàà"
+    }
+  ],
+  "staff.draft.discard": [
+    {
+      "type": 0,
+      "value": "Entwurf lesche"
+    }
+  ],
+  "staff.draft.discard.confirm": [
+    {
+      "type": 0,
+      "value": "Dër Entwurf un àlles, wàs drin isch, lesche?"
+    }
+  ],
+  "staff.draft.discard.done": [
+    {
+      "type": 0,
+      "value": "Entwurf gelescht."
+    }
+  ],
+  "staff.draft.error.hasBookings": [
+    {
+      "type": 0,
+      "value": "Persone hàn àn dëm Dàà reserviert: ’r kànn kenn Entwurf meh wëre un nit gelescht wëre."
+    }
+  ],
+  "staff.draft.error.incomplete": [
+    {
+      "type": 0,
+      "value": "Àn dëm Dàà fählt noch ebbis: màche ne fertig, bevor Ihr ne veréffentliche."
+    }
+  ],
+  "staff.draft.error.notDraft": [
+    {
+      "type": 0,
+      "value": "Dër Dàà isch schun veréffentlicht."
+    }
+  ],
+  "staff.draft.error.notPublished": [
+    {
+      "type": 0,
+      "value": "Dër Dàà isch noch e Entwurf."
+    }
+  ],
+  "staff.draft.missing": [
+    {
+      "type": 0,
+      "value": "Bevor Ihr ne veréffentliche:"
+    }
+  ],
+  "staff.draft.missing.capacity": [
+    {
+      "type": 0,
+      "value": "Gëwwe d’Àhzàhl vun Plätz àn"
+    }
+  ],
+  "staff.draft.missing.items": [
+    {
+      "type": 0,
+      "value": "Füeje mindeschtens ei Gericht dezüe"
+    }
+  ],
+  "staff.draft.missing.menu": [
+    {
+      "type": 0,
+      "value": "Füeje s’Menü dezüe"
+    }
+  ],
+  "staff.draft.notYet": [
+    {
+      "type": 0,
+      "value": "Dër Dàà isch noch e Entwurf: veréffentliche ne zerscht, uf sinere Sit."
+    }
+  ],
+  "staff.draft.publish": [
+    {
+      "type": 0,
+      "value": "Veréffentliche"
+    }
+  ],
+  "staff.draft.publish.done": [
+    {
+      "type": 0,
+      "value": "Dàà veréffentlicht: d’Lit sähn ne."
+    }
+  ],
+  "staff.draft.publish.pending": [
+    {
+      "type": 0,
+      "value": "Wurd veréffentlicht…"
+    }
+  ],
+  "staff.draft.ready": [
+    {
+      "type": 0,
+      "value": "’r isch fertig: sobàld ’r veréffentlicht isch, sähn ne d’Lit un kenne reserviere."
+    }
+  ],
+  "staff.draft.title": [
+    {
+      "type": 0,
+      "value": "Entwurf: fër d’Lit unsichtbàr"
+    }
+  ],
+  "staff.edit.cancelled": [
+    {
+      "type": 0,
+      "value": "Dër Service isch àbgsäit: ’r kànn nimmi gändert wëre."
+    }
+  ],
+  "staff.edit.capacity.belowBooked": [
+    {
+      "type": 0,
+      "value": "Gëwwe mindeschtens "
+    },
+    {
+      "type": 6,
+      "value": "booked",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plàtz àn: ’r isch schun reserviert"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plätz àn: sie sin schun reserviert"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "."
+    }
+  ],
+  "staff.edit.capacity.help": [
+    {
+      "type": 6,
+      "value": "booked",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plàtz schun reserviert"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plätz schun reserviert"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "."
+    }
+  ],
+  "staff.edit.capacity.invalid": [
+    {
+      "type": 0,
+      "value": "Gëwwe e gànzi Zàhl vun Plätz àn, oder 0, wënn sie noch nit bekànnt isch."
+    }
+  ],
+  "staff.edit.draft.help": [
+    {
+      "type": 0,
+      "value": "Dër Dàà isch e Entwurf: s’Menü un d’Plätz kenne wàrte, sie wëre erscht bim Veréffentliche verlàngt."
+    }
+  ],
+  "staff.edit.error.capacityBelowBooked": [
+    {
+      "type": 0,
+      "value": "Unterdëssen sin Plätz reserviert wore: gëwwe mindeschtens d’Àhzàhl vun de reservierte Plätz àn."
+    }
+  ],
+  "staff.edit.error.pricesLocked": [
+    {
+      "type": 0,
+      "value": "Unterdëssen sin Reservierunge gmàcht wore: d’Priise kenne sich nimmi ändere. Setze d’àngezäigte Priise wìdder in."
+    }
+  ],
+  "staff.edit.error.serviceCancelled": [
+    {
+      "type": 0,
+      "value": "Dër Service isch àbgsäit: ’r kànn nimmi gändert wëre."
+    }
+  ],
+  "staff.edit.error.serviceNotFound": [
+    {
+      "type": 0,
+      "value": "Dër Service gìtt’s nimmi."
+    }
+  ],
+  "staff.edit.error.unexpected": [
+    {
+      "type": 0,
+      "value": "D’Änderunge hàn nit gspichert wëre kenne. Lueje Èier Verbindung nooch, dànn probiere’s nochemol."
+    }
+  ],
+  "staff.edit.error.wrongMode": [
+    {
+      "type": 0,
+      "value": "Dër Service isch nit vun dëre Àrt. Làde d’Sit nej."
+    }
+  ],
+  "staff.edit.none": [
+    {
+      "type": 0,
+      "value": "Des Restaurant isch àn dëm Dàà nit uff."
+    }
+  ],
+  "staff.edit.pending": [
+    {
+      "type": 0,
+      "value": "Wurd gspichert…"
+    }
+  ],
+  "staff.edit.prices.help": [
+    {
+      "type": 0,
+      "value": "D’Priise kenne sich ändere, so lang niemes reserviert het."
+    }
+  ],
+  "staff.edit.prices.locked": [
+    {
+      "type": 0,
+      "value": "Persone hàn zue dëne Priise reserviert: sie ändere sich nimmi."
+    }
+  ],
+  "staff.edit.submit": [
+    {
+      "type": 0,
+      "value": "Spichere"
+    }
+  ],
+  "staff.edit.success": [
+    {
+      "type": 0,
+      "value": "Service gspichert."
+    }
+  ],
+  "staff.edit.title": [
+    {
+      "type": 0,
+      "value": "Service ändere"
+    }
+  ],
+  "staff.editBooking.cancelled": [
+    {
+      "type": 0,
+      "value": "Dër Service isch àbgsäit: sini Reservierunge kenne nimmi gändert wëre."
+    }
+  ],
+  "staff.editBooking.gone": [
+    {
+      "type": 0,
+      "value": "Die Reservierung gìtt’s nimmi oder isch àbgsäit wore."
+    }
+  ],
+  "staff.editBooking.submit": [
+    {
+      "type": 0,
+      "value": "Spichere"
+    }
+  ],
+  "staff.editBooking.success": [
+    {
+      "type": 0,
+      "value": "Reservierung gändert."
+    }
+  ],
+  "staff.editBooking.title": [
+    {
+      "type": 0,
+      "value": "E Reservierung ändere"
+    }
+  ],
+  "staff.editOrder.gone": [
+    {
+      "type": 0,
+      "value": "Die Bstellung gìtt’s nimmi oder isch àbgsäit wore."
+    }
+  ],
+  "staff.editOrder.submit": [
+    {
+      "type": 0,
+      "value": "Spichere · "
+    },
+    {
+      "type": 1,
+      "value": "total"
+    }
+  ],
+  "staff.editOrder.success": [
+    {
+      "type": 0,
+      "value": "Bstellung gändert."
+    }
+  ],
+  "staff.editOrder.title": [
+    {
+      "type": 0,
+      "value": "E Bstellung ändere"
+    }
+  ],
+  "staff.follow.add": [
+    {
+      "type": 0,
+      "value": "Dezüefüeje"
+    }
+  ],
+  "staff.follow.add.label": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " zuem Verfolje vum Dàà dezüefüeje"
+    }
+  ],
+  "staff.follow.colleagues": [
+    {
+      "type": 0,
+      "value": "E Kolleg dezüefüeje oder ewëgnëmme"
+    }
+  ],
+  "staff.follow.colleagues.none": [
+    {
+      "type": 0,
+      "value": "Kens ànders Konto im Team."
+    }
+  ],
+  "staff.follow.error.accountNotFound": [
+    {
+      "type": 0,
+      "value": "Des Konto gìtt’s nimmi."
+    }
+  ],
+  "staff.follow.error.forbidden": [
+    {
+      "type": 0,
+      "value": "Èier Konto gheert nimmi zuem Team."
+    }
+  ],
+  "staff.follow.error.notStaff": [
+    {
+      "type": 0,
+      "value": "Des Konto gheert nimmi zuem Team."
+    }
+  ],
+  "staff.follow.error.serviceNotFound": [
+    {
+      "type": 0,
+      "value": "Dër Dàà gìtt’s nimmi."
+    }
+  ],
+  "staff.follow.error.unauthenticated": [
+    {
+      "type": 0,
+      "value": "Ihr sin nimmi àngmeldt. Melde Èich wìdder àn, dànn fànge nochemol àn."
+    }
+  ],
+  "staff.follow.error.unexpected": [
+    {
+      "type": 0,
+      "value": "D’Ànfrooj isch nit durchgànge. Lueje Èier Verbindung nooch, dànn probiere’s nochemol."
+    }
+  ],
+  "staff.follow.follow": [
+    {
+      "type": 0,
+      "value": "Dër Dàà verfolje"
+    }
+  ],
+  "staff.follow.followedBy": [
+    {
+      "type": 0,
+      "value": "Verfolgt vun "
+    },
+    {
+      "type": 1,
+      "value": "names"
+    }
+  ],
+  "staff.follow.nobody": [
+    {
+      "type": 0,
+      "value": "Niemes verfolgt dër Dàà."
+    }
+  ],
+  "staff.follow.openedBy": [
+    {
+      "type": 0,
+      "value": "Ufgmàcht vun "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "staff.follow.remove": [
+    {
+      "type": 0,
+      "value": "Ewëgnëmme"
+    }
+  ],
+  "staff.follow.remove.label": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " vum Verfolje vum Dàà ewëgnëmme"
+    }
+  ],
+  "staff.follow.unfollow": [
+    {
+      "type": 0,
+      "value": "Nimmi verfolje"
+    }
+  ],
+  "staff.item.cancelled": [
+    {
+      "type": 0,
+      "value": "Dër Service isch àbgsäit: sini Gerichter ändere sich nimmi."
+    }
+  ],
+  "staff.item.choice.add": [
+    {
+      "type": 0,
+      "value": "E Wàhl dezüefüeje"
+    }
+  ],
+  "staff.item.choice.label": [
+    {
+      "type": 0,
+      "value": "Wàhl "
+    },
+    {
+      "type": 2,
+      "value": "index",
+      "style": null
+    }
+  ],
+  "staff.item.choice.label.required": [
+    {
+      "type": 0,
+      "value": "Gëwwe dëre Wàhl e Nàme, oder nëmme se ewëg."
+    }
+  ],
+  "staff.item.choice.remove": [
+    {
+      "type": 0,
+      "value": "Wàhl "
+    },
+    {
+      "type": 2,
+      "value": "index",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " ewëgnëmme"
+    }
+  ],
+  "staff.item.edit.gone": [
+    {
+      "type": 0,
+      "value": "Des Gericht gìtt’s nimmi: ’s isch vielleicht ewëggnumme wore."
+    }
+  ],
+  "staff.item.edit.submit": [
+    {
+      "type": 0,
+      "value": "Spichere"
+    }
+  ],
+  "staff.item.edit.success": [
+    {
+      "type": 0,
+      "value": "Gericht gändert."
+    }
+  ],
+  "staff.item.edit.title": [
+    {
+      "type": 0,
+      "value": "E Gericht ändere"
+    }
+  ],
+  "staff.item.error.choiceOrdered": [
+    {
+      "type": 0,
+      "value": "E ewëggnummeni Wàhl isch in offene Bstellunge: bhàlte se, Ihr kenne ere e ànderer Nàme gëwwe."
+    }
+  ],
+  "staff.item.error.forbidden": [
+    {
+      "type": 0,
+      "value": "Èier Konto derf d’Gerichter nimmi ändere."
+    }
+  ],
+  "staff.item.error.invalidOptions": [
+    {
+      "type": 0,
+      "value": "E Option wurd nit àngnumme: jedi Option het e Nàme un mindeschtens ei Wàhl mìt eme Nàme."
+    }
+  ],
+  "staff.item.error.invalidPrice": [
+    {
+      "type": 0,
+      "value": "Gëwwe e Priis zwische 0 un 1000 € àn."
+    }
+  ],
+  "staff.item.error.invalidStock": [
+    {
+      "type": 0,
+      "value": "Gëwwe e Mëng zwische 0 un 500 àn."
+    }
+  ],
+  "staff.item.error.itemNotFound": [
+    {
+      "type": 0,
+      "value": "Des Gericht gìtt’s nimmi: ’s isch vielleicht ewëggnumme wore."
+    }
+  ],
+  "staff.item.error.itemOrdered": [
+    {
+      "type": 0,
+      "value": "Des Gericht isch in offene Bstellunge: ’s kànn nit ewëggnumme wëre. Setze sini Mëng uf d’bstellti Zàhl erunter, fër d’Bstellunge ze stoppe."
+    }
+  ],
+  "staff.item.error.nameRequired": [
+    {
+      "type": 0,
+      "value": "Gëwwe de Nàme vum Gericht àn."
+    }
+  ],
+  "staff.item.error.nameTooLong": [
+    {
+      "type": 0,
+      "value": "Dër Nàme isch ze lang."
+    }
+  ],
+  "staff.item.error.serviceCancelled": [
+    {
+      "type": 0,
+      "value": "Dër Dàà isch àbgsäit: sini Gerichter ändere sich nimmi."
+    }
+  ],
+  "staff.item.error.serviceNotFound": [
+    {
+      "type": 0,
+      "value": "Dër Dàà gìtt’s nimmi."
+    }
+  ],
+  "staff.item.error.sourceEmpty": [
+    {
+      "type": 0,
+      "value": "Dër Dàà het kenn Gerichter meh zuem Iwwernëmme. Wähle e àndere üs."
+    }
+  ],
+  "staff.item.error.sourceNotFound": [
+    {
+      "type": 0,
+      "value": "Dër vorheriche Dàà gìtt’s nimmi. Wähle e àndere üs."
+    }
+  ],
+  "staff.item.error.sourceOtherRestaurant": [
+    {
+      "type": 0,
+      "value": "Dër Dàà gheert zue me àndere Restaurant: wähle e Dàà vun dëm Restaurant üs."
+    }
+  ],
+  "staff.item.error.sourceWrongMode": [
+    {
+      "type": 0,
+      "value": "Àn dëm vorheriche Dàà het’s e Menü àm Plàtz gëwwe: ’r het kenn Gerichter zuem Iwwernëmme."
+    }
+  ],
+  "staff.item.error.stockBelowOrdered": [
+    {
+      "type": 0,
+      "value": "Unterdëssen sin Portione bstellt wore: gëwwe mindeschtens d’Àhzàhl vun de bstellte Portione àn."
+    }
+  ],
+  "staff.item.error.unauthenticated": [
+    {
+      "type": 0,
+      "value": "Ihr sin nimmi àngmeldt. Melde Èich wìdder àn, dànn fànge nochemol àn."
+    }
+  ],
+  "staff.item.error.unexpected": [
+    {
+      "type": 0,
+      "value": "D’Ànfrooj isch nit durchgànge. Lueje Èier Verbindung nooch, dànn probiere’s nochemol."
+    }
+  ],
+  "staff.item.error.wrongMode": [
+    {
+      "type": 0,
+      "value": "Àn dëm Dàà gìtt’s e Menü àm Plàtz, kenn Gerichter zuem Mitnëmme."
+    }
+  ],
+  "staff.item.group.add": [
+    {
+      "type": 0,
+      "value": "E Option dezüefüeje"
+    }
+  ],
+  "staff.item.group.label.label": [
+    {
+      "type": 0,
+      "value": "Nàme vun de Option"
+    }
+  ],
+  "staff.item.group.label.placeholder": [
+    {
+      "type": 0,
+      "value": "Z. B. Bilààg"
+    }
+  ],
+  "staff.item.group.label.required": [
+    {
+      "type": 0,
+      "value": "Gëwwe de Option e Nàme (z. B. Bilààg)."
+    }
+  ],
+  "staff.item.group.legend": [
+    {
+      "type": 0,
+      "value": "Option "
+    },
+    {
+      "type": 2,
+      "value": "index",
+      "style": null
+    }
+  ],
+  "staff.item.group.remove": [
+    {
+      "type": 0,
+      "value": "Die Option ewëgnëmme"
+    }
+  ],
+  "staff.item.menuService": [
+    {
+      "type": 0,
+      "value": "Àn dëm Dàà gìtt’s e Menü àm Plàtz: ’r het kenn Gerichter zuem Mitnëmme."
+    }
+  ],
+  "staff.item.name.label": [
+    {
+      "type": 0,
+      "value": "Nàme vum Gericht"
+    }
+  ],
+  "staff.item.name.placeholder": [
+    {
+      "type": 0,
+      "value": "Z. B. hüsgmàchti Lasagne"
+    }
+  ],
+  "staff.item.name.required": [
+    {
+      "type": 0,
+      "value": "Gëwwe de Nàme vum Gericht àn."
+    }
+  ],
+  "staff.item.new.submit": [
+    {
+      "type": 0,
+      "value": "Gericht dezüefüeje"
+    }
+  ],
+  "staff.item.new.success": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " dezüegfüegt."
+    }
+  ],
+  "staff.item.new.title": [
+    {
+      "type": 0,
+      "value": "E Gericht dezüefüeje"
+    }
+  ],
+  "staff.item.options.help": [
+    {
+      "type": 0,
+      "value": "Freiwillig: e Bilàà nooch Wàhl, e Zuetàt zuem Ewëgnëmme… D’Optione ändere de Priis nit."
+    }
+  ],
+  "staff.item.options.legend": [
+    {
+      "type": 0,
+      "value": "Optione"
+    }
+  ],
+  "staff.item.pending": [
+    {
+      "type": 0,
+      "value": "Spichere…"
+    }
+  ],
+  "staff.item.price.invalid": [
+    {
+      "type": 0,
+      "value": "Gëwwe e Priis in Euro àn (z. B. 4,50)."
+    }
+  ],
+  "staff.item.price.label": [
+    {
+      "type": 0,
+      "value": "Priis vun ere Portion"
+    }
+  ],
+  "staff.item.price.tooHigh": [
+    {
+      "type": 0,
+      "value": "Gëwwe e Priis vun hëchschtens "
+    },
+    {
+      "type": 1,
+      "value": "max"
+    },
+    {
+      "type": 0,
+      "value": " àn."
+    }
+  ],
+  "staff.item.remove": [
+    {
+      "type": 0,
+      "value": "Des Gericht ewëgnëmme"
+    }
+  ],
+  "staff.item.remove.confirm": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " vun de Lischt ewëgnëmme?"
+    }
+  ],
+  "staff.item.remove.help": [
+    {
+      "type": 0,
+      "value": "E Gericht, wo schun bstellt isch, blibt in de Lischt: setze sini Mëng uf d’bstellti Zàhl àbe, fer d’Bstellunge ze stoppe."
+    }
+  ],
+  "staff.item.remove.success": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ewëggnumme."
+    }
+  ],
+  "staff.item.rule.help": [
+    {
+      "type": 0,
+      "value": "Pflicht: genau ei Wàhl, nit meh un nit weniger. Freiwillig: hëchschtens ei Wàhl. Mehreri: so vieli wie mer will."
+    }
+  ],
+  "staff.item.rule.legend": [
+    {
+      "type": 0,
+      "value": "Wàhl"
+    }
+  ],
+  "staff.item.rule.one": [
+    {
+      "type": 0,
+      "value": "Pflicht"
+    }
+  ],
+  "staff.item.rule.oneOptional": [
+    {
+      "type": 0,
+      "value": "Freiwillig"
+    }
+  ],
+  "staff.item.rule.several": [
+    {
+      "type": 0,
+      "value": "Mehreri"
+    }
+  ],
+  "staff.item.stock.belowOrdered": [
+    {
+      "type": 0,
+      "value": "Mindeschtens "
+    },
+    {
+      "type": 6,
+      "value": "ordered",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Portion: si isch schun bstellt"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Portione: si sin schun bstellt"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "."
+    }
+  ],
+  "staff.item.stock.decrement": [
+    {
+      "type": 0,
+      "value": "Mëng verringere"
+    }
+  ],
+  "staff.item.stock.help": [
+    {
+      "type": 6,
+      "value": "ordered",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Portion schun bstellt"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Portione schun bstellt"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": "."
+    }
+  ],
+  "staff.item.stock.increment": [
+    {
+      "type": 0,
+      "value": "Mëng erhëhe"
+    }
+  ],
+  "staff.item.stock.label": [
+    {
+      "type": 0,
+      "value": "Vorbereiteti Mëng"
+    }
+  ],
+  "staff.item.stock.required": [
+    {
+      "type": 0,
+      "value": "Gëwwe d’vorbereiteti Mëng àn."
+    }
+  ],
+  "staff.item.stock.tooHigh": [
+    {
+      "type": 0,
+      "value": "Hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Portione."
+    }
+  ],
+  "staff.item.tooLong": [
+    {
+      "type": 0,
+      "value": "Hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Zeiche."
+    }
+  ],
+  "staff.items.add": [
+    {
+      "type": 0,
+      "value": "E Gericht dezüefüeje"
+    }
+  ],
+  "staff.items.copy": [
+    {
+      "type": 0,
+      "value": "D’Gerichter vun eme friehjere Dàà üwernëmme"
+    }
+  ],
+  "staff.items.copy.cancelled": [
+    {
+      "type": 0,
+      "value": "Àbgsäit"
+    }
+  ],
+  "staff.items.copy.draft": [
+    {
+      "type": 0,
+      "value": "Entwurf"
+    }
+  ],
+  "staff.items.copy.empty": [
+    {
+      "type": 0,
+      "value": "Kenner Dàà zuem Mitnëmme vor dem do het Gerichter zuem Üwernëmme. Füeje si eins nooch em àndere dezüe."
+    }
+  ],
+  "staff.items.copy.help": [
+    {
+      "type": 0,
+      "value": "D’Gerichter vum üsgwählte Dàà kumme àns Ënd vun de Lischt, mit ihrem Priis, ihrer Mëng un ihre Optione. Dënoch kënne Ihr si ändere oder ewëgnëmme."
+    }
+  ],
+  "staff.items.copy.pending": [
+    {
+      "type": 0,
+      "value": "Üwernëmme…"
+    }
+  ],
+  "staff.items.copy.pick": [
+    {
+      "type": 0,
+      "value": "Üwernëmme"
+    }
+  ],
+  "staff.items.copy.pick.label": [
+    {
+      "type": 0,
+      "value": "D’Gerichter vum "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " üwernëmme"
+    }
+  ],
+  "staff.items.copy.success": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Gericht"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Gerichter"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    },
+    {
+      "type": 0,
+      "value": " vum "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " üwernumme."
+    }
+  ],
+  "staff.items.copy.title": [
+    {
+      "type": 0,
+      "value": "D’Gerichter vun eme friehjere Dàà üwernëmme"
+    }
+  ],
+  "staff.items.edit": [
+    {
+      "type": 0,
+      "value": "Ändere"
+    }
+  ],
+  "staff.items.edit.label": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ändere"
+    }
+  ],
+  "staff.items.empty": [
+    {
+      "type": 0,
+      "value": "Noch kens Gericht: füeje die vum Dàà dezüe, mit ihrem Priis un ihrer Mëng."
+    }
+  ],
+  "staff.items.group": [
+    {
+      "type": 1,
+      "value": "label"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "choices"
+    }
+  ],
+  "staff.items.moveDown": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " nooch unte schiewe"
+    }
+  ],
+  "staff.items.moveUp": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " nooch owe schiewe"
+    }
+  ],
+  "staff.items.ordered": [
+    {
+      "type": 2,
+      "value": "ordered",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 2,
+      "value": "stock",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 6,
+      "value": "ordered",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "bstellt"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "bstellt"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.items.orders": [
+    {
+      "type": 6,
+      "value": "orders",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Noch kenni Bstellung."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " offeni Bstellung."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " offeni Bstellunge."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.items.tally": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "choice"
+    }
+  ],
+  "staff.items.title": [
+    {
+      "type": 0,
+      "value": "Gerichter zuem Mitnëmme"
+    }
+  ],
+  "staff.month.agenda": [
+    {
+      "type": 0,
+      "value": "Wuch vum "
+    },
+    {
+      "type": 1,
+      "value": "monday"
+    }
+  ],
+  "staff.month.cell": [
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "nix vorgsëhn"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 1,
+              "value": "parts"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.month.chip": [
+    {
+      "type": 5,
+      "value": "state",
+      "options": {
+        "draft": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Entwurf"
+            }
+          ]
+        },
+        "cancelled": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Àbgsäit"
+            }
+          ]
+        },
+        "takeaway": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Mitnëmme"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 2,
+              "value": "booked",
+              "style": null
+            },
+            {
+              "type": 0,
+              "value": "/"
+            },
+            {
+              "type": 2,
+              "value": "capacity",
+              "style": null
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "staff.month.legend.cancelled": [
+    {
+      "type": 0,
+      "value": "Àbgsäit"
+    }
+  ],
+  "staff.month.legend.draft": [
+    {
+      "type": 0,
+      "value": "Entwurf"
+    }
+  ],
+  "staff.month.legend.followed": [
+    {
+      "type": 0,
+      "value": "Verfolgt"
+    }
+  ],
+  "staff.month.next": [
+    {
+      "type": 0,
+      "value": "Nächschter Monet"
+    }
+  ],
+  "staff.month.part": [
+    {
+      "type": 1,
+      "value": "restaurant"
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 5,
+      "value": "state",
+      "options": {
+        "draft": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Entwurf"
+            }
+          ]
+        },
+        "cancelled": {
+          "value": [
+            {
+              "type": 0,
+              "value": "àbgsäit"
+            }
+          ]
+        },
+        "takeaway": {
+          "value": [
+            {
+              "type": 0,
+              "value": "zuem Mitnëmme, "
+            },
+            {
+              "type": 6,
+              "value": "orders",
+              "options": {
+                "=0": {
+                  "value": [
+                    {
+                      "type": 0,
+                      "value": "kenni Bstellung"
+                    }
+                  ]
+                },
+                "one": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " Bstellung"
+                    }
+                  ]
+                },
+                "other": {
+                  "value": [
+                    {
+                      "type": 7
+                    },
+                    {
+                      "type": 0,
+                      "value": " Bstellunge"
+                    }
+                  ]
+                }
+              },
+              "offset": 0,
+              "pluralType": "cardinal"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 2,
+              "value": "booked",
+              "style": null
+            },
+            {
+              "type": 0,
+              "value": " / "
+            },
+            {
+              "type": 2,
+              "value": "capacity",
+              "style": null
+            },
+            {
+              "type": 0,
+              "value": " reserviert"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 5,
+      "value": "followed",
+      "options": {
+        "yes": {
+          "value": [
+            {
+              "type": 0,
+              "value": ", vun Èich verfolgt"
+            }
+          ]
+        },
+        "other": {
+          "value": []
+        }
+      }
+    }
+  ],
+  "staff.month.previous": [
+    {
+      "type": 0,
+      "value": "Voriger Monet"
+    }
+  ],
+  "staff.month.today": [
+    {
+      "type": 0,
+      "value": "Hit"
+    }
+  ],
+  "staff.nav.label": [
+    {
+      "type": 0,
+      "value": "Team-Bereich"
+    }
+  ],
+  "staff.nav.planning": [
+    {
+      "type": 0,
+      "value": "Plànung"
+    }
+  ],
+  "staff.nav.restaurants": [
+    {
+      "type": 0,
+      "value": "Restaurants"
+    }
+  ],
+  "staff.nav.users": [
+    {
+      "type": 0,
+      "value": "Konte"
+    }
+  ],
+  "staff.open.capacity.decrement": [
+    {
+      "type": 0,
+      "value": "Zàhl vun de Plätz verringere"
+    }
+  ],
+  "staff.open.capacity.increment": [
+    {
+      "type": 0,
+      "value": "Zàhl vun de Plätz erhëhe"
+    }
+  ],
+  "staff.open.capacity.label": [
+    {
+      "type": 0,
+      "value": "Zàhl vun de verfiegbàre Plätz"
+    }
+  ],
+  "staff.open.capacity.required": [
+    {
+      "type": 0,
+      "value": "Gëwwe e Zàhl vun Plätz iwwer 0 àn."
+    }
+  ],
+  "staff.open.capacity.tooHigh": [
+    {
+      "type": 0,
+      "value": "Hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Plätz."
+    }
+  ],
+  "staff.open.cutoff.help": [
+    {
+      "type": 0,
+      "value": "Nooch dem Zitpunkt kënne d’Gäscht nimm reserviere, ändere oder àbsàje. S’Team kànn’s immer."
+    }
+  ],
+  "staff.open.cutoff.late": [
+    {
+      "type": 0,
+      "value": "Dër Zitpunkt isch schun vorbei: nur s’Team kànn noch Reservierunge fer dë Dàà dezüefüeje."
+    }
+  ],
+  "staff.open.cutoff.legend": [
+    {
+      "type": 0,
+      "value": "Ënd vun de Online-Reservierunge"
+    }
+  ],
+  "staff.open.cutoffDate.afterDay": [
+    {
+      "type": 0,
+      "value": "Wähle de Dàà vum Service oder e Dàà dervor."
+    }
+  ],
+  "staff.open.cutoffDate.label": [
+    {
+      "type": 0,
+      "value": "Dàà"
+    }
+  ],
+  "staff.open.cutoffDate.placeholder": [
+    {
+      "type": 0,
+      "value": "De Dàà vum Service"
+    }
+  ],
+  "staff.open.cutoffDate.tooEarly": [
+    {
+      "type": 0,
+      "value": "Wähle e Dàà, wo hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "days",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Dàà vor em Service isch."
+    }
+  ],
+  "staff.open.cutoffTime.invalid": [
+    {
+      "type": 0,
+      "value": "Gëwwe e Ührzit àn (z. B. 10:00)."
+    }
+  ],
+  "staff.open.cutoffTime.label": [
+    {
+      "type": 0,
+      "value": "Ührzit"
+    }
+  ],
+  "staff.open.date.past": [
+    {
+      "type": 0,
+      "value": "Wähle s’Dàtum vun hit oder e späteres Dàtum."
+    }
+  ],
+  "staff.open.dates.invalid": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Dë Dàà kànn nit àngelëjt wëre ("
+            },
+            {
+              "type": 1,
+              "value": "dates"
+            },
+            {
+              "type": 0,
+              "value": "): wähle ne nochemol im Kàlender üs."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Die Dàà kënne nit àngelëjt wëre ("
+            },
+            {
+              "type": 1,
+              "value": "dates"
+            },
+            {
+              "type": 0,
+              "value": "): wähle si nochemol im Kàlender üs."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.open.dates.label": [
+    {
+      "type": 0,
+      "value": "Dàà"
+    }
+  ],
+  "staff.open.dates.past": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "De "
+            },
+            {
+              "type": 1,
+              "value": "dates"
+            },
+            {
+              "type": 0,
+              "value": " isch vorbei: nëmme ne ewëg."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Die Dàà sin vorbei ("
+            },
+            {
+              "type": 1,
+              "value": "dates"
+            },
+            {
+              "type": 0,
+              "value": "): nëmme si ewëg."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.open.dates.required": [
+    {
+      "type": 0,
+      "value": "Wähle mindeschtens eine Dàà üs."
+    }
+  ],
+  "staff.open.dates.taken": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Des Restaurant het àm "
+            },
+            {
+              "type": 1,
+              "value": "dates"
+            },
+            {
+              "type": 0,
+              "value": " schun e Service: nëmme ne ewëg."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Des Restaurant het àn dene Dàà schun e Service ("
+            },
+            {
+              "type": 1,
+              "value": "dates"
+            },
+            {
+              "type": 0,
+              "value": "): nëmme si ewëg."
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.open.dates.tooMany": [
+    {
+      "type": 0,
+      "value": "Wähle hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Dàà uf eimol."
+    }
+  ],
+  "staff.open.draft.help": [
+    {
+      "type": 0,
+      "value": "Jeder Dàà wurd àls Entwurf àngelëjt: fer d’Gäscht unsichtbàr, bis er veréffentlicht isch. S’Menü, d’Plätz oder d’Gerichter wëre dënoch uf sinere Sit ergänzt."
+    }
+  ],
+  "staff.open.error.datesRefused": [
+    {
+      "type": 0,
+      "value": "Mànchi Dàà kënne nit àngelëjt wëre. Lueje d’üsgwählte Dàà nooch."
+    }
+  ],
+  "staff.open.error.forbidden": [
+    {
+      "type": 0,
+      "value": "Èier Konto derf ke Dàà meh uffmàche."
+    }
+  ],
+  "staff.open.error.invalidCapacity": [
+    {
+      "type": 0,
+      "value": "Gëwwe e Zàhl vun Plätz zwische 1 un "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " àn."
+    }
+  ],
+  "staff.open.error.invalidCutoff": [
+    {
+      "type": 0,
+      "value": "Des Ënd vun de Reservierunge wurd nit àngnumme. Wähle de Dàà vum Service oder eine vun de "
+    },
+    {
+      "type": 2,
+      "value": "days",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Dàà dervor."
+    }
+  ],
+  "staff.open.error.invalidDate": [
+    {
+      "type": 0,
+      "value": "Des Dàtum gitt’s nit. Wähle e Dàà im Kàlender."
+    }
+  ],
+  "staff.open.error.invalidPrices": [
+    {
+      "type": 0,
+      "value": "Eine vun de Priise wurd nit àngnumme. Gëwwe Priise zwische 0 un "
+    },
+    {
+      "type": 1,
+      "value": "max"
+    },
+    {
+      "type": 0,
+      "value": " àn."
+    }
+  ],
+  "staff.open.error.modeNotAllowed": [
+    {
+      "type": 0,
+      "value": "Des Restaurant màcht ke Dàà mit Gerichter zuem Mitnëmme uff."
+    }
+  ],
+  "staff.open.error.noDate": [
+    {
+      "type": 0,
+      "value": "Wähle mindeschtens eine Dàà üs."
+    }
+  ],
+  "staff.open.error.restaurantNotFound": [
+    {
+      "type": 0,
+      "value": "Des Restaurant gitt’s nimm. Wähle e àndres."
+    }
+  ],
+  "staff.open.error.textTooLong": [
+    {
+      "type": 0,
+      "value": "S’Menü, s’Thema oder d’Notiz isch ze lang. Màche de Text kirzer."
+    }
+  ],
+  "staff.open.error.tooManyDates": [
+    {
+      "type": 0,
+      "value": "Wähle hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Dàà uf eimol."
+    }
+  ],
+  "staff.open.error.unauthenticated": [
+    {
+      "type": 0,
+      "value": "Ihr sin nimm àngemëldet. Mëlde Èich nej àn, dënoch probiere’s nochemol."
+    }
+  ],
+  "staff.open.error.unexpected": [
+    {
+      "type": 0,
+      "value": "De Dàà het nit kënne uffgemàcht wëre. Lueje Èier Verbindung nooch, dënoch probiere’s nochemol."
+    }
+  ],
+  "staff.open.menu.label": [
+    {
+      "type": 0,
+      "value": "Menü vum Dàà"
+    }
+  ],
+  "staff.open.menu.placeholder": [
+    {
+      "type": 0,
+      "value": "Z. B. Kirbissupp, Hiehnerbruscht, dünni Tàrt"
+    }
+  ],
+  "staff.open.menu.required": [
+    {
+      "type": 0,
+      "value": "Gëwwe s’Menü vum Dàà àn."
+    }
+  ],
+  "staff.open.mode.items": [
+    {
+      "type": 0,
+      "value": "Gerichter zuem Mitnëmme"
+    }
+  ],
+  "staff.open.mode.label": [
+    {
+      "type": 0,
+      "value": "Àrt vum Dàà"
+    }
+  ],
+  "staff.open.mode.menu": [
+    {
+      "type": 0,
+      "value": "Menü àm Plàtz"
+    }
+  ],
+  "staff.open.note.help": [
+    {
+      "type": 0,
+      "value": "Wurd uf de Sit vum Dàà àngezeigt: e Ührzit, e Hinwiis."
+    }
+  ],
+  "staff.open.note.label": [
+    {
+      "type": 0,
+      "value": "Notiz (freiwillig)"
+    }
+  ],
+  "staff.open.past.pick": [
+    {
+      "type": 0,
+      "value": "S’Menü vum "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " üwernëmme: "
+    },
+    {
+      "type": 1,
+      "value": "menu"
+    }
+  ],
+  "staff.open.past.summary": [
+    {
+      "type": 0,
+      "value": "E friehjere Dàà üwernëmme"
+    }
+  ],
+  "staff.open.past.themedMenu": [
+    {
+      "type": 1,
+      "value": "theme"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "menu"
+    }
+  ],
+  "staff.open.pending": [
+    {
+      "type": 0,
+      "value": "Wurd àngelëjt…"
+    }
+  ],
+  "staff.open.price.external": [
+    {
+      "type": 0,
+      "value": "Üswärtigi"
+    }
+  ],
+  "staff.open.price.invalid": [
+    {
+      "type": 0,
+      "value": "Gëwwe e Priis in Euro àn (z. B. 4,95)."
+    }
+  ],
+  "staff.open.price.staff": [
+    {
+      "type": 0,
+      "value": "Personàl"
+    }
+  ],
+  "staff.open.price.student": [
+    {
+      "type": 0,
+      "value": "Schüeler"
+    }
+  ],
+  "staff.open.price.tooHigh": [
+    {
+      "type": 0,
+      "value": "Gëwwe e Priis vun hëchschtens "
+    },
+    {
+      "type": 1,
+      "value": "max"
+    },
+    {
+      "type": 0,
+      "value": " àn."
+    }
+  ],
+  "staff.open.prices.title": [
+    {
+      "type": 0,
+      "value": "Priise vun dem Dàà"
+    }
+  ],
+  "staff.open.restaurant.label": [
+    {
+      "type": 0,
+      "value": "Restaurant"
+    }
+  ],
+  "staff.open.restaurant.required": [
+    {
+      "type": 0,
+      "value": "Wähle s’Restaurant üs."
+    }
+  ],
+  "staff.open.submit": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Entwurf ànlëje"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Entwurf ànlëje"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Entwërf ànlëje"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.open.success": [
+    {
+      "type": 0,
+      "value": "Entwurf àngelëjt: "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": "."
+    }
+  ],
+  "staff.open.success.several": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Entwërf àngelëjt."
+    }
+  ],
+  "staff.open.theme.label": [
+    {
+      "type": 0,
+      "value": "Thema vum Dàà (freiwillig)"
+    }
+  ],
+  "staff.open.theme.placeholder": [
+    {
+      "type": 0,
+      "value": "Z. B. itàlienischi Kuch"
+    }
+  ],
+  "staff.open.title": [
+    {
+      "type": 0,
+      "value": "Neijer Dàà"
+    }
+  ],
+  "staff.open.tooLong": [
+    {
+      "type": 0,
+      "value": "Hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Zeiche."
+    }
+  ],
+  "staff.orders.add": [
+    {
+      "type": 0,
+      "value": "E Bstellung dezüefüeje"
+    }
+  ],
+  "staff.orders.cancel.confirm": [
+    {
+      "type": 0,
+      "value": "D’Bstellung vun "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " àbsàje?"
+    }
+  ],
+  "staff.orders.cancel.done": [
+    {
+      "type": 0,
+      "value": "Bstellung vun "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " àbgsäit."
+    }
+  ],
+  "staff.orders.cancelled": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " àbgsäiti Bstellung"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " àbgsäiti Bstellunge"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.orders.edit.label": [
+    {
+      "type": 0,
+      "value": "D’Bstellung vun "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " ändere"
+    }
+  ],
+  "staff.orders.empty": [
+    {
+      "type": 0,
+      "value": "Noch kenni Bstellung."
+    }
+  ],
+  "staff.orders.line": [
+    {
+      "type": 2,
+      "value": "quantity",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " × "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "staff.orders.removedItem": [
+    {
+      "type": 0,
+      "value": "Gericht ewëggnumme"
+    }
+  ],
+  "staff.orders.title": [
+    {
+      "type": 0,
+      "value": "Bstellunge"
+    }
+  ],
+  "staff.planning.addRestaurant": [
+    {
+      "type": 0,
+      "value": "+ "
+    },
+    {
+      "type": 1,
+      "value": "restaurant"
+    }
+  ],
+  "staff.planning.addRestaurant.label": [
+    {
+      "type": 0,
+      "value": "E Dàà "
+    },
+    {
+      "type": 1,
+      "value": "restaurant"
+    },
+    {
+      "type": 0,
+      "value": " àm "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " ànlëje"
+    }
+  ],
+  "staff.planning.booked": [
+    {
+      "type": 2,
+      "value": "booked",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 2,
+      "value": "capacity",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 6,
+      "value": "booked",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "reserviert"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "reserviert"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.planning.cancelled": [
+    {
+      "type": 0,
+      "value": "Àbgsäit"
+    }
+  ],
+  "staff.planning.draft": [
+    {
+      "type": 0,
+      "value": "Entwurf"
+    }
+  ],
+  "staff.planning.earlier": [
+    {
+      "type": 0,
+      "value": "↑ Vorigi Wuche"
+    }
+  ],
+  "staff.planning.folded": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " vergàngener Dàà die Wuch"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " vergàngeni Dàà die Wuch"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.planning.followed": [
+    {
+      "type": 0,
+      "value": "Verfolgt"
+    }
+  ],
+  "staff.planning.later": [
+    {
+      "type": 0,
+      "value": "↓ Nächschti Wuche"
+    }
+  ],
+  "staff.planning.menuDraft": [
+    {
+      "type": 0,
+      "value": "Àm Plàtz · "
+    },
+    {
+      "type": 2,
+      "value": "capacity",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Plätz"
+    }
+  ],
+  "staff.planning.newDay": [
+    {
+      "type": 0,
+      "value": "Neijer Dàà"
+    }
+  ],
+  "staff.planning.next": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Nächschter Service"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Nächschti Services"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.planning.next.followed": [
+    {
+      "type": 0,
+      "value": "Èier nächschter verfolgter Dàà"
+    }
+  ],
+  "staff.planning.next.followed.label": [
+    {
+      "type": 0,
+      "value": "Èier nächschter verfolgter Dàà: "
+    },
+    {
+      "type": 1,
+      "value": "day"
+    }
+  ],
+  "staff.planning.next.label": [
+    {
+      "type": 0,
+      "value": "Nächschter Service: "
+    },
+    {
+      "type": 1,
+      "value": "day"
+    }
+  ],
+  "staff.planning.next.mark": [
+    {
+      "type": 0,
+      "value": "Verfolgt"
+    }
+  ],
+  "staff.planning.noMenu": [
+    {
+      "type": 0,
+      "value": "Àm Plàtz · Menü noch ze schriwe"
+    }
+  ],
+  "staff.planning.nothing": [
+    {
+      "type": 0,
+      "value": "Nix vorgsëhn"
+    }
+  ],
+  "staff.planning.takeaway": [
+    {
+      "type": 0,
+      "value": "Zuem Mitnëmme · "
+    },
+    {
+      "type": 6,
+      "value": "items",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "kens Gericht"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Gericht"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Gerichter"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.planning.takeaway.orders": [
+    {
+      "type": 0,
+      "value": "Zuem Mitnëmme · "
+    },
+    {
+      "type": 6,
+      "value": "orders",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "kenni Bstellung"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Bstellung"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Bstellunge"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.planning.thisWeek": [
+    {
+      "type": 0,
+      "value": "Die Wuch"
+    }
+  ],
+  "staff.planning.title": [
+    {
+      "type": 0,
+      "value": "Plànung"
+    }
+  ],
+  "staff.planning.today": [
+    {
+      "type": 0,
+      "value": "Hit"
+    }
+  ],
+  "staff.planning.view": [
+    {
+      "type": 0,
+      "value": "Ànsicht vun de Plànung"
+    }
+  ],
+  "staff.planning.view.list": [
+    {
+      "type": 0,
+      "value": "Lischt"
+    }
+  ],
+  "staff.planning.view.month": [
+    {
+      "type": 0,
+      "value": "Monet"
+    }
+  ],
+  "staff.planning.week": [
+    {
+      "type": 0,
+      "value": "Wuch vum "
+    },
+    {
+      "type": 1,
+      "value": "monday"
+    }
+  ],
+  "staff.planning.week.empty": [
+    {
+      "type": 0,
+      "value": "Nix vorgsëhn die Wuch"
+    }
+  ],
+  "staff.planning.week.noneMine": [
+    {
+      "type": 0,
+      "value": "Kenner verfolgter Dàà die Wuch."
+    }
+  ],
+  "staff.prices.external": [
+    {
+      "type": 0,
+      "value": "Üswärtig"
+    }
+  ],
+  "staff.prices.staff": [
+    {
+      "type": 0,
+      "value": "Personàl"
+    }
+  ],
+  "staff.prices.student": [
+    {
+      "type": 0,
+      "value": "Schüeler"
+    }
+  ],
+  "staff.print.action": [
+    {
+      "type": 0,
+      "value": "Drucke"
+    }
+  ],
+  "staff.print.back": [
+    {
+      "type": 0,
+      "value": "Zeruck zuem Service"
+    }
+  ],
+  "staff.print.cancelled": [
+    {
+      "type": 0,
+      "value": "De Service isch àbgsäit: do gìbt’s nix ze drucke."
+    }
+  ],
+  "staff.print.fileName": [
+    {
+      "type": 1,
+      "value": "restaurant"
+    },
+    {
+      "type": 0,
+      "value": " — "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    }
+  ],
+  "staff.print.hint": [
+    {
+      "type": 0,
+      "value": "S’Sààl-Blàtt lìscht d’Reservierunge noch Nàme, mit de Spàlte, wo mr vun Hànd üsfìllt; s’Kuch-Blàtt gìbt d’Plätz un d’Àmerkunge àn. Format A4 quer, ei Blàtt pro Sit."
+    }
+  ],
+  "staff.print.hint.items": [
+    {
+      "type": 0,
+      "value": "S’Àbhol-Blàtt lìscht d’Bstellunge noch Nàme, dënn d’Zàmmefàssung pro Gericht; s’Kuch-Blàtt gìbt d’Portione àn, wo mr vorbereite müess, mit ihrer Wàhl un de Bemerikunge. Format A4 quer, ei Blàtt pro Sit."
+    }
+  ],
+  "staff.print.info.menu": [
+    {
+      "type": 0,
+      "value": "Menü"
+    }
+  ],
+  "staff.print.info.note": [
+    {
+      "type": 0,
+      "value": "Notiz"
+    }
+  ],
+  "staff.print.info.openedBy": [
+    {
+      "type": 0,
+      "value": "Ufgemàcht vun"
+    }
+  ],
+  "staff.print.info.openedBy.none": [
+    {
+      "type": 0,
+      "value": "Nit àngëwwe"
+    }
+  ],
+  "staff.print.info.seats": [
+    {
+      "type": 0,
+      "value": "Plätz"
+    }
+  ],
+  "staff.print.info.theme": [
+    {
+      "type": 0,
+      "value": "Thema"
+    }
+  ],
+  "staff.print.kicker": [
+    {
+      "type": 1,
+      "value": "sheet"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "restaurant"
+    }
+  ],
+  "staff.print.kitchen.externals": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Üswärtiger"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Üswärtigi"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.print.kitchen.noObservation": [
+    {
+      "type": 0,
+      "value": "Kenni Àmerkung."
+    }
+  ],
+  "staff.print.kitchen.noRemark": [
+    {
+      "type": 0,
+      "value": "Kenni Bemerikung."
+    }
+  ],
+  "staff.print.kitchen.observationSeats": [
+    {
+      "type": 6,
+      "value": "seats",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plàtz"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plätz"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.print.kitchen.observations": [
+    {
+      "type": 0,
+      "value": "Àmerkunge ("
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")"
+    }
+  ],
+  "staff.print.kitchen.ordered": [
+    {
+      "type": 2,
+      "value": "ordered",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 2,
+      "value": "stock",
+      "style": null
+    }
+  ],
+  "staff.print.kitchen.remarks": [
+    {
+      "type": 0,
+      "value": "Bemerikunge ("
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")"
+    }
+  ],
+  "staff.print.kitchen.seats": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Plàtz"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Plätz"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.print.kitchen.staff": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Personàl"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Personàl"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.print.kitchen.students": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Schüeler"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Schüeler"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.print.kitchen.tally": [
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 1,
+      "value": "choice"
+    }
+  ],
+  "staff.print.kitchen.title": [
+    {
+      "type": 0,
+      "value": "Kuch"
+    }
+  ],
+  "staff.print.pickUp.byItem": [
+    {
+      "type": 0,
+      "value": "Zàmmefàssung pro Gericht"
+    }
+  ],
+  "staff.print.pickUp.column.amount": [
+    {
+      "type": 0,
+      "value": "Betrààg"
+    }
+  ],
+  "staff.print.pickUp.column.className": [
+    {
+      "type": 0,
+      "value": "Klàss"
+    }
+  ],
+  "staff.print.pickUp.column.handedOut": [
+    {
+      "type": 0,
+      "value": "Àbgëwwe"
+    }
+  ],
+  "staff.print.pickUp.column.item": [
+    {
+      "type": 0,
+      "value": "Gericht"
+    }
+  ],
+  "staff.print.pickUp.column.name": [
+    {
+      "type": 0,
+      "value": "Nàme"
+    }
+  ],
+  "staff.print.pickUp.column.order": [
+    {
+      "type": 0,
+      "value": "Gerichter"
+    }
+  ],
+  "staff.print.pickUp.column.ordered": [
+    {
+      "type": 0,
+      "value": "Portione"
+    }
+  ],
+  "staff.print.pickUp.column.portions": [
+    {
+      "type": 0,
+      "value": "Portione"
+    }
+  ],
+  "staff.print.pickUp.column.total": [
+    {
+      "type": 0,
+      "value": "Ze zàhle"
+    }
+  ],
+  "staff.print.pickUp.column.unitPrice": [
+    {
+      "type": 0,
+      "value": "Stìckpriis"
+    }
+  ],
+  "staff.print.pickUp.empty": [
+    {
+      "type": 0,
+      "value": "Kenni Bstellung."
+    }
+  ],
+  "staff.print.pickUp.line": [
+    {
+      "type": 2,
+      "value": "quantity",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " × "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "staff.print.pickUp.noItem": [
+    {
+      "type": 0,
+      "value": "Kens Gericht."
+    }
+  ],
+  "staff.print.pickUp.orders": [
+    {
+      "type": 0,
+      "value": "Pro Kunde ("
+    },
+    {
+      "type": 2,
+      "value": "count",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": ")"
+    }
+  ],
+  "staff.print.pickUp.title": [
+    {
+      "type": 0,
+      "value": "Àbhole"
+    }
+  ],
+  "staff.print.printedAt": [
+    {
+      "type": 0,
+      "value": "Gedruckt àm "
+    },
+    {
+      "type": 1,
+      "value": "when"
+    }
+  ],
+  "staff.print.removedItem": [
+    {
+      "type": 0,
+      "value": "Gericht ewëggnumme"
+    }
+  ],
+  "staff.print.restaurants": [
+    {
+      "type": 0,
+      "value": "Lehr-Restaurants"
+    }
+  ],
+  "staff.print.room.column.arrived": [
+    {
+      "type": 0,
+      "value": "Àkumme"
+    }
+  ],
+  "staff.print.room.column.className": [
+    {
+      "type": 0,
+      "value": "Klàss oder Service"
+    }
+  ],
+  "staff.print.room.column.externals": [
+    {
+      "type": 0,
+      "value": "Üsw."
+    }
+  ],
+  "staff.print.room.column.headWaiter": [
+    {
+      "type": 0,
+      "value": "Chef de rang"
+    }
+  ],
+  "staff.print.room.column.name": [
+    {
+      "type": 0,
+      "value": "Nàme"
+    }
+  ],
+  "staff.print.room.column.observation": [
+    {
+      "type": 0,
+      "value": "Àmerkung"
+    }
+  ],
+  "staff.print.room.column.price": [
+    {
+      "type": 0,
+      "value": "Priis"
+    }
+  ],
+  "staff.print.room.column.seats": [
+    {
+      "type": 0,
+      "value": "Plätz"
+    }
+  ],
+  "staff.print.room.column.staff": [
+    {
+      "type": 0,
+      "value": "Pers."
+    }
+  ],
+  "staff.print.room.column.students": [
+    {
+      "type": 0,
+      "value": "Schüeler"
+    }
+  ],
+  "staff.print.room.column.tableNumber": [
+    {
+      "type": 0,
+      "value": "Tisch-Nr."
+    }
+  ],
+  "staff.print.room.empty": [
+    {
+      "type": 0,
+      "value": "Kenni Reservierung."
+    }
+  ],
+  "staff.print.room.group.booking": [
+    {
+      "type": 0,
+      "value": "Reservierung"
+    }
+  ],
+  "staff.print.room.group.customer": [
+    {
+      "type": 0,
+      "value": "Kunde"
+    }
+  ],
+  "staff.print.room.group.information": [
+    {
+      "type": 0,
+      "value": "Informatione"
+    }
+  ],
+  "staff.print.room.group.room": [
+    {
+      "type": 0,
+      "value": "Im Sààl üsfìlle"
+    }
+  ],
+  "staff.print.room.noCount": [
+    {
+      "type": 0,
+      "value": "–"
+    }
+  ],
+  "staff.print.room.title": [
+    {
+      "type": 0,
+      "value": "Sààl"
+    }
+  ],
+  "staff.print.school": [
+    {
+      "type": 0,
+      "value": "Lycée professionnel Aristide Briand"
+    }
+  ],
+  "staff.print.seatsBooked": [
+    {
+      "type": 2,
+      "value": "seats",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 2,
+      "value": "capacity",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 6,
+      "value": "seats",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Plàtz reserviert"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Plätz reserviert"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.print.sheets": [
+    {
+      "type": 0,
+      "value": "Blätter zuem Drucke"
+    }
+  ],
+  "staff.print.sheets.both": [
+    {
+      "type": 0,
+      "value": "Àlli zwei"
+    }
+  ],
+  "staff.print.sheets.kitchen": [
+    {
+      "type": 0,
+      "value": "Kuch"
+    }
+  ],
+  "staff.print.sheets.pickUp": [
+    {
+      "type": 0,
+      "value": "Àbhole"
+    }
+  ],
+  "staff.print.sheets.room": [
+    {
+      "type": 0,
+      "value": "Sààl"
+    }
+  ],
+  "staff.print.signatory": [
+    {
+      "type": 0,
+      "value": "Nàme vum Veràntwortliche"
+    }
+  ],
+  "staff.print.signature": [
+    {
+      "type": 0,
+      "value": "Unterschrìft"
+    }
+  ],
+  "staff.print.tier.externals": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Üswärtiger"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Üswärtigi"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.print.tier.staff": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Personàl"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Personàl"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.print.tier.students": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Schüeler"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Schüeler"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.print.title": [
+    {
+      "type": 0,
+      "value": "D’Blätter vum Service drucke"
+    }
+  ],
+  "staff.print.toFill": [
+    {
+      "type": 0,
+      "value": "Üsfìlle"
+    }
+  ],
+  "staff.print.toTick": [
+    {
+      "type": 0,
+      "value": "Àkritze"
+    }
+  ],
+  "staff.print.total.comma": [
+    {
+      "type": 1,
+      "value": "before"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "after"
+    }
+  ],
+  "staff.print.total.day": [
+    {
+      "type": 0,
+      "value": "Totàl vum Dàà"
+    }
+  ],
+  "staff.print.total.dot": [
+    {
+      "type": 1,
+      "value": "before"
+    },
+    {
+      "type": 0,
+      "value": " · "
+    },
+    {
+      "type": 1,
+      "value": "after"
+    }
+  ],
+  "staff.print.total.label": [
+    {
+      "type": 0,
+      "value": "Totàl"
+    }
+  ],
+  "staff.print.total.orders": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Bstellung"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Bstellunge"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.print.total.portions": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Portion"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Portione"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.restaurants.description": [
+    {
+      "type": 0,
+      "value": "De Nàme un d’Beschriewung wëre uf de Stàrtsit un bi jedem Service àngezeigt. D’Standàrdpriise wëre vun jedem neije Dàà übernumme."
+    }
+  ],
+  "staff.restaurants.description.help": [
+    {
+      "type": 0,
+      "value": "Ei oder zwei Sätz, wo unter de Àgenda uf de Stàrtsit àngezeigt wëre."
+    }
+  ],
+  "staff.restaurants.description.label": [
+    {
+      "type": 0,
+      "value": "Beschriewung"
+    }
+  ],
+  "staff.restaurants.name.label": [
+    {
+      "type": 0,
+      "value": "Nàme"
+    }
+  ],
+  "staff.restaurants.name.required": [
+    {
+      "type": 0,
+      "value": "Gëwwe de Nàme vum Restaurant àn."
+    }
+  ],
+  "staff.restaurants.pending": [
+    {
+      "type": 0,
+      "value": "Wurd gspichert…"
+    }
+  ],
+  "staff.restaurants.price.external": [
+    {
+      "type": 0,
+      "value": "Üswärtig"
+    }
+  ],
+  "staff.restaurants.price.invalid": [
+    {
+      "type": 0,
+      "value": "Gëwwe e Priis in Euro àn (z. B. 4,95)."
+    }
+  ],
+  "staff.restaurants.price.staff": [
+    {
+      "type": 0,
+      "value": "Personàl"
+    }
+  ],
+  "staff.restaurants.price.student": [
+    {
+      "type": 0,
+      "value": "Schüeler"
+    }
+  ],
+  "staff.restaurants.price.tooHigh": [
+    {
+      "type": 0,
+      "value": "Gëwwe e Priis vun hëchschtens "
+    },
+    {
+      "type": 1,
+      "value": "max"
+    },
+    {
+      "type": 0,
+      "value": " àn."
+    }
+  ],
+  "staff.restaurants.prices.help": [
+    {
+      "type": 0,
+      "value": "Si gälte fer d’Dàà, wo nooch em Spichere ufgemàcht wëre. D’Dàà, wo schun ufgemàcht sin, bhàlte ihri Priise."
+    }
+  ],
+  "staff.restaurants.prices.legend": [
+    {
+      "type": 0,
+      "value": "Standàrdpriise fer e Plàtz"
+    }
+  ],
+  "staff.restaurants.submit": [
+    {
+      "type": 0,
+      "value": "Spichere"
+    }
+  ],
+  "staff.restaurants.success": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ": gspichert."
+    }
+  ],
+  "staff.restaurants.title": [
+    {
+      "type": 0,
+      "value": "Restaurants"
+    }
+  ],
+  "staff.restaurants.tooLong": [
+    {
+      "type": 0,
+      "value": "Hëchschtens "
+    },
+    {
+      "type": 2,
+      "value": "max",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " Zeiche."
+    }
+  ],
+  "staff.service.addBooking": [
+    {
+      "type": 0,
+      "value": "E Reservierung dezüefüeje"
+    }
+  ],
+  "staff.service.bookingStatus": [
+    {
+      "type": 5,
+      "value": "mode",
+      "options": {
+        "items": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Bstellunge"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Reservierunge"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": 0,
+      "value": " online "
+    },
+    {
+      "type": 5,
+      "value": "state",
+      "options": {
+        "open": {
+          "value": [
+            {
+              "type": 0,
+              "value": "offe bis "
+            },
+            {
+              "type": 1,
+              "value": "cutoff"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "gschlosse sitter "
+            },
+            {
+              "type": 1,
+              "value": "cutoff"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "staff.service.bookings": [
+    {
+      "type": 0,
+      "value": "Reservierunge"
+    }
+  ],
+  "staff.service.cancel": [
+    {
+      "type": 0,
+      "value": "De Service àbsàje"
+    }
+  ],
+  "staff.service.cancelZone.text": [
+    {
+      "type": 5,
+      "value": "mode",
+      "options": {
+        "items": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Wenn Ihr dër Dàà àbsàje, wëre d’Lit benàchrichtigt, wo bstellt hàn."
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Wenn Ihr dër Service àbsàje, wëre d’Lit benàchrichtigt, wo sich ìngschriwwe hàn."
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "staff.service.cancelled": [
+    {
+      "type": 0,
+      "value": "De Service isch àbgsäit."
+    }
+  ],
+  "staff.service.capacity": [
+    {
+      "type": 0,
+      "value": "Verfüegbàri Plätz"
+    }
+  ],
+  "staff.service.capacity.value": [
+    {
+      "type": 6,
+      "value": "capacity",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Noch nit àngëwwe"
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plàtz"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Plätz"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.service.create": [
+    {
+      "type": 0,
+      "value": "Dër Dàà ànlëje"
+    }
+  ],
+  "staff.service.cutoff": [
+    {
+      "type": 0,
+      "value": "Ënd vun de Online-Reservierunge"
+    }
+  ],
+  "staff.service.cutoff.value": [
+    {
+      "type": 0,
+      "value": "Àm "
+    },
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " um "
+    },
+    {
+      "type": 1,
+      "value": "time"
+    }
+  ],
+  "staff.service.details": [
+    {
+      "type": 0,
+      "value": "De Service"
+    }
+  ],
+  "staff.service.edit": [
+    {
+      "type": 0,
+      "value": "De Service ändere"
+    }
+  ],
+  "staff.service.edit.items": [
+    {
+      "type": 0,
+      "value": "De Dàà ändere"
+    }
+  ],
+  "staff.service.menu": [
+    {
+      "type": 0,
+      "value": "Menü vum Dàà"
+    }
+  ],
+  "staff.service.none": [
+    {
+      "type": 0,
+      "value": "Dëss Restaurant isch àn dëm Dàà nit offe."
+    }
+  ],
+  "staff.service.note": [
+    {
+      "type": 0,
+      "value": "Notiz"
+    }
+  ],
+  "staff.service.prices": [
+    {
+      "type": 0,
+      "value": "Priise vun dëm Dàà"
+    }
+  ],
+  "staff.service.print": [
+    {
+      "type": 0,
+      "value": "Drucke"
+    }
+  ],
+  "staff.service.public": [
+    {
+      "type": 0,
+      "value": "D’öffentlichi Sit àluege"
+    }
+  ],
+  "staff.service.seats": [
+    {
+      "type": 2,
+      "value": "booked",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 2,
+      "value": "capacity",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " "
+    },
+    {
+      "type": 6,
+      "value": "booked",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 0,
+              "value": "reserviert"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 0,
+              "value": "reserviert"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.service.theme": [
+    {
+      "type": 0,
+      "value": "Thema vum Dàà"
+    }
+  ],
+  "staff.service.unpublish": [
+    {
+      "type": 0,
+      "value": "Wìdder zuem Entwurf màche"
+    }
+  ],
+  "staff.service.unpublish.done": [
+    {
+      "type": 0,
+      "value": "De Dàà isch wìdder e Entwurf: d’Benutzer sähn ne nìmm."
+    }
+  ],
+  "staff.strip.day.cancelled": [
+    {
+      "type": 0,
+      "value": "Àbgsäit"
+    }
+  ],
+  "staff.strip.day.draft": [
+    {
+      "type": 0,
+      "value": "Entwurf"
+    }
+  ],
+  "staff.strip.day.followed": [
+    {
+      "type": 0,
+      "value": "Verfolgt"
+    }
+  ],
+  "staff.strip.day.orders": [
+    {
+      "type": 6,
+      "value": "orders",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Bstellung"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Bstellunge"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.strip.day.seats": [
+    {
+      "type": 2,
+      "value": "booked",
+      "style": null
+    },
+    {
+      "type": 0,
+      "value": " / "
+    },
+    {
+      "type": 2,
+      "value": "capacity",
+      "style": null
+    }
+  ],
+  "staff.strip.label": [
+    {
+      "type": 0,
+      "value": "Dàà in de Nähe"
+    }
+  ],
+  "staff.strip.planning": [
+    {
+      "type": 0,
+      "value": "Plànung"
+    }
+  ],
+  "staff.strip.week": [
+    {
+      "type": 0,
+      "value": "Wuch vum "
+    },
+    {
+      "type": 1,
+      "value": "monday"
+    }
+  ],
+  "staff.totals.externals": [
+    {
+      "type": 0,
+      "value": "Üswärtigi"
+    }
+  ],
+  "staff.totals.observations": [
+    {
+      "type": 0,
+      "value": "Àmerkunge"
+    }
+  ],
+  "staff.totals.staff": [
+    {
+      "type": 0,
+      "value": "Personàl"
+    }
+  ],
+  "staff.totals.students": [
+    {
+      "type": 0,
+      "value": "Schüeler"
+    }
+  ],
+  "staff.users.change": [
+    {
+      "type": 0,
+      "value": "D’Roll ändere"
+    }
+  ],
+  "staff.users.change.label": [
+    {
+      "type": 0,
+      "value": "D’Roll ändere: "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "staff.users.count": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Konto"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Konte"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "staff.users.description": [
+    {
+      "type": 0,
+      "value": "E Benutzer reserviert fer sich sëlbscht. S’Team màcht d’Dàà uf un verwàlt àlli Reservierunge. E Admin verwàlt àui d’Konte un d’Restaurants."
+    }
+  ],
+  "staff.users.empty": [
+    {
+      "type": 0,
+      "value": "Noch kens Konto."
+    }
+  ],
+  "staff.users.noResult": [
+    {
+      "type": 0,
+      "value": "Kens Konto pàsst zue „"
+    },
+    {
+      "type": 1,
+      "value": "search"
+    },
+    {
+      "type": 0,
+      "value": "“."
+    }
+  ],
+  "staff.users.own": [
+    {
+      "type": 0,
+      "value": "Ihr"
+    }
+  ],
+  "staff.users.role.admin": [
+    {
+      "type": 0,
+      "value": "Admin"
+    }
+  ],
+  "staff.users.role.changed": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": ": "
+    },
+    {
+      "type": 1,
+      "value": "role"
+    },
+    {
+      "type": 0,
+      "value": "."
+    }
+  ],
+  "staff.users.role.close": [
+    {
+      "type": 0,
+      "value": "Àbsàje"
+    }
+  ],
+  "staff.users.role.confirm": [
+    {
+      "type": 0,
+      "value": "Bstätige"
+    }
+  ],
+  "staff.users.role.consequence": [
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " het dënn d’Roll "
+    },
+    {
+      "type": 1,
+      "value": "to"
+    },
+    {
+      "type": 0,
+      "value": " ànstàtt d’Roll "
+    },
+    {
+      "type": 1,
+      "value": "from"
+    },
+    {
+      "type": 0,
+      "value": "."
+    }
+  ],
+  "staff.users.role.legend": [
+    {
+      "type": 0,
+      "value": "Neiji Roll fer "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "staff.users.role.ownLoss": [
+    {
+      "type": 0,
+      "value": "Ihr hàn dënn ke Züegàng meh zue dëre Sit."
+    }
+  ],
+  "staff.users.role.pending": [
+    {
+      "type": 0,
+      "value": "Wurd gspichert…"
+    }
+  ],
+  "staff.users.role.pick": [
+    {
+      "type": 0,
+      "value": "Wähle d’neiji Roll fer "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": " üs."
+    }
+  ],
+  "staff.users.role.staff": [
+    {
+      "type": 0,
+      "value": "Team"
+    }
+  ],
+  "staff.users.role.user": [
+    {
+      "type": 0,
+      "value": "Benutzer"
+    }
+  ],
+  "staff.users.search.label": [
+    {
+      "type": 0,
+      "value": "E Konto süeche"
+    }
+  ],
+  "staff.users.search.placeholder": [
+    {
+      "type": 0,
+      "value": "Nàme oder Àdress"
+    }
+  ],
+  "staff.users.tier.staff": [
+    {
+      "type": 0,
+      "value": "Personàl"
+    }
+  ],
+  "staff.users.tier.student": [
+    {
+      "type": 0,
+      "value": "Schüeler"
+    }
+  ],
+  "staff.users.title": [
+    {
+      "type": 0,
+      "value": "Konte"
+    }
+  ],
+  "staff.users.unnamed": [
+    {
+      "type": 0,
+      "value": "Ke Nàme àngëwwe"
+    }
+  ],
+  "ui.calendar.nextMonth": [
+    {
+      "type": 0,
+      "value": "Nächschter Monet"
+    }
+  ],
+  "ui.calendar.nextWeek": [
+    {
+      "type": 0,
+      "value": "Nächschti Wuch"
+    }
+  ],
+  "ui.calendar.previousMonth": [
+    {
+      "type": 0,
+      "value": "Vorige Monet"
+    }
+  ],
+  "ui.calendar.previousWeek": [
+    {
+      "type": 0,
+      "value": "Vorigi Wuch"
+    }
+  ],
+  "ui.confirm.armedAnnouncement": [
+    {
+      "type": 0,
+      "value": "Klicke nochemol for ze bstätige."
+    }
+  ],
+  "ui.confirm.label": [
+    {
+      "type": 0,
+      "value": "Bstätige?"
+    }
+  ],
+  "ui.datePicker.dialog": [
+    {
+      "type": 0,
+      "value": "D’Dàtum üswähle"
+    }
+  ],
+  "ui.datePicker.marked": [
+    {
+      "type": 0,
+      "value": "schun uff"
+    }
+  ],
+  "ui.datePicker.part": [
+    {
+      "type": 1,
+      "value": "text"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "part"
+    }
+  ],
+  "ui.datePicker.past": [
+    {
+      "type": 0,
+      "value": "verbei"
+    }
+  ],
+  "ui.multiDate.count": [
+    {
+      "type": 6,
+      "value": "count",
+      "options": {
+        "=0": {
+          "value": [
+            {
+              "type": 0,
+              "value": "Ke Dàà üsgwählt."
+            }
+          ]
+        },
+        "one": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Dàà:"
+            }
+          ]
+        },
+        "other": {
+          "value": [
+            {
+              "type": 7
+            },
+            {
+              "type": 0,
+              "value": " Dàà:"
+            }
+          ]
+        }
+      },
+      "offset": 0,
+      "pluralType": "cardinal"
+    }
+  ],
+  "ui.multiDate.part": [
+    {
+      "type": 1,
+      "value": "text"
+    },
+    {
+      "type": 0,
+      "value": ", "
+    },
+    {
+      "type": 1,
+      "value": "part"
+    }
+  ],
+  "ui.multiDate.past": [
+    {
+      "type": 0,
+      "value": "verbei"
+    }
+  ],
+  "ui.multiDate.remove": [
+    {
+      "type": 1,
+      "value": "date"
+    },
+    {
+      "type": 0,
+      "value": " ewëgnëmme"
+    }
+  ],
+  "ui.multiDate.taken": [
+    {
+      "type": 0,
+      "value": "schun vergëwwe"
+    }
+  ],
+  "ui.numberField.roleDescription": [
+    {
+      "type": 0,
+      "value": "Zàhlefeld"
+    }
+  ],
+  "ui.passwordField.hide": [
+    {
+      "type": 0,
+      "value": "Pàsswort verstecke"
+    }
+  ],
+  "ui.passwordField.show": [
+    {
+      "type": 0,
+      "value": "Pàsswort àzeige"
+    }
+  ],
+  "ui.submitButton.pending": [
+    {
+      "type": 0,
+      "value": "Wurd gschickt…"
+    }
+  ],
+  "ui.toast.viewport": [
+    {
+      "type": 0,
+      "value": "Benàchrichtigunge"
+    }
+  ]
+}

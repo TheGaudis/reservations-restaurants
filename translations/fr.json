@@ -1207,6 +1207,18 @@
     "defaultMessage": "Lycée professionnel Aristide Briand",
     "description": "surtitre de la carte de présentation"
   },
+  "shell.language.fr": {
+    "defaultMessage": "Français",
+    "description": "bouton du pied de page qui affiche le site en français : à laisser en français"
+  },
+  "shell.language.gsw": {
+    "defaultMessage": "Elsässisch",
+    "description": "bouton du pied de page qui affiche le site en alsacien : à laisser en alsacien"
+  },
+  "shell.language.label": {
+    "defaultMessage": "Langue du site",
+    "description": "nom accessible du choix de la langue, au pied de chaque page"
+  },
   "shell.logoAlt": {
     "defaultMessage": "Lycée Aristide Briand",
     "description": "texte de remplacement du logo de la carte de présentation"

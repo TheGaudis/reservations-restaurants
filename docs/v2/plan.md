@@ -1047,3 +1047,6 @@ Newest first. Date, what, why.
   from `src/ui/`, `src/styles/`, `src/intl/`, `src/domain/paris.ts` and config files only; the v1 code that phase 2
   deletes still carries them.
 - 2026-11-24: plan written. Design decisions so far in `design.md`; § 3 still provisional.
+
+- 2026-11-27: Alsatian as a second display language (design § 8): footer switch, catalogue in `translations/gsw.json`
+  checked by `src/intl/catalogue.test.ts`, day and month names as messages of `intl/dates.ts`.

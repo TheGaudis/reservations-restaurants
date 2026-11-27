@@ -84,6 +84,11 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+
+  /* The page numbers of a page shown in Alsatian. */
+  :root:lang(gsw) [data-print-sheets] {
+    page: sheets-gsw;
+  }
 }
 
 /* Named page: a global @page would also format the print of any other page. Margin boxes see no custom property:
@@ -102,6 +107,26 @@
 
   @bottom-right {
     content: "Page " counter(page) " / " counter(pages);
+    font-family: "Work Sans", system-ui, sans-serif;
+    font-size: 8pt;
+    color: #646a70;
+  }
+}
+
+/* `sheets` in Alsatian: a margin box cannot read a message. */
+@page sheets-gsw {
+  size: A4 landscape;
+  margin: 12mm 14mm 14mm;
+
+  @bottom-left {
+    content: "Lycée professionnel Aristide Briand · Lehrrestaurants";
+    font-family: "Work Sans", system-ui, sans-serif;
+    font-size: 7.5pt;
+    color: #646a70;
+  }
+
+  @bottom-right {
+    content: "Sit " counter(page) " / " counter(pages);
     font-family: "Work Sans", system-ui, sans-serif;
     font-size: 8pt;
     color: #646a70;

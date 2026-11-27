@@ -14,3 +14,12 @@ export function notPrecompiled(ids: readonly string[], chunks: readonly string[]
     return !chunks.some((chunk) => compiled.test(chunk));
   });
 }
+
+/**
+ * The ids that a built catalogue of translations (the default export of its chunk) does not hold as an AST: missing,
+ * or left as a string that would need the ICU parser.
+ */
+export function notInCatalogue(ids: readonly string[], catalogue: unknown): string[] {
+  const entries = typeof catalogue === "object" && catalogue !== null ? catalogue : {};
+  return ids.filter((id) => !Array.isArray(Object.getOwnPropertyDescriptor(entries, id)?.value));
+}
