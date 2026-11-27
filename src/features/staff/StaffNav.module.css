@@ -1,5 +1,5 @@
-/* A row above the page of the staff area, lighter than the top bar: where one is, and the way back to the
-   dashboard. Never a second row: on a phone the links of an admin scroll sideways. */
+/* Tabs above the pages of the staff area, for an admin, lighter than the top bar. Never a second row: on a phone
+   the tabs scroll sideways. */
 .nav {
   display: flex;
   align-items: center;
@@ -7,11 +7,6 @@
   margin-bottom: var(--space-4);
   overflow-x: auto;
   border-bottom: var(--border-width) solid var(--border);
-}
-
-.kicker {
-  flex: 0 0 auto;
-  margin-right: var(--space-2);
 }
 
 .link {

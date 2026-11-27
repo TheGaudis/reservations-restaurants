@@ -1071,6 +1071,18 @@
     "defaultMessage": "La modification n'a pas pu être enregistrée. Vérifiez votre connexion, puis réessayez.",
     "description": "modification d'administration : erreur inattendue ou serveur injoignable"
   },
+  "staff.back.day": {
+    "defaultMessage": "{date} · {restaurant}",
+    "description": "lien en haut d'une page sous un jour côté équipe (modifier, annuler, ajouter, imprimer…), précédé d'une flèche : revient à la page du jour (« mar. 6 oct. · Aristide »)"
+  },
+  "staff.back.day.label": {
+    "defaultMessage": "Retour au {date}, {restaurant}",
+    "description": "nom accessible du lien qui revient à la page d'un jour côté équipe (« Retour au mardi 6 octobre 2026, Aristide »)"
+  },
+  "staff.back.planning": {
+    "defaultMessage": "Planning",
+    "description": "lien en haut de la page qui crée un jour, précédé d'une flèche : revient au planning de l'équipe"
+  },
   "staff.booking.account.change": {
     "defaultMessage": "Saisir un nom à la place",
     "description": "réservation saisie par l'équipe : bouton qui retire le compte choisi"
@@ -1247,37 +1259,25 @@
     "defaultMessage": "{date}, {restaurant} : {status, select, draft {brouillon} cancelled {annulé} takeaway {plats à emporter} other {{booked, number} / {capacity, number} {booked, plural, one {réservé} other {réservés}}}}{followed, select, yes {, suivi par vous} other {}}",
     "description": "nom accessible d'un lien vers la page d'un jour côté équipe, dans la bande des jours et le planning (« mardi 6 octobre 2026, Restaurant Pédagogique : 22 / 30 réservés, suivi par vous ») ; {status} : draft, cancelled, takeaway ou open ; {followed} : yes quand le compte suit le jour"
   },
-  "staff.days.empty.mine": {
-    "defaultMessage": "Aucun jour suivi sur ces quatre semaines.",
-    "description": "bande des jours côté équipe filtrée sur « Mes jours », vide : elle couvre la semaine d'avant, celle du jour et les deux suivantes"
-  },
-  "staff.days.empty.restaurant": {
-    "defaultMessage": "Aucun jour de ce restaurant sur ces quatre semaines.",
-    "description": "bande des jours côté équipe filtrée sur un restaurant, vide : elle couvre la semaine d'avant, celle du jour et les deux suivantes"
-  },
-  "staff.days.empty.showAll": {
-    "defaultMessage": "Voir tous les jours",
-    "description": "lien qui retire les filtres de la bande des jours côté équipe"
-  },
   "staff.days.filter.all": {
     "defaultMessage": "Tous",
-    "description": "filtre des jours côté équipe (bande ou planning) : tous les jours, suivis ou non"
+    "description": "filtre du planning de l'équipe : tous les jours, suivis ou non"
   },
   "staff.days.filter.mine": {
     "defaultMessage": "Mes jours",
-    "description": "filtre des jours côté équipe (bande ou planning) : seulement les jours que l'on suit"
+    "description": "filtre du planning de l'équipe : seulement les jours que l'on suit"
   },
   "staff.days.filter.restaurant": {
     "defaultMessage": "Restaurant",
-    "description": "nom accessible du choix du restaurant, au-dessus des jours côté équipe (bande ou planning)"
+    "description": "nom accessible du choix du restaurant, au-dessus du planning de l'équipe"
   },
   "staff.days.filter.restaurant.all": {
     "defaultMessage": "Tous",
-    "description": "filtre des jours côté équipe (bande ou planning) : les deux restaurants"
+    "description": "filtre du planning de l'équipe : les deux restaurants"
   },
   "staff.days.filter.which": {
     "defaultMessage": "Jours affichés",
-    "description": "nom accessible du choix entre les jours suivis et tous les jours, au-dessus des jours côté équipe (bande ou planning)"
+    "description": "nom accessible du choix entre les jours suivis et tous les jours, au-dessus du planning de l'équipe"
   },
   "staff.draft.discard": {
     "defaultMessage": "Supprimer le brouillon",
@@ -1851,61 +1851,21 @@
     "defaultMessage": "Aujourd'hui",
     "description": "lien du calendrier de l'équipe vers le mois et le jour en cours"
   },
-  "staff.nav.kicker": {
-    "defaultMessage": "Équipe",
-    "description": "surtitre de la navigation de l'espace de l'équipe"
-  },
   "staff.nav.label": {
     "defaultMessage": "Espace équipe",
-    "description": "nom accessible de la navigation de l'espace de l'équipe"
-  },
-  "staff.nav.next": {
-    "defaultMessage": "Prochain service",
-    "description": "lien de la navigation de l'équipe vers son accueil, le prochain service"
-  },
-  "staff.nav.open": {
-    "defaultMessage": "Nouveau jour",
-    "description": "lien de la navigation de l'équipe vers le formulaire qui crée un jour, en brouillon"
+    "description": "nom accessible de la navigation de l'espace de l'équipe, montrée aux administrateurs"
   },
   "staff.nav.planning": {
     "defaultMessage": "Planning",
-    "description": "lien de la navigation de l'équipe vers le planning de tous les jours, en liste ou par mois"
+    "description": "onglet de l'équipe vers le planning de tous les jours, en liste ou par mois"
   },
   "staff.nav.restaurants": {
     "defaultMessage": "Restaurants",
-    "description": "lien de la navigation de l'équipe vers les textes et tarifs des restaurants, pour un administrateur"
+    "description": "onglet de l'équipe vers les textes et tarifs des restaurants, pour un administrateur"
   },
   "staff.nav.users": {
     "defaultMessage": "Comptes",
-    "description": "lien de la navigation de l'équipe vers les comptes et leurs rôles, pour un administrateur"
-  },
-  "staff.next.kicker": {
-    "defaultMessage": "Prochain service · {restaurant}",
-    "description": "surtitre de l'accueil de l'équipe, au-dessus de la date du prochain service"
-  },
-  "staff.next.kicker.followed": {
-    "defaultMessage": "Prochain jour suivi · {restaurant}",
-    "description": "surtitre de l'accueil de l'équipe quand le prochain service est un jour que le compte suit"
-  },
-  "staff.next.none.create": {
-    "defaultMessage": "Nouveau jour",
-    "description": "accueil de l'équipe sans service à venir : lien vers la création d'un jour"
-  },
-  "staff.next.none.drafts": {
-    "defaultMessage": "Aucun jour n'est encore publié. Les brouillons, invisibles pour les usagers, sont dans le planning.",
-    "description": "accueil de l'équipe sans service publié à venir, mais avec des brouillons"
-  },
-  "staff.next.none.filtered": {
-    "defaultMessage": "Aucun jour publié à venir parmi les jours choisis.",
-    "description": "accueil de l'équipe filtré (« Mes jours » ou un restaurant) sans jour publié à venir parmi les jours qui restent"
-  },
-  "staff.next.none.text": {
-    "defaultMessage": "Aucun des deux restaurants n'a de jour ouvert à partir d'aujourd'hui.",
-    "description": "accueil de l'équipe sans service à venir ni brouillon"
-  },
-  "staff.next.none.title": {
-    "defaultMessage": "Aucun service à venir",
-    "description": "titre de l'accueil de l'équipe quand aucun jour n'est publié à partir d'aujourd'hui"
+    "description": "onglet de l'équipe vers les comptes et leurs rôles, pour un administrateur"
   },
   "staff.open.capacity.decrement": {
     "defaultMessage": "Diminuer le nombre de couverts",
@@ -2202,6 +2162,18 @@
   "staff.planning.menuDraft": {
     "defaultMessage": "Sur place · {capacity, number} couverts",
     "description": "brouillon d'un jour à menu prêt, dans le planning de l'équipe"
+  },
+  "staff.planning.newDay": {
+    "defaultMessage": "Nouveau jour",
+    "description": "bouton sur la ligne du titre du planning de l'équipe : ouvre le formulaire qui crée un jour, en brouillon"
+  },
+  "staff.planning.next": {
+    "defaultMessage": "Prochain service",
+    "description": "surtitre de la carte du prochain service publié, en haut du planning de l'équipe"
+  },
+  "staff.planning.next.followed": {
+    "defaultMessage": "Prochain jour suivi",
+    "description": "surtitre de la carte en haut du planning de l'équipe quand le prochain service est un jour que le compte suit"
   },
   "staff.planning.noMenu": {
     "defaultMessage": "Sur place · menu à écrire",
@@ -2617,7 +2589,7 @@
   },
   "staff.strip.planning": {
     "defaultMessage": "Planning",
-    "description": "premier lien de la bande des jours côté équipe : ouvre le planning (liste ou mois) sur le jour affiché"
+    "description": "lien fixe à gauche de la bande des jours côté équipe, précédé d'une flèche : revient au planning (liste ou mois) sur le jour affiché"
   },
   "staff.strip.week": {
     "defaultMessage": "Sem. du {monday}",

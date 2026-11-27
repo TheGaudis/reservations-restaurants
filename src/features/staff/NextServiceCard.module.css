@@ -1,0 +1,55 @@
+/* The look of a day of the planning, a size up: the restaurant's colour on the edge. */
+.card {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-left: var(--note-bar) solid var(--accent);
+  border-radius: var(--radius-sm);
+  transition: background-color var(--dur) var(--ease);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    background: var(--tint);
+  }
+}
+
+.kicker {
+  margin: 0;
+}
+
+.date {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+
+.date::first-letter {
+  text-transform: uppercase;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+}
+
+.restaurant {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--accent-ink);
+}
+
+.summary {
+  display: flex;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}

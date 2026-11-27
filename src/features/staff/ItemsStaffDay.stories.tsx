@@ -22,7 +22,6 @@ const meta = preview.meta({
   args: {
     restaurant: aristide,
     service: itemsStaffService(itemsService()),
-    kicker: "Aristide",
     today: TODAY,
     followers: (
       <DayFollowers

@@ -1,12 +1,11 @@
 import { useNavigate } from "@tanstack/react-router";
-import type { ReactNode } from "react";
 import { defineMessage, useIntl } from "react-intl";
 
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
 import type { DayFilters } from "@/features/staff/next-service";
 import { ViewToggle } from "@/ui/toggle/ViewToggle";
 
-import styles from "@/features/staff/StaffDays.module.css";
+import styles from "@/features/staff/DayFilterBar.module.css";
 
 const ALL = "all";
 const MINE = "mine";
@@ -15,41 +14,37 @@ const whichLabel = defineMessage({
   id: "staff.days.filter.which",
   defaultMessage: "Jours affichés",
   description:
-    "nom accessible du choix entre les jours suivis et tous les jours, au-dessus des jours côté équipe (bande ou planning)",
+    "nom accessible du choix entre les jours suivis et tous les jours, au-dessus du planning de l'équipe",
 });
 const mineText = defineMessage({
   id: "staff.days.filter.mine",
   defaultMessage: "Mes jours",
-  description:
-    "filtre des jours côté équipe (bande ou planning) : seulement les jours que l'on suit",
+  description: "filtre du planning de l'équipe : seulement les jours que l'on suit",
 });
 const allDaysText = defineMessage({
   id: "staff.days.filter.all",
   defaultMessage: "Tous",
-  description: "filtre des jours côté équipe (bande ou planning) : tous les jours, suivis ou non",
+  description: "filtre du planning de l'équipe : tous les jours, suivis ou non",
 });
 const restaurantLabel = defineMessage({
   id: "staff.days.filter.restaurant",
   defaultMessage: "Restaurant",
-  description:
-    "nom accessible du choix du restaurant, au-dessus des jours côté équipe (bande ou planning)",
+  description: "nom accessible du choix du restaurant, au-dessus du planning de l'équipe",
 });
 const allRestaurantsText = defineMessage({
   id: "staff.days.filter.restaurant.all",
   defaultMessage: "Tous",
-  description: "filtre des jours côté équipe (bande ou planning) : les deux restaurants",
+  description: "filtre du planning de l'équipe : les deux restaurants",
 });
 
 interface DayFilterBarProps {
   restaurants: readonly Restaurant[];
   /** From the URL, with a known restaurant only. */
   filters: DayFilters;
-  /** Another choice of the page, after the filters (the view of the planning). */
-  children?: ReactNode;
 }
 
-/** The two filters of the days of the staff area, kept in the URL: the days one follows or all, and the restaurant. */
-export function DayFilterBar({ restaurants, filters, children }: DayFilterBarProps) {
+/** The two filters of the planning, kept in the URL: the days one follows or all, and the restaurant. */
+export function DayFilterBar({ restaurants, filters }: DayFilterBarProps) {
   const intl = useIntl();
   const navigate = useNavigate();
   const change = (next: DayFilters) => {
@@ -91,7 +86,6 @@ export function DayFilterBar({ restaurants, filters, children }: DayFilterBarPro
           change({ at: next === ALL ? undefined : next });
         }}
       />
-      {children}
     </div>
   );
 }

@@ -64,7 +64,7 @@ export function PlanningList({ days, restaurants, filters, today, range }: Plann
   return (
     <div className={styles["planning"]}>
       <Link
-        to="/staff/planning"
+        to="/staff"
         search={(previous) => ({ ...previous, from: addDays(range.from, -EARLIER_DAYS) })}
         resetScroll={false}
         className={styles["more"]}
@@ -81,7 +81,7 @@ export function PlanningList({ days, restaurants, filters, today, range }: Plann
         />
       ))}
       <Link
-        to="/staff/planning"
+        to="/staff"
         search={(previous) => ({ ...previous, to: addDays(range.to, LATER_DAYS) })}
         resetScroll={false}
         className={styles["more"]}

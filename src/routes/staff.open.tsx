@@ -13,6 +13,7 @@ import { PagePending } from "@/features/shell/PagePending";
 import { CreateDraftForm } from "@/features/staff/CreateDraftForm";
 import { openDayRefusal } from "@/features/staff/open-day-errors";
 import { loadStaffDays, staffDaysQuery } from "@/features/staff/staff-service-query";
+import { PlanningBackLink } from "@/features/staff/StaffBackLink";
 import { formatLongDate } from "@/intl/dates";
 import { showToast } from "@/ui/feedback/toast";
 import { Page } from "@/ui/layout/Page";
@@ -64,6 +65,7 @@ function NewDayPage() {
   const createDraft = useMutation({ mutationFn: useConvexMutation(api.services.createDraft) });
   return (
     <Page
+      back={<PlanningBackLink />}
       accent={initialRestaurant === null ? undefined : accentOf(initialRestaurant)}
       title={intl.formatMessage(title)}
     >

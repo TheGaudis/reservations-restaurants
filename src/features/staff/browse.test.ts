@@ -211,15 +211,14 @@ describe("plannedWeeks", () => {
 });
 
 describe("stripDates", () => {
-  const strip = (filters: DayFilters, current?: string) =>
-    stripDates(DAYS, filters, current, ORDER).map((planned) => ({
-      date: planned.date,
-      days: ids(planned.days),
-      firstOfWeek: planned.firstOfWeek,
-    }));
-
   it("groups the restaurants of a date, in their order, and marks the first date of each week", () => {
-    expect(strip({})).toEqual([
+    expect(
+      stripDates(DAYS, ORDER).map((planned) => ({
+        date: planned.date,
+        days: ids(planned.days),
+        firstOfWeek: planned.firstOfWeek,
+      })),
+    ).toEqual([
       {
         date: "2026-10-06",
         days: ["aristide-2026-10-06", "pedagogique-2026-10-06"],
@@ -233,38 +232,5 @@ describe("stripDates", () => {
       },
       { date: "2026-10-14", days: ["pedagogique-2026-10-14"], firstOfWeek: true },
     ]);
-  });
-
-  it.each<[string, DayFilters, string | undefined, string[][]]>([
-    [
-      "« Mes jours »",
-      { days: "mine" },
-      undefined,
-      [["pedagogique-2026-10-06"], ["pedagogique-2026-10-10"]],
-    ],
-    [
-      "one restaurant: the other one of a date is gone",
-      { at: "aristide" },
-      undefined,
-      [["aristide-2026-10-06"], ["aristide-2026-10-07"], ["aristide-2026-10-10"]],
-    ],
-    [
-      "« Mes jours » on a day not followed: the day shown stays",
-      { days: "mine" },
-      "aristide-2026-10-07",
-      [["pedagogique-2026-10-06"], ["aristide-2026-10-07"], ["pedagogique-2026-10-10"]],
-    ],
-    [
-      "one restaurant on a day of the other: it stays beside its date",
-      { at: "aristide" },
-      "pedagogique-2026-10-10",
-      [
-        ["aristide-2026-10-06"],
-        ["aristide-2026-10-07"],
-        ["aristide-2026-10-10", "pedagogique-2026-10-10"],
-      ],
-    ],
-  ])("with %s", (_, filters, current, days) => {
-    expect(strip(filters, current).map((planned) => planned.days)).toEqual(days);
   });
 });

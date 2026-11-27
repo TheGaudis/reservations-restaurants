@@ -16,6 +16,7 @@ import {
   loadStaffService,
   staffServiceQuery,
 } from "@/features/staff/staff-service-query";
+import { DayBackLink } from "@/features/staff/StaffBackLink";
 import { formatLongDate } from "@/intl/dates";
 import { Button } from "@/ui/button/Button";
 import { ButtonLink } from "@/ui/button/ButtonLink";
@@ -136,6 +137,7 @@ function CancelServicePage() {
   );
   return (
     <Page
+      back={<DayBackLink restaurant={slug} date={date} />}
       accent={accentOf(slug)}
       kicker={intl.formatMessage(dayKicker, {
         restaurant: restaurant === undefined ? slug : restaurant.name,

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   filterDays,
   knownFilters,
-  landingDay,
+  nextService,
   type DayFilters,
 } from "@/features/staff/next-service";
 
@@ -39,34 +39,23 @@ const ALL = [
 ];
 const NONE_FOLLOWED = [pedagogique, aristide];
 
-describe("landingDay", () => {
-  it.each<[string, Day[], DayFilters, Day | undefined]>([
-    ["nothing without days", [], {}, undefined],
-    ["no filter: the first published day the caller follows", ALL, {}, aristideFollowed],
-    ["no filter, nothing followed: the first published day", NONE_FOLLOWED, {}, pedagogique],
+describe("nextService", () => {
+  it.each<[string, Day[], Day | undefined]>([
+    ["nothing without days", [], undefined],
+    ["the first published day the caller follows", ALL, aristideFollowed],
+    ["nothing followed: the first published day", NONE_FOLLOWED, pedagogique],
     [
-      "no filter: past the drafts and the cancelled days, even followed",
+      "past the drafts and the cancelled days, even followed",
       [cancelledFollowed, draftFollowed, pedagogique],
-      {},
       pedagogique,
     ],
-    ["mine: the first published day followed", ALL, { days: "mine" }, aristideFollowed],
-    ["mine, nothing followed: nothing", NONE_FOLLOWED, { days: "mine" }, undefined],
-    ["a restaurant: its first published day, followed or not", ALL, { at: "aristide" }, aristide],
     [
-      "mine in a restaurant: its first published day followed",
-      ALL,
-      { days: "mine", at: "pedagogique" },
-      pedagogiqueFollowed,
-    ],
-    [
-      "nothing when every day left is cancelled or a draft",
+      "nothing when every day is cancelled or a draft",
       [cancelledFollowed, draftFollowed],
-      {},
       undefined,
     ],
-  ])("%s", (_, days, filters, expected) => {
-    expect(landingDay(days, filters)).toStrictEqual(expected);
+  ])("%s", (_, days, expected) => {
+    expect(nextService(days)).toStrictEqual(expected);
   });
 });
 

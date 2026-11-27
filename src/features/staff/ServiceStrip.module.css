@@ -1,11 +1,29 @@
-/* As wide as the staff navigation above it. The days scroll sideways rather than wrap: the page below stays where
-   it is. */
+/* As wide as the page frame. The way back to the planning stays at the left; the days scroll sideways beside it
+   rather than wrap, so that the page below stays where it is. */
 .strip {
+  display: flex;
+  gap: var(--space-2);
   margin-bottom: var(--space-4);
+}
+
+/* The same rows as an item of the list (a blank line where a week starts, then the card), and the same space under
+   it as the list keeps for its scrollbar, so that the link lines up with the cards. */
+.fixed {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-rows: auto 1fr;
+  padding-bottom: var(--space-2);
+}
+
+.fixed::before {
+  content: "\00a0";
+  font-size: var(--fs-2xs);
 }
 
 .list {
   display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
   gap: var(--space-2);
   margin: 0;
   padding: 0 0 var(--space-2);
@@ -48,7 +66,8 @@
 }
 
 .planning {
-  display: grid;
+  display: inline-flex;
+  gap: var(--space-1);
   align-items: center;
   min-height: var(--touch-target);
   padding: var(--space-2) var(--space-3);
@@ -59,6 +78,11 @@
   text-decoration: none;
   border: var(--border-width) dashed var(--border-strong);
   border-radius: var(--radius-sm);
+}
+
+.planning svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
 }
 
 @media (hover: hover) {

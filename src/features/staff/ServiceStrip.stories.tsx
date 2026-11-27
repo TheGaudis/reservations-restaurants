@@ -15,7 +15,7 @@ const shown = menuService(22, "2026-10-06").id;
 const meta = preview.meta({
   component: ServiceStrip,
   args: {
-    dates: stripDates(days, {}, shown, ORDER),
+    dates: stripDates(days, ORDER),
     restaurants: RESTAURANTS,
     date: "2026-10-06",
     current: shown,
@@ -35,13 +35,11 @@ export const OneRestaurantShown = meta.story({
   args: { date: "2026-10-07", current: days[4]?.id },
 });
 
-/** Only a draft in the four weeks: what the strip shows after its link to the planning. */
+/** Only a draft in the four weeks: what the strip shows beside its link to the planning. */
 export const DraftOnly = meta.story({
   args: {
     dates: stripDates(
       days.filter((day) => day.status === "draft"),
-      {},
-      undefined,
       ORDER,
     ),
     current: undefined,

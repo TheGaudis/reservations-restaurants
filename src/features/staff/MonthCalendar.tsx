@@ -120,7 +120,7 @@ export function MonthCalendar({ days, restaurants, filters, today, on }: MonthCa
       <div className={styles["calendar"]}>
         <div className={styles["header"]}>
           <Link
-            to="/staff/planning"
+            to="/staff"
             search={(previous) => ({ ...previous, on: monthOf(-1) })}
             resetScroll={false}
             className={styles["arrow"]}
@@ -130,7 +130,7 @@ export function MonthCalendar({ days, restaurants, filters, today, on }: MonthCa
           </Link>
           <h2 className={styles["month"]}>{formatMonthLabel(on)}</h2>
           <Link
-            to="/staff/planning"
+            to="/staff"
             search={(previous) => ({ ...previous, on: monthOf(1) })}
             resetScroll={false}
             className={styles["arrow"]}
@@ -139,7 +139,7 @@ export function MonthCalendar({ days, restaurants, filters, today, on }: MonthCa
             <ChevronNextIcon />
           </Link>
           <Link
-            to="/staff/planning"
+            to="/staff"
             search={(previous) => ({ ...previous, on: undefined })}
             resetScroll={false}
             className={styles["today"]}
@@ -221,7 +221,7 @@ function Cell({ planned, restaurants, today, on }: CellProps) {
   });
   return (
     <Link
-      to="/staff/planning"
+      to="/staff"
       search={(previous) => ({ ...previous, on: date === today ? undefined : date })}
       resetScroll={false}
       className={styles["cell"]}

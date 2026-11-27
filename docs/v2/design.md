@@ -310,10 +310,10 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 /:restaurant/:date/book        `items` mode only: the order form, also used to edit the order
 /me                            profile, notification settings, past bookings, sign out
 
-/staff                         the next service: totals, bookings, add by hand, print; the days around it as a strip
-/staff/:restaurant/:date       the same view for any day; edit or cancel the service
-/staff/planning                every day of both restaurants, drafts included: a list by week (default) or a month
-                               calendar (`view=month`)
+/staff                         the planning: the next service pinned on top, then every day of both restaurants,
+                               drafts included, as a list by week (default) or a month calendar (`view=month`)
+/staff/:restaurant/:date       one day: totals, bookings, add by hand, print, edit or cancel; the days around it as
+                               a strip
 /staff/:restaurant/:date/edit  edit the service
 /staff/:restaurant/:date/cancel
                                cancel the service, after a confirmation that counts its bookings
@@ -321,7 +321,8 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 /staff/:restaurant/:date/bookings/:id
                                change anyone's booking
 /staff/:restaurant/:date/print the two sheets to print (dining room, kitchen), previewed on screen
-/staff/open                    create a day as a draft: restaurant, date and mode. It leads to the day's staff page
+/staff/open                    « Nouveau jour », from the planning: restaurant, date and mode, as a draft. It leads
+                               to the day's staff page
 /staff/users                   (admin) roles
 /staff/restaurants             (admin) texts, default prices
 ```
@@ -342,19 +343,32 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
   their choices and the total to pay on site (decided without Quentin on 26 November 2026, plan « Phase 6 »).
 - The staff page of a draft says so at its top (« Brouillon : invisible pour les usagers »), with « Publier » and
   what is still missing, and « Supprimer le brouillon ». Days the staff member follows are marked wherever days
-  are listed, « Mes jours » and the restaurant are filters kept in the URL, and `/staff` opens on their next
-  followed day when there is one.
+  are listed. « Mes jours » and the restaurant are filters of the planning, kept in the URL.
+- The staff area is a hierarchy: the planning, a day, an action on that day (decided 27 November 2026, after
+  Quentin found the first planning confusing; the points marked « Quentin » are his, the rest decided without him):
+  - The planning is the home of the staff area, `/staff` (Quentin). Its title line holds the « Liste / Mois »
+    toggle and « Nouveau jour », a button (Quentin), not a tab. Under it, the next service is pinned as one link
+    in both views (Quentin): « Prochain service », or « Prochain jour suivi » when the account follows it (the
+    first published day it follows, else the first published one), with the date, the restaurant in its colour
+    and the fill. The filters do not change it. Nothing is pinned when no published day is coming.
+  - The filters sit on the planning only. A day page has none (Quentin): its strip shows every day of both
+    restaurants; the filters stay in the URL, so that the way back to the planning keeps them.
+  - The tab bar of the staff area exists for admins alone: « Planning », « Comptes », « Restaurants ». A staff
+    member has one destination and no tab bar. « Planning » is the current tab on the planning, on `/staff/open`
+    and under every day.
+  - Each page under a day (edit, cancel, add, a booking, an item, print) opens with a link back up to the day,
+    « ← mar. 6 oct. · Aristide », named in full for a screen reader and left out of print. `/staff/open` opens with
+    « ← Planning ». Discarding a draft lands on the planning on its date.
 - How staff browse days (decided 27 November 2026; the views kept by Quentin; the tap rule and the rule for a date
   where both restaurants open decided without him, cheap to reverse):
-  - `/staff/planning` (« Planning » in the staff navigation) is where one browses a term. Two views, switched like
-    a calendar app's and kept in the URL across the staff area (`view`): « Liste », whole weeks with one row per
-    date, a quiet « Rien de prévu » row with « Créer » on an empty weekday, earlier and later weeks on demand; and
-    « Mois », a month grid whose cells carry one mark per restaurant (drafts dashed, cancelled days hatched,
+  - The planning (`/staff`) is where one browses a term. Two views, switched like a calendar app's and kept in
+    the URL across the staff area (`view`): « Liste », whole weeks with one row per date, a quiet « Rien de
+    prévu » row with « Créer » on an empty weekday, earlier and later weeks on demand; and « Mois », a month grid whose cells carry one mark per restaurant (drafts dashed, cancelled days hatched,
     followed days ringed), beside or below the week of the picked date, drawn with the same rows as the list.
     Tapping a date of the grid always picks it, never opens a day: days open from the rows.
   - A day page shows a strip above the day: the four weeks around it (the week before to two weeks after), opened
-    on it, past days faded, its first link « Planning » leading to the planning on that date in the view one left.
-    The strip is the context of one day, not a way to browse a term.
+    on it, past days faded. « ← Planning » stays fixed at its left while the days scroll, and leads to the planning
+    on that date in the view one left. The strip is the context of one day, not a way to browse a term.
   - The unit of browsing is the date. When both restaurants open on the same date, they show under one date in the
     order of the restaurants, each in its colour: one head and two rows in the list, two marks in a cell, one card
     holding two links in the strip, so that the other restaurant of a day is one tap away. A service page stays

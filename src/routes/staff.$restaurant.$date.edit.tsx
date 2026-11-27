@@ -20,6 +20,7 @@ import {
   loadStaffService,
   staffServiceQuery,
 } from "@/features/staff/staff-service-query";
+import { DayBackLink } from "@/features/staff/StaffBackLink";
 import { cancelAction } from "@/intl/common-messages";
 import { formatLongDate } from "@/intl/dates";
 import { ButtonLink } from "@/ui/button/ButtonLink";
@@ -94,6 +95,7 @@ function EditServicePage() {
   );
   return (
     <Page
+      back={<DayBackLink restaurant={slug} date={date} />}
       accent={accentOf(slug)}
       kicker={intl.formatMessage(dayKicker, {
         restaurant: restaurant === undefined ? slug : restaurant.name,

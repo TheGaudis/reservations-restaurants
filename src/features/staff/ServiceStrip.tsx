@@ -14,6 +14,7 @@ import {
 import { dayLinkName } from "@/features/staff/staff-messages";
 import type { StaffListDay } from "@/features/staff/staff-service-query";
 import { formatDayMonth, formatShortDate } from "@/intl/dates";
+import { ChevronPrevIcon } from "@/ui/icons";
 import { revealSideways } from "@/ui/reveal";
 
 import styles from "@/features/staff/ServiceStrip.module.css";
@@ -29,7 +30,7 @@ const planningText = defineMessage({
   id: "staff.strip.planning",
   defaultMessage: "Planning",
   description:
-    "premier lien de la bande des jours côté équipe : ouvre le planning (liste ou mois) sur le jour affiché",
+    "lien fixe à gauche de la bande des jours côté équipe, précédé d'une flèche : revient au planning (liste ou mois) sur le jour affiché",
 });
 
 const followedText = defineMessage({
@@ -83,8 +84,9 @@ interface ServiceStripProps {
 }
 
 /**
- * The days around the one a page shows, drafts included: first a link to the planning on that date, then one card per
- * date, holding a link per restaurant open that day. Scrolls sideways, opened on the date shown.
+ * The days around the one a page shows, drafts included, both restaurants: a link back to the planning on that date
+ * that stays in place, then one card per date, holding a link per restaurant open that day. The cards scroll sideways,
+ * opened on the date shown.
  */
 export function ServiceStrip({
   dates,
@@ -101,17 +103,18 @@ export function ServiceStrip({
   const opening = dates.find((planned) => planned.date >= date)?.date;
   return (
     <nav aria-label={intl.formatMessage(stripLabel)} className={styles["strip"]}>
+      <div className={styles["fixed"]}>
+        <Link
+          to="/staff"
+          search={(previous) => ({ ...previous, ...planning.search })}
+          hash={planning.hash}
+          className={styles["planning"]}
+        >
+          <ChevronPrevIcon />
+          {intl.formatMessage(planningText)}
+        </Link>
+      </div>
       <ul className={styles["list"]}>
-        <li className={styles["item"]}>
-          <Link
-            to="/staff/planning"
-            search={(previous) => ({ ...previous, ...planning.search })}
-            hash={planning.hash}
-            className={styles["planning"]}
-          >
-            {intl.formatMessage(planningText)}
-          </Link>
-        </li>
         {dates.map((planned) => (
           <li
             key={planned.date}

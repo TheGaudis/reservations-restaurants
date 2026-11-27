@@ -6,8 +6,6 @@ import type { IsoDate } from "@/domain/paris";
 import type { PlanningView } from "@/features/staff/browse";
 import { ViewToggle } from "@/ui/toggle/ViewToggle";
 
-import styles from "@/features/staff/StaffDays.module.css";
-
 const viewLabel = defineMessage({
   id: "staff.planning.view",
   defaultMessage: "Affichage du planning",
@@ -38,7 +36,6 @@ export function PlanningViewToggle({ view, position }: PlanningViewToggleProps) 
     <ViewToggle
       aria-label={intl.formatMessage(viewLabel)}
       size="small"
-      className={styles["filter"]}
       items={[
         { value: "list" as const, label: intl.formatMessage(listText) },
         { value: "month" as const, label: intl.formatMessage(monthText) },
@@ -46,7 +43,7 @@ export function PlanningViewToggle({ view, position }: PlanningViewToggleProps) 
       value={view}
       onValueChange={(next) => {
         void navigate({
-          to: "/staff/planning",
+          to: "/staff",
           search: (previous) => ({
             ...previous,
             view: next === "month" ? "month" : undefined,

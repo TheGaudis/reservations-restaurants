@@ -563,10 +563,13 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 - [x] Followed days, screens: « Ouvert par … » and the followers on the day page, with « Suivre » and a picker of
       staff accounts; followed days marked; « Mes jours » and restaurant filters in the URL; `/staff` opens on the
       next followed day when there is one
-- [x] How staff browse days: `/staff/planning` in two views, « Liste » (whole weeks) and « Mois » (a month grid
+- [x] How staff browse days: the planning in two views, « Liste » (whole weeks) and « Mois » (a month grid
       beside the week of the picked date), kept in `view` across the staff area; the strip of a day page bounded to
-      the four weeks around it, opened on it, with « Planning » as its first link; both restaurants of a date under
+      the four weeks around it, opened on it, with a link back to the planning; both restaurants of a date under
       one date everywhere, in the order of the restaurants
+- [x] Navigation of the staff area as planning → day → action: `/staff` is the planning, with the next service
+      pinned and « Nouveau jour » on its title line; filters on the planning only; tabs for admins only; a link back
+      up on every page under a day
 - [ ] Left from the review, not scheduled: copy the items of a past takeaway day; create several drafts at once;
       the toast covers the buttons on a phone; « Ajouter une réservation » below a long list; whether online
       booking is still open, stated at the top of the day page; « Annuler le service » looks routine; an order
@@ -631,6 +634,18 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-27: navigation of the staff area, after Quentin found it confusing (design § 9 has the rules and whose
+  they are). `/staff` is the planning: `/staff/planning`, `StaffHome`, `NoUpcomingService`, `StaffDays` and the
+  « Prochain service · … » kickers are gone, and `StaffDay`/`ItemsStaffDay` lost their `kicker` prop. `from`, `to`
+  and `on` are search params of the index route `/staff/`; `days`, `at` and `view` stay on the layout and stay
+  retained, though only the planning reads `days` and `at`. The pinned card reads `staffDaysQuery(today)` (loaded
+  by the index loader beside the range of the view) through `nextService` (was `landingDay`, now without
+  filters). `stripDates` takes no filters. `StaffNav` renders for admins only; « Planning » sets `aria-current`
+  itself, from `useMatchRoute`, since TanStack's active state cannot say « everything but users and restaurants ».
+  `DraftPanel` takes `today` and reads `view` with `useSearch({ strict: false })` so that its stories, outside
+  `/staff`, still render. Back links: `DayBackLink` and `PlanningBackLink` (`StaffBackLink.tsx`), in `Page`'s
+  `back` slot; on the print page inside the `data-screen-only` toolbar.
 
 - 2026-11-27: how staff browse days, built from the variants of `ux/staff-days` (left as it was). `view` is `list`
   (absent) or `month`, on the `/staff` layout with the filters; `from`, `to` and `on` belong to `/staff/planning`

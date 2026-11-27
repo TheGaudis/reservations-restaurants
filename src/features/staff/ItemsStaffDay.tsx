@@ -97,8 +97,6 @@ function Section({ title, children }: SectionProps) {
 interface ItemsStaffDayProps {
   restaurant: Restaurant;
   service: ItemsStaffService;
-  /** The line above the date: the restaurant, and on `/staff` that this is the next service. */
-  kicker: ReactNode;
   /** Today in Paris: a past service is not cancelled. */
   today: IsoDate;
   /** Who opened the day and who follows it (`DayFollowers`), at the end of what the day offers. */
@@ -110,13 +108,7 @@ interface ItemsStaffDayProps {
  * each with a way to move it and to change it; then the orders; then what the day was opened with. A draft has no
  * order: its page says what it lacks, and offers to publish or discard it; its items change as on a published day.
  */
-export function ItemsStaffDay({
-  restaurant,
-  service,
-  kicker,
-  today,
-  followers,
-}: ItemsStaffDayProps) {
+export function ItemsStaffDay({ restaurant, service, today, followers }: ItemsStaffDayProps) {
   const intl = useIntl();
   const move = useMutation({
     mutationFn: useConvexMutation(api.items.move),
@@ -131,7 +123,11 @@ export function ItemsStaffDay({
   const params = { restaurant: restaurant.slug, date: service.date };
   const { items } = service.detail;
   return (
-    <Page accent={accentOf(restaurant.slug)} kicker={kicker} title={formatLongDate(service.date)}>
+    <Page
+      accent={accentOf(restaurant.slug)}
+      kicker={restaurant.name}
+      title={formatLongDate(service.date)}
+    >
       {service.status === "cancelled" ? (
         <Note tone="warning">
           <FormattedMessage
@@ -142,7 +138,7 @@ export function ItemsStaffDay({
         </Note>
       ) : null}
       {draft ? (
-        <DraftPanel service={service} />
+        <DraftPanel service={service} today={today} />
       ) : (
         <p className={dayStyles["empty"]}>
           {intl.formatMessage(ordersText, { orders: service.totals.bookings })}

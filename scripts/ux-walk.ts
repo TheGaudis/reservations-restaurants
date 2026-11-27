@@ -221,7 +221,7 @@ async function walkStaff(browser: Browser, day: string): Promise<void> {
   const email = `ux-walk.staff@${TEST_DOMAIN}`;
   await signInOrUp(page, email);
   convex("run", "users:setRole", JSON.stringify({ email, role: "staff" }));
-  await visit(page, "staff", "next-service", "./staff");
+  await visit(page, "staff", "planning", "./staff");
   await visit(page, "staff", "open-day", "./staff/open?restaurant=pedagogique");
   await visit(page, "staff", "service", `./staff/pedagogique/${day}`);
   await addBookings(page, day);
@@ -238,7 +238,7 @@ async function walkStaff(browser: Browser, day: string): Promise<void> {
   await menuDraft(page, addDays(day, 2));
   await openTakeawayDay(page, day);
   await browseDays(page, day);
-  await visit(page, "staff", "next-service-with-drafts", "./staff");
+  await visit(page, "staff", "planning-with-drafts", "./staff");
   await followedDays(page, day);
   await visit(page, "staff", "public-service", `./pedagogique/${day}`);
   await visit(page, "staff", "users", "./staff/users");
@@ -253,13 +253,17 @@ async function walkStaff(browser: Browser, day: string): Promise<void> {
   await page.close();
 }
 
-/** The staff account of the walk made admin for the admin screens, then staff again. */
-async function walkAdmin(browser: Browser): Promise<void> {
+/** The staff account of the walk made admin for the admin screens and the tabs, then staff again. */
+async function walkAdmin(browser: Browser, day: string): Promise<void> {
   const page = await browser.newPage();
   const email = `ux-walk.staff@${TEST_DOMAIN}`;
   await signInOrUp(page, email);
   convex("run", "users:setRole", JSON.stringify({ email, role: "admin" }));
   try {
+    await visit(page, "admin", "planning", "./staff");
+    await visit(page, "admin", "day", `./staff/pedagogique/${day}`);
+    await visit(page, "admin", "edit-service", `./staff/pedagogique/${day}/edit`);
+    await visit(page, "admin", "open-day", "./staff/open");
     await visit(page, "admin", "users", "./staff/users");
     const main = page.getByRole("main");
     await main.getByRole("searchbox", { name: "Rechercher un compte" }).fill("ux-walk");
@@ -368,20 +372,10 @@ async function menuDraft(page: Page, day: string): Promise<void> {
  * open; then the strip of that day, the two restaurants in one card.
  */
 async function browseDays(page: Page, day: string): Promise<void> {
-  await visit(page, "staff", "planning-list", "./staff/planning");
-  await visit(page, "staff", "planning-month", "./staff/planning?view=month");
-  await visit(
-    page,
-    "staff",
-    "planning-list-both-restaurants",
-    `./staff/planning?from=${mondayOf(day)}`,
-  );
-  await visit(
-    page,
-    "staff",
-    "planning-month-both-restaurants",
-    `./staff/planning?view=month&on=${day}`,
-  );
+  await visit(page, "staff", "planning-list", "./staff");
+  await visit(page, "staff", "planning-month", "./staff?view=month");
+  await visit(page, "staff", "planning-list-both-restaurants", `./staff?from=${mondayOf(day)}`);
+  await visit(page, "staff", "planning-month-both-restaurants", `./staff?view=month&on=${day}`);
   await visit(page, "staff", "day-of-both-restaurants", `./staff/pedagogique/${day}`);
   await visit(
     page,
@@ -415,8 +409,8 @@ async function followedDays(page: Page, day: string): Promise<void> {
   await visit(
     page,
     "staff",
-    "my-days-of-a-restaurant",
-    `./staff/aristide/${day}?days=mine&at=aristide`,
+    "day-ignores-planning-filters",
+    `./staff/aristide/${day}?days=mine&at=pedagogique`,
   );
 }
 
@@ -546,7 +540,7 @@ try {
   await walkUser(browser, day, takeaway);
   await walkStaff(browser, day);
   await walkUserAfterCancel(browser, day);
-  await walkAdmin(browser);
+  await walkAdmin(browser, day);
   writeIndex();
   console.log(`${screens.length} screens in ${OUT_DIR}/, listed in ${OUT_DIR}/index.md`);
 } finally {

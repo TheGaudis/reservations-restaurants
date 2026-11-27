@@ -1,10 +1,12 @@
 import { useConvexMutation } from "@convex-dev/react-query";
 import { api } from "@convex/_generated/api";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useId } from "react";
 import { defineMessage, useIntl } from "react-intl";
 
+import type { IsoDate } from "@/domain/paris";
+import { planningTarget } from "@/features/staff/browse";
 import { editRefusalMessage, openDayRefusal } from "@/features/staff/open-day-errors";
 import type { MissingPart, StaffService } from "@/features/staff/staff-service-query";
 import { Button } from "@/ui/button/Button";
@@ -81,17 +83,21 @@ const discarded = defineMessage({
 });
 
 interface DraftPanelProps {
-  service: Pick<StaffService, "id" | "missing">;
+  service: Pick<StaffService, "id" | "missing" | "date">;
+  /** Today in Paris: where the planning stands after a discard. */
+  today: IsoDate;
 }
 
 /**
  * The top of a draft's staff page: that nobody else sees it, what it still lacks, « Publier », and « Supprimer le
- * brouillon », which leads back to `/staff`. A refusal of the server shows under the buttons.
+ * brouillon », which leads back to the planning on the date of the draft. A refusal of the server shows under the
+ * buttons.
  */
-export function DraftPanel({ service }: DraftPanelProps) {
+export function DraftPanel({ service, today }: DraftPanelProps) {
   const intl = useIntl();
   const titleId = useId();
   const navigate = useNavigate();
+  const view = useSearch({ strict: false, select: (search) => search.view }) ?? "list";
   const publish = useMutation({
     mutationFn: useConvexMutation(api.services.publish),
     onSuccess: () => {
@@ -102,7 +108,12 @@ export function DraftPanel({ service }: DraftPanelProps) {
     mutationFn: useConvexMutation(api.services.discardDraft),
     onSuccess: () => {
       showToast(intl.formatMessage(discarded));
-      void navigate({ to: "/staff" });
+      const planning = planningTarget(view, service.date, today);
+      void navigate({
+        to: "/staff",
+        search: (previous) => ({ ...previous, ...planning.search }),
+        hash: planning.hash,
+      });
     },
   });
   const error = publish.error ?? discard.error;

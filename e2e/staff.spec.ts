@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import type { Page } from "@playwright/test";
 
+import { mondayOf } from "@/domain/dates";
 import { formatLongDate } from "@/intl/dates";
 
 import { convexRun, createAccount, openTestDay, unusedDay } from "./backend";
@@ -39,8 +40,11 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   await header.getByRole("link", { name: "Équipe" }).click();
   await expect(page).toHaveURL(/\/staff$/u);
 
-  const staffNav = page.getByRole("navigation", { name: "Espace équipe" });
-  await staffNav.getByRole("link", { name: "Nouveau jour" }).click();
+  // The planning is the home of the staff area; a staff member who is not an admin has no tabs.
+  const main = page.getByRole("main");
+  await expect(main.getByRole("heading", { level: 1, name: "Planning" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Espace équipe" })).toHaveCount(0);
+  await main.getByRole("link", { name: "Nouveau jour" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Nouveau jour" })).toBeVisible();
 
   // An empty form is refused field by field, the restaurant first.
@@ -55,7 +59,6 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   await page.getByRole("button", { name: "Créer le brouillon" }).click();
   await expect(page.getByText(`Brouillon créé : ${longDay}.`)).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}$`, "u"));
-  const main = page.getByRole("main");
   const draft = main.getByRole("region", { name: "Brouillon : invisible pour les usagers" });
   await expect(draft.getByText("Ajoutez le menu")).toBeVisible();
   await expect(draft.getByRole("button", { name: "Publier" })).toBeDisabled();
@@ -67,13 +70,18 @@ test("a staff member creates a day as a draft and publishes it, books on it from
     }),
   ).toHaveAttribute("aria-current", "page");
 
-  // Its creator follows it: « Mes jours » keeps it, and the filter stays from page to page.
+  // Its creator follows it: « Mes jours » on the planning keeps it, and the filter stays on the way to the day and
+  // back. The page of a day has no filters.
   await expect(main.getByRole("button", { name: "Ne plus suivre" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mes jours" })).toHaveCount(0);
+  await strip.getByRole("link", { name: "Planning" }).click();
+  await expect(page).toHaveURL(new RegExp(`/staff\\?from=${mondayOf(day)}#day-${day}$`, "u"));
   await page.getByRole("button", { name: "Mes jours" }).click();
+  await expect(page).toHaveURL(new RegExp(`/staff\\?from=${mondayOf(day)}&days=mine`, "u"));
+  const followedDraft = new RegExp(`^${longDay}, Restaurant Pédagogique : brouillon`, "u");
+  await main.getByRole("link", { name: followedDraft }).click();
   await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}\\?days=mine$`, "u"));
-  await expect(strip.getByRole("link", { name: longDay })).toBeVisible();
-  await staffNav.getByRole("link", { name: "Prochain service" }).click();
-  await expect(page).toHaveURL(/\/staff\?days=mine$/u);
+  await expect(main.getByRole("link", { name: /^Retour/u })).toHaveCount(0);
 
   // Nobody else sees a draft: its public page is that of a day without service.
   await page.goto(`./pedagogique/${day}`);
@@ -120,16 +128,16 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   const planned = new RegExp(`^${longDay}, Restaurant Pédagogique : 0 / 24 réservé`, "u");
   await expect(main.getByRole("link", { name: planned })).toBeVisible();
   await main.getByRole("button", { name: "Mois" }).click();
-  await expect(page).toHaveURL(/\/staff\/planning\?view=month&on=/u);
+  await expect(page).toHaveURL(/\/staff\?view=month&on=/u);
   await main.getByRole("link", { name: new RegExp(`^${longDay} :`, "u") }).click();
-  await expect(page).toHaveURL(new RegExp(`/staff/planning\\?view=month&on=${day}$`, "u"));
+  await expect(page).toHaveURL(new RegExp(`/staff\\?view=month&on=${day}$`, "u"));
   await main
     .getByRole("region", { name: /^Semaine du/u })
     .getByRole("link", { name: planned })
     .click();
   await expect(page).toHaveURL(new RegExp(`/staff/pedagogique/${day}\\?view=month$`, "u"));
   await strip.getByRole("link", { name: "Planning" }).click();
-  await expect(page).toHaveURL(new RegExp(`/staff/planning\\?view=month&on=${day}$`, "u"));
+  await expect(page).toHaveURL(new RegExp(`/staff\\?view=month&on=${day}$`, "u"));
   await page.goto(`./staff/pedagogique/${day}`);
 
   // The same day cannot be created twice.
@@ -267,7 +275,9 @@ test("a staff member creates a day as a draft and publishes it, books on it from
     .getByRole("button", { name: "Supprimer ce brouillon et tout ce qu'il contient ?" })
     .click();
   await expect(page.getByText("Brouillon supprimé.")).toBeVisible();
-  await expect(page).toHaveURL(/\/staff$/u);
+  // Back on the planning, on the week of that day.
+  await expect(page).toHaveURL(new RegExp(`/staff\\?from=${mondayOf(day)}#day-${day}$`, "u"));
+  await expect(page.getByRole("heading", { level: 1, name: "Planning" })).toBeVisible();
 
   // A takeaway day of Aristide, the same day: an order typed by hand, changed, printed, then cancelled.
   openTestDay("aristide", day, "items");

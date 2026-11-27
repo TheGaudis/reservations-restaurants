@@ -14,6 +14,7 @@ import {
   loadStaffService,
   staffServiceQuery,
 } from "@/features/staff/staff-service-query";
+import { DayBackLink } from "@/features/staff/StaffBackLink";
 import { formatLongDate } from "@/intl/dates";
 import { Button } from "@/ui/button/Button";
 import { ButtonLink } from "@/ui/button/ButtonLink";
@@ -65,6 +66,9 @@ function PrintPage() {
   return (
     <main className={styles["main"]} data-print-sheets>
       <div className={styles["toolbar"]} data-screen-only>
+        <div className={styles["back"]}>
+          <DayBackLink restaurant={slug} date={date} />
+        </div>
         <Panel accent={accentOf(slug)}>
           <p className="kicker">
             {intl.formatMessage(dayKicker, {

@@ -16,6 +16,7 @@ import {
   loadStaffService,
   staffServiceQuery,
 } from "@/features/staff/staff-service-query";
+import { DayBackLink } from "@/features/staff/StaffBackLink";
 import { StaffBookingForm } from "@/features/staff/StaffBookingForm";
 import { StaffOrderForm } from "@/features/staff/StaffOrderForm";
 import { cancelAction } from "@/intl/common-messages";
@@ -101,6 +102,7 @@ function AddBookingPage() {
   );
   return (
     <Page
+      back={<DayBackLink restaurant={slug} date={date} />}
       accent={accentOf(slug)}
       kicker={intl.formatMessage(dayKicker, {
         restaurant: restaurant === undefined ? slug : restaurant.name,

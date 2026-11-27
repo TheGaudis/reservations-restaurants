@@ -4,7 +4,7 @@ import { addDays, firstOfMonth, mondayOf, utcTime } from "@/domain/dates";
 import type { IsoDate } from "@/domain/paris";
 import { filterDays, type DayFilters } from "@/features/staff/next-service";
 
-/** How `/staff/planning` shows the days: whole weeks as a list, or a month as a calendar. */
+/** How the planning (`/staff`) shows the days: whole weeks as a list, or a month as a calendar. */
 export type PlanningView = "list" | "month";
 
 /** A range of the staff list of days, both ends included. */
@@ -160,20 +160,13 @@ export interface StripDate<Day> {
   firstOfWeek: boolean;
 }
 
-/**
- * The strip: the dates that have a day `filters` leave, each with those days in the order of `restaurants`. The day
- * the page shows (`current`) stays even when the filters would hide it.
- */
+/** The strip: the dates that have a day, each with its days in the order of `restaurants`. */
 export function stripDates<Day extends ListedDay>(
   days: readonly Day[],
-  filters: DayFilters,
-  current: Day["id"] | undefined,
   restaurants: readonly string[],
 ): StripDate<Day>[] {
-  const shown = filterDays(days, filters);
-  const kept = days.filter((day) => day.id === current || shown.includes(day));
   const dates: StripDate<Day>[] = [];
-  for (const day of kept) {
+  for (const day of days) {
     const last = dates.at(-1);
     if (last !== undefined && last.date === day.date) {
       last.days = inRestaurantOrder([...last.days, day], restaurants);

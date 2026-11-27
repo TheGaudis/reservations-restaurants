@@ -23,17 +23,13 @@ export function filterDays<Day extends ListedDay>(
 }
 
 /**
- * The day `/staff` opens on: the first published one not cancelled among those `filters` leave. With no filter, the
- * first published day the caller follows, else the first published one. `days` come in date order from today on,
- * so today's service stays the next one until the day is over.
+ * The next service pinned above the planning: the first published day the caller follows, else the first published
+ * one, whatever the filters of the planning. `days` come in date order from today on, so today's service stays the
+ * next one until the day is over.
  */
-export function landingDay<Day extends ListedDay>(
-  days: readonly Day[],
-  filters: DayFilters,
-): Day | undefined {
-  const published = filterDays(days, filters).filter((day) => day.status === "open");
-  const unfiltered = filters.days === undefined && filters.at === undefined;
-  return (unfiltered ? published.find((day) => day.following) : undefined) ?? published[0];
+export function nextService<Day extends ListedDay>(days: readonly Day[]): Day | undefined {
+  const published = days.filter((day) => day.status === "open");
+  return published.find((day) => day.following) ?? published[0];
 }
 
 /** `filters` without a restaurant that is not one of `slugs`: a damaged link lists every restaurant. */

@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
 import { defineMessage, useIntl } from "react-intl";
 
 import { dayOfMonth } from "@/domain/dates";
@@ -74,6 +73,33 @@ const todayText = defineMessage({
   description: "repère du jour même dans le planning de l'équipe",
 });
 
+interface DaySummaryProps {
+  day: StaffListDay;
+  /** Over: its seats in words, without the pill that warns of a full day. */
+  past: boolean;
+}
+
+/** How full a day is, or what it still needs: its seats booked, its items, or the state of its draft. */
+export function DaySummary({ day, past }: DaySummaryProps) {
+  const intl = useIntl();
+  const state = dayState(day);
+  const { detail } = day;
+  if (detail.mode === "items") {
+    return intl.formatMessage(takeawayText, { items: detail.items.length });
+  }
+  if (state === "cancelled" || (state === "open" && past)) {
+    return intl.formatMessage(bookedText, {
+      booked: detail.seatsBooked,
+      capacity: detail.capacity,
+    });
+  }
+  if (state === "open") {
+    return <SeatsPill capacity={detail.capacity} seatsBooked={detail.seatsBooked} />;
+  }
+  if (detail.menu === "") return intl.formatMessage(noMenuText);
+  return intl.formatMessage(menuDraftText, { capacity: detail.capacity });
+}
+
 interface DayEntryProps {
   day: StaffListDay;
   restaurant: string;
@@ -84,23 +110,6 @@ interface DayEntryProps {
 /** A day of one restaurant: a card leading to its staff page, in its restaurant's colour. */
 function DayEntry({ day, restaurant, past }: DayEntryProps) {
   const intl = useIntl();
-  const state = dayState(day);
-  const { detail } = day;
-  let summary: ReactNode;
-  if (detail.mode === "items") {
-    summary = intl.formatMessage(takeawayText, { items: detail.items.length });
-  } else if (state === "cancelled" || (state === "open" && past)) {
-    summary = intl.formatMessage(bookedText, {
-      booked: detail.seatsBooked,
-      capacity: detail.capacity,
-    });
-  } else if (state === "open") {
-    summary = <SeatsPill capacity={detail.capacity} seatsBooked={detail.seatsBooked} />;
-  } else if (detail.menu === "") {
-    summary = intl.formatMessage(noMenuText);
-  } else {
-    summary = intl.formatMessage(menuDraftText, { capacity: detail.capacity });
-  }
   const extra = [day.theme, day.openerName ?? ""].filter((text) => text !== "").join(" · ");
   return (
     <Link
@@ -129,7 +138,9 @@ function DayEntry({ day, restaurant, past }: DayEntryProps) {
           </span>
         ) : null}
       </span>
-      <span className={styles["summary"]}>{summary}</span>
+      <span className={styles["summary"]}>
+        <DaySummary day={day} past={past} />
+      </span>
       {extra === "" ? null : <span className={styles["extra"]}>{extra}</span>}
     </Link>
   );

@@ -24,7 +24,6 @@ const meta = preview.meta({
   args: {
     restaurant: pedagogique,
     service: staffService(menuService()),
-    kicker: "Prochain service · Restaurant Pédagogique",
     today: TODAY,
     followers: (
       <DayFollowers

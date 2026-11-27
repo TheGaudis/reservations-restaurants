@@ -1,0 +1,30 @@
+/* As the way back of a public service page. */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-height);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  color: var(--accent-ink);
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.back svg {
+  flex: 0 0 auto;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+/* Dates come lowercase from Intl. */
+.text {
+  display: inline-block;
+}
+
+.text::first-letter {
+  text-transform: uppercase;
+}

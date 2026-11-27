@@ -48,8 +48,6 @@ function Section({ title, children }: SectionProps) {
 interface StaffDayProps {
   restaurant: Restaurant;
   service: MenuStaffService;
-  /** The line above the date: the restaurant, and on `/staff` that this is the next service. */
-  kicker: ReactNode;
   /** Today in Paris: a past service is not cancelled. */
   today: IsoDate;
   /** Who opened the day and who follows it (`DayFollowers`), at the end of what the day offers. */
@@ -60,11 +58,15 @@ interface StaffDayProps {
  * The staff page of a service: totals first, then the bookings, then what the service was opened with. A draft has
  * no booking: its page says what it lacks, and offers to publish or discard it.
  */
-export function StaffDay({ restaurant, service, kicker, today, followers }: StaffDayProps) {
+export function StaffDay({ restaurant, service, today, followers }: StaffDayProps) {
   const open = service.status === "open";
   const draft = service.status === "draft";
   return (
-    <Page accent={accentOf(restaurant.slug)} kicker={kicker} title={formatLongDate(service.date)}>
+    <Page
+      accent={accentOf(restaurant.slug)}
+      kicker={restaurant.name}
+      title={formatLongDate(service.date)}
+    >
       {service.status === "cancelled" ? (
         <Note tone="warning">
           <FormattedMessage
@@ -75,7 +77,7 @@ export function StaffDay({ restaurant, service, kicker, today, followers }: Staf
         </Note>
       ) : null}
       {draft ? (
-        <DraftPanel service={service} />
+        <DraftPanel service={service} today={today} />
       ) : (
         <Bookings restaurant={restaurant} service={service} />
       )}

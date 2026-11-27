@@ -1,11 +1,12 @@
 import { DraftPanel } from "@/features/staff/DraftPanel";
+import { TODAY } from "@/test/clock";
 import { itemsDraft, menuDraft } from "@/test/staff-services";
 
 import preview from "../../../.storybook/preview";
 
 const meta = preview.meta({
   component: DraftPanel,
-  args: { service: menuDraft() },
+  args: { service: menuDraft(), today: TODAY },
 });
 
 /** A menu draft just created: the menu and the seats are missing, « Publier » waits for them. */
