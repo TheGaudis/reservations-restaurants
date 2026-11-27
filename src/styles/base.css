@@ -102,6 +102,21 @@ h3 {
   border: 0;
 }
 
+/* A link drawn as text shorter than a finger (a date heading, a date in a list): on a touch screen or a phone, its
+   tap area grows to `--control-height-coarse` around it, invisibly. Nothing else to tap may sit within half the
+   difference above or below it. */
+@media (pointer: coarse), (max-width: 760px) {
+  .tap-area {
+    position: relative;
+  }
+
+  .tap-area::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, (100% - var(--control-height-coarse)) / 2) 0;
+  }
+}
+
 /* Shared keyframes. "rise" has no "to" step: the element lands on its own values. */
 @keyframes rise {
   from {

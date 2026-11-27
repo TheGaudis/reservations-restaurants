@@ -56,7 +56,7 @@ function BookingRow({ booking }: { booking: MyBooking }) {
         <Link
           to="/$restaurant/$date"
           params={{ restaurant: service.restaurant, date: service.date }}
-          className={styles["date"]}
+          className={`${styles["date"]} tap-area`}
         >
           {formatLongDate(service.date)}
         </Link>

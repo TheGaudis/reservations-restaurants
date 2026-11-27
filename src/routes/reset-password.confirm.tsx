@@ -46,7 +46,7 @@ function ConfirmResetPage() {
         <>
           <Alert live="alert">{authErrorMessage(intl, state.userError)}</Alert>
           <p>
-            <Link to="/reset-password" search={{ redirect: target }}>
+            <Link to="/reset-password" search={{ redirect: target }} className="tap-area">
               <FormattedMessage
                 id="session.reset.confirm.restart"
                 defaultMessage="Demander un nouveau lien"

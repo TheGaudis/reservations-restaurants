@@ -71,7 +71,7 @@ export function AgendaCard({ service, restaurantName, state, booked }: AgendaCar
     <article className={styles["card"]} data-accent={accentOf(service.restaurant)}>
       <header>
         <h3 className={styles["date"]}>
-          <Link to="/$restaurant/$date" params={params}>
+          <Link to="/$restaurant/$date" params={params} className="tap-area">
             {date}
           </Link>
         </h3>

@@ -121,12 +121,9 @@
   box-shadow: none;
 }
 
-/* Touch screen: 44 px buttons; a small one keeps 36 px and an invisible 48 px target. */
-@media (pointer: coarse) {
-  .button {
-    min-height: var(--control-height-coarse);
-  }
-
+/* Touch screen or phone (as `--control-height` in tokens.css): a small button keeps 36 px and an invisible 48 px
+   target. */
+@media (pointer: coarse), (max-width: 47.5em) {
   .button[data-size="small"] {
     min-height: calc(var(--space-8) + var(--space-1));
   }

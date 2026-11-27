@@ -131,8 +131,8 @@
 
   /* Component sizes */
   --border-width: 1px; /* contour of fields, buttons and segments */
-  --control-height: 40px; /* fields, buttons, segments, icon buttons */
-  --control-height-coarse: 44px; /* buttons on a touch screen */
+  --control-height: 40px; /* fields, buttons, segments, icon buttons; 44 px on a phone, below */
+  --control-height-coarse: 44px; /* the least a finger aims at (Apple, WCAG 2.5.5) */
   --icon-size: 24px; /* glyph of an icon button */
   --check-size: 18px; /* check box, check of a selected segment */
   --field-error-halo: 3px; /* halo around a field in error */
@@ -176,6 +176,14 @@
   --mark-radius: 2px; /* .slash-mark, .brand-signature strokes */
   --mode-switch-segment-width: 108px; /* .mode-switch .seg-btn: ModeSwitch sets --segment-min-width to it */
   --login-field-width: 170px; /* .admin-login input: password field of the login panel */
+}
+
+/* A touch screen, or a screen as narrow as a phone's: every control a finger aims at is 44 px high. 47.5em = 760 px,
+   the breakpoint of base.css (media queries ignore custom properties). */
+@media (pointer: coarse), (max-width: 47.5em) {
+  :root {
+    --control-height: var(--control-height-coarse);
+  }
 }
 
 /* Restaurant accents, set on a container; blue keeps the :root values. */

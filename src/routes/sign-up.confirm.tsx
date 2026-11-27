@@ -37,7 +37,7 @@ function ConfirmSignUpPage() {
     >
       <Alert live="alert">{authErrorMessage(intl, state.userError)}</Alert>
       <p>
-        <Link to="/sign-up" search={{ redirect: target }}>
+        <Link to="/sign-up" search={{ redirect: target }} className="tap-area">
           <FormattedMessage
             id="session.signUp.confirm.restart"
             defaultMessage="Recommencer la création du compte"

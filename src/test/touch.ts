@@ -20,23 +20,36 @@ export interface TapArea {
   to: string[];
 }
 
+/** The native input that Base UI keeps for the form behind a control it draws: hidden from people and from tabbing. */
+function behindDrawnControl(element: Element): boolean {
+  return (
+    element.getAttribute("aria-hidden") === "true" && element.getAttribute("tabindex") === "-1"
+  );
+}
+
 function shown(element: Element): boolean {
   const box = element.getBoundingClientRect();
   return (
     box.width > 0 &&
     box.height > 0 &&
+    !behindDrawnControl(element) &&
     element.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })
   );
 }
 
-/** The target a tap at this point activates: the interactive element around it, or the control of its label. */
+/**
+ * The target a tap at this point activates: the interactive element around it, or the control of its label (the
+ * drawn one, rather than the native input behind it).
+ */
 function targetAt(x: number, y: number): Element | null {
   let node = document.elementFromPoint(x, y);
   while (node !== null && node !== document.documentElement) {
     if (node.matches(INTERACTIVE) && shown(node)) return node;
     if (node instanceof HTMLLabelElement) {
       const control =
-        node.control ?? node.querySelector("[role=radio], [role=checkbox], input, select");
+        node.querySelector("[role=radio], [role=checkbox]") ??
+        node.control ??
+        node.querySelector("input, select");
       if (control !== null && shown(control)) return control;
     }
     node = node.parentElement;
