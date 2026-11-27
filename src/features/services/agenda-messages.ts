@@ -163,3 +163,30 @@ export const rowLabel = defineMessage<{
   description:
     "nom accessible d'une ligne de l'agenda, toute la ligne étant un lien vers la page du service : date, restaurant, sur place ou à emporter, puis l'action ou l'état (« jeudi 3 décembre, Restaurant Pédagogique, sur place : réserver »)",
 });
+
+export const monthSummaryText = defineMessage<{
+  count: number;
+  single: string;
+  first: number;
+  last: string;
+}>({
+  id: "agenda.month.summary",
+  defaultMessage:
+    "{count, plural, one {# service} other {# services}}, {single, select, yes {le {last}} other {du {first, selectordinal, one {#er} other {#}} au {last}}}",
+  description:
+    "résumé d'un mois replié de l'agenda, après son nom : services et dates (« 11 services, du 5 au 19 déc. », « 1 service, le 7 janv. »)",
+});
+
+export const showMonthText = defineMessage({
+  id: "agenda.month.show",
+  defaultMessage: "Afficher",
+  description:
+    "au bout de la ligne d'un mois replié de l'agenda, toute la ligne étant le lien qui le déplie",
+});
+
+export const hideMonthText = defineMessage({
+  id: "agenda.month.hide",
+  defaultMessage: "Replier",
+  description:
+    "au bout de la ligne d'un mois déplié de l'agenda, toute la ligne étant le lien qui le replie",
+});

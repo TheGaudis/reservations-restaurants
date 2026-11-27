@@ -6,25 +6,23 @@ import { expect, test } from "./fixtures";
 test("the home page lists the seeded services, and one leads to its page", async ({ page }) => {
   await page.goto("./");
   await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();
-  // No count of the rows: the backend keeps the days that other specs open, run after run.
-  const seeded = page
+  // No count of the rows: the backend keeps the days that other specs open, run after run, and the later months
+  // fold. The first service to book leads to its page.
+  const first = page
     .getByRole("region", { name: "Prochains services" })
-    .getByRole("link", { name: /, Aristide, sur place : réserver$/u })
-    .filter({ hasText: "Salade de chèvre chaud" });
-  await expect(seeded).toHaveCount(1);
-  await expect(seeded.getByText("Aristide")).toBeVisible();
-  await expect(seeded.getByText(/^dès 4,95\s€$/u)).toBeVisible();
-  await expect(seeded.getByText(/^Jusqu'à /u)).toBeVisible();
+    .getByRole("link", { name: /, sur place : réserver$/u })
+    .first();
+  await expect(first.getByText(/^dès \d+,\d{2}\s€$/u)).toBeVisible();
+  await expect(first.getByText(/^Jusqu'à /u)).toBeVisible();
 
-  const day = ((await seeded.getAttribute("aria-label")) ?? "").split(",")[0] ?? "";
-  await seeded.click();
-  await expect(page).toHaveURL(/\/aristide\/\d{4}-\d{2}-\d{2}$/u);
+  const [day = "", restaurant = ""] = ((await first.getAttribute("aria-label")) ?? "").split(", ");
+  await first.click();
+  await expect(page).toHaveURL(/\/(aristide|pedagogique)\/\d{4}-\d{2}-\d{2}$/u);
   const main = page.getByRole("main");
   await expect(
     main.getByRole("heading", { level: 1, name: new RegExp(`^${day}`, "u") }),
   ).toBeVisible();
-  await expect(main.getByText("Aristide", { exact: true })).toBeVisible();
-  await expect(main.getByText(/Salade de chèvre chaud/u)).toBeVisible();
+  await expect(main.getByText(restaurant, { exact: true })).toBeVisible();
 
   await main.getByRole("link", { name: "Prochains services" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Réservations" })).toBeVisible();

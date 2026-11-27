@@ -12,7 +12,7 @@ import { useMyBookings } from "@/features/booking/use-my-bookings";
 import { accentOf } from "@/features/restaurants/accent";
 import { restaurantsQuery } from "@/features/restaurants/restaurant-query";
 import { byDate, offerOf, type AgendaEntry } from "@/features/services/agenda";
-import { AgendaWeeks } from "@/features/services/AgendaWeeks";
+import { AgendaList } from "@/features/services/AgendaList";
 import { bookingState } from "@/features/services/service-state";
 import { servicesFromQuery } from "@/features/services/services-query";
 import { meQuery } from "@/features/session/me";
@@ -46,6 +46,11 @@ export const Route = createFileRoute("/")({
   // `restaurant`: the slug of the only restaurant whose services are listed. A slug that is not one shows all.
   validateSearch: v.object({
     restaurant: v.fallback(v.optional(v.string()), undefined),
+    // The later months unfolded (« 2026-12 »), so that the way back from a service finds them open.
+    months: v.fallback(
+      v.optional(v.array(v.pipe(v.string(), v.regex(/^\d{4}-\d{2}$/u)))),
+      undefined,
+    ),
   }),
   loader: async ({ context }) => {
     const now = Date.now();
@@ -132,7 +137,7 @@ function HomePage() {
           >
             <SegmentLink
               to="/"
-              search={{ restaurant: undefined }}
+              search={(previous) => ({ ...previous, restaurant: undefined })}
               replace
               resetScroll={false}
               current={only === ALL}
@@ -143,7 +148,7 @@ function HomePage() {
               <SegmentLink
                 key={restaurant.slug}
                 to="/"
-                search={{ restaurant: restaurant.slug }}
+                search={(previous) => ({ ...previous, restaurant: restaurant.slug })}
                 replace
                 resetScroll={false}
                 current={only === restaurant.slug}
@@ -170,14 +175,13 @@ function HomePage() {
             )}
           </p>
         ) : (
-          <div className={styles["agenda"]}>
-            <AgendaWeeks
-              dates={byDate(entries, slugs)}
-              lanes={restaurants.filter((restaurant) => only === ALL || restaurant.slug === only)}
-              today={today}
-              tier={me?.tier ?? null}
-            />
-          </div>
+          <AgendaList
+            dates={byDate(entries, slugs)}
+            lanes={restaurants.filter((restaurant) => only === ALL || restaurant.slug === only)}
+            today={today}
+            tier={me?.tier ?? null}
+            unfolded={search.months ?? []}
+          />
         )}
       </section>
       <section className={styles["section"]} aria-labelledby="home-restaurants">

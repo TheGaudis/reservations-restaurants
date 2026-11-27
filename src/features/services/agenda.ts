@@ -183,3 +183,75 @@ export function showsCutoff(offer: Offer): boolean {
 export function ownCount(booking: MyBooking): number {
   return booking.detail.mode === "menu" ? booking.detail.seats : portionCount(booking.detail.lines);
 }
+
+/** The weeks shown in full, from the week of the first service one can book. */
+const NEAR_WEEKS = 3;
+/** Services one can book that the part shown in full holds at least, when there are as many. */
+const NEAR_MIN = 3;
+/** What is left of the month of the last date shown in full is shown too when it holds this many services or fewer. */
+const MONTH_TAIL_MAX = 3;
+
+/** A month of the agenda folded into one line: its key (« 2026-12 »), its dates and how many services they hold. */
+export interface AgendaMonth {
+  month: string;
+  dates: AgendaDate[];
+  count: number;
+  /** Its first and last dates. */
+  first: IsoDate;
+  last: IsoDate;
+}
+
+/** The month of a date, as the URL names an unfolded month: « 2026-12 ». */
+function monthOf(date: IsoDate): string {
+  return date.slice(0, 7);
+}
+
+/**
+ * Which dates show in full and which months fold into a line. In full: every date up to the end of the third week
+ * that starts with the week of the first service one can book (dates before it too, such as today closed this
+ * morning), stretched until it holds `NEAR_MIN` services one can book, then the rest of that month when it holds at
+ * most `MONTH_TAIL_MAX` services. Every later month folds. With nothing to book, nothing folds.
+ */
+export function foldAgenda(dates: readonly AgendaDate[]): {
+  near: AgendaDate[];
+  later: AgendaMonth[];
+} {
+  const actionable = (date: AgendaDate) =>
+    date.entries.filter((entry) => isActionable(entry.offer)).length;
+  const first = dates.find((date) => actionable(date) > 0);
+  if (first === undefined) return { near: [...dates], later: [] };
+  const end = addDays(mondayOf(first.date), 7 * NEAR_WEEKS - 1);
+  let cut = dates.length;
+  let count = 0;
+  for (const [index, date] of dates.entries()) {
+    if (date.date > end && count >= NEAR_MIN) {
+      cut = index;
+      break;
+    }
+    count += actionable(date);
+  }
+  const lastMonth = dates[cut - 1]?.date.slice(0, 7);
+  const tail = dates.slice(cut).filter((date) => monthOf(date.date) === lastMonth);
+  if (tail.reduce((sum, date) => sum + date.entries.length, 0) <= MONTH_TAIL_MAX) {
+    cut += tail.length;
+  }
+  const later: AgendaMonth[] = [];
+  for (const date of dates.slice(cut)) {
+    const month = monthOf(date.date);
+    const last = later.at(-1);
+    if (last?.month === month) {
+      last.dates.push(date);
+      last.count += date.entries.length;
+      last.last = date.date;
+    } else {
+      later.push({
+        month,
+        dates: [date],
+        count: date.entries.length,
+        first: date.date,
+        last: date.date,
+      });
+    }
+  }
+  return { near: dates.slice(0, cut), later };
+}

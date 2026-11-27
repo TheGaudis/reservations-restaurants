@@ -107,6 +107,51 @@ describe("home page", () => {
       .toBeVisible();
   });
 
+  it("folds each later month into one line, which unfolds it in the URL", async () => {
+    const later = menuService(3, "2026-12-01");
+    const services = [menuService(), aristideService(), itemsService(), later];
+    const { screen, router } = await renderRoute("/", sessionCache(null, services));
+    const december = screen.getByRole("link", {
+      name: "Décembre 2026 1 service, le 1er déc. Afficher",
+    });
+    await expect.element(december).toHaveAttribute("aria-expanded", "false");
+    const row = screen.getByRole("link", { name: /^mardi 1er décembre, Restaurant Pédagogique/u });
+    await expect.element(row).not.toBeInTheDocument();
+
+    await december.click();
+    await expect
+      .poll(() => router.state.location.searchStr)
+      .toBe(`?months=${encodeURIComponent(JSON.stringify(["2026-12"]))}`);
+    await expect.element(row).toBeVisible();
+    const fold = screen.getByRole("link", { name: /^Décembre 2026 .* Replier$/u });
+    await expect.element(fold).toHaveAttribute("aria-expanded", "true");
+
+    // The filter keeps the month unfolded.
+    const filter = screen.getByRole("group", { name: "Restaurant affiché" });
+    await filter.getByRole("link", { name: "Aristide" }).click();
+    await expect
+      .poll(() => router.state.location.search)
+      .toEqual({ months: ["2026-12"], restaurant: "aristide" });
+    await filter.getByRole("link", { name: "Tous" }).click();
+    await expect.element(row).toBeVisible();
+
+    await fold.click();
+    await expect.element(row).not.toBeInTheDocument();
+  });
+
+  it("shows everything when nothing can be booked", async () => {
+    const full = [menuService(30), menuService(30, "2026-12-01")];
+    const { screen } = await renderRoute("/", sessionCache(null, full));
+    await expect
+      .element(
+        screen.getByRole("link", {
+          name: /^mardi 1er décembre, Restaurant Pédagogique, sur place : complet$/u,
+        }),
+      )
+      .toBeVisible();
+    await expect.element(screen.getByRole("link", { name: /Afficher$/u })).not.toBeInTheDocument();
+  });
+
   it("leads from a row to the page of its service", async () => {
     const cache = sessionCache(null, [menuService()]);
     const { screen, router } = await renderRoute("/", cache);

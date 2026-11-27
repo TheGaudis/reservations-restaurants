@@ -35,13 +35,6 @@
   flex: 1 1 auto;
 }
 
-/* The agenda: weeks of dates in date order, whatever the width of the screen. */
-.agenda {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-}
-
 .empty {
   margin: 0;
   padding: var(--space-4) 0;

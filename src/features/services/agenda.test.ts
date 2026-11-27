@@ -6,6 +6,7 @@ import {
   cutoffWhen,
   dayName,
   fewSeatsLeft,
+  foldAgenda,
   isQuietDate,
   itemStock,
   needsYear,
@@ -193,5 +194,93 @@ describe("ownCount", () => {
     ["the portions of an order", myOrder(itemsService()), 3],
   ])("%s", (_, booking, expected) => {
     expect(ownCount(booking)).toBe(expected);
+  });
+});
+
+/** One date per day of `days`, its one service to book unless marked `x` (closed). */
+const term = (...days: string[]): AgendaDate[] =>
+  days.map((day) => {
+    const date = day.replace("x", "");
+    return { date, entries: [entry(date, "pedagogique", day.endsWith("x") ? "closed" : "book")] };
+  });
+
+describe("foldAgenda", () => {
+  it.each([
+    [
+      "the week of the first service to book and the two after; a month with more left folds",
+      term(
+        "2026-10-05",
+        "2026-10-07",
+        "2026-10-13",
+        "2026-10-20",
+        "2026-10-25",
+        "2026-10-26",
+        "2026-10-27",
+        "2026-10-28",
+        "2026-10-29",
+        "2026-10-30",
+        "2026-11-02",
+      ),
+      "2026-10-25",
+      [
+        ["2026-10", 5],
+        ["2026-11", 1],
+      ],
+    ],
+    [
+      "the rest of the month too, when it holds three services or fewer",
+      term(
+        "2026-10-05",
+        "2026-10-07",
+        "2026-10-13",
+        "2026-10-20",
+        "2026-10-26",
+        "2026-10-28",
+        "2026-11-02",
+      ),
+      "2026-10-28",
+      [["2026-11", 1]],
+    ],
+    [
+      "today closed this morning stays, and does not start the weeks",
+      term(
+        "2026-10-05x",
+        "2026-10-12",
+        "2026-10-14",
+        "2026-10-19",
+        "2026-10-26",
+        "2026-11-02",
+        "2026-11-09",
+      ),
+      "2026-10-26",
+      [["2026-11", 2]],
+    ],
+    [
+      "stretched until it holds three services to book",
+      term(
+        "2026-10-05",
+        "2026-10-20x",
+        "2026-11-03",
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-18",
+        "2026-11-19",
+        "2026-11-20",
+        "2026-12-01",
+      ),
+      "2026-11-16",
+      [
+        ["2026-11", 4],
+        ["2026-12", 1],
+      ],
+    ],
+    ["nothing to book: nothing folds", term("2026-10-05x", "2026-11-20x"), "2026-11-20", []],
+  ])("%s", (_, dates, lastShown, later) => {
+    const folded = foldAgenda(dates);
+    expect(folded.near.at(-1)?.date).toBe(lastShown);
+    expect(folded.later.map((month) => [month.month, month.count])).toStrictEqual(later);
+    expect(folded.near.length + folded.later.flatMap((month) => month.dates).length).toBe(
+      dates.length,
+    );
   });
 });

@@ -1,0 +1,76 @@
+.agenda {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.month {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+/* Folded months follow one another closely; an unfolded one opens a space around its dates. */
+.agenda > .month + .month:not([data-open]) {
+  margin-top: calc(var(--space-4) - var(--space-6));
+}
+
+/* A month: one line, the whole of it a link that unfolds or folds it. */
+.toggle {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--dur) var(--ease);
+}
+
+@media (hover: hover) {
+  .toggle:hover {
+    border-color: var(--border-hover);
+  }
+}
+
+.month[data-open] .toggle {
+  background: transparent;
+}
+
+.monthText {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  align-items: baseline;
+  min-width: 0;
+}
+
+.monthName {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+}
+
+.summary {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.action {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: var(--space-1);
+  align-items: center;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--accent-ink);
+}
+
+.action svg {
+  width: var(--space-5);
+  height: var(--space-5);
+}

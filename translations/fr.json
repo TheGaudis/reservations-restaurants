@@ -47,6 +47,18 @@
     "defaultMessage": "À emporter",
     "description": "un jour de plats à emporter, à côté du nom du restaurant dans l'agenda"
   },
+  "agenda.month.hide": {
+    "defaultMessage": "Replier",
+    "description": "au bout de la ligne d'un mois déplié de l'agenda, toute la ligne étant le lien qui le replie"
+  },
+  "agenda.month.show": {
+    "defaultMessage": "Afficher",
+    "description": "au bout de la ligne d'un mois replié de l'agenda, toute la ligne étant le lien qui le déplie"
+  },
+  "agenda.month.summary": {
+    "defaultMessage": "{count, plural, one {# service} other {# services}}, {single, select, yes {le {last}} other {du {first, selectordinal, one {#er} other {#}} au {last}}}",
+    "description": "résumé d'un mois replié de l'agenda, après son nom : services et dates (« 11 services, du 5 au 19 déc. », « 1 service, le 7 janv. »)"
+  },
   "agenda.offer.book": {
     "defaultMessage": "Réserver",
     "description": "action dessinée au bout d'une ligne de l'agenda : réserver sa place sur ce service"
