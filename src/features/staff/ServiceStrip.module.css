@@ -23,8 +23,12 @@
 }
 
 /* The days fade out at either edge where more of them lie beyond, and the date shown opens the strip just past the
-   fade, the end of the date before it showing faintly. Masks read only the alpha of their colour. The second and
-   third layers keep the scrollbar out of the fade: what lies between the border box and the padding box. */
+   fade (`scroll-padding-inline`, read by `revealSideways`), the end of the date before it showing faintly. Masks read
+   only the alpha of their colour. The second and third layers keep the scrollbar out of the fade: what lies between
+   the border box and the padding box.
+   Sideways only: `overflow-x: scroll` alone would make the list a vertical scroller too. No snapping: after a flick
+   or a slow drag the list rests where the finger left it, instead of moving on its own to the nearest card. At either
+   end, a swipe stops at the list rather than going back or forward a page. */
 .list {
   --fade: var(--space-5);
 
@@ -34,9 +38,9 @@
   gap: var(--space-2);
   margin: 0;
   padding: 0 var(--fade) var(--space-2);
-  overflow-x: scroll;
+  overflow: scroll hidden;
+  overscroll-behavior-x: contain;
   list-style: none;
-  scroll-snap-type: x proximity;
   scroll-padding-inline: calc(var(--fade) + var(--space-3));
   /* Thin, in the colours of the page, and always there so that the strip keeps its height. */
   scrollbar-width: thin;
@@ -67,7 +71,6 @@
   display: grid;
   flex: 0 0 auto;
   grid-template-rows: auto 1fr;
-  scroll-snap-align: start;
 }
 
 .item:not(:has(.week))::before {
@@ -141,19 +144,18 @@
   }
 
   .planning {
-    min-height: var(--control-height);
+    min-height: var(--control-height-coarse);
   }
 }
 
 /* One date: written once across the card, then one column per restaurant, each a link under its colour. The date
-   lies over the top of the links, so that a tap on it opens the restaurant below. */
+   lies over the top of the links, so that a tap on it opens the restaurant below. A card as tall as a stacked pair
+   beside it keeps its words at the top, and its link grows down to its bottom edge: the last row takes the rest. */
 .group {
   display: grid;
-  grid-template-rows: auto auto auto;
+  grid-template-rows: auto auto 1fr;
   grid-template-columns: auto;
   row-gap: var(--space-1);
-  /* A card as tall as a stacked pair beside it keeps its words at the top. */
-  align-content: start;
   /* Clipped to its rounded corners, not a scroll container: it never gets shorter than its words. */
   overflow: clip;
   background: var(--surface);
@@ -290,7 +292,7 @@
 /* On a phone, both restaurants of a date one under the other, so that a card is never wider than one link. */
 @media (max-width: 640px) {
   .group[data-count="2"] {
-    grid-template-rows: repeat(6, auto);
+    grid-template-rows: repeat(5, auto) 1fr;
     grid-template-columns: auto;
   }
 
@@ -300,5 +302,12 @@
     padding-top: calc(var(--note-bar) + var(--space-1));
     border-top: var(--border-width) solid var(--border);
     border-left: none;
+  }
+
+  /* The first link reaches down to the line between them, over the gap of the rows, so that no tap falls between the
+     two; its padding keeps the words where the gap put them. */
+  .group[data-count="2"] .day:nth-of-type(1) {
+    margin-bottom: calc(-1 * var(--space-1));
+    padding-bottom: calc(var(--space-2) + var(--space-1));
   }
 }

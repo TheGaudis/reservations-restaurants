@@ -106,6 +106,11 @@ Signals of taste from this review, to apply before he has to say them again.
   `--enable-features=OverlayScrollbar`.
 - **Measure what the eye argues about**: the width of a control during its animation, the contrast of faded text
   (fading by opacity failed axe; muted colours and `color-mix` did not).
+- **Measure tap areas and scroll axes on a phone; screenshots cannot show them.** Emulate a phone (390 × 844,
+  `hasTouch`, `isMobile`), sample `document.elementFromPoint` around each link and button as a tap resolves it
+  (`src/test/touch.ts`), and drag with raw touch events (`Input.dispatchTouchEvent` over CDP), recording
+  `scrollLeft`, `scrollTop` and `scrollY` on every frame. That found a card whose link covered half of it, snapping
+  that moved the strip after the finger left, and a reveal that scrolled the page.
 
 ## Pieces built that the diner side can reuse
 
@@ -148,6 +153,9 @@ The diner side was not reviewed in this pass. What follows is where to look, not
   page says after it; arrive from the confirmation or reminder email; sign up from a service and come back to it;
   fill in the missing name and tier in place; a full day, a cancelled day, a day past its cutoff; `/me` and past
   bookings; what a staff member sees on a public page.
+- **Run `badTapAreas` and `pageOverflowX` (`src/test/touch.ts`) on its screens at 390 px.** Measured on 27 November,
+  not fixed: the header links « Équipe » and « Mon compte », fields and the back link « Tous les services » are
+  40 px tall; the date links of the home page are 22 px tall. No page scrolls sideways.
 - **Questions the staff rules raise there**: what does the top bar say on each page, and is anything selected?
   Does « back » from a service return to the agenda where one was (filter, scroll)? Is each act (book, order,
   change, cancel) one affordance in one position on both kinds of day? Do a menu day and a takeaway day give the

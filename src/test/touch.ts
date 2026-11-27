@@ -1,0 +1,118 @@
+/**
+ * What a finger meets on a phone, measured with `document.elementFromPoint` the way a tap is resolved: an invisible
+ * extension, an overlapping neighbour or a covering element shows here, as it would under a thumb.
+ */
+
+const INTERACTIVE =
+  "a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=radio], [role=checkbox], [role=tab], [role=switch]";
+
+/** Apple and WCAG 2.5.5 ask 44 × 44 CSS px for a target a finger aims at. */
+const MIN_TAP = 44;
+
+export interface TapArea {
+  name: string;
+  /** Width and height, in CSS px, of what a tap reaches on the lines through the element's centre. */
+  width: number;
+  height: number;
+  /** Share of the element's own box (0 to 1) where a tap reaches another target. */
+  lost: number;
+  /** The targets a tap reaches instead. */
+  to: string[];
+}
+
+function shown(element: Element): boolean {
+  const box = element.getBoundingClientRect();
+  return (
+    box.width > 0 &&
+    box.height > 0 &&
+    element.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })
+  );
+}
+
+/** The target a tap at this point activates: the interactive element around it, or the control of its label. */
+function targetAt(x: number, y: number): Element | null {
+  let node = document.elementFromPoint(x, y);
+  while (node !== null && node !== document.documentElement) {
+    if (node.matches(INTERACTIVE) && shown(node)) return node;
+    if (node instanceof HTMLLabelElement) {
+      const control =
+        node.control ?? node.querySelector("[role=radio], [role=checkbox], input, select");
+      if (control !== null && shown(control)) return control;
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
+
+function nameOf(element: Element): string {
+  const named = element.getAttribute("aria-label") ?? element.textContent;
+  return named.replaceAll(/\s+/gu, " ").trim().slice(0, 60);
+}
+
+/** How far from `from`, by steps of 1 px along `step`, taps still reach `element`, within `limit` px. */
+function reach(element: Element, from: [number, number], step: [number, number], limit: number) {
+  let distance = 0;
+  while (distance < limit) {
+    const x = from[0] + step[0] * (distance + 1);
+    const y = from[1] + step[1] * (distance + 1);
+    if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight || targetAt(x, y) !== element) break;
+    distance++;
+  }
+  return distance;
+}
+
+/**
+ * The tap area of every visible interactive element inside `root`, each scrolled into view first (a sideways list
+ * scrolls too). Measured at the viewport the test set.
+ */
+function tapAreas(root: Element): TapArea[] {
+  const areas: TapArea[] = [];
+  for (const element of root.querySelectorAll(INTERACTIVE)) {
+    if (!shown(element)) continue;
+    element.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+    const box = element.getBoundingClientRect();
+    const centre: [number, number] = [box.left + box.width / 2, box.top + box.height / 2];
+    const reached = targetAt(...centre) === element;
+    const limit = Math.max(box.width, box.height) + MIN_TAP;
+    const width = reached
+      ? reach(element, centre, [-1, 0], limit) + reach(element, centre, [1, 0], limit) + 1
+      : 0;
+    const height = reached
+      ? reach(element, centre, [0, -1], limit) + reach(element, centre, [0, 1], limit) + 1
+      : 0;
+    let inside = 0;
+    let lost = 0;
+    const to = new Set<string>();
+    for (let y = box.top + 1; y < box.bottom - 1; y += 4) {
+      for (let x = box.left + 1; x < box.right - 1; x += 4) {
+        if (x >= innerWidth || y >= innerHeight || x < 0 || y < 0) continue;
+        inside++;
+        const target = targetAt(x, y);
+        if (target !== null && target !== element && !element.contains(target)) {
+          lost++;
+          to.add(nameOf(target));
+        }
+      }
+    }
+    areas.push({
+      name: nameOf(element),
+      width,
+      height,
+      lost: inside === 0 ? 0 : lost / inside,
+      to: [...to],
+    });
+  }
+  return areas;
+}
+
+/** The targets inside `root` smaller than `MIN_TAP` either way, or losing part of their box to a neighbour. */
+export function badTapAreas(root: Element): TapArea[] {
+  return tapAreas(root).filter(
+    (area) => area.width < MIN_TAP || area.height < MIN_TAP || area.lost > 0,
+  );
+}
+
+/** How many CSS px the page scrolls sideways: on a phone, any is felt as a wobble. */
+export function pageOverflowX(): number {
+  return Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+}

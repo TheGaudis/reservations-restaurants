@@ -24,6 +24,8 @@ export function createAppRouter({ convex, queryClient }: Clients, Session: Sessi
     defaultPreload: "intent",
     defaultPreloadStaleTime: 0, // the query cache owns freshness
     scrollRestoration: true,
+    // A new page starts at its top at once: with the `smooth` of base.css, it slid up under the finger.
+    scrollRestorationBehavior: "instant",
     defaultPendingComponent: PagePending,
     defaultErrorComponent: PageError,
     defaultNotFoundComponent: NotFound,

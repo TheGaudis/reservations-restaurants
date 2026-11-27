@@ -6,9 +6,10 @@ import { monthRange, weeksRange } from "@/features/staff/browse";
 import { staffDaysQuery, staffServiceQuery } from "@/features/staff/staff-service-query";
 import { TEST_NOW } from "@/test/clock";
 import { renderRoute } from "@/test/render";
-import { itemsService, menuService } from "@/test/services";
+import { aristideService, itemsService, menuService } from "@/test/services";
 import { fillStaffDays, sessionCache } from "@/test/session";
 import { itemsStaffService, planningDays, staffService } from "@/test/staff-services";
+import { badTapAreas, pageOverflowX } from "@/test/touch";
 
 // The loaders read « today » (Monday 5 October 2026) from the clock.
 beforeEach(() => {
@@ -520,5 +521,150 @@ describe("the strip of a day page", () => {
     await expect
       .element(screen.getByRole("link", { name: "Mes jours" }))
       .toHaveAttribute("aria-current", "true");
+  });
+});
+
+describe("the strip of a day page, under a finger", () => {
+  beforeEach(async () => {
+    await page.viewport(390, 844);
+  });
+
+  afterEach(() => {
+    document.body.style.minHeight = "";
+  });
+
+  /** The day page of the Restaurant Pédagogique on Tuesday 6 October, the pages of the 7th and 14th filled too. */
+  async function phoneStrip() {
+    const cache = staffPlanning();
+    cache.setQueryData(
+      staffServiceQuery("aristide", "2026-10-07").queryKey,
+      staffService(aristideService()),
+    );
+    cache.setQueryData(
+      staffServiceQuery("pedagogique", "2026-10-14").queryKey,
+      staffService(menuService(30, "2026-10-14")),
+    );
+    const rendered = await renderRoute("/staff/pedagogique/2026-10-06", cache);
+    const strip = rendered.screen.getByRole("navigation", { name: "Jours proches" });
+    await expect.element(strip.getByRole("link", { name: PEDAGOGIQUE_6 })).toBeInTheDocument();
+    const list = strip.getByRole("list").element();
+    if (!(list instanceof HTMLElement)) throw new Error("The strip has no list");
+    // Taller than the screen, so that the page can scroll under the strip.
+    document.body.style.minHeight = "3000px";
+    return { ...rendered, strip, list };
+  }
+
+  const frame = () =>
+    new Promise((resolve) => {
+      requestAnimationFrame(resolve);
+    });
+
+  it("gives each of its links a tap area of at least 44 px that no neighbour takes", async () => {
+    const { strip } = await phoneStrip();
+    expect(badTapAreas(strip.element())).toEqual([]);
+    expect(pageOverflowX()).toBe(0);
+  });
+
+  it("makes the whole of each card a link: a card one restaurant tall beside a stacked one too", async () => {
+    const { strip } = await phoneStrip();
+    const dead = strip
+      .getByRole("listitem")
+      .elements()
+      .flatMap((item) => {
+        const card = item.querySelector("a")?.parentElement;
+        if (card === null || card === undefined) return [];
+        card.scrollIntoView({ inline: "center", block: "center", behavior: "instant" });
+        const box = card.getBoundingClientRect();
+        const missed: string[] = [];
+        for (let y = box.top + 3; y < box.bottom - 3; y += 6) {
+          const hit = document.elementFromPoint(box.left + box.width / 2, y)?.closest("a");
+          if (hit === null || hit === undefined || !card.contains(hit)) {
+            missed.push(`${item.textContent} at ${Math.round(y - box.top)} px`);
+            break;
+          }
+        }
+        return missed;
+      });
+    expect(dead).toEqual([]);
+  });
+
+  it("scrolls sideways only, without snapping, and keeps a swipe at its ends from going back a page", async () => {
+    const { list } = await phoneStrip();
+    const style = getComputedStyle(list);
+    expect({
+      overflowY: style.overflowY,
+      snap: style.scrollSnapType,
+      overscroll: style.overscrollBehaviorX,
+    }).toEqual({ overflowY: "hidden", snap: "none", overscroll: "contain" });
+    list.scrollTop = 20;
+    expect(list.scrollTop).toBe(0);
+  });
+
+  it("stays where it was left, also when the page renders again", async () => {
+    const { list, queryClient } = await phoneStrip();
+    const left = list.scrollLeft + 75;
+    list.scrollTo({ left, behavior: "instant" });
+    await new Promise((resolve) => {
+      setTimeout(resolve, 400);
+    });
+    expect(list.scrollLeft).toBe(left);
+    // New data, the same days: the list renders again.
+    for (const query of queryClient.getQueryCache().getAll()) {
+      queryClient.setQueryData(query.queryKey, structuredClone(query.state.data));
+    }
+    await frame();
+    await frame();
+    expect(list.scrollLeft).toBe(left);
+  });
+
+  it("brings a day opened from elsewhere whole into view, moving the strip and never the page", async () => {
+    const { list, router, strip } = await phoneStrip();
+    window.scrollTo({ top: list.getBoundingClientRect().top + 40, behavior: "instant" });
+    const pageTop = window.scrollY;
+    await router.navigate({
+      to: "/staff/$restaurant/$date",
+      params: { restaurant: "pedagogique", date: "2026-10-14" },
+      resetScroll: false,
+    });
+    const shown = strip.getByRole("link", { name: /^mercredi 14 octobre 2026/u });
+    await expect.element(shown).toHaveAttribute("aria-current", "page");
+    const box = shown.element().getBoundingClientRect();
+    const view = list.getBoundingClientRect();
+    expect(box.left >= view.left && box.right <= view.right).toBe(true);
+    expect(window.scrollY).toBe(pageTop);
+  });
+
+  it("does not move under the finger when the day tapped already shows whole", async () => {
+    const { list, router, strip } = await phoneStrip();
+    const seventh = strip.getByRole("link", { name: /^mercredi 7 octobre 2026, Aristide/u });
+    seventh.element().scrollIntoView({ inline: "center", behavior: "instant" });
+    const left = list.scrollLeft;
+    seventh.element().dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    await expect.poll(() => router.state.location.pathname).toBe("/staff/aristide/2026-10-07");
+    await expect.element(seventh).toHaveAttribute("aria-current", "page");
+    await frame();
+    expect(list.scrollLeft).toBe(left);
+  });
+
+  it("opens another day at the top of the page at once, without animating the way up", async () => {
+    const { router, strip } = await phoneStrip();
+    window.scrollTo({ top: 60, behavior: "instant" });
+    const tops: number[] = [];
+    let sampling = true;
+    const sample = () => {
+      tops.push(window.scrollY);
+      if (sampling) requestAnimationFrame(sample);
+    };
+    sample();
+    strip
+      .getByRole("link", { name: /^mercredi 7 octobre 2026, Aristide/u })
+      .element()
+      .dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+    await expect.poll(() => router.state.location.pathname).toBe("/staff/aristide/2026-10-07");
+    await new Promise((resolve) => {
+      setTimeout(resolve, 500);
+    });
+    sampling = false;
+    expect(new Set(tops)).toEqual(new Set([60, 0]));
   });
 });

@@ -644,6 +644,25 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 
 Newest first. Date, what, why.
 
+- 2026-11-27: « touch targets and scrolling feel weird on mobile », about the strip of days. Measured at 390 × 844
+  with touch emulation (raw `Input.dispatchTouchEvent`; `Input.synthesizeScrollGesture` does nothing in headless
+  Chromium), not guessed. Wrong: proximity snapping moved the list on its own after a drag or a programmatic scroll
+  (75 px back to the previous card); `revealSideways` used `scrollIntoView({ block: "nearest" })`, which scrolled the
+  page by 40 px when the strip was partly above the screen; every navigation slid the page up for 200 ms (the router
+  reset scroll under `html { scroll-behavior: smooth }`); a one-restaurant card beside a stacked pair was 160 px tall
+  but its link only 90 (43 % of the card did nothing on a tap), with a 4 px dead line between the two stacked links;
+  « ‹ Planning » was 40 px tall on a phone. Not wrong: the list never scrolled vertically (`scrollHeight` equals
+  `clientHeight`), a vertical drag on it scrolled the page, a drag starting on a card never opened it, and the page
+  never scrolled sideways. Now the list is `overflow: scroll hidden`, without snapping, `overscroll-behavior-x:
+  contain` (a swipe at its ends does not go back a page in Chrome on Android); `revealSideways` sets the list's
+  `scrollLeft` only, and only when the day is not already whole in view, so the card just tapped stays under the
+  finger; the router resets scroll with `scrollRestorationBehavior: "instant"`; links fill their card. Beware: the
+  router's scroll restoration also carries an element's scroll position from the previous page (by a CSS path), and
+  applies it after render. `src/test/touch.ts` (`badTapAreas`, `pageOverflowX`) samples `elementFromPoint` as a tap
+  does: every target at least 44 × 44 px, none of its box reachable by a neighbour, no sideways page scroll. The strip
+  is held to it; the rest of the staff area and the diner side are not yet (header links, fields and month buttons
+  are 40 px, « + {restaurant} » 24 px, the dates of `MultiDateCalendar` 40 px, the « Aujourd'hui » link 22 px).
+
 - 2026-11-27: the strip of days broke beside a classic (non-overlay) scrollbar, which `pnpm ux:walk` and the
   Vitest browser tests never show: Playwright launches Chromium with `--hide-scrollbars`. To see one, launch with
   `ignoreDefaultArgs: ["--hide-scrollbars"]` (Chromium on Linux then draws classic scrollbars; add
