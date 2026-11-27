@@ -79,8 +79,8 @@ export async function notifyBooking(
     confirmed: () => bookingConfirmed(named, held, now),
     addedByStaff: () => bookingAddedByStaff(named, held, now),
     changedByStaff: () => bookingChangedByStaff(named, held, now),
-    cancelledByStaff: () => bookingCancelledByStaff(named),
-    serviceCancelled: () => serviceCancelled(named),
+    cancelledByStaff: () => bookingCancelledByStaff(named, held.mode),
+    serviceCancelled: () => serviceCancelled(named, held.mode),
     reminder: () => reminder(named, held, now),
   }[notice]();
   await notify(ctx, { to: account.email, ...email });

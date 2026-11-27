@@ -458,6 +458,18 @@ describe("emails about an order", () => {
     });
     await staff.as.mutation(api.staffBookings.cancel, { bookingId });
     const texts = await emailsAfter(t);
-    expect(texts.at(-1)).toContain("L'équipe du restaurant a annulé votre réservation");
+    expect(texts.at(-1)).toContain("L'équipe du restaurant a annulé votre commande");
+  });
+
+  it("tells the account when staff cancel the day, and its order with it", async () => {
+    const { t, ana, staff, serviceId, bowl } = await withDay();
+    await ana.as.mutation(api.orders.order, {
+      serviceId,
+      lines: [{ itemId: bowl, quantity: 1, selections: [] }],
+      observation: "",
+    });
+    await staff.as.mutation(api.services.cancel, { serviceId });
+    const texts = await emailsAfter(t);
+    expect(texts.at(-1)).toContain("et votre commande avec lui");
   });
 });

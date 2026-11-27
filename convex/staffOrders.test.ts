@@ -133,7 +133,7 @@ describe("staffOrders.add", () => {
     ]);
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     expect((await sentEmails(t)).map((email) => email.text ?? "")).toEqual([
-      expect.stringContaining("L'équipe du restaurant a enregistré une réservation à votre nom."),
+      expect.stringContaining("L'équipe du restaurant a enregistré une commande à votre nom."),
     ]);
     await expect(
       staff.as.mutation(api.staffOrders.add, {
@@ -251,7 +251,7 @@ describe("staffOrders.update", () => {
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     const texts = (await sentEmails(t)).map((email) => email.text ?? "");
     expect(texts).toContainEqual(
-      expect.stringContaining("L'équipe du restaurant a modifié votre réservation."),
+      expect.stringContaining("L'équipe du restaurant a modifié votre commande."),
     );
   });
 

@@ -116,6 +116,15 @@ function orderLines(booking: Extract<NoticeBooking, { mode: "items" }>): string 
     .join("\n");
 }
 
+type Mode = NoticeBooking["mode"];
+
+/** A booking of a menu day is a « réservation », one of a takeaway day a « commande »: both feminine. */
+const NOUN = { menu: "réservation", items: "commande" } as const satisfies Record<Mode, string>;
+
+function capitalised(word: string): string {
+  return `${word.charAt(0).toUpperCase()}${word.slice(1)}`;
+}
+
 /** The lines that describe the booking: where, when, how many, how much. */
 function bookingLines(service: NoticeService, booking: NoticeBooking): string {
   return [
@@ -127,9 +136,9 @@ function bookingLines(service: NoticeService, booking: NoticeBooking): string {
 }
 
 /** Until when the account can change the booking itself, and where; at `now`, the cutoff may be past. */
-function changeLine(service: NoticeService, now: number): string {
+function changeLine(service: NoticeService, mode: Mode, now: number): string {
   if (now >= service.closesAt) {
-    return `Les réservations en ligne de ce service sont closes. Pour un changement, adressez-vous au restaurant. Votre réservation :\n${service.url}`;
+    return `Les ${NOUN[mode]}s en ligne de ce service sont closes. Pour un changement, adressez-vous au restaurant. Votre ${NOUN[mode]} :\n${service.url}`;
   }
   return `Vous pouvez la modifier ou l'annuler jusqu'au ${frenchInstant(service.closesAt)}, sur la page du service :\n${service.url}`;
 }
@@ -148,10 +157,11 @@ export function bookingConfirmed(
   booking: NoticeBooking,
   now: number,
 ): Email {
-  return email(subjectOf("Réservation confirmée", service), [
-    "Votre réservation est enregistrée.",
+  const noun = NOUN[booking.mode];
+  return email(subjectOf(`${capitalised(noun)} confirmée`, service), [
+    `Votre ${noun} est enregistrée.`,
     bookingLines(service, booking),
-    changeLine(service, now),
+    changeLine(service, booking.mode, now),
   ]);
 }
 
@@ -161,10 +171,11 @@ export function bookingAddedByStaff(
   booking: NoticeBooking,
   now: number,
 ): Email {
-  return email(subjectOf("Réservation confirmée", service), [
-    "L'équipe du restaurant a enregistré une réservation à votre nom.",
+  const noun = NOUN[booking.mode];
+  return email(subjectOf(`${capitalised(noun)} confirmée`, service), [
+    `L'équipe du restaurant a enregistré une ${noun} à votre nom.`,
     bookingLines(service, booking),
-    changeLine(service, now),
+    changeLine(service, booking.mode, now),
   ]);
 }
 
@@ -174,25 +185,27 @@ export function bookingChangedByStaff(
   booking: NoticeBooking,
   now: number,
 ): Email {
-  return email(subjectOf("Réservation modifiée", service), [
-    "L'équipe du restaurant a modifié votre réservation. La voici :",
+  const noun = NOUN[booking.mode];
+  return email(subjectOf(`${capitalised(noun)} modifiée`, service), [
+    `L'équipe du restaurant a modifié votre ${noun}. La voici :`,
     bookingLines(service, booking),
-    changeLine(service, now),
+    changeLine(service, booking.mode, now),
   ]);
 }
 
 /** Staff cancelled the account's booking. */
-export function bookingCancelledByStaff(service: NoticeService): Email {
-  return email(subjectOf("Réservation annulée", service), [
-    `L'équipe du restaurant a annulé votre réservation du ${frenchDay(service.date)} (${service.restaurantName}). Vous n'avez rien à régler.`,
+export function bookingCancelledByStaff(service: NoticeService, mode: Mode): Email {
+  const noun = NOUN[mode];
+  return email(subjectOf(`${capitalised(noun)} annulée`, service), [
+    `L'équipe du restaurant a annulé votre ${noun} du ${frenchDay(service.date)} (${service.restaurantName}). Vous n'avez rien à régler.`,
     `Si vous pensez qu'il s'agit d'une erreur, adressez-vous au restaurant. La page du service :\n${service.url}`,
   ]);
 }
 
 /** Staff cancelled the whole service, and the account's booking with it. */
-export function serviceCancelled(service: NoticeService): Email {
+export function serviceCancelled(service: NoticeService, mode: Mode): Email {
   return email(subjectOf("Service annulé", service), [
-    `Le service du ${frenchDay(service.date)} (${service.restaurantName}) est annulé, et votre réservation avec lui. Vous n'avez rien à régler.`,
+    `Le service du ${frenchDay(service.date)} (${service.restaurantName}) est annulé, et votre ${NOUN[mode]} avec lui. Vous n'avez rien à régler.`,
     `La page du service :\n${service.url}`,
   ]);
 }
@@ -200,8 +213,8 @@ export function serviceCancelled(service: NoticeService): Email {
 /** The evening before the service. */
 export function reminder(service: NoticeService, booking: NoticeBooking, now: number): Email {
   return email(subjectOf("Rappel pour demain", service), [
-    "Vous avez réservé pour demain.",
+    booking.mode === "menu" ? "Vous avez réservé pour demain." : "Vous avez commandé pour demain.",
     bookingLines(service, booking),
-    changeLine(service, now),
+    changeLine(service, booking.mode, now),
   ]);
 }
