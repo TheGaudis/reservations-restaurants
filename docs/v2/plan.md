@@ -1049,4 +1049,6 @@ Newest first. Date, what, why.
 - 2026-11-24: plan written. Design decisions so far in `design.md`; § 3 still provisional.
 
 - 2026-11-27: Alsatian as a second display language (design § 8): footer switch, catalogue in `translations/gsw.json`
-  checked by `src/intl/catalogue.test.ts`, day and month names as messages of `intl/dates.ts`.
+  checked by `src/intl/catalogue.test.ts`, day and month names as messages of `intl/dates.ts`. Quentin keeps it, but
+  it is not a priority and falling back to French is fine. The translation is machine-written and awaits a native
+  reviewer.

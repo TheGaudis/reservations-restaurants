@@ -136,10 +136,11 @@ Lint enforces the first two. The rest is checked in review: when in doubt, write
   around an amount.
 - French typography in messages: « », non-breaking spaces written ` ` in a JavaScript string (never in a quoted
   JSX attribute); an apostrophe followed by `{` or `}` is doubled (`''`).
-- The site also shows in Alsatian (`gsw`). Adding or changing a French message means writing its Alsatian text in
-  `translations/gsw.json` (same id, same arguments and select keys, `’` never `'`), then `pnpm i18n:extract`: the
-  `node` test `src/intl/catalogue.test.ts` fails until both catalogues match. Names of days and months come from
-  `intl/dates.ts`, never from `Intl`.
+- The site also shows in Alsatian (`gsw`), a bonus and not a priority: a message that `translations/gsw.json` lacks
+  shows in French, and that is fine. A new French message needs no Alsatian text. A message whose arguments change,
+  or that is removed, is fixed or removed in `translations/gsw.json` too (same arguments and select keys, `’` never
+  `'`), then `pnpm i18n:extract`: the `node` test `src/intl/catalogue.test.ts` says which. Names of days and months
+  come from `intl/dates.ts`, never from `Intl`.
 
 ## Code conventions
 

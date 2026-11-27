@@ -302,8 +302,9 @@ Details:
   quiet switch in the foot of every page stores it in `localStorage` and reloads the page, so one `intl` is created
   at startup for the chosen language. Alsatian formats numbers, lists and plurals with German data (`de`: « 12,50 € »,
   `one` is exactly 1), because the browsers' `gsw` data is Swiss German or missing; names of days and months come
-  from messages in both languages. Its catalogue, `translations/gsw.json`, must hold every French message with the
-  same arguments: a test fails otherwise, and a message that slipped through shows in French. Emails stay French.
+  from messages in both languages. Alsatian is a bonus, not a priority: a message that its catalogue,
+  `translations/gsw.json`, lacks shows in French, and a new French message needs no translation. A test only
+  refuses a translation that would break (other arguments, a message French no longer has). Emails stay French.
   Texts typed by staff (restaurant descriptions, menus, dishes) and messages from the server are not translated.
 - Notifications: web push from day one, email for everyone who has not enabled it. The site becomes installable, with
   a screen that explains how to install it and turn notifications on (required on iPhone).

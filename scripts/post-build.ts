@@ -38,15 +38,19 @@ if (catalogueFiles.length !== 1) {
 }
 const catalogueFile = path.resolve(OUT_DIR, "assets", catalogueFiles.join(""));
 const catalogue: unknown = (await import(pathToFileURL(catalogueFile).href)).default;
-const untranslated = notInCatalogue(ids, catalogue);
-if (untranslated.length > 0) {
+// A French message the catalogue lacks is not a failure: it shows in French.
+const alsatianIds = Object.keys(
+  JSON.parse(readFileSync("translations/gsw.json", "utf8")) as object,
+);
+const notCompiled = notInCatalogue(alsatianIds, catalogue);
+if (notCompiled.length > 0) {
   fail([
-    `${OUT_DIR}: ${untranslated.length} message(s) missing from the Alsatian catalogue, or not precompiled:`,
-    ...untranslated.map((id) => `  - ${id}`),
-    "Translate them in translations/gsw.json, then run `pnpm i18n:compile`.",
+    `${OUT_DIR}: ${notCompiled.length} message(s) of translations/gsw.json are not precompiled in the build:`,
+    ...notCompiled.map((id) => `  - ${id}`),
+    "Run `pnpm i18n:compile`.",
   ]);
 }
-console.log(`${OUT_DIR}: ${ids.length} Alsatian messages precompiled`);
+console.log(`${OUT_DIR}: ${alsatianIds.length} Alsatian messages precompiled`);
 
 // GitHub Pages serves 404.html for any unknown path: the SPA shell must answer deep links.
 copyFileSync(`${OUT_DIR}/index.html`, `${OUT_DIR}/404.html`);

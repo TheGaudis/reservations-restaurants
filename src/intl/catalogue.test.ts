@@ -126,10 +126,6 @@ describe("the signature of a message", () => {
 describe("translations/gsw.json", () => {
   const ids = Object.keys(alsatian);
 
-  it("has every id of translations/fr.json", () => {
-    expect(Object.keys(french).filter((id) => !Object.hasOwn(alsatian, id))).toStrictEqual([]);
-  });
-
   it("has no id that translations/fr.json no longer has", () => {
     expect(ids.filter((id) => !Object.hasOwn(french, id))).toStrictEqual([]);
   });
