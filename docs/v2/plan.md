@@ -574,10 +574,11 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
       dates of this week folded, an empty week as one row, « + restaurant » on a date, the picked date first in
       the month on a phone, the pinned card's rule, the strip's way back as a line on a phone, sub-pages without
       the kicker that repeated their day
+- [x] The day page says whether online booking is open, under its title; « Ajouter une réservation » and
+      « Imprimer » on the title line of the list; « Annuler le service » apart at the bottom
 - [ ] Left from the review, not scheduled: copy the items of a past takeaway day; create several drafts at once;
-      the toast covers the buttons on a phone; « Ajouter une réservation » below a long list; whether online
-      booking is still open, stated at the top of the day page; « Annuler le service » looks routine; an order
-      count on the takeaway cards of the strip; an undo for discard and cancel
+      the toast covers the buttons on a phone; an order count on the takeaway cards of the strip; an undo for
+      discard and cancel
 
 **Checkpoint 5b.** Quentin prepares a takeaway day as a draft, publishes it, and finds his days.
 
@@ -638,6 +639,13 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-27: the day page says whether online booking is open. The day route's loader returns `now` beside
+  `today` (as the public service page does); `StaffDayScreen`, `StaffDay` and `ItemsStaffDay` take it, and
+  `BookingStatus` compares it with `closesAt`, so the line does not flip at the cutoff while the page stays open.
+  `CancelZone` holds the only « Annuler le service » (message `staff.service.cancel` now lives there). The local
+  `Section` of both day components takes `tools` for its title line. « Supprimer le brouillon » was left beside
+  « Publier »: the draft panel is not the row of routine buttons the review meant.
 
 - 2026-11-27: planning opens on today, and a slimmer strip, from Quentin's review list (« do all this »); the
   details are mine, recorded in design § 9 as cheap to reverse. `browse.ts` gained `foldPastDates`,

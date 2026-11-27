@@ -392,6 +392,13 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
     order of the restaurants, each in its colour: one head and two rows in the list, two marks in a cell, one card
     holding two links in the strip, so that the other restaurant of a day is one tap away. A service page stays
     one restaurant on one day; there is no page of a date.
+- The staff page of a published day (decided without Quentin on 27 November 2026, cheap to reverse): right under
+  its title, whether online booking is open, « Réservations en ligne ouvertes jusqu'au jeudi 8 octobre à 10 h 00 »
+  or « … fermées depuis le … » (« Commandes » on a takeaway day), from the instant the page loaded; nothing on a
+  draft, a cancelled or a past day. « Ajouter une réservation » (« Ajouter une commande ») and « Imprimer » sit on
+  the title line of the list, above it. « Annuler le service » sits apart at the very bottom, after the followers,
+  under a rule and a sentence saying who is told. « Supprimer le brouillon » stays beside « Publier » in the
+  draft's panel: it is not among routine buttons, and it asks a second tap.
 - Staff pages are a separate area because they show other people's bookings; public pages are the same for
   every role except the link to the staff page.
 - Not kept: `/:restaurant` and its calendar. A short text about each restaurant sits below the agenda.

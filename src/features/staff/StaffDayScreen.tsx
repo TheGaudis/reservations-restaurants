@@ -28,6 +28,8 @@ import styles from "@/features/staff/StaffDay.module.css";
 interface StaffDayScreenProps {
   /** Today in Paris: past days fade in the strip. */
   today: IsoDate;
+  /** When the page was loaded: whether online booking is still open. */
+  now: number;
   restaurant: string;
   date: IsoDate;
 }
@@ -36,7 +38,7 @@ interface StaffDayScreenProps {
  * The staff page of one day: the days around it as a strip, then the service, or a way to create the day when the
  * restaurant does not open it. Rendered for staff only: the parent route guards it.
  */
-export function StaffDayScreen({ today, restaurant: slug, date }: StaffDayScreenProps) {
+export function StaffDayScreen({ today, now, restaurant: slug, date }: StaffDayScreenProps) {
   const { data: restaurants } = useSuspenseQuery(restaurantsQuery);
   const { data: service } = useSuspenseQuery(staffServiceQuery(slug, date));
   const restaurant = restaurants.find((candidate) => candidate.slug === slug);
@@ -66,7 +68,7 @@ export function StaffDayScreen({ today, restaurant: slug, date }: StaffDayScreen
           )}
         </Page>
       ) : (
-        <ServiceDay restaurant={restaurant} service={service} today={today} />
+        <ServiceDay restaurant={restaurant} service={service} today={today} now={now} />
       )}
     </>
   );
@@ -104,16 +106,17 @@ interface ServiceDayProps {
   restaurant: Restaurant;
   service: StaffService;
   today: IsoDate;
+  now: number;
 }
 
 /** The staff page of a service of either mode, with who follows it. */
-function ServiceDay({ restaurant, service, today }: ServiceDayProps) {
+function ServiceDay({ restaurant, service, today, now }: ServiceDayProps) {
   const { data: me } = useSuspenseQuery(meQuery);
   const { data: accounts } = useSuspenseQuery(staffAccountsQuery);
   // The parent route renders the staff area for a signed-in staff account only.
   if (me === null) return null;
   const followers = <DayFollowers service={service} me={me.id} accounts={accounts} />;
-  const props = { restaurant, today, followers };
+  const props = { restaurant, today, now, followers };
   return isMenuStaffService(service) ? (
     <StaffDay {...props} service={service} />
   ) : (

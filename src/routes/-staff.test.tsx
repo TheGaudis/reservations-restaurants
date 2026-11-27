@@ -943,3 +943,131 @@ describe("a takeaway day as staff", () => {
       .toBeInTheDocument();
   });
 });
+
+describe("what a day page says at its top and keeps at its bottom", () => {
+  const takeaway = () => {
+    const service = itemsService();
+    const cache = sessionCache("staff", [service]);
+    cache.setQueryData(
+      staffServiceQuery("aristide", "2026-10-08").queryKey,
+      itemsStaffService(service),
+    );
+    return cache;
+  };
+
+  it("says under the title until when online booking stays open", async () => {
+    const { screen } = await renderRoute("/staff/pedagogique/2026-10-06", staffWithServices());
+    await expect
+      .element(
+        screen
+          .getByRole("main")
+          .getByText("Réservations en ligne ouvertes jusqu'au mardi 6 octobre à 10 h 00"),
+      )
+      .toBeVisible();
+  });
+
+  it("says since when it is closed, once the cutoff is past", async () => {
+    vi.setSystemTime(Date.parse("2026-10-06T09:00:00.000Z"));
+    const { screen } = await renderRoute("/staff/pedagogique/2026-10-06", staffWithServices());
+    await expect
+      .element(
+        screen
+          .getByRole("main")
+          .getByText("Réservations en ligne fermées depuis le mardi 6 octobre à 10 h 00"),
+      )
+      .toBeVisible();
+  });
+
+  it("speaks of orders on a takeaway day", async () => {
+    const { screen } = await renderRoute("/staff/aristide/2026-10-08", takeaway());
+    await expect
+      .element(
+        screen
+          .getByRole("main")
+          .getByText("Commandes en ligne ouvertes jusqu'au jeudi 8 octobre à 10 h 00"),
+      )
+      .toBeVisible();
+  });
+
+  it.each([
+    ["a past day", menuService(3, "2026-10-02")],
+    ["a cancelled day", cancelled(menuService())],
+  ])("says nothing of it on %s", async (_, service) => {
+    const cache = withStaffView(
+      sessionCache("staff", [service]),
+      "pedagogique",
+      service.date,
+      service,
+    );
+    const { screen } = await renderRoute(`/staff/pedagogique/${service.date}`, cache);
+    const main = screen.getByRole("main");
+    await expect.element(main.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect.element(main.getByText(/ en ligne (ouvertes|fermées)/u)).not.toBeInTheDocument();
+  });
+
+  it("says nothing of it on a draft", async () => {
+    const draft = menuDraft();
+    const cache = withDrafts(sessionCache("staff"), [listed(draft)]);
+    cache.setQueryData(staffServiceQuery("pedagogique", "2026-10-08").queryKey, draft);
+    const { screen } = await renderRoute("/staff/pedagogique/2026-10-08", cache);
+    const main = screen.getByRole("main");
+    await expect
+      .element(main.getByRole("region", { name: "Brouillon : invisible pour les usagers" }))
+      .toBeVisible();
+    await expect.element(main.getByText(/ en ligne (ouvertes|fermées)/u)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      "a menu day",
+      "/staff/pedagogique/2026-10-06",
+      staffWithServices,
+      "Annuler ce service prévient les personnes inscrites.",
+    ],
+    [
+      "a takeaway day",
+      "/staff/aristide/2026-10-08",
+      takeaway,
+      "Annuler ce jour prévient les personnes qui ont commandé.",
+    ],
+  ])(
+    "puts « Annuler le service » apart at the bottom of %s, after the followers",
+    async (_, url, cache, warning) => {
+      const { screen } = await renderRoute(url, cache());
+      const main = screen.getByRole("main");
+      const details = main.getByRole("region", { name: "Le service" });
+      const cancel = main.getByRole("link", { name: "Annuler le service" });
+      await expect.element(main.getByText(warning)).toBeVisible();
+      await expect
+        .element(details.getByRole("link", { name: "Annuler le service" }))
+        .not.toBeInTheDocument();
+      expect(
+        details.element().compareDocumentPosition(cancel.element()) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    },
+  );
+
+  it.each([
+    ["Réservations", "/staff/pedagogique/2026-10-06", staffWithServices, "Ajouter une réservation"],
+    ["Commandes", "/staff/aristide/2026-10-08", takeaway, "Ajouter une commande"],
+  ])(
+    "offers to add and print on the title line of « %s », above the list, once",
+    async (title, url, cache, add) => {
+      const { screen, router } = await renderRoute(url, cache());
+      const main = screen.getByRole("main");
+      const list = main.getByRole("region", { name: title });
+      await expect.element(main.getByRole("link", { name: add })).toHaveLength(1);
+      await expect.element(main.getByRole("link", { name: "Imprimer" })).toHaveLength(1);
+      const first = list.getByRole("listitem").first();
+      for (const name of [add, "Imprimer"]) {
+        expect(
+          list.getByRole("link", { name }).element().compareDocumentPosition(first.element()) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+      }
+      await list.getByRole("link", { name: add }).click();
+      await expect.poll(() => router.state.location.pathname).toBe(`${url}/add`);
+    },
+  );
+});

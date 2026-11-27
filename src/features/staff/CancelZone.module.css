@@ -1,0 +1,16 @@
+/* Apart from the rest of the page, under a rule: a sentence, then the danger link. */
+.zone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}

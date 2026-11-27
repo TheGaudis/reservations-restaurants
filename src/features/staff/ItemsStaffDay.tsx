@@ -7,6 +7,8 @@ import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
+import { BookingStatus } from "@/features/staff/BookingStatus";
+import { CancelZone } from "@/features/staff/CancelZone";
 import { DraftPanel } from "@/features/staff/DraftPanel";
 import { itemRefusalMessage } from "@/features/staff/item-errors";
 import { choiceTallies } from "@/features/staff/order-tallies";
@@ -79,16 +81,21 @@ const editLabel = defineMessage<{ name: string }>({
 
 interface SectionProps {
   title: ReactNode;
+  /** Actions on the title line, reachable above a long list. */
+  tools?: ReactNode;
   children: ReactNode;
 }
 
-function Section({ title, children }: SectionProps) {
+function Section({ title, tools, children }: SectionProps) {
   const id = useId();
   return (
     <section className={dayStyles["section"]} aria-labelledby={id}>
-      <h2 id={id} className={dayStyles["heading"]}>
-        {title}
-      </h2>
+      <div className={dayStyles["sectionHead"]}>
+        <h2 id={id} className={dayStyles["heading"]}>
+          {title}
+        </h2>
+        {tools === undefined ? null : <div className={dayStyles["actions"]}>{tools}</div>}
+      </div>
       {children}
     </section>
   );
@@ -99,6 +106,8 @@ interface ItemsStaffDayProps {
   service: ItemsStaffService;
   /** Today in Paris: a past service is not cancelled. */
   today: IsoDate;
+  /** When the page was loaded: whether online booking is still open. */
+  now: number;
   /** Who opened the day and who follows it (`DayFollowers`), at the end of what the day offers. */
   followers: ReactNode;
 }
@@ -108,7 +117,7 @@ interface ItemsStaffDayProps {
  * each with a way to move it and to change it; then the orders; then what the day was opened with. A draft has no
  * order: its page says what it lacks, and offers to publish or discard it; its items change as on a published day.
  */
-export function ItemsStaffDay({ restaurant, service, today, followers }: ItemsStaffDayProps) {
+export function ItemsStaffDay({ restaurant, service, today, now, followers }: ItemsStaffDayProps) {
   const intl = useIntl();
   const move = useMutation({
     mutationFn: useConvexMutation(api.items.move),
@@ -128,6 +137,7 @@ export function ItemsStaffDay({ restaurant, service, today, followers }: ItemsSt
       kicker={restaurant.name}
       title={formatLongDate(service.date)}
     >
+      <BookingStatus service={service} today={today} now={now} />
       {service.status === "cancelled" ? (
         <Note tone="warning">
           <FormattedMessage
@@ -249,18 +259,12 @@ export function ItemsStaffDay({ restaurant, service, today, followers }: ItemsSt
               />
             </ButtonLink>
           )}
-          {open && service.date >= today ? (
-            <ButtonLink to="/staff/$restaurant/$date/cancel" params={params} variant="danger">
-              <FormattedMessage
-                id="staff.service.cancel"
-                defaultMessage="Annuler le service"
-                description="page d'un jour côté équipe : lien vers la confirmation de l'annulation du service"
-              />
-            </ButtonLink>
-          ) : null}
         </div>
         {followers}
       </Section>
+      {open && service.date >= today ? (
+        <CancelZone restaurant={restaurant.slug} date={service.date} mode="items" />
+      ) : null}
     </Page>
   );
 }
@@ -290,6 +294,31 @@ function Orders({ restaurant, service }: OrdersProps) {
           description="page d'un jour de plats à emporter côté équipe : titre de la liste des commandes"
         />
       }
+      tools={
+        open ? (
+          <>
+            <ButtonLink
+              to="/staff/$restaurant/$date/add"
+              params={params}
+              variant="primary"
+              size="small"
+            >
+              <FormattedMessage
+                id="staff.orders.add"
+                defaultMessage="Ajouter une commande"
+                description="page d'un jour de plats à emporter côté équipe : lien vers la saisie d'une commande pour quelqu'un"
+              />
+            </ButtonLink>
+            <ButtonLink to="/staff/$restaurant/$date/print" params={params} size="small">
+              <FormattedMessage
+                id="staff.service.print"
+                defaultMessage="Imprimer"
+                description="page d'un service côté équipe : lien vers les feuilles à imprimer pour la salle et la cuisine"
+              />
+            </ButtonLink>
+          </>
+        ) : undefined
+      }
     >
       <StaffOrderList
         orders={service.bookings}
@@ -313,24 +342,6 @@ function Orders({ restaurant, service }: OrdersProps) {
             : null
         }
       />
-      {open ? (
-        <div className={dayStyles["actions"]}>
-          <ButtonLink to="/staff/$restaurant/$date/add" params={params} variant="primary">
-            <FormattedMessage
-              id="staff.orders.add"
-              defaultMessage="Ajouter une commande"
-              description="page d'un jour de plats à emporter côté équipe : lien vers la saisie d'une commande pour quelqu'un"
-            />
-          </ButtonLink>
-          <ButtonLink to="/staff/$restaurant/$date/print" params={params}>
-            <FormattedMessage
-              id="staff.service.print"
-              defaultMessage="Imprimer"
-              description="page d'un service côté équipe : lien vers les feuilles à imprimer pour la salle et la cuisine"
-            />
-          </ButtonLink>
-        </div>
-      ) : null}
     </Section>
   );
 }

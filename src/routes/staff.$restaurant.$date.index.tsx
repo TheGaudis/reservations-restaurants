@@ -19,7 +19,8 @@ export const Route = createFileRoute("/staff/$restaurant/$date/")({
     if (!isIsoDate(params.date)) throw notFound();
   },
   loader: async ({ context, params }) => {
-    const today = parisDate(Date.now());
+    const now = Date.now();
+    const today = parisDate(now);
     const strip = stripRange(params.date);
     await Promise.all([
       loadRestaurant(context.queryClient, params.restaurant),
@@ -27,14 +28,14 @@ export const Route = createFileRoute("/staff/$restaurant/$date/")({
       loadStaffService(context.queryClient, params.restaurant, params.date),
       loadStaffAccounts(context.queryClient),
     ]);
-    return { today };
+    return { today, now };
   },
   pendingComponent: PagePending,
   component: StaffDayPage,
 });
 
 function StaffDayPage() {
-  const { today } = Route.useLoaderData();
+  const { today, now } = Route.useLoaderData();
   const { restaurant, date } = Route.useParams();
-  return <StaffDayScreen today={today} restaurant={restaurant} date={date} />;
+  return <StaffDayScreen today={today} now={now} restaurant={restaurant} date={date} />;
 }

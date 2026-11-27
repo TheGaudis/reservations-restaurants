@@ -111,6 +111,7 @@ test("a staff member creates a day as a draft and publishes it, books on it from
   await expect(main.getByText("Aucune réservation pour l'instant.")).toBeVisible();
   await expect(main.getByText("Suprême de volaille")).toBeVisible();
   await expect(main.getByText(`Le ${longDay} à 10:00`)).toBeVisible();
+  await expect(main.getByText(/^Réservations en ligne ouvertes jusqu'au /u)).toBeVisible();
   await expect(
     strip.getByRole("link", { name: `${longDay}, Restaurant Pédagogique : 0 / 24 réservé` }),
   ).toHaveAttribute("aria-current", "page");

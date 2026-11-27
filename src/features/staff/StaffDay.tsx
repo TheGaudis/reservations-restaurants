@@ -7,6 +7,8 @@ import { defineMessage, FormattedMessage, useIntl } from "react-intl";
 import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
 import type { Restaurant } from "@/features/restaurants/restaurant-query";
+import { BookingStatus } from "@/features/staff/BookingStatus";
+import { CancelZone } from "@/features/staff/CancelZone";
 import { DraftPanel } from "@/features/staff/DraftPanel";
 import { ServiceTotals } from "@/features/staff/ServiceTotals";
 import { staffBookingRefusal } from "@/features/staff/staff-booking-errors";
@@ -30,16 +32,21 @@ const bookingCancelled = defineMessage<{ name: string }>({
 
 interface SectionProps {
   title: ReactNode;
+  /** Actions on the title line, reachable above a long list. */
+  tools?: ReactNode;
   children: ReactNode;
 }
 
-function Section({ title, children }: SectionProps) {
+function Section({ title, tools, children }: SectionProps) {
   const id = useId();
   return (
     <section className={styles["section"]} aria-labelledby={id}>
-      <h2 id={id} className={styles["heading"]}>
-        {title}
-      </h2>
+      <div className={styles["sectionHead"]}>
+        <h2 id={id} className={styles["heading"]}>
+          {title}
+        </h2>
+        {tools === undefined ? null : <div className={styles["actions"]}>{tools}</div>}
+      </div>
       {children}
     </section>
   );
@@ -50,6 +57,8 @@ interface StaffDayProps {
   service: MenuStaffService;
   /** Today in Paris: a past service is not cancelled. */
   today: IsoDate;
+  /** When the page was loaded: whether online booking is still open. */
+  now: number;
   /** Who opened the day and who follows it (`DayFollowers`), at the end of what the day offers. */
   followers: ReactNode;
 }
@@ -58,7 +67,7 @@ interface StaffDayProps {
  * The staff page of a service: totals first, then the bookings, then what the service was opened with. A draft has
  * no booking: its page says what it lacks, and offers to publish or discard it.
  */
-export function StaffDay({ restaurant, service, today, followers }: StaffDayProps) {
+export function StaffDay({ restaurant, service, today, now, followers }: StaffDayProps) {
   const open = service.status === "open";
   const draft = service.status === "draft";
   return (
@@ -67,6 +76,7 @@ export function StaffDay({ restaurant, service, today, followers }: StaffDayProp
       kicker={restaurant.name}
       title={formatLongDate(service.date)}
     >
+      <BookingStatus service={service} today={today} now={now} />
       {service.status === "cancelled" ? (
         <Note tone="warning">
           <FormattedMessage
@@ -120,22 +130,12 @@ export function StaffDay({ restaurant, service, today, followers }: StaffDayProp
               />
             </ButtonLink>
           )}
-          {open && service.date >= today ? (
-            <ButtonLink
-              to="/staff/$restaurant/$date/cancel"
-              params={{ restaurant: restaurant.slug, date: service.date }}
-              variant="danger"
-            >
-              <FormattedMessage
-                id="staff.service.cancel"
-                defaultMessage="Annuler le service"
-                description="page d'un jour côté équipe : lien vers la confirmation de l'annulation du service"
-              />
-            </ButtonLink>
-          ) : null}
         </div>
         {followers}
       </Section>
+      {open && service.date >= today ? (
+        <CancelZone restaurant={restaurant.slug} date={service.date} mode="menu" />
+      ) : null}
     </Page>
   );
 }
@@ -166,6 +166,35 @@ function Bookings({ restaurant, service }: BookingsProps) {
             description="page d'un service côté équipe : titre de la liste des réservations"
           />
         }
+        tools={
+          open ? (
+            <>
+              <ButtonLink
+                to="/staff/$restaurant/$date/add"
+                params={{ restaurant: restaurant.slug, date: service.date }}
+                variant="primary"
+                size="small"
+              >
+                <FormattedMessage
+                  id="staff.service.addBooking"
+                  defaultMessage="Ajouter une réservation"
+                  description="page d'un service côté équipe : lien vers la saisie d'une réservation pour quelqu'un"
+                />
+              </ButtonLink>
+              <ButtonLink
+                to="/staff/$restaurant/$date/print"
+                params={{ restaurant: restaurant.slug, date: service.date }}
+                size="small"
+              >
+                <FormattedMessage
+                  id="staff.service.print"
+                  defaultMessage="Imprimer"
+                  description="page d'un service côté équipe : lien vers les feuilles à imprimer pour la salle et la cuisine"
+                />
+              </ButtonLink>
+            </>
+          ) : undefined
+        }
       >
         <StaffBookingList
           bookings={service.bookings}
@@ -189,31 +218,6 @@ function Bookings({ restaurant, service }: BookingsProps) {
               : null
           }
         />
-        {open ? (
-          <div className={styles["actions"]}>
-            <ButtonLink
-              to="/staff/$restaurant/$date/add"
-              params={{ restaurant: restaurant.slug, date: service.date }}
-              variant="primary"
-            >
-              <FormattedMessage
-                id="staff.service.addBooking"
-                defaultMessage="Ajouter une réservation"
-                description="page d'un service côté équipe : lien vers la saisie d'une réservation pour quelqu'un"
-              />
-            </ButtonLink>
-            <ButtonLink
-              to="/staff/$restaurant/$date/print"
-              params={{ restaurant: restaurant.slug, date: service.date }}
-            >
-              <FormattedMessage
-                id="staff.service.print"
-                defaultMessage="Imprimer"
-                description="page d'un service côté équipe : lien vers les feuilles à imprimer pour la salle et la cuisine"
-              />
-            </ButtonLink>
-          </div>
-        ) : null}
       </Section>
     </>
   );

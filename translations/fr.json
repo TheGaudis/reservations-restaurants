@@ -2511,6 +2511,10 @@
     "defaultMessage": "Ajouter une réservation",
     "description": "page d'un service côté équipe : lien vers la saisie d'une réservation pour quelqu'un"
   },
+  "staff.service.bookingStatus": {
+    "defaultMessage": "{mode, select, items {Commandes} other {Réservations}} en ligne {state, select, open {ouvertes jusqu'au {cutoff}} other {fermées depuis le {cutoff}}}",
+    "description": "ligne sous le titre de la page d'un jour publié côté équipe : si les usagers peuvent encore réserver (ou commander, pour des plats à emporter) ; {cutoff} : « jeudi 8 octobre à 10 h 00 »"
+  },
   "staff.service.bookings": {
     "defaultMessage": "Réservations",
     "description": "page d'un service côté équipe : titre de la liste des réservations"
@@ -2518,6 +2522,10 @@
   "staff.service.cancel": {
     "defaultMessage": "Annuler le service",
     "description": "page d'un jour côté équipe : lien vers la confirmation de l'annulation du service"
+  },
+  "staff.service.cancelZone.text": {
+    "defaultMessage": "{mode, select, items {Annuler ce jour prévient les personnes qui ont commandé.} other {Annuler ce service prévient les personnes inscrites.}}",
+    "description": "phrase au bas de la page d'un jour publié côté équipe, au-dessus du lien « Annuler le service », séparée du reste"
   },
   "staff.service.cancelled": {
     "defaultMessage": "Ce service est annulé.",

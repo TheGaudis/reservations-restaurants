@@ -1,7 +1,7 @@
 import type { MenuService } from "@/features/services/services-query";
 import { DayFollowers } from "@/features/staff/DayFollowers";
 import { StaffDay } from "@/features/staff/StaffDay";
-import { TODAY } from "@/test/clock";
+import { TEST_NOW, TODAY } from "@/test/clock";
 import { RESTAURANTS } from "@/test/restaurants";
 import { menuService } from "@/test/services";
 import {
@@ -25,6 +25,7 @@ const meta = preview.meta({
     restaurant: pedagogique,
     service: staffService(menuService()),
     today: TODAY,
+    now: TEST_NOW,
     followers: (
       <DayFollowers
         service={followedBy(
@@ -41,6 +42,16 @@ const meta = preview.meta({
 
 /** A service with its bookings: totals, the list, then what it serves. */
 export const WithBookings = meta.story();
+
+/** On its day, after the cutoff: online booking closed, said under the title. */
+export const BookingClosed = meta.story({
+  args: { today: "2026-10-06", now: Date.parse("2026-10-06T09:00:00.000Z") },
+});
+
+/** A past day: no line about online bookings, and no way to cancel it. */
+export const Past = meta.story({
+  args: { today: "2026-10-12", now: Date.parse("2026-10-12T07:30:00.000Z") },
+});
 
 /** A cancelled service. */
 export const Cancelled = meta.story({ args: { service: staffService(cancelled, []) } });
