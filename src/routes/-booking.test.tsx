@@ -424,13 +424,14 @@ describe("bookings of the account page", () => {
   const last = menuService(3, "2026-09-29");
   const called = cancelled(menuService(3, "2026-10-09"));
 
-  it("opens on the profile, then the past bookings, and signing out comes last", async () => {
+  it("opens on the profile, then the past bookings and the agents, and signing out comes last", async () => {
     const { screen } = await renderRoute("/me", sessionCache("user"));
     const headings = screen.getByRole("heading", { level: 2 });
-    await expect.element(headings).toHaveLength(3);
+    await expect.element(headings).toHaveLength(4);
     expect(headings.elements().map((heading) => heading.textContent)).toEqual([
       "Profil",
       "Réservations passées",
+      "Agents IA connectés",
       "Connexion",
     ]);
   });

@@ -1,0 +1,75 @@
+.text {
+  margin: 0;
+  font-size: var(--fs-md);
+}
+
+/* Selected whole by a tap, to be copied into the agent's settings. */
+.endpoint {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+  user-select: all;
+  background: var(--surface-alt);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.empty {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--text-muted);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* What the agent may do on the left, its button on the right; stacked on a phone. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) 0;
+  border-bottom: var(--border-width) dashed var(--border);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.what {
+  display: grid;
+  flex: 1 1 calc(var(--space-10) * 6);
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.scopes {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--fs-sm);
+}
+
+.dates {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}

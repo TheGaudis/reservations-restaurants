@@ -475,6 +475,110 @@
     "defaultMessage": "{hour, number} h {minute}",
     "description": "heure (« 10 h 00 ») ; {minute} : sur deux chiffres"
   },
+  "connect.account.label": {
+    "defaultMessage": "Votre compte",
+    "description": "page d'autorisation d'un agent IA : libellé du compte qui sera connecté"
+  },
+  "connect.account.value": {
+    "defaultMessage": "{name} ({email})",
+    "description": "page d'autorisation d'un agent IA : le compte qui sera connecté, son nom puis son adresse"
+  },
+  "connect.approve": {
+    "defaultMessage": "Autoriser",
+    "description": "page d'autorisation d'un agent IA : bouton qui l'autorise"
+  },
+  "connect.client.label": {
+    "defaultMessage": "Agent",
+    "description": "page d'autorisation d'un agent IA : libellé du nom de l'agent"
+  },
+  "connect.client.unnamed": {
+    "defaultMessage": "Agent sans nom",
+    "description": "page d'autorisation d'un agent IA : à la place de son nom, quand il n'en déclare aucun"
+  },
+  "connect.client.unverified": {
+    "defaultMessage": "Nom donné par l'agent lui-même, non vérifié.",
+    "description": "page d'autorisation d'un agent IA : sous son nom, qui n'est pas vérifié par le site"
+  },
+  "connect.deadEnd.answered": {
+    "defaultMessage": "Cette demande a déjà reçu une réponse. Pour connecter l'agent de nouveau, recommencez depuis l'agent.",
+    "description": "page d'autorisation d'un agent IA, quand la demande a déjà été acceptée ou refusée"
+  },
+  "connect.deadEnd.framed": {
+    "defaultMessage": "Cette page ne peut pas s'afficher à l'intérieur d'une autre. Ouvrez le lien de votre agent directement dans le navigateur.",
+    "description": "page d'autorisation d'un agent IA, quand elle est affichée dans un cadre d'une autre page"
+  },
+  "connect.deadEnd.home": {
+    "defaultMessage": "Revenir à l'accueil",
+    "description": "page d'autorisation d'un agent IA sans demande à traiter : lien vers l'accueil"
+  },
+  "connect.deadEnd.invalid": {
+    "defaultMessage": "Cette demande de connexion n'existe pas ou a expiré. Recommencez depuis votre agent.",
+    "description": "page d'autorisation d'un agent IA, quand le lien ne mène à aucune demande en attente"
+  },
+  "connect.deny": {
+    "defaultMessage": "Refuser",
+    "description": "page d'autorisation d'un agent IA : bouton qui refuse"
+  },
+  "connect.error": {
+    "defaultMessage": "La réponse n'a pas pu être envoyée. La demande a peut-être expiré : recommencez depuis votre agent.",
+    "description": "page d'autorisation d'un agent IA : quand le serveur refuse la réponse"
+  },
+  "connect.lead": {
+    "defaultMessage": "Un agent IA demande à accéder à votre compte. N'acceptez que si vous venez de lancer cette connexion depuis cet agent.",
+    "description": "page d'autorisation d'un agent IA : première phrase, au-dessus de ce qu'il demande"
+  },
+  "connect.leaving": {
+    "defaultMessage": "Réponse enregistrée. Retour vers votre agent…",
+    "description": "page d'autorisation d'un agent IA, après la réponse, pendant que le navigateur retourne vers l'agent"
+  },
+  "connect.redirect.label": {
+    "defaultMessage": "Réponse envoyée à",
+    "description": "page d'autorisation d'un agent IA : libellé de l'adresse (nom de domaine) où la réponse est envoyée"
+  },
+  "connect.revoke.hint": {
+    "defaultMessage": "Vous pourrez le déconnecter à tout moment depuis la page de votre compte.",
+    "description": "page d'autorisation d'un agent IA : sous les boutons"
+  },
+  "connect.scope.admin.read": {
+    "defaultMessage": "Voir la liste des comptes",
+    "description": "autorisation demandée par un agent IA (portée admin:read), réservée aux admins"
+  },
+  "connect.scope.admin.write": {
+    "defaultMessage": "Changer le rôle d'un compte et les informations d'un restaurant",
+    "description": "autorisation demandée par un agent IA (portée admin:write), réservée aux admins"
+  },
+  "connect.scope.bookings.read": {
+    "defaultMessage": "Voir les restaurants, les jours ouverts et vos réservations",
+    "description": "autorisation demandée par un agent IA (portée bookings:read)"
+  },
+  "connect.scope.bookings.write": {
+    "defaultMessage": "Réserver, commander, modifier ou annuler vos réservations",
+    "description": "autorisation demandée par un agent IA (portée bookings:write)"
+  },
+  "connect.scope.staff.read": {
+    "defaultMessage": "Voir tous les jours, brouillons compris, les réservations de chacun et les comptes",
+    "description": "autorisation demandée par un agent IA (portée staff:read), réservée à l'équipe"
+  },
+  "connect.scope.staff.write": {
+    "defaultMessage": "Créer, modifier, publier ou annuler des jours, gérer les plats et les réservations de chacun",
+    "description": "autorisation demandée par un agent IA (portée staff:write), réservée à l'équipe"
+  },
+  "connect.scope.unavailable": {
+    "defaultMessage": "Non disponible pour votre compte : ne donne rien à l'agent.",
+    "description": "page d'autorisation d'un agent IA : sous une autorisation que le rôle du compte ne permet pas"
+  },
+  "connect.scope.writes": {
+    "defaultMessage": "L'agent pourra modifier des données en votre nom.",
+    "description": "page d'autorisation d'un agent IA : avertissement sous une autorisation d'écriture"
+  },
+  "connect.scopes.title": {
+    "defaultMessage": "Ce qu'il demande",
+    "description": "page d'autorisation d'un agent IA : titre de la liste de ce que l'agent demande à pouvoir faire"
+  },
+  "connect.title": {
+    "defaultMessage": "Connecter un agent IA",
+    "description": "titre de la page où l'on autorise ou refuse un agent IA qui demande l'accès au compte"
+  },
   "home.agenda.title": {
     "defaultMessage": "Prochains services",
     "description": "titre de la section de l'accueil qui liste les jours ouverts, du plus proche au plus lointain"
@@ -538,6 +642,42 @@
   "items.option": {
     "defaultMessage": "{label} : {choices}",
     "description": "une option d'un plat à emporter et ses choix (« Garniture : Frites ou Salade »)"
+  },
+  "me.agents.dates": {
+    "defaultMessage": "Connecté le {connected} · dernière utilisation le {used}",
+    "description": "page du compte, sous un agent IA connecté ; {connected}, {used} : « jeudi 1er octobre 2026 »"
+  },
+  "me.agents.dates.unused": {
+    "defaultMessage": "Connecté le {connected} · pas encore utilisé",
+    "description": "page du compte, sous un agent IA connecté qui n'a encore rien fait ; {connected} : « jeudi 1er octobre 2026 »"
+  },
+  "me.agents.empty": {
+    "defaultMessage": "Aucun agent n'est connecté à votre compte.",
+    "description": "page du compte : liste des agents IA connectés, quand il n'y en a aucun"
+  },
+  "me.agents.intro": {
+    "defaultMessage": "Un assistant IA (Claude, ChatGPT…) peut consulter ou faire vos réservations si vous lui donnez cette adresse de serveur MCP ; il vous demandera ensuite votre accord sur ce site.",
+    "description": "page du compte : phrase qui explique à quoi sert l'adresse du serveur MCP, affichée juste dessous"
+  },
+  "me.agents.revoke": {
+    "defaultMessage": "Déconnecter",
+    "description": "page du compte : bouton qui retire l'accès d'un agent IA connecté"
+  },
+  "me.agents.revoke.detail": {
+    "defaultMessage": "Déconnecter {name} : il n'aura plus accès à votre compte",
+    "description": "page du compte : nom du bouton « Déconnecter » armé d'un agent IA ; {name} : son nom"
+  },
+  "me.agents.revoke.failed": {
+    "defaultMessage": "L'agent n'a pas pu être déconnecté. Réessayez.",
+    "description": "page du compte : quand la déconnexion d'un agent IA échoue"
+  },
+  "me.agents.revoked": {
+    "defaultMessage": "{name} n'a plus accès à votre compte.",
+    "description": "confirmation après la déconnexion d'un agent IA ; {name} : son nom"
+  },
+  "me.agents.title": {
+    "defaultMessage": "Agents IA connectés",
+    "description": "titre de la partie de la page du compte qui liste les agents IA (assistants) autorisés à agir pour le compte"
   },
   "me.bookings.status.cancelled": {
     "defaultMessage": "Annulée",
@@ -1142,6 +1282,10 @@
   "session.purpose.account": {
     "defaultMessage": "Connectez-vous pour voir votre compte.",
     "description": "ligne sous le titre de la connexion, quand on vient de « Mon compte »"
+  },
+  "session.purpose.connect": {
+    "defaultMessage": "Connectez-vous pour répondre à l'agent IA qui demande l'accès à votre compte.",
+    "description": "ligne sous le titre de la connexion, quand on vient de la page d'autorisation d'un agent IA"
   },
   "session.purpose.day": {
     "defaultMessage": "{action, select, signUp {Créez votre compte} other {Connectez-vous}} {kind, select, order {pour commander} bookOrOrder {pour réserver ou commander} other {pour réserver}} le {date} ({restaurant}).",

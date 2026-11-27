@@ -50,6 +50,10 @@ execFileSync(
   },
 );
 
-// A development site stays out of search engines.
-writeFileSync(`${OUT_DIR}/_headers`, "/*\n  X-Robots-Tag: noindex\n");
+// A development site stays out of search engines. The consent page of agents refuses to be framed; GitHub Pages
+// cannot say so, and the page checks it itself there.
+writeFileSync(
+  `${OUT_DIR}/_headers`,
+  "/*\n  X-Robots-Tag: noindex\n/connect\n  Content-Security-Policy: frame-ancestors 'none'\n",
+);
 console.log(`${OUT_DIR}: _headers written`);

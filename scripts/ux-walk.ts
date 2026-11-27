@@ -254,6 +254,7 @@ async function walkVisitor(browser: Browser, days: Days): Promise<void> {
   await visit(page, "visitor", "reset-password", "./reset-password");
   await visit(page, "visitor", "account-asks-sign-in", "./me");
   await visit(page, "visitor", "staff-asks-sign-in", "./staff");
+  await visit(page, "visitor", "connect-asks-sign-in", "./connect?request=unknown");
   await visit(page, "visitor", "not-found", "./unknown/path");
   await visit(page, "visitor", "home-one-restaurant", "./?restaurant=aristide");
   await visit(page, "visitor", "service-full", `./pedagogique/${days.full}`);
@@ -380,6 +381,8 @@ async function walkUser(browser: Browser, days: Days): Promise<number> {
   await visit(page, "user", "home-with-booking", "./");
   await order(page, takeaway);
   await visit(page, "user", "account", "./me");
+  // A pending request needs an agent to start the OAuth flow: only the dead end is walked.
+  await visit(page, "user", "connect-unknown-request", "./connect?request=unknown");
   await visit(page, "user", "staff-refused", "./staff");
   await cancelBooking(page, days.cancelled);
   await cancelOrder(page, takeaway);

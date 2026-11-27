@@ -36,6 +36,13 @@ const staffText = defineMessage({
   defaultMessage: "Connectez-vous pour accéder à l'espace de l'équipe.",
   description: "ligne sous le titre de la connexion, quand on vient d'une page de l'équipe",
 });
+const connectText = defineMessage({
+  id: "session.purpose.connect",
+  defaultMessage: "Connectez-vous pour répondre à l'agent IA qui demande l'accès à votre compte.",
+  description:
+    "ligne sous le titre de la connexion, quand on vient de la page d'autorisation d'un agent IA",
+});
+const PLACE_TEXTS = { account: accountText, staff: staffText, connect: connectText };
 
 /** Loader step of the sign-in and sign-up pages: what the line above the form needs of a day. */
 export async function loadPurpose(queryClient: QueryClient, target: string | undefined) {
@@ -55,7 +62,7 @@ interface SignInPurposeProps {
 
 /**
  * Why one signs in, from the page one comes back to: « Connectez-vous pour réserver le … ». A sign-up says it only
- * for a day: an account or the staff area is no reason to create one. Nothing for any other page.
+ * for a day: an account, the staff area or an agent is no reason to create one. Nothing for any other page.
  */
 export function SignInPurpose({ target, action }: SignInPurposeProps) {
   const intl = useIntl();
@@ -63,11 +70,7 @@ export function SignInPurpose({ target, action }: SignInPurposeProps) {
   if (place === null) return null;
   if (place.kind === "day") return <DayPurpose place={place} action={action} />;
   if (action === "signUp") return null;
-  return (
-    <p className={styles["purpose"]}>
-      {intl.formatMessage(place.kind === "account" ? accountText : staffText)}
-    </p>
-  );
+  return <p className={styles["purpose"]}>{intl.formatMessage(PLACE_TEXTS[place.kind])}</p>;
 }
 
 interface DayPurposeProps {

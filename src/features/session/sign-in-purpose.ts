@@ -3,12 +3,14 @@ import type { IsoDate } from "@/domain/paris";
 
 /**
  * The page a sign-in or sign-up comes back to, as far as it says why one signs in: a day of a restaurant (its page,
- * or the order page it had before, which now leads to it), the account, the staff area. `null`: no target, or one that says nothing.
+ * or the order page it had before, which now leads to it), the account, the staff area, the consent page of an agent.
+ * `null`: no target, or one that says nothing.
  */
 export type ReturnPlace =
   | { kind: "day"; restaurant: string; date: IsoDate }
   | { kind: "account" }
-  | { kind: "staff" };
+  | { kind: "staff" }
+  | { kind: "connect" };
 
 const DAY = /^\/([a-z0-9-]+)\/(\d{4}-\d{2}-\d{2})(?:\/book)?\/?$/u;
 
@@ -17,6 +19,7 @@ export function returnPlace(target: string | undefined): ReturnPlace | null {
   const path = target.split(/[?#]/u, 1)[0] ?? "";
   if (path === "/me" || path.startsWith("/me/")) return { kind: "account" };
   if (path === "/staff" || path.startsWith("/staff/")) return { kind: "staff" };
+  if (path === "/connect") return { kind: "connect" };
   const day = DAY.exec(path);
   const [, restaurant, date] = day ?? [];
   if (restaurant === undefined || date === undefined || !isIsoDate(date)) return null;
@@ -25,11 +28,11 @@ export function returnPlace(target: string | undefined): ReturnPlace | null {
 
 /**
  * What the line above the form says: `book` or `order` on a day of a known restaurant, `bookOrOrder` on a day
- * whose service is not known (none that day), `account`, `staff`; `null`: nothing.
+ * whose service is not known (none that day), `account`, `staff`, `connect`; `null`: nothing.
  */
 export type Purpose =
   | { kind: "book" | "order" | "bookOrOrder"; restaurantName: string; date: IsoDate }
-  | { kind: "account" | "staff" };
+  | { kind: "account" | "staff" | "connect" };
 
 interface PurposeInput {
   place: ReturnPlace | null;

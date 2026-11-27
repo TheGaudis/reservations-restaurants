@@ -31,6 +31,10 @@ describe("SignInPurpose", () => {
     ],
     ["/me", "Connectez-vous pour voir votre compte."],
     ["/staff/pedagogique/2026-10-06", "Connectez-vous pour accéder à l'espace de l'équipe."],
+    [
+      "/connect?request=req-1",
+      "Connectez-vous pour répondre à l'agent IA qui demande l'accès à votre compte.",
+    ],
   ])("says why one signs in, back to %s", async (target, text) => {
     const { screen } = await renderWithProviders(
       <SignInPurpose target={target} action="signIn" />,
@@ -46,6 +50,7 @@ describe("SignInPurpose", () => {
     ],
     ["/me", ""],
     ["/staff", ""],
+    ["/connect?request=req-1", ""],
   ])("on the sign-up page, back to %s, says %s", async (target, text) => {
     const { screen } = await renderWithProviders(
       <SignInPurpose target={target} action="signUp" />,

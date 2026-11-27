@@ -3,6 +3,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { addDays } from "@/domain/dates";
 import type { IsoDate } from "@/domain/paris";
 import { myBookingsQuery, type MyBooking } from "@/features/booking/bookings-query";
+import { connectionsQuery, endpointQuery } from "@/features/connect/connect-query";
 import { restaurantsQuery } from "@/features/restaurants/restaurant-query";
 import {
   serviceQuery,
@@ -19,6 +20,7 @@ import {
 } from "@/features/staff/staff-service-query";
 import { account } from "@/test/accounts";
 import { TODAY } from "@/test/clock";
+import { MCP_ENDPOINT } from "@/test/connect";
 import { testQueryClient } from "@/test/render";
 import { RESTAURANTS } from "@/test/restaurants";
 import { STAFF_ACCOUNTS, staffDay } from "@/test/staff-services";
@@ -36,7 +38,7 @@ export function fillService(
 /**
  * A query cache holding what the routes preload: who is signed in (`null`: nobody), the restaurants, the services
  * from `TODAY` on and of the year before, the page of each of `services`, the bookings of the account when someone is
- * signed in, and for staff the same days as the staff list (`withDrafts` adds drafts to it). A test that renders a route which reads « today » freezes the clock at `TEST_NOW`.
+ * signed in, no connected agent, and for staff the same days as the staff list (`withDrafts` adds drafts to it). A test that renders a route which reads « today » freezes the clock at `TEST_NOW`.
  */
 export function sessionCache(
   who: Role | null,
@@ -47,6 +49,8 @@ export function sessionCache(
   queryClient.setQueryData(meQuery.queryKey, who === null ? null : account(who));
   queryClient.setQueryData(restaurantsQuery.queryKey, RESTAURANTS);
   if (who !== null) queryClient.setQueryData(myBookingsQuery.queryKey, bookings);
+  queryClient.setQueryData(connectionsQuery.queryKey, []);
+  queryClient.setQueryData(endpointQuery.queryKey, MCP_ENDPOINT);
   const coming = services.filter((service) => service.date >= TODAY);
   queryClient.setQueryData(servicesFromQuery(TODAY).queryKey, coming);
   if (who === "staff" || who === "admin") {

@@ -11,6 +11,7 @@ describe("returnPlace", () => {
     ["/staff", { kind: "staff" }],
     ["/staff/pedagogique/2026-10-06", { kind: "staff" }],
     ["/staffroom", null],
+    ["/connect?request=abc", { kind: "connect" }],
     ["/pedagogique/2026-10-06", { kind: "day", restaurant: "pedagogique", date: "2026-10-06" }],
     // The order page of before, which now leads to the day.
     ["/aristide/2026-10-08/book", { kind: "day", restaurant: "aristide", date: "2026-10-08" }],
@@ -37,6 +38,7 @@ describe("purposeOf", () => {
     ["no target", null, null, null],
     ["the account", { kind: "account" }, null, { kind: "account" }],
     ["the staff area", { kind: "staff" }, null, { kind: "staff" }],
+    ["the consent page", { kind: "connect" }, null, { kind: "connect" }],
     [
       "a menu day",
       day("pedagogique"),

@@ -1,0 +1,95 @@
+.consent {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+
+/* Who asks, where the answer goes, which account: label above value, as the blocks of the account page. */
+.facts {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.fact {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.fact dt {
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.fact dd {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+
+.client {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+}
+
+.host {
+  font-weight: var(--fw-semibold);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.scopes {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: var(--border-width) solid var(--border);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-semibold);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scope {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-width) dashed var(--border);
+}
+
+.scope:last-child {
+  border-bottom: none;
+}
+
+.label {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+}
+
+/* Grants nothing: struck through and muted, with the words that say why. */
+.scope[data-unavailable] .label {
+  font-weight: var(--fw-regular);
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
