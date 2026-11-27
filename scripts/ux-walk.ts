@@ -415,8 +415,8 @@ async function followedDays(page: Page, day: string): Promise<void> {
 }
 
 /**
- * Creates a takeaway draft of Aristide on `day`, adds two items, one with an option, opens one to change it, and
- * publishes the day.
+ * Creates a takeaway draft of Aristide on `day`, looks at the earlier days whose items it could copy, adds two items,
+ * one with an option, opens one to change it, and publishes the day.
  */
 async function openTakeawayDay(page: Page, day: string): Promise<void> {
   const main = page.getByRole("main");
@@ -427,6 +427,8 @@ async function openTakeawayDay(page: Page, day: string): Promise<void> {
   await page.waitForURL(new RegExp(`/staff/aristide/${day}$`, "u"));
   await main.getByText("Aucun plat pour le moment", { exact: false }).waitFor();
   await capture(page, "staff", "takeaway-draft-empty");
+  await visit(page, "staff", "copy-items", `./staff/aristide/${day}/items/copy`);
+  await page.goto(new URL(`staff/aristide/${day}`, BASE_URL).href);
   await main.getByRole("link", { name: "Ajouter un plat" }).click();
   await main.getByRole("heading", { level: 1, name: "Ajouter un plat" }).waitFor();
   await main.getByRole("textbox", { name: "Nom du plat" }).fill("Lasagnes maison");

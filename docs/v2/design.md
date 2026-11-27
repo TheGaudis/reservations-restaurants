@@ -168,6 +168,11 @@ export default defineSchema({
   An item's stock never goes below the portions its active lines hold, and an item or an option choice that an
   active order holds cannot be removed. An item's price may change at any time: each line keeps its own. A
   changed order keeps the price of an item it already held; an item added takes its price of now.
+- Staff copy the items of another takeaway day of the same restaurant, of any status, onto a takeaway day that is
+  not cancelled: each item comes with its name, price, stock and options, appended after the items already there,
+  in its order. The copies are new items; nothing ties them to the day they came from. The page offers the 20
+  latest takeaway days before the day that have items (decided without Quentin on 27 November 2026, cheap to
+  reverse).
 - Convex has no unique constraints: the open-a-day mutation checks the `by_restaurant_date` index, and the booking
   mutation checks that the user has no active booking on the service.
 
@@ -258,7 +263,7 @@ The server checks the role in every Convex function, through one shared helper. 
 | Edit or cancel someone else's booking | no | no | yes | yes |
 | Read a draft service and its items | no | no | yes | yes |
 | Read `followers` | no | no | yes | yes |
-| Create, edit, publish or discard a draft; edit a service; follow a day; manage its items; change `closesAt` | no | no | yes | yes |
+| Create, edit, publish or discard a draft; edit a service; follow a day; manage its items, copy those of another day; change `closesAt` | no | no | yes | yes |
 | Cancel a service | no | no | yes | yes |
 | Print the lists | no | no | yes | yes |
 | Edit a restaurant's name, description and default prices | no | no | no | yes |
@@ -321,6 +326,9 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 /staff/:restaurant/:date/bookings/:id
                                change anyone's booking
 /staff/:restaurant/:date/print the two sheets to print (dining room, kitchen), previewed on screen
+/staff/:restaurant/:date/items/copy
+                               takeaway day: the earlier takeaway days of the restaurant with their dishes, each
+                               with « Reprendre », which appends its items and returns to the day
 /staff/open                    « Nouveau jour », from the planning: restaurant, date and mode, as a draft. It leads
                                to the day's staff page
 /staff/users                   (admin) roles

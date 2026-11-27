@@ -102,3 +102,24 @@ export async function loadStaffAccounts(queryClient: QueryClient): Promise<void>
     // Read again by the page.
   }
 }
+
+/** The takeaway days of `restaurant` before `date` whose items can be copied, the latest first. */
+export function copySourcesQuery(restaurant: string, date: IsoDate) {
+  return liveQuery(api.items.copySources, { restaurant, date });
+}
+
+export type CopySource = FunctionReturnType<typeof api.items.copySources>[number];
+
+/** Loader step: the days whose items the page « Reprendre les plats d'un jour précédent » offers. */
+export async function loadCopySources(
+  queryClient: QueryClient,
+  restaurant: string,
+  date: IsoDate,
+): Promise<void> {
+  if (!(await isStaffSession(queryClient))) return;
+  try {
+    await queryClient.ensureQueryData(copySourcesQuery(restaurant, date));
+  } catch {
+    // Read again by the page.
+  }
+}

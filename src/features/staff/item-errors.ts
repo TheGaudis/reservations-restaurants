@@ -5,7 +5,7 @@ import { defineMessage, type IntlShape, type MessageDescriptor } from "react-int
 
 import type { ItemField } from "@/features/staff/item-rules";
 
-/** Why an item was not added, changed, moved or removed: a code of the server, or `unexpected`. */
+/** Why an item was not added, changed, moved, removed or copied: a code of the server, or `unexpected`. */
 export type ItemRefusal = ItemError["code"] | AccessError["code"] | "unexpected";
 
 const serviceNotFound = defineMessage({
@@ -72,6 +72,28 @@ const choiceOrdered = defineMessage({
     "Un choix retiré figure dans des commandes en cours : gardez-le, vous pouvez le renommer.",
   description: "plat refusé : un choix d'option retiré est utilisé par des commandes actives",
 });
+const sourceNotFound = defineMessage({
+  id: "staff.item.error.sourceNotFound",
+  defaultMessage: "Ce jour précédent n'existe plus. Choisissez-en un autre.",
+  description: "reprise des plats d'un jour précédent refusée : ce jour a disparu",
+});
+const sourceWrongMode = defineMessage({
+  id: "staff.item.error.sourceWrongMode",
+  defaultMessage: "Ce jour précédent servait un menu sur place : il n'a pas de plats à reprendre.",
+  description:
+    "reprise des plats d'un jour précédent refusée : ce jour n'était pas un jour de plats à emporter",
+});
+const sourceOtherRestaurant = defineMessage({
+  id: "staff.item.error.sourceOtherRestaurant",
+  defaultMessage: "Ce jour est celui d'un autre restaurant : choisissez un jour de ce restaurant.",
+  description:
+    "reprise des plats d'un jour précédent refusée : le jour choisi est d'un autre restaurant",
+});
+const sourceEmpty = defineMessage({
+  id: "staff.item.error.sourceEmpty",
+  defaultMessage: "Ce jour n'a plus de plats à reprendre. Choisissez-en un autre.",
+  description: "reprise des plats d'un jour précédent refusée : le jour choisi n'a aucun plat",
+});
 const unauthenticated = defineMessage({
   id: "staff.item.error.unauthenticated",
   defaultMessage: "Vous n'êtes plus connecté. Reconnectez-vous, puis recommencez.",
@@ -108,6 +130,10 @@ const REFUSALS: Record<ItemRefusal, Refusal> = {
   invalidOptions: { message: invalidOptions, field: null },
   itemOrdered: { message: itemOrdered, field: null },
   choiceOrdered: { message: choiceOrdered, field: null },
+  sourceNotFound: { message: sourceNotFound, field: null },
+  sourceWrongMode: { message: sourceWrongMode, field: null },
+  sourceOtherRestaurant: { message: sourceOtherRestaurant, field: null },
+  sourceEmpty: { message: sourceEmpty, field: null },
   unauthenticated: { message: unauthenticated, field: null },
   forbidden: { message: forbidden, field: null },
   unexpected: { message: unexpected, field: null },

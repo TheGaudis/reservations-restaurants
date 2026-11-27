@@ -1,6 +1,7 @@
 import type { ItemsService, MenuService, Service } from "@/features/services/services-query";
 import type { Account } from "@/features/staff/staff-booking-rules";
 import type {
+  CopySource,
   ItemsStaffService,
   MenuStaffService,
   MissingPart,
@@ -371,4 +372,13 @@ export function planningDays(): StaffListDay[] {
     { ...staffDay(itemsService("2026-10-09", [])), status: "draft" },
     staffDay(menuService(30, "2026-10-14")),
   ];
+}
+
+/** An earlier takeaway day of Aristide as `items.copySources` lists it: its date and the names of its dishes. */
+export function copySource(
+  date: string,
+  items: string[],
+  { status = "open", theme = "" }: Partial<Pick<CopySource, "status" | "theme">> = {},
+): CopySource {
+  return { id: `service-items-${date}` as CopySource["id"], date, theme, status, items };
 }

@@ -578,7 +578,9 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
       « Imprimer » on the title line of the list; « Annuler le service » apart at the bottom
 - [x] An order count on a published takeaway day, in the planning rows, the pinned card and the strip
       (`services.staffList` counts the active orders)
-- [ ] Left from the review, not scheduled: copy the items of a past takeaway day; create several drafts at once;
+- [x] Copy the items of an earlier takeaway day: `items.copyFrom`, `items.copySources`, the page
+      `/staff/:restaurant/:date/items/copy` beside « Ajouter un plat »
+- [ ] Left from the review, not scheduled: create several drafts at once;
       the toast covers the buttons on a phone; an undo for discard and cancel
 
 **Checkpoint 5b.** Quentin prepares a takeaway day as a draft, publishes it, and finds his days.
@@ -640,6 +642,14 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-27: copy the dishes of an earlier takeaway day (details mine, cheap to reverse, in design § 2 and § 9).
+  `items.copyFrom({ serviceId, fromServiceId })` appends copies of every item, options kept as they are, since
+  their ids only need to be unique within an item; it refuses with `sourceNotFound`, `sourceWrongMode`,
+  `sourceOtherRestaurant` and `sourceEmpty` (also for the day itself), and wherever `items.add` refuses.
+  `items.copySources({ restaurant, date })` lists the takeaway days *before* that date (drafts and cancelled ones
+  included) rather than those up to today: it reads no clock, and a term prepared ahead can copy from the day
+  before even when both are to come. `mockMutations` (`src/test/mutations.ts`) can now answer a value.
 
 - 2026-11-27: order count on takeaway days, from Quentin's « do all this » (details mine, cheap to reverse, in
   design § 9). `services.staffList` gives a takeaway day `detail.orders`, the number of its active bookings, read

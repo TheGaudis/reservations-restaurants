@@ -223,6 +223,13 @@ export function ItemsStaffDay({ restaurant, service, today, now, followers }: It
                 description="page d'un jour de plats à emporter côté équipe : lien vers l'ajout d'un plat"
               />
             </ButtonLink>
+            <ButtonLink to="/staff/$restaurant/$date/items/copy" params={params}>
+              <FormattedMessage
+                id="staff.items.copy"
+                defaultMessage="Reprendre les plats d'un jour précédent"
+                description="page d'un jour de plats à emporter côté équipe : lien vers la page qui ajoute les plats d'un jour précédent"
+              />
+            </ButtonLink>
           </div>
         ) : null}
       </Section>

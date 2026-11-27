@@ -457,3 +457,234 @@ describe("services.staffList on a takeaway day", () => {
     expect(day?.detail).toMatchObject({ mode: "items", orders: 0 });
   });
 });
+
+describe("items.copyFrom", () => {
+  const BOWL = { name: "Bowl végétarien", price: 550, stock: 6, optionGroups: [] };
+
+  /** The takeaway day of `DAY` with two items, and a takeaway draft of Aristide on 9 October with one. */
+  async function withSource() {
+    const { t, staff, serviceId: sourceId } = await withDay();
+    await staff.as.mutation(api.items.add, { serviceId: sourceId, ...LASAGNE });
+    await staff.as.mutation(api.items.add, { serviceId: sourceId, ...BOWL });
+    const targetId = await staff.as.mutation(api.services.createDraft, {
+      restaurant: "aristide",
+      date: "2026-10-09",
+      mode: "items",
+    });
+    await staff.as.mutation(api.items.add, {
+      serviceId: targetId,
+      name: "Cookie",
+      price: 150,
+      stock: 20,
+      optionGroups: [],
+    });
+    return { t, staff, sourceId, targetId };
+  }
+
+  async function itemsOfDay(t: Backend, serviceId: Id<"services">) {
+    return await t.run(async (ctx) =>
+      (
+        await ctx.db
+          .query("items")
+          .withIndex("by_service", (q) => q.eq("serviceId", serviceId))
+          .collect()
+      )
+        .toSorted((a, b) => a.position - b.position)
+        .map(({ name, price, stock, optionGroups }) => ({ name, price, stock, optionGroups })),
+    );
+  }
+
+  it("appends every item of the other day, in its order, with prices, stock and options", async () => {
+    const { t, staff, sourceId, targetId } = await withSource();
+    expect(
+      await staff.as.mutation(api.items.copyFrom, { serviceId: targetId, fromServiceId: sourceId }),
+    ).toBe(2);
+    expect(await itemsOfDay(t, targetId)).toEqual([
+      { name: "Cookie", price: 150, stock: 20, optionGroups: [] },
+      LASAGNE,
+      BOWL,
+    ]);
+    // The day copied from keeps its items.
+    expect(await itemsOfDay(t, sourceId)).toEqual([LASAGNE, BOWL]);
+  });
+
+  it("copies onto a published day, and from a cancelled one", async () => {
+    const { t, staff, sourceId, targetId } = await withSource();
+    await staff.as.mutation(api.services.publish, { serviceId: targetId });
+    await staff.as.mutation(api.services.cancel, { serviceId: sourceId });
+    await staff.as.mutation(api.items.copyFrom, { serviceId: targetId, fromServiceId: sourceId });
+    expect(await itemsOfDay(t, targetId)).toHaveLength(3);
+  });
+
+  it.each([
+    ["the target serves a menu", "wrongMode"],
+    ["the target is cancelled", "serviceCancelled"],
+    ["the source serves a menu", "sourceWrongMode"],
+    ["the source is of the other restaurant", "sourceOtherRestaurant"],
+    ["the source has no item", "sourceEmpty"],
+    ["the source is the day itself", "sourceEmpty"],
+    ["the source does not exist", "sourceNotFound"],
+  ])("refuses when %s: %s", async (situation, code) => {
+    const { t, staff, sourceId, targetId } = await withSource();
+    const menuId = await openMenuDay(staff.as, {
+      restaurant: "aristide",
+      date: "2026-10-12",
+      menu: "Blanquette",
+      theme: "",
+      note: "",
+      capacity: 20,
+    });
+    const otherRestaurant = await t.run(async (ctx) => {
+      const pedagogique = await ctx.db
+        .query("restaurants")
+        .withIndex("by_slug", (q) => q.eq("slug", "pedagogique"))
+        .unique();
+      if (pedagogique === null) throw new Error("missing restaurant");
+      const id = await ctx.db.insert("services", {
+        restaurantId: pedagogique._id,
+        date: "2026-10-06",
+        theme: "",
+        note: "",
+        closesAt: Date.parse("2026-10-06T08:00:00.000Z"),
+        status: "open",
+        detail: { mode: "items" },
+      });
+      await ctx.db.insert("items", { serviceId: id, ...LASAGNE, position: 0 });
+      return id;
+    });
+    const emptyId = await staff.as.mutation(api.services.createDraft, {
+      restaurant: "aristide",
+      date: "2026-10-13",
+      mode: "items",
+    });
+    const goneId = await staff.as.mutation(api.services.createDraft, {
+      restaurant: "aristide",
+      date: "2026-10-14",
+      mode: "items",
+    });
+    await staff.as.mutation(api.services.discardDraft, { serviceId: goneId });
+    if (situation === "the target is cancelled") {
+      await t.run((ctx) => ctx.db.patch("services", targetId, { status: "cancelled" }));
+    }
+    const args = {
+      "the target serves a menu": { serviceId: menuId, fromServiceId: sourceId },
+      "the target is cancelled": { serviceId: targetId, fromServiceId: sourceId },
+      "the source serves a menu": { serviceId: targetId, fromServiceId: menuId },
+      "the source is of the other restaurant": {
+        serviceId: targetId,
+        fromServiceId: otherRestaurant,
+      },
+      "the source has no item": { serviceId: targetId, fromServiceId: emptyId },
+      "the source is the day itself": { serviceId: targetId, fromServiceId: targetId },
+      "the source does not exist": { serviceId: targetId, fromServiceId: goneId },
+    }[situation];
+    if (args === undefined) throw new Error(situation);
+    await expect(staff.as.mutation(api.items.copyFrom, args)).rejects.toMatchObject({
+      data: { code },
+    });
+    expect(await itemsOfDay(t, targetId)).toHaveLength(1);
+  });
+
+  it("refuses a visitor and a user, and lets staff and an admin", async () => {
+    for (const role of ["anonymous", "user", "staff", "admin"] as const) {
+      const { t, sourceId, targetId } = await withSource();
+      const as = role === "anonymous" ? t : (await signedIn(t, role, "Sacha Blanc")).as;
+      const outcome = await as
+        .mutation(api.items.copyFrom, { serviceId: targetId, fromServiceId: sourceId })
+        .then(() => "done", codeOf);
+      const expected = {
+        anonymous: "unauthenticated",
+        user: "forbidden",
+        staff: "done",
+        admin: "done",
+      }[role];
+      expect([role, outcome]).toEqual([role, expected]);
+    }
+  });
+});
+
+describe("items.copySources", () => {
+  it("lists the earlier takeaway days of the restaurant that have items, the latest first", async () => {
+    const { t, staff, serviceId } = await withDay();
+    await staff.as.mutation(api.items.add, { serviceId, ...LASAGNE });
+    await staff.as.mutation(api.items.add, {
+      serviceId,
+      name: "Cookie",
+      price: 150,
+      stock: 20,
+      optionGroups: [],
+    });
+    // A cancelled day with an item, a draft without, a menu day, a later day: only the first counts with DAY.
+    const later = await staff.as.mutation(api.services.createDraft, {
+      restaurant: "aristide",
+      date: "2026-10-09",
+      mode: "items",
+    });
+    await staff.as.mutation(api.items.add, { serviceId: later, ...LASAGNE });
+    await staff.as.mutation(api.services.createDraft, {
+      restaurant: "aristide",
+      date: "2026-10-07",
+      mode: "items",
+    });
+    await openMenuDay(staff.as, {
+      restaurant: "aristide",
+      date: "2026-10-08",
+      menu: "Blanquette",
+      theme: "",
+      note: "",
+      capacity: 20,
+    });
+    const cancelled = await t.run(async (ctx) => {
+      const service = await ctx.db.get("services", serviceId);
+      if (service === null) throw new Error("missing day");
+      const id = await ctx.db.insert("services", {
+        restaurantId: service.restaurantId,
+        date: "2026-09-29",
+        theme: "Italie",
+        note: "",
+        closesAt: Date.parse("2026-09-29T08:00:00.000Z"),
+        status: "cancelled",
+        detail: { mode: "items" },
+      });
+      await ctx.db.insert("items", { serviceId: id, ...LASAGNE, position: 0 });
+      return id;
+    });
+    const sources = await staff.as.query(api.items.copySources, {
+      restaurant: "aristide",
+      date: "2026-10-12",
+    });
+    expect(sources).toEqual([
+      { id: later, date: "2026-10-09", theme: "", status: "draft", items: ["Lasagnes"] },
+      { id: serviceId, date: DAY.date, theme: "", status: "open", items: ["Lasagnes", "Cookie"] },
+      {
+        id: cancelled,
+        date: "2026-09-29",
+        theme: "Italie",
+        status: "cancelled",
+        items: ["Lasagnes"],
+      },
+    ]);
+    expect(
+      await staff.as.query(api.items.copySources, {
+        restaurant: "pedagogique",
+        date: "2026-10-12",
+      }),
+    ).toEqual([]);
+    expect(
+      await staff.as.query(api.items.copySources, { restaurant: "aristide", date: DAY.date }),
+    ).toEqual([sources[2]]);
+  });
+
+  it("refuses a visitor and a user", async () => {
+    const { t } = await withDay();
+    const ana = await signedIn(t, "user", "Ana Petit");
+    for (const [caller, code] of [
+      [t, "unauthenticated"],
+      [ana.as, "forbidden"],
+    ] as const) {
+      await expect(
+        caller.query(api.items.copySources, { restaurant: "aristide", date: "2026-10-12" }),
+      ).rejects.toMatchObject({ data: { code } });
+    }
+  });
+});

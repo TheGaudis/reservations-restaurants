@@ -30,6 +30,7 @@ import { Route as StaffRestaurantDateEditRouteImport } from './routes/staff.$res
 import { Route as StaffRestaurantDatePrintRouteImport } from './routes/staff.$restaurant.$date.print'
 import { Route as StaffRestaurantDateBookingsBookingIdRouteImport } from './routes/staff.$restaurant.$date.bookings.$bookingId'
 import { Route as StaffRestaurantDateItemsItemIdRouteImport } from './routes/staff.$restaurant.$date.items.$itemId'
+import { Route as StaffRestaurantDateItemsCopyRouteImport } from './routes/staff.$restaurant.$date.items.copy'
 import { Route as StaffRestaurantDateItemsNewRouteImport } from './routes/staff.$restaurant.$date.items.new'
 
 const IndexRoute = IndexRouteImport.update({
@@ -142,6 +143,12 @@ const StaffRestaurantDateItemsItemIdRoute =
     path: '/$restaurant/$date/items/$itemId',
     getParentRoute: () => StaffRoute,
   } as any)
+const StaffRestaurantDateItemsCopyRoute =
+  StaffRestaurantDateItemsCopyRouteImport.update({
+    id: '/$restaurant/$date/items/copy',
+    path: '/$restaurant/$date/items/copy',
+    getParentRoute: () => StaffRoute,
+  } as any)
 const StaffRestaurantDateItemsNewRoute =
   StaffRestaurantDateItemsNewRouteImport.update({
     id: '/$restaurant/$date/items/new',
@@ -171,6 +178,7 @@ export interface FileRoutesByFullPath {
   '/staff/$restaurant/$date/': typeof StaffRestaurantDateIndexRoute
   '/staff/$restaurant/$date/bookings/$bookingId': typeof StaffRestaurantDateBookingsBookingIdRoute
   '/staff/$restaurant/$date/items/$itemId': typeof StaffRestaurantDateItemsItemIdRoute
+  '/staff/$restaurant/$date/items/copy': typeof StaffRestaurantDateItemsCopyRoute
   '/staff/$restaurant/$date/items/new': typeof StaffRestaurantDateItemsNewRoute
 }
 export interface FileRoutesByTo {
@@ -194,6 +202,7 @@ export interface FileRoutesByTo {
   '/staff/$restaurant/$date': typeof StaffRestaurantDateIndexRoute
   '/staff/$restaurant/$date/bookings/$bookingId': typeof StaffRestaurantDateBookingsBookingIdRoute
   '/staff/$restaurant/$date/items/$itemId': typeof StaffRestaurantDateItemsItemIdRoute
+  '/staff/$restaurant/$date/items/copy': typeof StaffRestaurantDateItemsCopyRoute
   '/staff/$restaurant/$date/items/new': typeof StaffRestaurantDateItemsNewRoute
 }
 export interface FileRoutesById {
@@ -219,6 +228,7 @@ export interface FileRoutesById {
   '/staff/$restaurant/$date/': typeof StaffRestaurantDateIndexRoute
   '/staff/$restaurant/$date/bookings/$bookingId': typeof StaffRestaurantDateBookingsBookingIdRoute
   '/staff/$restaurant/$date/items/$itemId': typeof StaffRestaurantDateItemsItemIdRoute
+  '/staff/$restaurant/$date/items/copy': typeof StaffRestaurantDateItemsCopyRoute
   '/staff/$restaurant/$date/items/new': typeof StaffRestaurantDateItemsNewRoute
 }
 export interface FileRouteTypes {
@@ -245,6 +255,7 @@ export interface FileRouteTypes {
     | '/staff/$restaurant/$date/'
     | '/staff/$restaurant/$date/bookings/$bookingId'
     | '/staff/$restaurant/$date/items/$itemId'
+    | '/staff/$restaurant/$date/items/copy'
     | '/staff/$restaurant/$date/items/new'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -268,6 +279,7 @@ export interface FileRouteTypes {
     | '/staff/$restaurant/$date'
     | '/staff/$restaurant/$date/bookings/$bookingId'
     | '/staff/$restaurant/$date/items/$itemId'
+    | '/staff/$restaurant/$date/items/copy'
     | '/staff/$restaurant/$date/items/new'
   id:
     | '__root__'
@@ -292,6 +304,7 @@ export interface FileRouteTypes {
     | '/staff/$restaurant/$date/'
     | '/staff/$restaurant/$date/bookings/$bookingId'
     | '/staff/$restaurant/$date/items/$itemId'
+    | '/staff/$restaurant/$date/items/copy'
     | '/staff/$restaurant/$date/items/new'
   fileRoutesById: FileRoutesById
 }
@@ -457,6 +470,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StaffRestaurantDateItemsItemIdRouteImport
       parentRoute: typeof StaffRoute
     }
+    '/staff/$restaurant/$date/items/copy': {
+      id: '/staff/$restaurant/$date/items/copy'
+      path: '/$restaurant/$date/items/copy'
+      fullPath: '/staff/$restaurant/$date/items/copy'
+      preLoaderRoute: typeof StaffRestaurantDateItemsCopyRouteImport
+      parentRoute: typeof StaffRoute
+    }
     '/staff/$restaurant/$date/items/new': {
       id: '/staff/$restaurant/$date/items/new'
       path: '/$restaurant/$date/items/new'
@@ -479,6 +499,7 @@ interface StaffRouteChildren {
   StaffRestaurantDateIndexRoute: typeof StaffRestaurantDateIndexRoute
   StaffRestaurantDateBookingsBookingIdRoute: typeof StaffRestaurantDateBookingsBookingIdRoute
   StaffRestaurantDateItemsItemIdRoute: typeof StaffRestaurantDateItemsItemIdRoute
+  StaffRestaurantDateItemsCopyRoute: typeof StaffRestaurantDateItemsCopyRoute
   StaffRestaurantDateItemsNewRoute: typeof StaffRestaurantDateItemsNewRoute
 }
 
@@ -495,6 +516,7 @@ const StaffRouteChildren: StaffRouteChildren = {
   StaffRestaurantDateBookingsBookingIdRoute:
     StaffRestaurantDateBookingsBookingIdRoute,
   StaffRestaurantDateItemsItemIdRoute: StaffRestaurantDateItemsItemIdRoute,
+  StaffRestaurantDateItemsCopyRoute: StaffRestaurantDateItemsCopyRoute,
   StaffRestaurantDateItemsNewRoute: StaffRestaurantDateItemsNewRoute,
 }
 

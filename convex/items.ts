@@ -2,8 +2,8 @@ import { ConvexError, v, type Infer } from "convex/values";
 
 import type { Doc, Id } from "./_generated/dataModel.js";
 import type { MutationCtx } from "./_generated/server.js";
-import { staffMutation } from "./functions.ts";
-import { optionGroup } from "./schema.ts";
+import { staffMutation, staffQuery } from "./functions.ts";
+import { optionGroup, serviceStatus } from "./schema.ts";
 import { activeBookings, itemsOf, orderDetail, portionsOrdered } from "./seats.ts";
 import { PRICE_MAX } from "./services.ts";
 
@@ -32,7 +32,15 @@ export type ItemError = {
     | "stockBelowOrdered"
     | "invalidOptions"
     | "itemOrdered"
-    | "choiceOrdered";
+    | "choiceOrdered"
+    /** Copying from a day that does not exist (any more). */
+    | "sourceNotFound"
+    /** Copying from a day that serves a menu. */
+    | "sourceWrongMode"
+    /** Copying from a day of the other restaurant. */
+    | "sourceOtherRestaurant"
+    /** Copying from a day without items, or from the day itself. */
+    | "sourceEmpty";
 };
 
 function refuse(code: ItemError["code"]): never {
@@ -213,5 +221,88 @@ export const remove = staffMutation({
     }
     await ctx.db.delete("items", item._id);
     return null;
+  },
+});
+
+/** How many earlier takeaway days `copySources` offers, and how many days of the restaurant it reads at most. */
+const COPY_SOURCES_SHOWN = 20;
+const COPY_SOURCES_READ = 366;
+
+/**
+ * The takeaway days of a restaurant before `date` that have items, the latest first, each with the names of its
+ * items in list order: what « Reprendre les plats d'un jour précédent » offers. Drafts and cancelled days count:
+ * their dishes are still worth taking again.
+ */
+export const copySources = staffQuery({
+  args: { restaurant: v.string(), date: v.string() },
+  returns: v.array(
+    v.object({
+      id: v.id("services"),
+      date: v.string(),
+      theme: v.string(),
+      status: serviceStatus,
+      items: v.array(v.string()),
+    }),
+  ),
+  handler: async (ctx, args) => {
+    const restaurant = await ctx.db
+      .query("restaurants")
+      .withIndex("by_slug", (q) => q.eq("slug", args.restaurant))
+      .unique();
+    if (restaurant === null) return [];
+    const earlier = await ctx.db
+      .query("services")
+      .withIndex("by_restaurant_date", (q) =>
+        q.eq("restaurantId", restaurant._id).lt("date", args.date),
+      )
+      .order("desc")
+      .take(COPY_SOURCES_READ);
+    const sources = [];
+    for (const service of earlier) {
+      if (service.detail.mode !== "items") continue;
+      const items = await itemsOf(ctx, service._id);
+      if (items.length === 0) continue;
+      sources.push({
+        id: service._id,
+        date: service.date,
+        theme: service.theme,
+        status: service.status,
+        items: items.map((item) => item.name),
+      });
+      if (sources.length === COPY_SOURCES_SHOWN) break;
+    }
+    return sources;
+  },
+});
+
+/**
+ * Copies every item of another takeaway day of the same restaurant, of any status, at the end of the list of
+ * `serviceId`: name, price, stock and option groups, in their order. Option ids are unique within an item, so they
+ * are kept. Allowed wherever `add` is. Returns how many items it added.
+ */
+export const copyFrom = staffMutation({
+  args: { serviceId: v.id("services"), fromServiceId: v.id("services") },
+  returns: v.number(),
+  handler: async (ctx, args) => {
+    const service = await itemsService(ctx, args.serviceId);
+    const source = await ctx.db.get("services", args.fromServiceId);
+    if (source === null) refuse("sourceNotFound");
+    if (source.detail.mode !== "items") refuse("sourceWrongMode");
+    if (source.restaurantId !== service.restaurantId) refuse("sourceOtherRestaurant");
+    const copied = source._id === service._id ? [] : await itemsOf(ctx, source._id);
+    if (copied.length === 0) refuse("sourceEmpty");
+    const last = (await itemsOf(ctx, service._id)).at(-1);
+    const start = last === undefined ? 0 : last.position + 1;
+    for (const [index, item] of copied.entries()) {
+      await ctx.db.insert("items", {
+        serviceId: service._id,
+        name: item.name,
+        price: item.price,
+        stock: item.stock,
+        position: start + index,
+        optionGroups: item.optionGroups,
+      });
+    }
+    return copied.length;
   },
 });

@@ -1603,6 +1603,22 @@
     "defaultMessage": "Ce jour n'existe plus.",
     "description": "plat refusé : le jour de plats à emporter a disparu"
   },
+  "staff.item.error.sourceEmpty": {
+    "defaultMessage": "Ce jour n'a plus de plats à reprendre. Choisissez-en un autre.",
+    "description": "reprise des plats d'un jour précédent refusée : le jour choisi n'a aucun plat"
+  },
+  "staff.item.error.sourceNotFound": {
+    "defaultMessage": "Ce jour précédent n'existe plus. Choisissez-en un autre.",
+    "description": "reprise des plats d'un jour précédent refusée : ce jour a disparu"
+  },
+  "staff.item.error.sourceOtherRestaurant": {
+    "defaultMessage": "Ce jour est celui d'un autre restaurant : choisissez un jour de ce restaurant.",
+    "description": "reprise des plats d'un jour précédent refusée : le jour choisi est d'un autre restaurant"
+  },
+  "staff.item.error.sourceWrongMode": {
+    "defaultMessage": "Ce jour précédent servait un menu sur place : il n'a pas de plats à reprendre.",
+    "description": "reprise des plats d'un jour précédent refusée : ce jour n'était pas un jour de plats à emporter"
+  },
   "staff.item.error.stockBelowOrdered": {
     "defaultMessage": "Des portions ont été commandées entre-temps : indiquez au moins le nombre de portions commandées.",
     "description": "plat refusé : la quantité est passée sous les portions déjà commandées"
@@ -1766,6 +1782,46 @@
   "staff.items.add": {
     "defaultMessage": "Ajouter un plat",
     "description": "page d'un jour de plats à emporter côté équipe : lien vers l'ajout d'un plat"
+  },
+  "staff.items.copy": {
+    "defaultMessage": "Reprendre les plats d'un jour précédent",
+    "description": "page d'un jour de plats à emporter côté équipe : lien vers la page qui ajoute les plats d'un jour précédent"
+  },
+  "staff.items.copy.cancelled": {
+    "defaultMessage": "Annulé",
+    "description": "marque d'un jour précédent annulé, sur la page qui reprend ses plats"
+  },
+  "staff.items.copy.draft": {
+    "defaultMessage": "Brouillon",
+    "description": "marque d'un jour précédent encore en brouillon, sur la page qui reprend ses plats"
+  },
+  "staff.items.copy.empty": {
+    "defaultMessage": "Aucun jour de plats à emporter avant celui-ci n'a de plats à reprendre. Ajoutez-les un par un.",
+    "description": "page qui reprend les plats d'un jour précédent, quand le restaurant n'en a aucun"
+  },
+  "staff.items.copy.help": {
+    "defaultMessage": "Les plats du jour choisi s'ajoutent à la fin de la liste, avec leur prix, leur quantité et leurs options. Vous pourrez ensuite les modifier ou les retirer.",
+    "description": "page qui reprend les plats d'un jour précédent : aide au-dessus de la liste des jours"
+  },
+  "staff.items.copy.pending": {
+    "defaultMessage": "Reprise…",
+    "description": "bouton « Reprendre » d'un jour précédent pendant l'envoi"
+  },
+  "staff.items.copy.pick": {
+    "defaultMessage": "Reprendre",
+    "description": "bouton d'un jour précédent qui ajoute ses plats au jour en cours"
+  },
+  "staff.items.copy.pick.label": {
+    "defaultMessage": "Reprendre les plats du {date}",
+    "description": "nom accessible du bouton « Reprendre » d'un jour précédent, sur la page qui reprend ses plats (« Reprendre les plats du mardi 6 octobre 2026 »)"
+  },
+  "staff.items.copy.success": {
+    "defaultMessage": "{count, plural, one {# plat repris} other {# plats repris}} du {date}.",
+    "description": "confirmation après la reprise des plats d'un jour précédent ; {date} : « mardi 6 octobre 2026 »"
+  },
+  "staff.items.copy.title": {
+    "defaultMessage": "Reprendre les plats d'un jour précédent",
+    "description": "titre de la page où l'équipe ajoute à un jour de plats à emporter les plats d'un jour précédent"
   },
   "staff.items.edit": {
     "defaultMessage": "Modifier",
