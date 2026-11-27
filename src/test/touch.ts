@@ -135,6 +135,21 @@ export function badTapAreas(root: Element): TapArea[] {
   );
 }
 
+/** The links and buttons inside `root` that `element` (a toast, a floating bar) covers, even in part. */
+export function targetsUnder(element: Element, root: Element): string[] {
+  const over = element.getBoundingClientRect();
+  return [...root.querySelectorAll("a[href], button")].flatMap((target) => {
+    const box = target.getBoundingClientRect();
+    const covered =
+      shown(target) &&
+      box.right > over.left &&
+      box.left < over.right &&
+      box.bottom > over.top &&
+      box.top < over.bottom;
+    return covered ? [nameOf(target)] : [];
+  });
+}
+
 /** How many CSS px the page scrolls sideways: on a phone, any is felt as a wobble. */
 export function pageOverflowX(): number {
   return Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth);
