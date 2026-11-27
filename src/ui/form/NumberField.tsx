@@ -106,7 +106,7 @@ export function NumberField({
         min={min}
         max={max}
         step={1}
-        locale="fr-FR"
+        locale={intl.locale}
         format={WHOLE_NUMBER}
       >
         <Field.Label className={hideLabel ? "visually-hidden" : styles["label"]}>

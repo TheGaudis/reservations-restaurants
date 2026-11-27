@@ -8,7 +8,6 @@ import {
   firstOfMonth,
   isSameMonth,
   mondayOf,
-  utcTime,
 } from "@/domain/dates";
 import type { IsoDate } from "@/domain/paris";
 import { accentOf } from "@/features/restaurants/accent";
@@ -23,8 +22,12 @@ import {
 import type { DayFilters } from "@/features/staff/next-service";
 import { PlannedDateRow } from "@/features/staff/PlannedDateRow";
 import type { StaffListDay } from "@/features/staff/staff-service-query";
-import { formatDayLongMonth, formatLongDate, formatMonthLabel } from "@/intl/dates";
-import { intl as appIntl } from "@/intl/intl";
+import {
+  formatDayLongMonth,
+  formatLongDate,
+  formatMonthLabel,
+  formatShortWeekday,
+} from "@/intl/dates";
 import { ChevronNextIcon, ChevronPrevIcon } from "@/ui/icons";
 
 import styles from "@/features/staff/MonthCalendar.module.css";
@@ -93,7 +96,7 @@ const legendFollowed = defineMessage({
 // « lun. mar. … », Monday first.
 const WEEKDAYS = Array.from({ length: 7 }, (_, index) => {
   const iso = addDays("2026-10-05", index);
-  return { iso, initial: appIntl.formatDate(utcTime(iso), { weekday: "short", timeZone: "UTC" }) };
+  return { iso, initial: formatShortWeekday(iso) };
 });
 
 interface MonthCalendarProps {

@@ -2,9 +2,9 @@ import { useRef } from "react";
 import type { KeyboardEvent } from "react";
 
 import type { CapacityClass } from "@/domain/capacity";
-import { addDays, keyTargetIso, utcTime } from "@/domain/dates";
+import { addDays, keyTargetIso } from "@/domain/dates";
 import type { IsoDate } from "@/domain/paris";
-import { intl } from "@/intl/intl";
+import { formatNarrowWeekday } from "@/intl/dates";
 
 import styles from "@/ui/calendar/CalendarGrid.module.css";
 
@@ -61,7 +61,7 @@ export interface CalendarGridProps {
 // « L M M J V S D »: narrow names of the days of a week that starts on a Monday.
 const WEEKDAYS = Array.from({ length: 7 }, (_, index) => {
   const iso = addDays("2026-10-05", index);
-  return { iso, initial: intl.formatDate(utcTime(iso), { weekday: "narrow", timeZone: "UTC" }) };
+  return { iso, initial: formatNarrowWeekday(iso) };
 });
 
 function weeksOf(days: readonly CalendarDay[]): CalendarDay[][] {

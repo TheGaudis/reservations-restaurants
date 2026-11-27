@@ -415,13 +415,17 @@
     "defaultMessage": "{startDayMonth} {startYear} – {endDayMonth} {endYear}",
     "description": "libellé d'une semaine à cheval sur deux années (« 29 déc. 2025 – 4 janv. 2026 »)"
   },
-  "common.date.day": {
-    "defaultMessage": "{day, selectordinal, one {#er} other {#}}",
-    "description": "quantième d'une date courte, « 1er » le premier du mois (« 1er déc. », « mar. 1er déc. »)"
+  "common.date.dayLongMonth": {
+    "defaultMessage": "{day, number} {month}",
+    "description": "jour et mois en entier, sans le jour de la semaine (« Semaine du 30 novembre »)"
   },
   "common.date.dayMonth": {
     "defaultMessage": "{weekday} {day, selectordinal, one {#er} other {#}} {month}",
     "description": "date sans l'année (« jeudi 3 décembre », « mardi 1er décembre ») ; majuscule initiale par CSS"
+  },
+  "common.date.dayMonth.short": {
+    "defaultMessage": "{day, selectordinal, one {#er} other {#}} {month}",
+    "description": "jour et mois abrégé, sans le jour de la semaine (« 7 déc. », « 1er janv. »)"
   },
   "common.date.dayTime": {
     "defaultMessage": "{weekday} {day, selectordinal, one {#er} other {#}} {month} à {hour, number} h {minute}",
@@ -430,6 +434,34 @@
   "common.date.long": {
     "defaultMessage": "{weekday} {day, selectordinal, one {#er} other {#}} {month} {year}",
     "description": "date longue avec « 1er » (« jeudi 1er octobre 2026 ») ; majuscule initiale par CSS"
+  },
+  "common.date.month.long": {
+    "defaultMessage": "{month, select, jan {janvier} feb {février} mar {mars} apr {avril} may {mai} jun {juin} jul {juillet} aug {août} sep {septembre} oct {octobre} nov {novembre} dec {décembre} other {}}",
+    "description": "nom d'un mois, en minuscules (« octobre »)"
+  },
+  "common.date.month.short": {
+    "defaultMessage": "{month, select, jan {janv.} feb {févr.} mar {mars} apr {avr.} may {mai} jun {juin} jul {juil.} aug {août} sep {sept.} oct {oct.} nov {nov.} dec {déc.} other {}}",
+    "description": "nom abrégé d'un mois (« 7 déc. »)"
+  },
+  "common.date.monthYear": {
+    "defaultMessage": "{month} {year}",
+    "description": "mois et année (« octobre 2026 », « Octobre 2026 » au-dessus d'un calendrier)"
+  },
+  "common.date.short": {
+    "defaultMessage": "{weekday} {day, selectordinal, one {#er} other {#}} {month}",
+    "description": "date courte d'un jour proche, sans l'année, jour et mois abrégés (« mar. 6 oct. », « mar. 1er déc. »)"
+  },
+  "common.date.weekday.long": {
+    "defaultMessage": "{weekday, select, mon {lundi} tue {mardi} wed {mercredi} thu {jeudi} fri {vendredi} sat {samedi} sun {dimanche} other {}}",
+    "description": "nom d'un jour de la semaine, en minuscules (« jeudi »)"
+  },
+  "common.date.weekday.narrow": {
+    "defaultMessage": "{weekday, select, mon {L} tue {M} wed {M} thu {J} fri {V} sat {S} sun {D} other {}}",
+    "description": "initiale d'un jour de la semaine, en-tête d'une colonne de calendrier (« L M M J V S D »)"
+  },
+  "common.date.weekday.short": {
+    "defaultMessage": "{weekday, select, mon {lun.} tue {mar.} wed {mer.} thu {jeu.} fri {ven.} sat {sam.} sun {dim.} other {}}",
+    "description": "nom abrégé d'un jour de la semaine (« mar. 6 oct. », en-têtes du calendrier)"
   },
   "common.time": {
     "defaultMessage": "{hour, number} h {minute}",

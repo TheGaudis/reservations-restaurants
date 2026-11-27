@@ -11,11 +11,9 @@ import {
   isWeekend,
   keyTargetIso,
   monthCells,
-  utcTime,
 } from "@/domain/dates";
 import type { IsoDate } from "@/domain/paris";
-import { formatLongDate, formatMonthLabel } from "@/intl/dates";
-import { intl as appIntl } from "@/intl/intl";
+import { formatLongDate, formatMonthLabel, formatNarrowWeekday } from "@/intl/dates";
 import { CalendarHeader } from "@/ui/calendar/CalendarHeader";
 
 import styles from "@/ui/calendar/MultiDateCalendar.module.css";
@@ -43,7 +41,7 @@ const WEEKDAYS = Array.from({ length: 7 }, (_, index) => {
   const iso = addDays("2026-10-05", index);
   return {
     iso,
-    initial: appIntl.formatDate(utcTime(iso), { weekday: "narrow", timeZone: "UTC" }),
+    initial: formatNarrowWeekday(iso),
   };
 });
 
