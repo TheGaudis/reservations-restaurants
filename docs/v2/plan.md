@@ -641,7 +641,7 @@ Asked by Quentin on 28 November 2026, built beside the phases above (design § 1
 - [x] Tools by scope, each on the handler its screen uses; role checked on every call; tests of scope × role,
       demotion, another account's bookings, capacity
 - [x] `/connect`: the consent page; « Agents connectés » in `/me`
-- [ ] End-to-end flow in Playwright: a client registers, the person allows it on `/connect`, a tool answers,
+- [x] End-to-end flow in Playwright: a client registers, the person allows it on `/connect`, a tool answers,
       `/me` disconnects it
 - [ ] The whole flow from a real client (Claude, or the MCP Inspector) against the development site
 - [ ] Security audit of the component's own skill (`skills/convex-mcp-security`), with two accounts

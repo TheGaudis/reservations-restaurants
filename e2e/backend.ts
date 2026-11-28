@@ -19,6 +19,14 @@ export function convexRun(name: string, args: Record<string, unknown>): string {
   });
 }
 
+/** A variable of the local backend. */
+export function backendVariable(name: string): string {
+  return execFileSync("pnpm", ["exec", "convex", "env", "get", name], {
+    encoding: "utf8",
+    env: { ...process.env, CONVEX_AGENT_MODE: "anonymous" },
+  }).trim();
+}
+
 /**
  * A day no other test uses. The backend keeps its data between runs, tests run in parallel and a restaurant opens
  * once a day: each test takes a day of its own, far enough ahead to stay out of the screens people look at, and in
