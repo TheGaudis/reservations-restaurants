@@ -54,6 +54,11 @@ A base component that no v2 screen uses goes away with its tests.
   Sign-in needs `ALLOWED_EMAIL_DOMAINS` (comma-separated) and `SITE_URL` (where the emailed links land; in
   development `http://localhost:5173/reservations-restaurants`): unset, each refuses every sign-up. Without `RESEND_API_KEY`, emails are kept in the
   `devOutbox` table: `pnpm exec convex data devOutbox` shows the link of a sign-up.
+- Telemetry is PostHog (EU cloud), silent without a key. The site reads `VITE_POSTHOG_KEY` at build time: a
+  repository variable in CI, `.env.development.local` for `pnpm dev` (never `.env.local`: a local build must stay
+  silent, the E2E tests refuse any outside request), `.env.cloudflare.local` for the development site. The backend
+  reads `POSTHOG_PROJECT_TOKEN` and `POSTHOG_HOST` (`https://eu.i.posthog.com`), and `POSTHOG_PERSONAL_API_KEY` to
+  read feature flags.
 - `pnpm exec convex run seed:demo` fills an empty development backend: the two restaurants and sample services.
   `seed:restaurants` creates the restaurants alone. `pnpm exec convex run seed:term '{"follower":"<address>"}'` adds a
   term of days around today, past ones included, some followed by that staff account (local backend or development
@@ -88,6 +93,10 @@ A base component that no v2 screen uses goes away with its tests.
   writes. No count is computed on the client.
 - Cancelling sets a status. Bookings and services are not deleted. The one exception: a draft service that no
   booking row ever pointed at is deleted when discarded (`services.discardDraft`), with its items.
+- Nothing that names a person goes to PostHog: no name, address, class or observation, in an event, a property or a
+  recording. PostHog is reached only through `src/telemetry.ts` and `convex/telemetry.ts`; an account is its id and
+  its role. A feature flag (`useFlag`, `posthog().isFeatureEnabled`) shows or hides, it never replaces a check of
+  the server.
 - Money is integer cents. Prices are copied restaurant → service → booking, never read live from the parent.
 - Reference time is Europe/Paris (`domain/paris.ts`); business days are ISO strings; never `new Date()` or
   `Date.now()` during render.

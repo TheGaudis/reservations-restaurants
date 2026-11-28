@@ -7,6 +7,7 @@ import { userMutation, userQuery } from "./functions.ts";
 import { notifyBooking, type Notice } from "./notifications.ts";
 import { guests, prices } from "./schema.ts";
 import { menuBookingDetail, menuOf, orderLinesView, seatsBooked } from "./seats.ts";
+import { track } from "./telemetry.ts";
 
 // A booking counts people by price. The mutation that writes one first reads the seats the service's active
 // bookings take, in the same transaction, so two simultaneous bookings never exceed the capacity. The helpers below
@@ -142,6 +143,7 @@ export const book = userMutation({
       total: totalOf(args.guests, menu.prices),
     });
     await notifyWritten(ctx, bookingId, service, "confirmed");
+    await track(ctx, ctx.user._id, "booking_made", { date: service.date, seats });
     return bookingId;
   },
 });
@@ -161,6 +163,7 @@ export const update = userMutation({
       detail: { mode: "menu", seats, guests: args.guests },
       total: totalOf(args.guests, menu.prices),
     });
+    await track(ctx, ctx.user._id, "booking_changed", { date: service.date, seats });
     return null;
   },
 });
@@ -173,6 +176,10 @@ export const cancel = userMutation({
     const booking = await ownActiveBooking(ctx, service._id);
     if (booking === null) refuse({ code: "bookingNotFound" });
     await ctx.db.patch("bookings", booking._id, { status: "cancelled" });
+    await track(ctx, ctx.user._id, "booking_cancelled", {
+      date: service.date,
+      mode: booking.detail.mode,
+    });
     return null;
   },
 });

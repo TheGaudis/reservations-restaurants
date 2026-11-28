@@ -16,6 +16,7 @@ import {
 import { staffMutation, staffQuery } from "./functions.ts";
 import { guests } from "./schema.ts";
 import { menuBookingDetail, menuOf } from "./seats.ts";
+import { track } from "./telemetry.ts";
 import { CLASS_MAX_LENGTH, NAME_MAX_LENGTH } from "./users.ts";
 
 // Bookings staff write for other people: someone without an account under a typed name, or an account, which then
@@ -102,6 +103,11 @@ export const add = staffMutation({
     if ("userId" in person && byOther(ctx, person)) {
       await notifyWritten(ctx, bookingId, service, "addedByStaff");
     }
+    await track(ctx, ctx.user._id, "staff_booking_added", {
+      date: service.date,
+      seats,
+      forAccount: "userId" in person,
+    });
     return bookingId;
   },
 });
@@ -167,6 +173,10 @@ export const cancel = staffMutation({
     const { booking, service } = await changeableBooking(ctx, args.bookingId);
     await ctx.db.patch("bookings", booking._id, { status: "cancelled" });
     if (byOther(ctx, booking)) await notifyWritten(ctx, booking._id, service, "cancelledByStaff");
+    await track(ctx, ctx.user._id, "staff_booking_cancelled", {
+      date: service.date,
+      mode: booking.detail.mode,
+    });
     return null;
   },
 });

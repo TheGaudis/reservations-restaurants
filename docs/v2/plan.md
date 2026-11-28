@@ -625,7 +625,7 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 
 - [ ] Retention rule implemented once decided; account deletion
 - [ ] Accessibility pass (axe) and a pass on a small phone
-- [ ] A staff-only view of how the site is used, from the data alone (no analytics): bookings typed by staff,
+- [ ] A staff-only view of how the site is used, from the data alone (PostHog measures visits, not this): bookings typed by staff,
       cancellations, how long before the cutoff people book, accounts that never booked
 - [ ] README rewritten for v2; this folder trimmed to what is still true
 - [ ] CI deploys the Convex backend and the site together from `main`
@@ -1047,6 +1047,13 @@ Newest first. Date, what, why.
   from `src/ui/`, `src/styles/`, `src/intl/`, `src/domain/paris.ts` and config files only; the v1 code that phase 2
   deletes still carries them.
 - 2026-11-24: plan written. Design decisions so far in `design.md`; § 3 still provisional.
+
+- 2026-11-28: PostHog (design § 8, telemetry), asked by Quentin outside the phases. `posthog-js` 1.455.4 is loaded
+  as a chunk of its own after the first render; `@posthog/convex` 2.2.0 is the component of the backend. The
+  project settings of PostHog decide what the keys alone do not: session replay, exception autocapture and the
+  support widget are switched on there. Source maps are not uploaded: `dist/` serves them, and PostHog reads them
+  from the site. `translations/gsw.compiled.d.json.ts` declares the Alsatian catalogue whole, because react-intl
+  types a catalogue as complete and the first French message without Alsatian text failed `tsc`.
 
 - 2026-11-27: Alsatian as a second display language (design § 8): footer switch, catalogue in `translations/gsw.json`
   checked by `src/intl/catalogue.test.ts`, day and month names as messages of `intl/dates.ts`. Quentin keeps it, but

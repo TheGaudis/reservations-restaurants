@@ -5,6 +5,7 @@ trustPolicy: no-downgrade
 trustPolicyExclude: [semver@6.3.1, lefthook@2.2.2]
 strictDepBuilds: true
 allowBuilds:
+  core-js: false
   esbuild: false
   lefthook: false
   workerd: false

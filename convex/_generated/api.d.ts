@@ -28,6 +28,7 @@ import type * as seed from "../seed.js";
 import type * as services from "../services.js";
 import type * as staffBookings from "../staffBookings.js";
 import type * as staffOrders from "../staffOrders.js";
+import type * as telemetry from "../telemetry.js";
 import type * as testing from "../testing.js";
 import type * as users from "../users.js";
 
@@ -58,6 +59,7 @@ declare const fullApi: ApiFromModules<{
   services: typeof services;
   staffBookings: typeof staffBookings;
   staffOrders: typeof staffOrders;
+  telemetry: typeof telemetry;
   testing: typeof testing;
   users: typeof users;
 }>;
@@ -93,4 +95,5 @@ export declare const components: {
   authPassword: import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
   authEmail: import("@convex-dev/auth/components/email/_generated/component.js").ComponentApi<"authEmail">;
   resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
+  posthog: import("@posthog/convex/_generated/component.js").ComponentApi<"posthog">;
 };

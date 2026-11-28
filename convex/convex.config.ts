@@ -2,6 +2,7 @@ import authEmail from "@convex-dev/auth/components/email/convex.config.js";
 import authPassword from "@convex-dev/auth/components/password/convex.config.js";
 import auth from "@convex-dev/auth/convex.config.js";
 import resend from "@convex-dev/resend/convex.config.js";
+import posthog from "@posthog/convex/convex.config.js";
 import { defineApp } from "convex/server";
 import { v } from "convex/values";
 
@@ -17,6 +18,12 @@ const app = defineApp({
     RESEND_API_KEY: v.optional(v.string()),
     SENDER_EMAIL: v.optional(v.string()),
     SENDER_NAME: v.optional(v.string()),
+    // PostHog project key (`phc_…`). Unset: no event leaves the backend and no flag is read.
+    POSTHOG_PROJECT_TOKEN: v.optional(v.string()),
+    // Unset, the component sends to the US cloud: the project is on `https://eu.i.posthog.com`.
+    POSTHOG_HOST: v.optional(v.string()),
+    // Secret key that lets queries read feature flags; without it only events are sent.
+    POSTHOG_PERSONAL_API_KEY: v.optional(v.string()),
   },
 });
 
@@ -26,5 +33,12 @@ app.use(auth);
 app.use(authPassword);
 app.use(authEmail);
 app.use(resend);
+app.use(posthog, {
+  env: {
+    POSTHOG_PROJECT_TOKEN: app.env.POSTHOG_PROJECT_TOKEN,
+    POSTHOG_HOST: app.env.POSTHOG_HOST,
+    POSTHOG_PERSONAL_API_KEY: app.env.POSTHOG_PERSONAL_API_KEY,
+  },
+});
 
 export default app;

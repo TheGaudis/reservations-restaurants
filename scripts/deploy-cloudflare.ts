@@ -22,7 +22,8 @@ if (!existsSync(ENV_FILE)) {
     ].join("\n"),
   );
 }
-const deployKey = parseEnv(readFileSync(ENV_FILE, "utf8"))["CONVEX_DEPLOY_KEY"];
+const settings = parseEnv(readFileSync(ENV_FILE, "utf8"));
+const deployKey = settings["CONVEX_DEPLOY_KEY"];
 if (deployKey === undefined || deployKey === "") fail(`${ENV_FILE}: CONVEX_DEPLOY_KEY is not set.`);
 // This script pushes functions without a review: it must never reach the production deployment.
 if (!deployKey.startsWith("dev:")) {
@@ -31,13 +32,21 @@ if (!deployKey.startsWith("dev:")) {
   );
 }
 
+// Optional: the PostHog project the development site reports to. Unset, the site measures nothing.
+const posthogKey = settings["VITE_POSTHOG_KEY"];
+
 // `convex deploy` runs the build with VITE_CONVEX_URL set to the deployment it just pushed to.
 execFileSync(
   "convex",
   ["deploy", "--cmd", "pnpm build", "--cmd-url-env-var-name", "VITE_CONVEX_URL"],
   {
     stdio: "inherit",
-    env: { ...process.env, CONVEX_DEPLOY_KEY: deployKey, BASE_PATH: "/" },
+    env: {
+      ...process.env,
+      CONVEX_DEPLOY_KEY: deployKey,
+      BASE_PATH: "/",
+      ...(posthogKey === undefined ? {} : { VITE_POSTHOG_KEY: posthogKey }),
+    },
   },
 );
 

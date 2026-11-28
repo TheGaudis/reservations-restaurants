@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { meQuery } from "@/features/session/me";
 import { SessionContext } from "@/features/session/session-context";
+import { useTelemetryIdentity } from "@/features/session/use-telemetry-identity";
 
 interface AuthSessionProps {
   convex: ConvexReactClient;
@@ -34,5 +35,6 @@ function SessionBridge({ children }: { children: ReactNode }) {
   // Signed in, but the live `users.me` has not answered with the account yet.
   const { data: me } = useQuery(meQuery);
   const loading = isLoading || (isAuthenticated && (me === undefined || me === null));
+  useTelemetryIdentity(loading ? undefined : (me ?? null));
   return <SessionContext value={{ loading, signOut }}>{children}</SessionContext>;
 }

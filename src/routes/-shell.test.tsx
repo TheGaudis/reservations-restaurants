@@ -332,3 +332,23 @@ describe("the foot of a page", () => {
     },
   );
 });
+
+describe("the foot of the page and what the site measures", () => {
+  it("leads to the privacy page, which offers nothing to refuse while nothing is measured", async () => {
+    const { screen } = await renderRoute("/", sessionCache(null));
+    const foot = screen.getByRole("contentinfo");
+    // No project key in a test: no flag is on, so no support widget to open.
+    await expect.element(foot.getByRole("link", { name: "Confidentialité" })).toBeVisible();
+    await expect
+      .element(foot.getByRole("button", { name: "Signaler un problème" }))
+      .not.toBeInTheDocument();
+    await foot.getByRole("link", { name: "Confidentialité" }).click();
+    await expect
+      .element(screen.getByRole("heading", { level: 1, name: "Confidentialité" }))
+      .toBeVisible();
+    await expect.element(screen.getByText(/remplacés par des astérisques/)).toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: "Refuser les mesures" }))
+      .not.toBeInTheDocument();
+  });
+});

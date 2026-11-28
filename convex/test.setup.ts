@@ -12,6 +12,7 @@ import {
   registerResendStub,
 } from "./auth.helpers.js";
 import schema from "./schema.ts";
+import { registerPosthog } from "./telemetry.helpers.js";
 
 const modules = import.meta.glob(["./**/*.ts", "./_generated/*.js", "!./**/*.*.ts"]);
 
@@ -35,6 +36,7 @@ export function backend() {
   registerPassword(t);
   registerEmail(t);
   registerResendStub(t);
+  registerPosthog(t);
   return t;
 }
 

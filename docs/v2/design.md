@@ -199,6 +199,7 @@ Each row gives the current choice and what reversing it would cost.
 | 10 | How people look for a meal | By day: one agenda for both restaurants, the restaurant shown on each card and offered as a filter. No page per restaurant, no calendar on the diner side (§ 9). | By restaurant: the filter becomes two tabs, or each restaurant gets its page back. |
 | 11 | Booking one seat for oneself | One tap, at the price of the account's own tier. The profile says student or staff (`tier` on `users`, asked with the name). | No tier on the profile: the booking always shows the three counters. |
 | 12 | Meal time | Not modelled; staff type it in the note. | Shown on cards and bookings: a field on `services`, with a default per restaurant. |
+| 13 | Measuring visits (§ 8, telemetry) | On for everyone, session recording included, with a notice at `/privacy` and a way to refuse per device. No consent asked first; the school has not reviewed the wording. | Consent first: `cookieless_mode: "on_reject"` in `src/telemetry.ts` and a banner; recording then starts only once accepted. |
 
 Also for Florian: reminder the day before or the morning of the service; print layouts for each restaurant.
 
@@ -310,6 +311,16 @@ Details:
   a screen that explains how to install it and turn notifications on (required on iPhone).
 - Switch: build v2 alongside, import the Sheets data, replace the site in one go during a school break. The old site
   stays tagged for rollback.
+- Telemetry: PostHog, EU cloud (decided on 28 November 2026). One module on each side holds it
+  (`src/telemetry.ts`, `convex/telemetry.ts`), and both stay silent without a project key, as in tests and local
+  builds. The browser sends page views, clicks, web vitals, the errors nobody expected (a refusal of the backend is
+  not one) and a recording of the session in which every text and every input is masked before it leaves the
+  device. The backend sends what was booked, ordered or cancelled, after the mutation commits. An account is known
+  by its Convex id and its role: no name, address, class or observation is sent, and a test of each side says so.
+  Feature flags are read through the same modules; a flag only shows or hides, the rule behind it stays on the
+  server. « Signaler un problème » in the foot of the page opens PostHog's support widget, and shows while the flag
+  `report-a-problem` is on. Everything is on for
+  every visitor, with a notice (`/privacy`) where a device can refuse, and no consent banner: § 3, point 13.
 
 - Handover: once the app is mature, Florian maintains it with Claude, in French. The architecture has to make that
   safe: rules enforced on the server and by tests and lint, not by convention. Developer docs get a French pass then.
@@ -328,6 +339,7 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
                                `change` in the URL). Staff also see a link to the staff page of the day
 /:restaurant/:date/book        redirects to the day page (the order form lived here until 27 November 2026)
 /me                            profile, notification settings, past bookings, sign out
+/privacy                       what the site measures, and the button that refuses it on this device
 
 /staff                         the planning: the next service pinned on top, then every day of both restaurants,
                                drafts included, as a list by week (default) or a month calendar (`view=month`)

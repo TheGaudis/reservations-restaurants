@@ -915,6 +915,62 @@
     "defaultMessage": "Tous les plats de ce jour sont épuisés.",
     "description": "jour de plats à emporter dont aucun plat n'a de portion restante, pour qui n'a pas commandé"
   },
+  "privacy.intro": {
+    "defaultMessage": "Pour repérer les pannes et améliorer le site, le lycée mesure son utilisation avec PostHog, un service hébergé dans l'Union européenne.",
+    "description": "première phrase de la page de confidentialité"
+  },
+  "privacy.measured.account": {
+    "defaultMessage": "Une fois connecté, un identifiant technique du compte et son rôle. Jamais votre nom, votre adresse ni votre classe.",
+    "description": "page de confidentialité : ce qui relie les mesures à un compte"
+  },
+  "privacy.measured.errors": {
+    "defaultMessage": "Les erreurs techniques, pour les corriger.",
+    "description": "page de confidentialité : rapports d'erreur"
+  },
+  "privacy.measured.pages": {
+    "defaultMessage": "Les pages ouvertes et les boutons utilisés, sans le texte qu'ils affichent.",
+    "description": "page de confidentialité : mesure d'audience"
+  },
+  "privacy.measured.recording": {
+    "defaultMessage": "Un enregistrement de la visite : la mise en page et les gestes. Tous les textes et tout ce que vous saisissez sont remplacés par des astérisques avant de quitter votre appareil.",
+    "description": "page de confidentialité : enregistrement de session, textes masqués"
+  },
+  "privacy.measured.title": {
+    "defaultMessage": "Ce qui est mesuré",
+    "description": "titre de la liste de ce que le site mesure, page de confidentialité"
+  },
+  "privacy.refuse.action": {
+    "defaultMessage": "Refuser les mesures",
+    "description": "bouton de la page de confidentialité"
+  },
+  "privacy.refuse.done": {
+    "defaultMessage": "Plus rien n'est mesuré sur cet appareil.",
+    "description": "page de confidentialité : état une fois la mesure refusée"
+  },
+  "privacy.refuse.text": {
+    "defaultMessage": "Vous pouvez refuser ces mesures sur cet appareil. Réserver et commander fonctionnent de la même façon.",
+    "description": "page de confidentialité : explication du refus"
+  },
+  "privacy.refuse.title": {
+    "defaultMessage": "Refuser",
+    "description": "titre de la partie qui permet de refuser la mesure, page de confidentialité"
+  },
+  "privacy.refuse.undo": {
+    "defaultMessage": "Autoriser à nouveau",
+    "description": "bouton de la page de confidentialité, une fois la mesure refusée"
+  },
+  "privacy.support.text": {
+    "defaultMessage": "Le lien « Signaler un problème », au pied de chaque page, envoie votre message avec la page où vous étiez et l'enregistrement de la visite.",
+    "description": "page de confidentialité : ce que contient un signalement"
+  },
+  "privacy.support.title": {
+    "defaultMessage": "Signaler un problème",
+    "description": "titre de la partie sur le signalement d'un problème, page de confidentialité"
+  },
+  "privacy.title": {
+    "defaultMessage": "Confidentialité",
+    "description": "titre de la page qui explique ce que le site mesure"
+  },
   "public.dayCard.status.almostFull": {
     "defaultMessage": "Bientôt complet",
     "description": "mot d'état à côté de la jauge, état orange"
@@ -1203,9 +1259,17 @@
     "defaultMessage": "Les places restantes se mettent à jour en direct, sans recharger la page.",
     "description": "pied de page des pages qui montrent des places ou des portions restantes : elles suivent les réservations en temps réel"
   },
+  "shell.footer.privacy": {
+    "defaultMessage": "Confidentialité",
+    "description": "lien du pied de page vers la page qui explique ce que le site mesure"
+  },
   "shell.footer.signature": {
     "defaultMessage": "Lycée professionnel Aristide Briand · Restaurants pédagogiques",
     "description": "signature du pied de page, entre deux traits aux trois couleurs du lycée"
+  },
+  "shell.footer.support": {
+    "defaultMessage": "Signaler un problème",
+    "description": "bouton du pied de page qui ouvre la fenêtre d'assistance, pour écrire à l'équipe du site"
   },
   "shell.home.label": {
     "defaultMessage": "Restaurants pédagogiques, accueil",

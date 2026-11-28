@@ -13,6 +13,7 @@ import {
   typedPerson,
   type StaffBookingError,
 } from "./staffBookings.ts";
+import { track } from "./telemetry.ts";
 
 // Orders staff write for other people on a takeaway day: a typed name or an account, as for a booking of seats
 // (`staffBookings.ts`). The cutoff does not apply to staff; the stock does, read in the same transaction as the
@@ -58,6 +59,11 @@ export const add = staffMutation({
     if ("userId" in person && byOther(ctx, person)) {
       await notifyWritten(ctx, bookingId, service, "addedByStaff");
     }
+    await track(ctx, ctx.user._id, "staff_order_added", {
+      date: service.date,
+      total,
+      forAccount: "userId" in person,
+    });
     return bookingId;
   },
 });

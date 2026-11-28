@@ -13,6 +13,7 @@ import {
 import { userMutation } from "./functions.ts";
 import { selection } from "./schema.ts";
 import { itemsOf, portionsOrdered } from "./seats.ts";
+import { track } from "./telemetry.ts";
 
 // An order of a takeaway day: lines of items, each with its quantity and the choices made on the item's options.
 // The mutation that writes one reads the portions the active orders hold, in the same transaction, so two
@@ -159,6 +160,7 @@ export const order = userMutation({
       total,
     });
     await notifyWritten(ctx, bookingId, service, "confirmed");
+    await track(ctx, ctx.user._id, "order_placed", { date: service.date, total });
     return bookingId;
   },
 });
@@ -181,6 +183,7 @@ export const update = userMutation({
       detail: { mode: "items", lines },
       total,
     });
+    await track(ctx, ctx.user._id, "order_changed", { date: service.date, total });
     return null;
   },
 });
