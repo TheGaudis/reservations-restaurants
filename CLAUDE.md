@@ -86,6 +86,11 @@ A base component that no v2 screen uses goes away with its tests.
   `convex/functions.ts` (`publicQuery`, `userQuery`, `staffMutation`, `adminMutation`…), which runs the check of
   `convex/access.ts` before the handler; lint forbids the raw `query` and `mutation`. A hidden button is not a
   protection. Access table: design § 7.
+- An AI agent connected by a person (MCP, design § 11) gets no rule of its own. A tool of `convex/mcp*Tools.ts` is
+  declared with `agentTool`, names its scope, and calls the agent twin of the function the screen uses
+  (`userMutationTwins`, `staffQueryTwins`… of `convex/functions.ts`: one handler, two functions), which reads the
+  role of the account again on every call. No tool argument says whose bookings are touched. A new tool gets its
+  sample arguments in `convex/mcp.test.ts`, whose tables then check its scope and its role.
 - A public query returns objects built field by field, and declares a `returns` validator so that Convex refuses any
   other field: never a `bookings` document, never a staff-only field.
 - Capacity and stock: seats and portions taken are never stored. They are the sum of the active bookings

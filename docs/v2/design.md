@@ -338,7 +338,8 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
                                the booking then shows as a ticket above, with change and cancel (`ticket`,
                                `change` in the URL). Staff also see a link to the staff page of the day
 /:restaurant/:date/book        redirects to the day page (the order form lived here until 27 November 2026)
-/me                            profile, notification settings, past bookings, sign out
+/me                            profile, notification settings, past bookings, connected AI agents, sign out
+/connect                       allow or refuse an AI agent that asks to act for the account (§ 11)
 /privacy                       what the site measures, and the button that refuses it on this device
 
 /staff                         the planning: the next service pinned on top, then every day of both restaurants,
@@ -540,3 +541,40 @@ restaurant (§ 3, point 10), and the first screen must show what is open.
 
 - Retention of personal data: how long bookings keep names and contacts, account deletion. To settle before launch.
 - Sender domain for Resend.
+
+## 11. AI agents (MCP)
+
+Decided with Quentin on 28 November 2026. An account can connect an AI agent (Claude, ChatGPT, a coding agent) to
+the site: the agent then reads and acts as that account, through tools, over the Model Context Protocol.
+
+- The endpoint is `https://<deployment>.convex.site/mcp`, served by the Convex component `@convex-dev/mcp`
+  (`convex/mcp.ts`, routes in `convex/http.ts`). The component is also the OAuth 2.1 authorization server: discovery,
+  dynamic client registration, PKCE, rotating refresh tokens, tokens stored hashed. It is an alpha
+  (`0.1.0-alpha.7`, pinned): an update is read before it is taken.
+- Connecting: the agent sends the person to `/connect?request=…` on the site. They sign in as usual, see who asks
+  and for what, and allow or refuse. `/me` lists the connected agents and disconnects one. The consent page refuses
+  to show inside a frame.
+- A connection never has more rights than its account. The role is read again on every call, with the check the
+  screens use, so demoting an account takes effect at once. Scopes only narrow what the role allows:
+
+  | Scope | Role needed | What the tools do |
+  | --- | --- | --- |
+  | `bookings:read` | any account | restaurants, open days, a day, one's own bookings and orders |
+  | `bookings:write` | any account | book, order, change, cancel, for oneself |
+  | `staff:read` | `staff` | every day, drafts included; the bookings and orders of a day; find an account |
+  | `staff:write` | `staff` | create drafts, edit a day and its items, publish, unpublish, cancel a day; add, change or cancel anyone's booking or order |
+  | `admin:read` | `admin` | list accounts |
+  | `admin:write` | `admin` | assign roles, edit a restaurant's texts and default prices |
+
+- A tool and the screen that does the same thing run one handler: the rules of § 7, capacity, stock and the cutoff
+  apply to an agent exactly as to a person. A tool acts for the connected account only; no argument names whose
+  bookings are touched. Each tool declares what it returns, and nothing else reaches the agent.
+- Not offered: the device flow (an agent that starts from a pasted address), API keys made by a user, following a
+  day, reordering or copying items, discarding a draft, editing the profile. An operator can make a key for an
+  account with `convex run mcp:createApiKeyForUser`; tests use that.
+- Known risk, accepted: names and observations typed by diners reach a staff agent as text, and an agent that also
+  holds `staff:write` or `admin:write` could be talked into acting on it. The consent page warns on write scopes;
+  a careful staff member connects a read-only agent. The MCP endpoint itself is not rate limited by the component
+  yet.
+- A connection outlives the session that approved it: signing out or changing the password does not disconnect an
+  agent. Disconnecting is done in `/me`.

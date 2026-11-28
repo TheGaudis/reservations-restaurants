@@ -633,9 +633,33 @@ From the UX review of the staff area on 26 November 2026 (Quentin's picks are in
 
 **Checkpoint 10.** Quentin does the switch during a school break: production import, `v2` becomes `main`.
 
+## Phase 11: AI agents (MCP)
+
+Asked by Quentin on 28 November 2026, built beside the phases above (design § 11).
+
+- [x] Spike: `@convex-dev/mcp` with Convex Auth version 2, an API key and the OAuth flow
+- [x] Tools by scope, each on the handler its screen uses; role checked on every call; tests of scope × role,
+      demotion, another account's bookings, capacity
+- [x] `/connect`: the consent page; « Agents connectés » in `/me`
+- [ ] End-to-end flow in Playwright: a client registers, the person allows it on `/connect`, a tool answers,
+      `/me` disconnects it
+- [ ] The whole flow from a real client (Claude, or the MCP Inspector) against the development site
+- [ ] Security audit of the component's own skill (`skills/convex-mcp-security`), with two accounts
+
+**Checkpoint 11.** Quentin connects Claude to the development site with his account, books and cancels through
+it, and disconnects it from `/me`.
+
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-28: MCP endpoint for AI agents (design § 11, phase 11), on `@convex-dev/mcp` pinned at `0.1.0-alpha.7`:
+  npm's `latest` tag is still `alpha.0`, which lacks scopes linting and `deviceFlow`. Traps: the component types
+  the context of `getUserId` as `{ auth }` while Convex Auth version 2 needs `runQuery` (a type guard in
+  `convex/mcp.ts`); its lint reads `admin:read` as a write scope by its name (pinned in `mcp.test.ts`, runtime
+  warning off); it cannot tie a scope to a role, so an account may hold a scope its role does not allow, which
+  grants nothing; an id of the wrong shape reaches the agent as « failed, try again later ». A tool result must be
+  an object to carry `structuredContent`: lists are wrapped (`{ days }`).
 
 - 2026-11-27, evening: print sheets rebuilt on the frame of v1, A4 landscape. Traps: Chromium centres and
   shrinks a block that starts a page when its parent has `justify-items: center`, even as `display: block`
