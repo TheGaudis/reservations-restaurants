@@ -15,7 +15,7 @@ export function mayOpenItems(slug: string): boolean {
 
 const mode = v.union(v.literal("menu"), v.literal("items"));
 
-const publicRestaurant = v.object({
+export const publicRestaurant = v.object({
   slug: v.string(),
   name: v.string(),
   description: v.string(),

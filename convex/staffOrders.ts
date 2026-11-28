@@ -2,7 +2,7 @@ import { v } from "convex/values";
 
 import type { Id } from "./_generated/dataModel.js";
 import { activeBookingOf, notifyWritten, observationOf } from "./bookings.ts";
-import { staffMutation } from "./functions.ts";
+import { staffMutationTwins } from "./functions.ts";
 import { lineInput, writableItemsService, writtenLines, type OrderError } from "./orders.ts";
 import {
   bookableAccount,
@@ -26,7 +26,7 @@ export type StaffOrderError = StaffBookingError | OrderError;
  * Adds an order for someone else, after the cutoff too: `for` is either an account, which keeps one active order
  * per day, or a typed name. Each line copies its item's price, as for one's own order.
  */
-export const add = staffMutation({
+export const [add, agentAdd] = staffMutationTwins({
   args: {
     serviceId: v.id("services"),
     for: v.union(v.object({ account: v.id("users") }), typedPerson),
@@ -72,7 +72,7 @@ export const add = staffMutation({
  * Changes anyone's order: its lines, its remark, and for an order without an account the typed name and class
  * (`typed`). An item it held keeps its price; an item added takes its price of now.
  */
-export const update = staffMutation({
+export const [update, agentUpdate] = staffMutationTwins({
   args: {
     bookingId: v.id("bookings"),
     lines: v.array(lineInput),

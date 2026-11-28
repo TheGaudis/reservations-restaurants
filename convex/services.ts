@@ -4,7 +4,13 @@ import { parisDate, parisInstant } from "../src/domain/paris.ts";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server.js";
 import { isStaff } from "./access.ts";
-import { publicQuery, staffMutation, staffQuery } from "./functions.ts";
+import {
+  publicQuery,
+  staffMutation,
+  staffMutationTwins,
+  staffQuery,
+  staffQueryTwins,
+} from "./functions.ts";
 import { notifyBooking } from "./notifications.ts";
 import { mayOpenItems } from "./restaurants.ts";
 import { guests, optionGroup, prices, serviceStatus } from "./schema.ts";
@@ -61,7 +67,7 @@ const dayFields = {
   ),
 };
 
-const publicService = v.object({
+export const publicService = v.object({
   ...dayFields,
   status: v.union(v.literal("open"), v.literal("cancelled")),
 });
@@ -70,7 +76,7 @@ const publicService = v.object({
  * A day of the staff list: what the public reads of it, drafts too, who opened it and whether the caller follows it;
  * a takeaway day also counts its active orders.
  */
-const staffListDay = v.object({
+export const staffListDay = v.object({
   ...dayFields,
   detail: v.union(
     publicMenuDetail,
@@ -227,8 +233,8 @@ async function staffDayView(
 }
 
 /** The days staff browse: `list`, drafts included, each with its opener's name and whether the caller follows it. */
-export const staffList = staffQuery({
-  args: listArgs,
+export const [staffList, agentStaffList] = staffQueryTwins({
+  args: listArgs.fields,
   returns: v.array(staffListDay),
   handler: async (ctx, args) => {
     const found = await servicesBetween(ctx, args);
@@ -323,7 +329,7 @@ const serviceFields = {
   following: v.boolean(),
 };
 
-const staffService = v.union(
+export const staffService = v.union(
   v.object({
     ...serviceFields,
     detail: v.object({
@@ -417,7 +423,7 @@ async function followersOf(
  * The service of a restaurant on a day as staff see it, or `null` when the restaurant does not exist or is not
  * open that day.
  */
-export const forStaff = staffQuery({
+export const [forStaff, agentForStaff] = staffQueryTwins({
   args: { restaurant: v.string(), date: v.string() },
   returns: v.union(staffService, v.null()),
   handler: async (ctx, args): Promise<Infer<typeof staffService> | null> => {
@@ -676,7 +682,7 @@ async function usualCapacity(ctx: QueryCtx, restaurantId: Id<"restaurants">): Pr
  * count. All or nothing: when one date cannot take a day, none is created and the refusal lists each date at fault.
  * The caller opens and follows each day. Returns the new days in the order of `dates`.
  */
-export const createDrafts = staffMutation({
+export const [createDrafts, agentCreateDrafts] = staffMutationTwins({
   args: {
     restaurant: v.string(),
     dates: v.array(v.string()),
@@ -736,7 +742,7 @@ async function changeableService(ctx: QueryCtx, serviceId: Id<"services">) {
 }
 
 /** Changes the texts and the cutoff of a takeaway day; its items change through `items.ts`. */
-export const updateItemsDay = staffMutation({
+export const [updateItemsDay, agentUpdateItemsDay] = staffMutationTwins({
   args: { serviceId: v.id("services"), theme: v.string(), note: v.string(), closesAt: v.number() },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -758,7 +764,7 @@ const samePrices = (a: Infer<typeof prices>, b: Infer<typeof prices>) =>
  * same transaction as the change. The prices cannot change once a booking holds seats: its amount was computed
  * with them.
  */
-export const updateMenu = staffMutation({
+export const [updateMenu, agentUpdateMenu] = staffMutationTwins({
   args: {
     serviceId: v.id("services"),
     menu: v.string(),
@@ -820,7 +826,7 @@ async function draftOf(ctx: QueryCtx, serviceId: Id<"services">): Promise<Doc<"s
  * Publishes a draft: from now on everyone sees the day and can book on it. Refused on a past day, and while the
  * draft lacks something (`missingParts`), which the refusal lists.
  */
-export const publish = staffMutation({
+export const [publish, agentPublish] = staffMutationTwins({
   args: { serviceId: v.id("services") },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -838,7 +844,7 @@ export const publish = staffMutation({
  * Turns a published day back into a draft, hidden from everyone but staff. Only while no booking, active or
  * cancelled, points at it: a draft can be deleted, and a day somebody booked on never is. Not on a past day.
  */
-export const unpublish = staffMutation({
+export const [unpublish, agentUnpublish] = staffMutationTwins({
   args: { serviceId: v.id("services") },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -874,7 +880,7 @@ export const discardDraft = staffMutation({
  * freed and the day cannot be opened again. A past day stays as it was served; a draft is discarded instead.
  * Returns how many bookings it cancelled.
  */
-export const cancel = staffMutation({
+export const [cancel, agentCancel] = staffMutationTwins({
   args: { serviceId: v.id("services") },
   returns: v.number(),
   handler: async (ctx, args) => {

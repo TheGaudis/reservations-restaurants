@@ -10,7 +10,7 @@ import {
   type BookingError,
   type Ctx,
 } from "./bookings.ts";
-import { userMutation } from "./functions.ts";
+import { userMutationTwins } from "./functions.ts";
 import { selection } from "./schema.ts";
 import { itemsOf, portionsOrdered } from "./seats.ts";
 import { track } from "./telemetry.ts";
@@ -140,7 +140,7 @@ export async function writtenLines(
 }
 
 /** Orders items of a takeaway day for the caller. The profile must have a name: staff read it on their lists. */
-export const order = userMutation({
+export const [order, agentOrder] = userMutationTwins({
   args: { serviceId: v.id("services"), lines: v.array(lineInput), observation: v.string() },
   returns: v.id("bookings"),
   handler: async (ctx, args) => {
@@ -169,7 +169,7 @@ export const order = userMutation({
  * Changes the lines and the remark of the caller's order on a takeaway day. An item the order held keeps its price;
  * an item added takes its price of now.
  */
-export const update = userMutation({
+export const [update, agentUpdate] = userMutationTwins({
   args: { serviceId: v.id("services"), lines: v.array(lineInput), observation: v.string() },
   returns: v.null(),
   handler: async (ctx, args) => {

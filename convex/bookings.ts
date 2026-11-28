@@ -3,10 +3,10 @@ import { ConvexError, v, type Infer } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel.js";
 import type { MutationCtx } from "./_generated/server.js";
 import { isStaff } from "./access.ts";
-import { userMutation, userQuery } from "./functions.ts";
+import { userMutationTwins, userQueryTwins } from "./functions.ts";
 import { notifyBooking, type Notice } from "./notifications.ts";
 import { guests, prices } from "./schema.ts";
-import { menuBookingDetail, menuOf, orderLinesView, seatsBooked } from "./seats.ts";
+import { menuBookingDetail, menuOf, orderLinesView, orderLineView, seatsBooked } from "./seats.ts";
 import { track } from "./telemetry.ts";
 
 // A booking counts people by price. The mutation that writes one first reads the seats the service's active
@@ -125,8 +125,9 @@ function ownActiveBooking(ctx: Ctx, serviceId: Id<"services">): Promise<Doc<"boo
 }
 
 /** Books seats on a service for the caller. The profile must have a name: staff read it on their lists. */
-export const book = userMutation({
+export const [book, agentBook] = userMutationTwins({
   args: { serviceId: v.id("services"), guests, observation: v.string() },
+  returns: v.id("bookings"),
   handler: async (ctx, args) => {
     const seats = seatsOf(args.guests);
     const observation = observationOf(args.observation);
@@ -149,8 +150,9 @@ export const book = userMutation({
 });
 
 /** Changes the people and the observation of the caller's booking on a service. */
-export const update = userMutation({
+export const [update, agentUpdate] = userMutationTwins({
   args: { serviceId: v.id("services"), guests, observation: v.string() },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const seats = seatsOf(args.guests);
     const observation = observationOf(args.observation);
@@ -169,8 +171,9 @@ export const update = userMutation({
 });
 
 /** Cancels the caller's booking on a service and frees its seats. The booking stays, marked cancelled. */
-export const cancel = userMutation({
+export const [cancel, agentCancel] = userMutationTwins({
   args: { serviceId: v.id("services") },
+  returns: v.null(),
   handler: async (ctx, args) => {
     const service = await writableService(ctx, args.serviceId);
     const booking = await ownActiveBooking(ctx, service._id);
@@ -188,8 +191,29 @@ export const cancel = userMutation({
  * The caller's own bookings, cancelled ones included, each with what the lists and the booking page show of its
  * service. Most recent service first.
  */
-export const mine = userQuery({
+/** One booking of the caller, as their lists and the booking page show it. */
+export const myBooking = v.object({
+  id: v.id("bookings"),
+  status: v.union(v.literal("active"), v.literal("cancelled")),
+  observation: v.string(),
+  total: v.number(),
+  detail: v.union(
+    v.object({ mode: v.literal("menu"), seats: v.number(), guests }),
+    v.object({ mode: v.literal("items"), lines: v.array(orderLineView) }),
+  ),
+  service: v.object({
+    id: v.id("services"),
+    restaurant: v.string(),
+    restaurantName: v.string(),
+    date: v.string(),
+    status: v.union(v.literal("open"), v.literal("cancelled")),
+    closesAt: v.number(),
+  }),
+});
+
+export const [mine, agentMine] = userQueryTwins({
   args: {},
+  returns: v.array(myBooking),
   handler: async (ctx) => {
     const bookings = await ctx.db
       .query("bookings")

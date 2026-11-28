@@ -2,7 +2,7 @@ import { ConvexError, v, type Infer } from "convex/values";
 
 import type { Doc, Id } from "./_generated/dataModel.js";
 import type { MutationCtx } from "./_generated/server.js";
-import { staffMutation, staffQuery } from "./functions.ts";
+import { staffMutation, staffMutationTwins, staffQuery } from "./functions.ts";
 import { optionGroup, serviceStatus } from "./schema.ts";
 import { activeBookings, itemsOf, orderDetail, portionsOrdered } from "./seats.ts";
 import { PRICE_MAX } from "./services.ts";
@@ -148,7 +148,7 @@ async function orderedChoices(ctx: MutationCtx, item: Doc<"items">): Promise<Set
 }
 
 /** Adds an item at the end of the list of a takeaway day. */
-export const add = staffMutation({
+export const [add, agentAdd] = staffMutationTwins({
   args: { serviceId: v.id("services"), ...itemFields },
   returns: v.id("items"),
   handler: async (ctx, args) => {
@@ -169,7 +169,7 @@ export const add = staffMutation({
  * transaction, and an option choice that an active order holds cannot go away. Its price may change: each line
  * keeps the price it was ordered at.
  */
-export const update = staffMutation({
+export const [update, agentUpdate] = staffMutationTwins({
   args: { itemId: v.id("items"), ...itemFields },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -210,7 +210,7 @@ export const move = staffMutation({
  * Removes an item that no active order holds. One that does stays: its stock can go down to what is ordered,
  * which leaves nothing to order. A cancelled order of a removed item reads « Plat retiré ».
  */
-export const remove = staffMutation({
+export const [remove, agentRemove] = staffMutationTwins({
   args: { itemId: v.id("items") },
   returns: v.null(),
   handler: async (ctx, args) => {

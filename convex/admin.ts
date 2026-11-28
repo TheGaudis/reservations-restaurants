@@ -1,6 +1,6 @@
 import { ConvexError, v } from "convex/values";
 
-import { adminMutation, adminQuery } from "./functions.ts";
+import { adminMutationTwins, adminQueryTwins } from "./functions.ts";
 import { prices, role, tier } from "./schema.ts";
 import { PRICE_MAX } from "./services.ts";
 
@@ -32,18 +32,18 @@ function refuse(code: AdminError["code"]): never {
  * screen gets them all and searches them itself. An account that has not given its name yet comes first, with an
  * empty name.
  */
-export const accounts = adminQuery({
+export const accountView = v.object({
+  id: v.id("users"),
+  name: v.string(),
+  email: v.string(),
+  className: v.union(v.string(), v.null()),
+  tier: v.union(tier, v.null()),
+  role,
+});
+
+export const [accounts, agentAccounts] = adminQueryTwins({
   args: {},
-  returns: v.array(
-    v.object({
-      id: v.id("users"),
-      name: v.string(),
-      email: v.string(),
-      className: v.union(v.string(), v.null()),
-      tier: v.union(tier, v.null()),
-      role,
-    }),
-  ),
+  returns: v.array(accountView),
   handler: async (ctx) => {
     const users = await ctx.db.query("users").collect();
     return users
@@ -65,7 +65,7 @@ export const accounts = adminQuery({
  * lose the role. The admins are counted in the same transaction as the change, so two admins who demote each other
  * at the same moment cannot both succeed: Convex runs the second again after the first, and it then finds one admin.
  */
-export const setRole = adminMutation({
+export const [setRole, agentSetRole] = adminMutationTwins({
   args: { userId: v.id("users"), role },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -88,7 +88,7 @@ export const setRole = adminMutation({
  * Changes the name, description and default prices of a restaurant; its slug stays, links hold it. The prices are
  * copied into the services opened from now on: a service already open keeps its own.
  */
-export const updateRestaurant = adminMutation({
+export const [updateRestaurant, agentUpdateRestaurant] = adminMutationTwins({
   args: { slug: v.string(), name: v.string(), description: v.string(), defaultPrices: prices },
   returns: v.null(),
   handler: async (ctx, args) => {

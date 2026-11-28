@@ -13,7 +13,7 @@ import {
   type Ctx,
   writableService,
 } from "./bookings.ts";
-import { staffMutation, staffQuery } from "./functions.ts";
+import { staffMutationTwins, staffQueryTwins } from "./functions.ts";
 import { guests } from "./schema.ts";
 import { menuBookingDetail, menuOf } from "./seats.ts";
 import { track } from "./telemetry.ts";
@@ -69,7 +69,7 @@ export async function bookableAccount(ctx: Ctx, userId: Id<"users">): Promise<Do
  * Adds a booking for someone else, after the cutoff too: `for` is either an account or a typed name, and the
  * validator refuses both at once. The total is computed at the service's prices, as for one's own booking.
  */
-export const add = staffMutation({
+export const [add, agentAdd] = staffMutationTwins({
   args: {
     serviceId: v.id("services"),
     for: v.union(v.object({ account: v.id("users") }), typedPerson),
@@ -132,7 +132,7 @@ export async function changeableBooking(ctx: Ctx, bookingId: Id<"bookings">) {
  * Changes anyone's booking: the people and the observation, and for a booking without an account the typed name
  * and class (`typed`). A booking of an account reads them from the account and refuses `typed`.
  */
-export const update = staffMutation({
+export const [update, agentUpdate] = staffMutationTwins({
   args: {
     bookingId: v.id("bookings"),
     guests,
@@ -166,7 +166,7 @@ export const update = staffMutation({
 });
 
 /** Cancels anyone's booking, after the cutoff too, and frees its seats. The booking stays, marked cancelled. */
-export const cancel = staffMutation({
+export const [cancel, agentCancel] = staffMutationTwins({
   args: { bookingId: v.id("bookings") },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -196,16 +196,16 @@ function folded(text: string): string {
  * The accounts a booking can be attached to whose name or address contains `text`, by name: what the picker of
  * the form shows, and nothing else. Nothing under two characters.
  */
-export const searchAccounts = staffQuery({
+export const bookableAccountView = v.object({
+  id: v.id("users"),
+  name: v.string(),
+  className: v.union(v.string(), v.null()),
+  email: v.string(),
+});
+
+export const [searchAccounts, agentSearchAccounts] = staffQueryTwins({
   args: { text: v.string() },
-  returns: v.array(
-    v.object({
-      id: v.id("users"),
-      name: v.string(),
-      className: v.union(v.string(), v.null()),
-      email: v.string(),
-    }),
-  ),
+  returns: v.array(bookableAccountView),
   handler: async (ctx, args) => {
     const needle = folded(args.text.trim());
     if (needle.length < SEARCH_MIN_LENGTH) return [];
