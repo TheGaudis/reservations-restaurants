@@ -86,6 +86,7 @@ describe("access", () => {
     const as = role === "anonymous" ? t : (await signedIn(t, role, "Bo Roux")).as;
     const outcome = await as
       .mutation(api.orders.order, {
+        session: null,
         serviceId,
         lines: [{ itemId: lasagne, quantity: 1, selections: FRIES }],
         observation: "",
@@ -97,7 +98,7 @@ describe("access", () => {
   it("refuses a change of an order to a visitor", async () => {
     const { t, serviceId } = await withDay();
     await expect(
-      t.mutation(api.orders.update, { serviceId, lines: [], observation: "" }),
+      t.mutation(api.orders.update, { session: null, serviceId, lines: [], observation: "" }),
     ).rejects.toMatchObject({ data: { code: "unauthenticated" } });
   });
 });
@@ -106,6 +107,7 @@ describe("orders.order", () => {
   it("copies each item's price into its line, totals them and shows the order to its account", async () => {
     const { t, ana, serviceId, lasagne, bowl } = await withDay();
     await ana.as.mutation(api.orders.order, {
+      session: null,
       serviceId,
       lines: [
         { itemId: lasagne, quantity: 2, selections: FRIES },
@@ -155,6 +157,7 @@ describe("orders.order", () => {
   it("keeps the price of a line when the item's price changes afterwards", async () => {
     const { ana, staff, serviceId, lasagne } = await withDay();
     await ana.as.mutation(api.orders.order, {
+      session: null,
       serviceId,
       lines: [{ itemId: lasagne, quantity: 1, selections: FRIES }],
       observation: "",
@@ -184,6 +187,7 @@ describe("orders.order", () => {
     const { t, ana, serviceId, lasagne } = await withDay();
     await expect(
       ana.as.mutation(api.orders.order, {
+        session: null,
         serviceId,
         lines: [{ itemId: lasagne, quantity: 1, selections: chosen }],
         observation: "",
@@ -203,6 +207,7 @@ describe("orders.order", () => {
     const line = { itemId: bowl, quantity, selections: [] };
     await expect(
       ana.as.mutation(api.orders.order, {
+        session: null,
         serviceId,
         lines: Array.from({ length: lineCount }, () => line),
         observation: "",
@@ -227,6 +232,7 @@ describe("orders.order", () => {
     });
     await expect(
       ana.as.mutation(api.orders.order, {
+        session: null,
         serviceId,
         lines: [{ itemId: elsewhere, quantity: 1, selections: [] }],
         observation: "",
@@ -238,6 +244,7 @@ describe("orders.order", () => {
     const { t, ana, serviceId, lasagne } = await withDay(3);
     await expect(
       ana.as.mutation(api.orders.order, {
+        session: null,
         serviceId,
         lines: [
           { itemId: lasagne, quantity: 2, selections: FRIES },
@@ -261,6 +268,7 @@ describe("orders.order", () => {
     const results = await Promise.allSettled(
       users.map(({ as }) =>
         as.mutation(api.orders.order, {
+          session: null,
           serviceId,
           lines: [{ itemId: lasagne, quantity: 2, selections: FRIES }],
           observation: "",
@@ -277,12 +285,13 @@ describe("orders.order", () => {
       serviceId,
       lines: [{ itemId: bowl, quantity: 1, selections: [] }],
       observation: "",
+      session: null,
     };
     await ana.as.mutation(api.orders.order, args);
     await expect(ana.as.mutation(api.orders.order, args)).rejects.toMatchObject({
       data: { code: "alreadyBooked" },
     });
-    await ana.as.mutation(api.bookings.cancel, { serviceId });
+    await ana.as.mutation(api.bookings.cancel, { session: null, serviceId });
     await ana.as.mutation(api.orders.order, args);
   });
 
@@ -293,6 +302,7 @@ describe("orders.order", () => {
       serviceId,
       lines: [{ itemId: bowl, quantity: 1, selections: [] }],
       observation: "",
+      session: null,
     };
     await expect(ana.as.mutation(api.orders.order, args)).rejects.toMatchObject({
       data: { code: "tooLate" },
@@ -312,6 +322,7 @@ describe("orders.order", () => {
     });
     await expect(
       ana.as.mutation(api.orders.order, {
+        session: null,
         serviceId: menuDay,
         lines: [{ itemId: bowl, quantity: 1, selections: [] }],
         observation: "",
@@ -319,6 +330,7 @@ describe("orders.order", () => {
     ).rejects.toMatchObject({ data: { code: "wrongMode" } });
     await expect(
       ana.as.mutation(api.bookings.update, {
+        session: null,
         serviceId,
         guests: { students: 1, staff: 0, externals: 0 },
         observation: "",
@@ -332,6 +344,7 @@ describe("orders.order", () => {
     await t.run((ctx) => ctx.db.patch("users", nameless.userId, { name: "" }));
     await expect(
       nameless.as.mutation(api.orders.order, {
+        session: null,
         serviceId,
         lines: [{ itemId: bowl, quantity: 1, selections: [] }],
         observation: "",
@@ -344,6 +357,7 @@ describe("orders.update", () => {
   async function ordered() {
     const setup = await withDay(4);
     await setup.ana.as.mutation(api.orders.order, {
+      session: null,
       serviceId: setup.serviceId,
       lines: [{ itemId: setup.lasagne, quantity: 3, selections: FRIES }],
       observation: "",
@@ -354,6 +368,7 @@ describe("orders.update", () => {
   it("gives back the order's own portions before checking the stock", async () => {
     const { t, ana, serviceId, lasagne } = await ordered();
     await ana.as.mutation(api.orders.update, {
+      session: null,
       serviceId,
       lines: [{ itemId: lasagne, quantity: 4, selections: FRIES }],
       observation: "",
@@ -361,6 +376,7 @@ describe("orders.update", () => {
     expect(await leftOf(t)).toEqual([0, 5]);
     await expect(
       ana.as.mutation(api.orders.update, {
+        session: null,
         serviceId,
         lines: [{ itemId: lasagne, quantity: 5, selections: FRIES }],
         observation: "",
@@ -383,6 +399,7 @@ describe("orders.update", () => {
       });
     }
     await ana.as.mutation(api.orders.update, {
+      session: null,
       serviceId,
       lines: [
         { itemId: lasagne, quantity: 1, selections: FRIES },
@@ -399,6 +416,7 @@ describe("orders.update", () => {
     const bo = await signedIn(t, "user", "Bo Roux");
     await expect(
       bo.as.mutation(api.orders.update, {
+        session: null,
         serviceId,
         lines: [{ itemId: bowl, quantity: 1, selections: [] }],
         observation: "",
@@ -408,7 +426,7 @@ describe("orders.update", () => {
 
   it("frees the portions when the order is cancelled", async () => {
     const { t, ana, serviceId } = await ordered();
-    await ana.as.mutation(api.bookings.cancel, { serviceId });
+    await ana.as.mutation(api.bookings.cancel, { session: null, serviceId });
     expect(await leftOf(t)).toEqual([4, 5]);
   });
 });
@@ -422,6 +440,7 @@ describe("emails about an order", () => {
   it("lists the lines with their choices in the confirmation", async () => {
     const { t, ana, serviceId, lasagne, bowl } = await withDay();
     await ana.as.mutation(api.orders.order, {
+      session: null,
       serviceId,
       lines: [
         { itemId: lasagne, quantity: 2, selections: FRIES },
@@ -443,6 +462,7 @@ describe("emails about an order", () => {
       });
     });
     await ana.as.mutation(api.orders.order, {
+      session: null,
       serviceId,
       lines: [{ itemId: bowl, quantity: 2, selections: [] }],
       observation: "",
@@ -459,11 +479,12 @@ describe("emails about an order", () => {
   it("tells the account when staff cancel its order", async () => {
     const { t, ana, staff, serviceId, bowl } = await withDay();
     const bookingId: Id<"bookings"> = await ana.as.mutation(api.orders.order, {
+      session: null,
       serviceId,
       lines: [{ itemId: bowl, quantity: 1, selections: [] }],
       observation: "",
     });
-    await staff.as.mutation(api.staffBookings.cancel, { bookingId });
+    await staff.as.mutation(api.staffBookings.cancel, { session: null, bookingId });
     const texts = await emailsAfter(t);
     expect(texts.at(-1)).toContain("L'équipe du restaurant a annulé votre commande");
   });
@@ -471,6 +492,7 @@ describe("emails about an order", () => {
   it("tells the account when staff cancel the day, and its order with it", async () => {
     const { t, ana, staff, serviceId, bowl } = await withDay();
     await ana.as.mutation(api.orders.order, {
+      session: null,
       serviceId,
       lines: [{ itemId: bowl, quantity: 1, selections: [] }],
       observation: "",

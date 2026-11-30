@@ -7,7 +7,7 @@ import { userMutationTwins, userQueryTwins } from "./functions.ts";
 import { notifyBooking, type Notice } from "./notifications.ts";
 import { guests, prices } from "./schema.ts";
 import { menuBookingDetail, menuOf, orderLinesView, orderLineView, seatsBooked } from "./seats.ts";
-import { track } from "./telemetry.ts";
+import { telemetrySession, track } from "./telemetry.ts";
 
 // A booking counts people by price. The mutation that writes one first reads the seats the service's active
 // bookings take, in the same transaction, so two simultaneous bookings never exceed the capacity. The helpers below
@@ -126,7 +126,12 @@ function ownActiveBooking(ctx: Ctx, serviceId: Id<"services">): Promise<Doc<"boo
 
 /** Books seats on a service for the caller. The profile must have a name: staff read it on their lists. */
 export const [book, agentBook] = userMutationTwins({
-  args: { serviceId: v.id("services"), guests, observation: v.string() },
+  args: {
+    serviceId: v.id("services"),
+    guests,
+    observation: v.string(),
+    session: telemetrySession,
+  },
   returns: v.id("bookings"),
   handler: async (ctx, args) => {
     const seats = seatsOf(args.guests);
@@ -144,14 +149,19 @@ export const [book, agentBook] = userMutationTwins({
       total: totalOf(args.guests, menu.prices),
     });
     await notifyWritten(ctx, bookingId, service, "confirmed");
-    await track(ctx, ctx.user._id, "booking_made", { date: service.date, seats });
+    await track(ctx, "booking_made", { date: service.date, seats }, args.session);
     return bookingId;
   },
 });
 
 /** Changes the people and the observation of the caller's booking on a service. */
 export const [update, agentUpdate] = userMutationTwins({
-  args: { serviceId: v.id("services"), guests, observation: v.string() },
+  args: {
+    serviceId: v.id("services"),
+    guests,
+    observation: v.string(),
+    session: telemetrySession,
+  },
   returns: v.null(),
   handler: async (ctx, args) => {
     const seats = seatsOf(args.guests);
@@ -165,24 +175,29 @@ export const [update, agentUpdate] = userMutationTwins({
       detail: { mode: "menu", seats, guests: args.guests },
       total: totalOf(args.guests, menu.prices),
     });
-    await track(ctx, ctx.user._id, "booking_changed", { date: service.date, seats });
+    await track(ctx, "booking_changed", { date: service.date, seats }, args.session);
     return null;
   },
 });
 
 /** Cancels the caller's booking on a service and frees its seats. The booking stays, marked cancelled. */
 export const [cancel, agentCancel] = userMutationTwins({
-  args: { serviceId: v.id("services") },
+  args: { serviceId: v.id("services"), session: telemetrySession },
   returns: v.null(),
   handler: async (ctx, args) => {
     const service = await writableService(ctx, args.serviceId);
     const booking = await ownActiveBooking(ctx, service._id);
     if (booking === null) refuse({ code: "bookingNotFound" });
     await ctx.db.patch("bookings", booking._id, { status: "cancelled" });
-    await track(ctx, ctx.user._id, "booking_cancelled", {
-      date: service.date,
-      mode: booking.detail.mode,
-    });
+    await track(
+      ctx,
+      "booking_cancelled",
+      {
+        date: service.date,
+        mode: booking.detail.mode,
+      },
+      args.session,
+    );
     return null;
   },
 });

@@ -471,11 +471,16 @@ describe("services.unpublish", () => {
   it("refuses a day with an active booking, and one whose only booking was cancelled", async () => {
     const { t, staff, serviceId } = await published();
     const ana = await signedIn(t, "user", "Ana Petit");
-    await ana.as.mutation(api.bookings.book, { serviceId, guests: ONE_SEAT, observation: "" });
+    await ana.as.mutation(api.bookings.book, {
+      session: null,
+      serviceId,
+      guests: ONE_SEAT,
+      observation: "",
+    });
     await expect(staff.as.mutation(api.services.unpublish, { serviceId })).rejects.toMatchObject({
       data: { code: "hasBookings" },
     });
-    await ana.as.mutation(api.bookings.cancel, { serviceId });
+    await ana.as.mutation(api.bookings.cancel, { session: null, serviceId });
     await expect(staff.as.mutation(api.services.unpublish, { serviceId })).rejects.toMatchObject({
       data: { code: "hasBookings" },
     });
@@ -640,19 +645,28 @@ describe("a draft does not exist outside staff", () => {
     const attempts = [
       () =>
         ana.as.mutation(api.bookings.book, {
+          session: null,
           serviceId: menuId,
           guests: ONE_SEAT,
           observation: "",
         }),
-      () => ana.as.mutation(api.orders.order, { serviceId: itemsId, lines, observation: "" }),
+      () =>
+        ana.as.mutation(api.orders.order, {
+          session: null,
+          serviceId: itemsId,
+          lines,
+          observation: "",
+        }),
       () =>
         staff.as.mutation(api.bookings.book, {
+          session: null,
           serviceId: menuId,
           guests: ONE_SEAT,
           observation: "",
         }),
       () =>
         staff.as.mutation(api.staffBookings.add, {
+          session: null,
           serviceId: menuId,
           for: { name: "Zoé Petit", className: "" },
           guests: ONE_SEAT,
@@ -660,6 +674,7 @@ describe("a draft does not exist outside staff", () => {
         }),
       () =>
         staff.as.mutation(api.staffOrders.add, {
+          session: null,
           serviceId: itemsId,
           for: { account: ana.userId },
           lines,

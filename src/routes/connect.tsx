@@ -13,6 +13,7 @@ import { leaveFor } from "@/features/connect/leave";
 import { useFramed } from "@/features/connect/use-framed";
 import type { Me } from "@/features/session/me";
 import { RequireRole } from "@/features/session/RequireRole";
+import { record } from "@/telemetry";
 import { Alert } from "@/ui/feedback/Alert";
 import { Page } from "@/ui/layout/Page";
 
@@ -74,7 +75,11 @@ function Connect({ me, requestId }: { me: Me; requestId: string }) {
   const authorize = useConvexAction(api.mcp.authorize);
   const decide = useMutation({
     mutationFn: (answer: { requestId: string; approve: boolean }) => authorize(answer),
-    onSuccess: ({ redirectUrl }) => {
+    onSuccess: ({ redirectUrl }, { approve }) => {
+      record(approve ? "agent_allowed" : "agent_refused", {
+        client: request?.clientName ?? "",
+        scopes: request === null ? "" : request.scopes.map((scope) => scope.name).join(" "),
+      });
       if (redirectUrl !== null) leaveFor(redirectUrl);
     },
   });

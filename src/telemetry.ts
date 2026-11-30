@@ -106,6 +106,20 @@ export function identifyAccount(account: Account | null): void {
   }
 }
 
+/**
+ * The id of the visit, sent with a booking or an order so that the backend ties its event to it. `null` while
+ * nothing is measured here (no key, measurement refused, library not loaded): the backend then records nothing.
+ */
+export function telemetrySession(): string | null {
+  if (client === null || client.has_opted_out_capturing()) return null;
+  return client.get_session_id();
+}
+
+/** Records something a person did on a screen; dropped while nothing is measured. */
+export function record(event: string, properties: Record<string, string | number | boolean>): void {
+  client?.capture(event, properties);
+}
+
 /** Opens the support widget, where a ticket carries the page and the recording of the session. */
 export function openSupport(): void {
   if (client === null) early.support = true;

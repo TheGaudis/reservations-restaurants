@@ -17,6 +17,7 @@ import { StaffBookingList } from "@/features/staff/StaffBookingList";
 import { StaffServiceSummary } from "@/features/staff/StaffServiceSummary";
 import { UnpublishButton } from "@/features/staff/UnpublishButton";
 import { formatLongDate } from "@/intl/dates";
+import { telemetrySession } from "@/telemetry";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
 import { showToast } from "@/ui/feedback/toast";
@@ -206,7 +207,7 @@ function Bookings({ restaurant, service }: BookingsProps) {
                   cancelling: cancel.isPending ? cancel.variables.bookingId : null,
                   onCancel: (booking, name) => {
                     cancel.mutate(
-                      { bookingId: booking.id },
+                      { bookingId: booking.id, session: telemetrySession() },
                       {
                         onSuccess: () => {
                           showToast(intl.formatMessage(bookingCancelled, { name }));

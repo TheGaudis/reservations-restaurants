@@ -16,7 +16,7 @@ import {
 import { staffMutationTwins, staffQueryTwins } from "./functions.ts";
 import { guests } from "./schema.ts";
 import { menuBookingDetail, menuOf } from "./seats.ts";
-import { track } from "./telemetry.ts";
+import { telemetrySession, track } from "./telemetry.ts";
 import { CLASS_MAX_LENGTH, NAME_MAX_LENGTH } from "./users.ts";
 
 // Bookings staff write for other people: someone without an account under a typed name, or an account, which then
@@ -75,6 +75,7 @@ export const [add, agentAdd] = staffMutationTwins({
     for: v.union(v.object({ account: v.id("users") }), typedPerson),
     guests,
     observation: v.string(),
+    session: telemetrySession,
   },
   returns: v.id("bookings"),
   handler: async (ctx, args) => {
@@ -103,11 +104,16 @@ export const [add, agentAdd] = staffMutationTwins({
     if ("userId" in person && byOther(ctx, person)) {
       await notifyWritten(ctx, bookingId, service, "addedByStaff");
     }
-    await track(ctx, ctx.user._id, "staff_booking_added", {
-      date: service.date,
-      seats,
-      forAccount: "userId" in person,
-    });
+    await track(
+      ctx,
+      "staff_booking_added",
+      {
+        date: service.date,
+        seats,
+        forAccount: "userId" in person,
+      },
+      args.session,
+    );
     return bookingId;
   },
 });
@@ -167,16 +173,21 @@ export const [update, agentUpdate] = staffMutationTwins({
 
 /** Cancels anyone's booking, after the cutoff too, and frees its seats. The booking stays, marked cancelled. */
 export const [cancel, agentCancel] = staffMutationTwins({
-  args: { bookingId: v.id("bookings") },
+  args: { bookingId: v.id("bookings"), session: telemetrySession },
   returns: v.null(),
   handler: async (ctx, args) => {
     const { booking, service } = await changeableBooking(ctx, args.bookingId);
     await ctx.db.patch("bookings", booking._id, { status: "cancelled" });
     if (byOther(ctx, booking)) await notifyWritten(ctx, booking._id, service, "cancelledByStaff");
-    await track(ctx, ctx.user._id, "staff_booking_cancelled", {
-      date: service.date,
-      mode: booking.detail.mode,
-    });
+    await track(
+      ctx,
+      "staff_booking_cancelled",
+      {
+        date: service.date,
+        mode: booking.detail.mode,
+      },
+      args.session,
+    );
     return null;
   },
 });

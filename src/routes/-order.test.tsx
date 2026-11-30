@@ -112,6 +112,7 @@ describe("ordering on the page of the day", () => {
     expect(calls[0]).toEqual([
       "orders:order",
       {
+        session: null,
         serviceId: day.id,
         lines: [
           {
@@ -290,6 +291,7 @@ describe("the order of the account", () => {
     expect(calls[0]).toEqual([
       "orders:update",
       {
+        session: null,
         serviceId: day.id,
         lines: [
           {
@@ -330,7 +332,9 @@ describe("the order of the account", () => {
     const { screen } = await renderRoute(`${serviceUrl}?ticket=open`, cache);
     await screen.getByRole("button", { name: "Annuler ma commande" }).click();
     await screen.getByRole("button", { name: "Oui, annuler ma commande" }).click();
-    await expect.poll(() => calls).toEqual([["bookings:cancel", { serviceId: day.id }]]);
+    await expect
+      .poll(() => calls)
+      .toEqual([["bookings:cancel", { serviceId: day.id, session: null }]]);
     await expect
       .element(
         ticket(screen).getByText(/^Votre commande est annulée\. Vous pouvez commander de nouveau/u),

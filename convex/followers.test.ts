@@ -333,6 +333,7 @@ describe("public and user answers", () => {
     await florian.as.mutation(api.services.follow, { serviceId, accountId: zoe.userId });
     const user = await signedIn(t, "user", "Bruno Leroy");
     await user.as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: { students: 1, staff: 0, externals: 0 },
       observation: "",

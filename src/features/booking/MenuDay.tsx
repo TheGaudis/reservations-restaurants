@@ -26,6 +26,7 @@ import { ServiceDetails } from "@/features/services/ServiceDetails";
 import type { MenuService } from "@/features/services/services-query";
 import type { Me } from "@/features/session/me";
 import { LiveCountsNote } from "@/features/shell/live-counts";
+import { telemetrySession } from "@/telemetry";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Skeleton } from "@/ui/feedback/Skeleton";
 import { showToast } from "@/ui/feedback/toast";
@@ -151,7 +152,7 @@ export function MenuDay({ service, me, today, now, frame }: MenuDayProps) {
             <EditForm
               service={service}
               booking={ticket.booking}
-              onSave={(input) => update.mutateAsync(input)}
+              onSave={(input) => update.mutateAsync({ ...input, session: telemetrySession() })}
               dismiss={
                 <ButtonLink
                   to="/$restaurant/$date"
@@ -177,7 +178,7 @@ export function MenuDay({ service, me, today, now, frame }: MenuDayProps) {
         }
         cancelling={cancel.isPending}
         onCancel={() => {
-          cancel.mutate({ serviceId: service.id });
+          cancel.mutate({ serviceId: service.id, session: telemetrySession() });
         }}
       />
     );
@@ -203,7 +204,7 @@ export function MenuDay({ service, me, today, now, frame }: MenuDayProps) {
             today,
             now,
           })}
-          onBook={(input) => book.mutateAsync(input)}
+          onBook={(input) => book.mutateAsync({ ...input, session: telemetrySession() })}
         />
       )}
     </Page>

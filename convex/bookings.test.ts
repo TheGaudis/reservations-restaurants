@@ -59,6 +59,7 @@ describe("bookings.book", () => {
     const { t, serviceId } = await withService();
     const camille = await signedIn(t, "user", "Camille Martin");
     await camille.as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: { students: 2, staff: 1, externals: 1 },
       observation: "  Une allergie aux noix ",
@@ -81,18 +82,21 @@ describe("bookings.book", () => {
     const second = await signedIn(t, "user", "Sacha Petit");
     const third = await signedIn(t, "user", "Noa Leroy");
     await first.as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: { students: 3, staff: 0, externals: 0 },
       observation: "",
     });
     await expect(
       second.as.mutation(api.bookings.book, {
+        session: null,
         serviceId,
         guests: { students: 3, staff: 0, externals: 0 },
         observation: "",
       }),
     ).rejects.toMatchObject({ data: { code: "full", remaining: 2 } });
     await third.as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: TWO_STUDENTS,
       observation: "",
@@ -108,7 +112,12 @@ describe("bookings.book", () => {
     );
     const results = await Promise.allSettled(
       users.map(({ as }) =>
-        as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" }),
+        as.mutation(api.bookings.book, {
+          session: null,
+          serviceId,
+          guests: TWO_STUDENTS,
+          observation: "",
+        }),
       ),
     );
     const accepted = results.filter((result) => result.status === "fulfilled");
@@ -121,7 +130,7 @@ describe("bookings.book", () => {
   it("keeps one booking when the same person sends two at the same time", async () => {
     const { t, serviceId } = await withService();
     const { as } = await signedIn(t, "user");
-    const args = { serviceId, guests: TWO_STUDENTS, observation: "" };
+    const args = { serviceId, guests: TWO_STUDENTS, observation: "", session: null };
     const results = await Promise.allSettled([
       as.mutation(api.bookings.book, args),
       as.mutation(api.bookings.book, args),
@@ -133,7 +142,12 @@ describe("bookings.book", () => {
   it("applies the capacity to staff too", async () => {
     const { t, staff, serviceId } = await withService(1);
     await expect(
-      staff.as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" }),
+      staff.as.mutation(api.bookings.book, {
+        session: null,
+        serviceId,
+        guests: TWO_STUDENTS,
+        observation: "",
+      }),
     ).rejects.toMatchObject({ data: { code: "full", remaining: 1 } });
     expect(await seatsBooked(t, serviceId)).toBe(0);
   });
@@ -141,13 +155,13 @@ describe("bookings.book", () => {
   it("allows one active booking per person and service", async () => {
     const { t, serviceId } = await withService();
     const { as } = await signedIn(t, "user");
-    const args = { serviceId, guests: TWO_STUDENTS, observation: "" };
+    const args = { serviceId, guests: TWO_STUDENTS, observation: "", session: null };
     await as.mutation(api.bookings.book, args);
     await expect(as.mutation(api.bookings.book, args)).rejects.toMatchObject({
       data: { code: "alreadyBooked" },
     });
     expect(await seatsBooked(t, serviceId)).toBe(2);
-    await as.mutation(api.bookings.cancel, { serviceId });
+    await as.mutation(api.bookings.cancel, { session: null, serviceId });
     await as.mutation(api.bookings.book, args);
     expect(await seatsBooked(t, serviceId)).toBe(2);
     expect(await bookings(t, serviceId)).toHaveLength(2);
@@ -161,7 +175,7 @@ describe("bookings.book", () => {
     const { t, serviceId } = await withService();
     const { as } = await signedIn(t, "user");
     await expect(
-      as.mutation(api.bookings.book, { serviceId, guests, observation: "" }),
+      as.mutation(api.bookings.book, { session: null, serviceId, guests, observation: "" }),
     ).rejects.toMatchObject({ data: { code: "invalidGuests" } });
     expect(await seatsBooked(t, serviceId)).toBe(0);
   });
@@ -171,6 +185,7 @@ describe("bookings.book", () => {
     const { as } = await signedIn(t, "user");
     await expect(
       as.mutation(api.bookings.book, {
+        session: null,
         serviceId,
         guests: TWO_STUDENTS,
         observation: "a".repeat(301),
@@ -182,7 +197,12 @@ describe("bookings.book", () => {
     const { t, serviceId } = await withService();
     const { as } = await signedIn(t, "user", "");
     await expect(
-      as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" }),
+      as.mutation(api.bookings.book, {
+        session: null,
+        serviceId,
+        guests: TWO_STUDENTS,
+        observation: "",
+      }),
     ).rejects.toMatchObject({ data: { code: "profileIncomplete" } });
   });
 
@@ -191,14 +211,24 @@ describe("bookings.book", () => {
     await t.run((ctx) => ctx.db.patch("services", serviceId, { status: "cancelled" }));
     const { as } = await signedIn(t, "user");
     await expect(
-      as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" }),
+      as.mutation(api.bookings.book, {
+        session: null,
+        serviceId,
+        guests: TWO_STUDENTS,
+        observation: "",
+      }),
     ).rejects.toMatchObject({ data: { code: "serviceCancelled" } });
   });
 
   it("refuses an anonymous caller", async () => {
     const { t, serviceId } = await withService();
     await expect(
-      t.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" }),
+      t.mutation(api.bookings.book, {
+        session: null,
+        serviceId,
+        guests: TWO_STUDENTS,
+        observation: "",
+      }),
     ).rejects.toMatchObject({ data: { code: "unauthenticated" } });
     expect(await seatsBooked(t, serviceId)).toBe(0);
   });
@@ -216,6 +246,7 @@ describe("cutoff", () => {
     const { as } = await signedIn(t, role, "Camille Martin");
     vi.setSystemTime(now);
     const call = as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: TWO_STUDENTS,
       observation: "",
@@ -237,16 +268,22 @@ describe("cutoff", () => {
     async (action, role, expected) => {
       const { t, serviceId } = await withService();
       const { as } = await signedIn(t, role, "Camille Martin");
-      await as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" });
+      await as.mutation(api.bookings.book, {
+        session: null,
+        serviceId,
+        guests: TWO_STUDENTS,
+        observation: "",
+      });
       vi.setSystemTime(CLOSES_AT + 1);
       const call =
         action === "update"
           ? as.mutation(api.bookings.update, {
+              session: null,
               serviceId,
               guests: { students: 1, staff: 0, externals: 0 },
               observation: "",
             })
-          : as.mutation(api.bookings.cancel, { serviceId });
+          : as.mutation(api.bookings.cancel, { session: null, serviceId });
       const outcome = await call.then(
         () => "allowed",
         (error: { data?: { code?: string } }) => error.data?.code,
@@ -263,8 +300,14 @@ describe("bookings.update", () => {
   it("changes the people, the seats taken and the total", async () => {
     const { t, serviceId } = await withService(5);
     const { as } = await signedIn(t, "user");
-    await as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" });
+    await as.mutation(api.bookings.book, {
+      session: null,
+      serviceId,
+      guests: TWO_STUDENTS,
+      observation: "",
+    });
     await as.mutation(api.bookings.update, {
+      session: null,
       serviceId,
       guests: { students: 1, staff: 1, externals: 2 },
       observation: "Arrivée à 12 h 15",
@@ -283,11 +326,13 @@ describe("bookings.update", () => {
     const { t, serviceId } = await withService(5);
     const { as } = await signedIn(t, "user");
     await as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: { students: 4, staff: 0, externals: 0 },
       observation: "",
     });
     await as.mutation(api.bookings.update, {
+      session: null,
       serviceId,
       guests: { students: 1, staff: 0, externals: 0 },
       observation: "",
@@ -300,17 +345,20 @@ describe("bookings.update", () => {
     const camille = await signedIn(t, "user", "Camille Martin");
     const sacha = await signedIn(t, "user", "Sacha Petit");
     await camille.as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: TWO_STUDENTS,
       observation: "",
     });
     await sacha.as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: TWO_STUDENTS,
       observation: "",
     });
     await expect(
       camille.as.mutation(api.bookings.update, {
+        session: null,
         serviceId,
         guests: { students: 4, staff: 0, externals: 0 },
         observation: "",
@@ -326,14 +374,22 @@ describe("bookings.update", () => {
     const camille = await signedIn(t, "user", "Camille Martin");
     const sacha = await signedIn(t, "user", "Sacha Petit");
     await camille.as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: TWO_STUDENTS,
       observation: "",
     });
     await expect(
-      sacha.as.mutation(api.bookings.update, { serviceId, guests: TWO_STUDENTS, observation: "" }),
+      sacha.as.mutation(api.bookings.update, {
+        session: null,
+        serviceId,
+        guests: TWO_STUDENTS,
+        observation: "",
+      }),
     ).rejects.toMatchObject({ data: { code: "bookingNotFound" } });
-    await expect(sacha.as.mutation(api.bookings.cancel, { serviceId })).rejects.toMatchObject({
+    await expect(
+      sacha.as.mutation(api.bookings.cancel, { session: null, serviceId }),
+    ).rejects.toMatchObject({
       data: { code: "bookingNotFound" },
     });
     expect(await seatsBooked(t, serviceId)).toBe(2);
@@ -347,29 +403,40 @@ describe("update and cancel, refused", () => {
     const { t, serviceId } = await withService();
     const call =
       action === "update"
-        ? t.mutation(api.bookings.update, { serviceId, ...CHANGE })
-        : t.mutation(api.bookings.cancel, { serviceId });
+        ? t.mutation(api.bookings.update, { session: null, serviceId, ...CHANGE })
+        : t.mutation(api.bookings.cancel, { session: null, serviceId });
     await expect(call).rejects.toMatchObject({ data: { code: "unauthenticated" } });
   });
 
   it.each(["update", "cancel"] as const)("%s on a cancelled service", async (action) => {
     const { t, serviceId } = await withService();
     const { as } = await signedIn(t, "user");
-    await as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" });
+    await as.mutation(api.bookings.book, {
+      session: null,
+      serviceId,
+      guests: TWO_STUDENTS,
+      observation: "",
+    });
     await t.run((ctx) => ctx.db.patch("services", serviceId, { status: "cancelled" }));
     const call =
       action === "update"
-        ? as.mutation(api.bookings.update, { serviceId, ...CHANGE })
-        : as.mutation(api.bookings.cancel, { serviceId });
+        ? as.mutation(api.bookings.update, { session: null, serviceId, ...CHANGE })
+        : as.mutation(api.bookings.cancel, { session: null, serviceId });
     await expect(call).rejects.toMatchObject({ data: { code: "serviceCancelled" } });
   });
 
   it("an update to nobody", async () => {
     const { t, serviceId } = await withService();
     const { as } = await signedIn(t, "user");
-    await as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" });
+    await as.mutation(api.bookings.book, {
+      session: null,
+      serviceId,
+      guests: TWO_STUDENTS,
+      observation: "",
+    });
     await expect(
       as.mutation(api.bookings.update, {
+        session: null,
         serviceId,
         guests: { students: 0, staff: 0, externals: 0 },
         observation: "",
@@ -383,8 +450,13 @@ describe("bookings.cancel", () => {
   it("marks the booking cancelled, keeps it, and frees its seats", async () => {
     const { t, serviceId } = await withService();
     const { as } = await signedIn(t, "user");
-    await as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" });
-    await as.mutation(api.bookings.cancel, { serviceId });
+    await as.mutation(api.bookings.book, {
+      session: null,
+      serviceId,
+      guests: TWO_STUDENTS,
+      observation: "",
+    });
+    await as.mutation(api.bookings.cancel, { session: null, serviceId });
     expect(await bookings(t, serviceId)).toMatchObject([
       { status: "cancelled", detail: { seats: 2 } },
     ]);
@@ -406,17 +478,20 @@ describe("bookings.mine", () => {
     const camille = await signedIn(t, "user", "Camille Martin");
     const sacha = await signedIn(t, "user", "Sacha Petit");
     await camille.as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: TWO_STUDENTS,
       observation: "",
     });
     await camille.as.mutation(api.bookings.book, {
+      session: null,
       serviceId: later,
       guests: { students: 0, staff: 1, externals: 0 },
       observation: "",
     });
-    await camille.as.mutation(api.bookings.cancel, { serviceId });
+    await camille.as.mutation(api.bookings.cancel, { session: null, serviceId });
     await sacha.as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: TWO_STUDENTS,
       observation: "",

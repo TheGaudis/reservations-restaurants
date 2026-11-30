@@ -58,6 +58,7 @@ async function book(
   });
   if (service === null || service.id !== serviceId) throw new Error("missing service");
   return await as.mutation(api.bookings.book, {
+    session: null,
     serviceId: service.id,
     guests: { ...ONE_STUDENT, students },
     observation: "",
@@ -109,6 +110,7 @@ describe("services.updateMenu", () => {
     const { as } = await signedIn(t, "user", "Bo");
     const results = await Promise.allSettled([
       as.mutation(api.bookings.book, {
+        session: null,
         serviceId,
         guests: { ...ONE_STUDENT, students: 2 },
         observation: "",

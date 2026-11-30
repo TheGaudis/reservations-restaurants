@@ -24,6 +24,7 @@ import { UnpublishButton } from "@/features/staff/UnpublishButton";
 import { formatCents } from "@/intl/amounts";
 import { formatLongDate } from "@/intl/dates";
 import { formatList } from "@/intl/lists";
+import { telemetrySession } from "@/telemetry";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { IconButton } from "@/ui/button/IconButton";
 import { Note } from "@/ui/feedback/Alert";
@@ -338,7 +339,7 @@ function Orders({ restaurant, service }: OrdersProps) {
                 cancelling: cancel.isPending ? cancel.variables.bookingId : null,
                 onCancel: (order, name) => {
                   cancel.mutate(
-                    { bookingId: order.id },
+                    { bookingId: order.id, session: telemetrySession() },
                     {
                       onSuccess: () => {
                         showToast(intl.formatMessage(orderCancelled, { name }));

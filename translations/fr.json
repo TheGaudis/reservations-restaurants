@@ -1063,6 +1063,14 @@
     "defaultMessage": "Une fois connecté, un identifiant technique du compte et son rôle. Jamais votre nom, votre adresse ni votre classe.",
     "description": "page de confidentialité : ce qui relie les mesures à un compte"
   },
+  "privacy.measured.agents": {
+    "defaultMessage": "Si vous connectez un agent IA : les actions qu'il demande, sans leur contenu. Refuser sur cet appareil ne les arrête pas, déconnecter l'agent si.",
+    "description": "page de confidentialité : appels des agents IA connectés au compte"
+  },
+  "privacy.measured.bookings": {
+    "defaultMessage": "Qu'une réservation ou une commande a été faite, modifiée ou annulée, avec sa date et son nombre de places ou son montant.",
+    "description": "page de confidentialité : événements envoyés par le serveur"
+  },
   "privacy.measured.errors": {
     "defaultMessage": "Les erreurs techniques, pour les corriger.",
     "description": "page de confidentialité : rapports d'erreur"

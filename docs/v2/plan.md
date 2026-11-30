@@ -643,6 +643,8 @@ Asked by Quentin on 28 November 2026, built beside the phases above (design § 1
 - [x] `/connect`: the consent page; « Agents connectés » in `/me`
 - [x] End-to-end flow in Playwright: a client registers, the person allows it on `/connect`, a tool answers,
       `/me` disconnects it
+- [x] Observability: each call of a tool in PostHog's MCP Analytics, failures as errors, agent bookings marked
+- [ ] In PostHog, on the development site: the tool calls show in MCP Analytics, a booking shows in its recording
 - [ ] The whole flow from a real client (Claude, or the MCP Inspector) against the development site
 - [ ] Security audit of the component's own skill (`skills/convex-mcp-security`), with two accounts
 
@@ -652,6 +654,15 @@ it, and disconnects it from `/me`.
 ## Log
 
 Newest first. Date, what, why.
+
+- 2026-11-30: telemetry ties the backend to the browser, and measures agents. Asked by Quentin: the eight
+  mutations that record an event take a required `session` (`telemetrySession`), the browser's PostHog session or
+  `null`; from the site, `null` records nothing, so the refusal on `/privacy` covers the backend too (an ad blocker
+  counts as one). `ctx.via` (`site` or `agent`) comes from the builders. MCP Analytics is fed by hand from `served`
+  (design § 11). Traps: the tool handler gets no request, so no protocol session and no client version; the
+  message of a failed validation quotes the arguments, so an error goes to PostHog with its frames and without its
+  message; `convex/auth.test.ts` « emails a French message… » timed out once at 5 s under the load of the whole
+  `pnpm check`, and passed alone and on a second run: not looked into.
 
 - 2026-11-28: MCP endpoint for AI agents (design § 11, phase 11), on `@convex-dev/mcp` pinned at `0.1.0-alpha.7`:
   npm's `latest` tag is still `alpha.0`, which lacks scopes linting and `deviceFlow`. Traps: the component types

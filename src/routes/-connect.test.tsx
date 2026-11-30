@@ -10,6 +10,7 @@ import {
 } from "@/features/connect/connect-query";
 import { leaveFor } from "@/features/connect/leave";
 import type { Role } from "@/features/session/me";
+import { record } from "@/telemetry";
 import { TEST_NOW } from "@/test/clock";
 import { authRequest, CONNECTIONS, MCP_ENDPOINT } from "@/test/connect";
 import { mockMutations } from "@/test/mutations";
@@ -21,6 +22,7 @@ const framing = vi.hoisted(() => ({ framed: false }));
 vi.mock(import("@/features/connect/use-framed"), () => ({ useFramed: () => framing.framed }));
 // The real one would leave the test page.
 vi.mock(import("@/features/connect/leave"), () => ({ leaveFor: vi.fn() }));
+vi.mock(import("@/telemetry"), async (original) => ({ ...(await original()), record: vi.fn() }));
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: TEST_NOW });
@@ -31,6 +33,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.mocked(leaveFor).mockClear();
+  vi.mocked(record).mockClear();
 });
 
 const URL_OF_REQUEST = "/connect?request=req-1";
@@ -121,6 +124,17 @@ describe("consent page", () => {
       .poll(() => calls)
       .toEqual([["mcp:authorize", { requestId: "req-1", approve: true }]]);
     await expect.poll(() => vi.mocked(leaveFor).mock.calls).toEqual([[AGENT_ANSWER]]);
+    expect(vi.mocked(record).mock.calls).toEqual([
+      [
+        "agent_allowed",
+        {
+          client: "Claude",
+          scopes: authRequest()
+            .scopes.map((scope) => scope.name)
+            .join(" "),
+        },
+      ],
+    ]);
     await expect
       .element(screen.getByText("Réponse enregistrée. Retour vers votre agent…"))
       .toBeVisible();
@@ -135,6 +149,7 @@ describe("consent page", () => {
       .poll(() => calls)
       .toEqual([["mcp:authorize", { requestId: "req-1", approve: false }]]);
     await expect.poll(() => vi.mocked(leaveFor).mock.calls).toEqual([[denied]]);
+    expect(vi.mocked(record).mock.calls[0]?.[0]).toBe("agent_refused");
   });
 
   it("says when the answer is refused, and stays on the page", async () => {

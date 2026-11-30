@@ -29,6 +29,7 @@ import { bookingState } from "@/features/services/service-state";
 import type { ItemsService } from "@/features/services/services-query";
 import type { Me } from "@/features/session/me";
 import { LiveCountsNote } from "@/features/shell/live-counts";
+import { telemetrySession } from "@/telemetry";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Skeleton } from "@/ui/feedback/Skeleton";
 import { showToast } from "@/ui/feedback/toast";
@@ -172,7 +173,7 @@ export function ItemsDay({ service, me, today, now, frame }: ItemsDayProps) {
         }
         cancelling={cancel.isPending}
         onCancel={() => {
-          cancel.mutate({ serviceId: service.id });
+          cancel.mutate({ serviceId: service.id, session: telemetrySession() });
         }}
       />
     );
@@ -201,7 +202,9 @@ export function ItemsDay({ service, me, today, now, frame }: ItemsDayProps) {
         items={service.detail.items}
         held={null}
         submitText={orderText}
-        onSubmit={(input: OrderInput) => order.mutateAsync({ serviceId: service.id, ...input })}
+        onSubmit={(input: OrderInput) =>
+          order.mutateAsync({ serviceId: service.id, ...input, session: telemetrySession() })
+        }
       />
     );
   } else if (changing && ticket !== null && isOrder(ticket.booking)) {
@@ -212,7 +215,9 @@ export function ItemsDay({ service, me, today, now, frame }: ItemsDayProps) {
         items={service.detail.items}
         held={{ lines: held.detail.lines, observation: held.observation }}
         submitText={saveText}
-        onSubmit={(input: OrderInput) => update.mutateAsync({ serviceId: service.id, ...input })}
+        onSubmit={(input: OrderInput) =>
+          update.mutateAsync({ serviceId: service.id, ...input, session: telemetrySession() })
+        }
         dismiss={
           <ButtonLink
             to="/$restaurant/$date"

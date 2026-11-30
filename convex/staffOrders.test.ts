@@ -68,7 +68,13 @@ describe("access", () => {
     const { t, serviceId, lines } = await withDay();
     const as = role === "anonymous" ? t : (await signedIn(t, role, "Bo Roux")).as;
     const outcome = await as
-      .mutation(api.staffOrders.add, { serviceId, for: zoe, lines: lines(1), observation: "" })
+      .mutation(api.staffOrders.add, {
+        session: null,
+        serviceId,
+        for: zoe,
+        lines: lines(1),
+        observation: "",
+      })
       .then(() => "done", codeOf);
     expect(outcome).toBe(
       role === "anonymous" ? "unauthenticated" : role === "user" ? "forbidden" : "done",
@@ -80,6 +86,7 @@ describe("access", () => {
     async (role) => {
       const { t, staff, serviceId, lines } = await withDay();
       const bookingId = await staff.as.mutation(api.staffOrders.add, {
+        session: null,
         serviceId,
         for: zoe,
         lines: lines(1),
@@ -101,6 +108,7 @@ describe("staffOrders.add", () => {
     const { t, staff, serviceId, lasagne, lines } = await withDay();
     vi.setSystemTime(AFTER_CUTOFF);
     await staff.as.mutation(api.staffOrders.add, {
+      session: null,
       serviceId,
       for: zoe,
       lines: lines(2),
@@ -123,6 +131,7 @@ describe("staffOrders.add", () => {
   it("orders for an account, which sees it as its own and is emailed; one active order per account", async () => {
     const { t, staff, ana, serviceId, lines } = await withDay();
     await staff.as.mutation(api.staffOrders.add, {
+      session: null,
       serviceId,
       for: { account: ana.userId },
       lines: lines(1),
@@ -137,6 +146,7 @@ describe("staffOrders.add", () => {
     ]);
     await expect(
       staff.as.mutation(api.staffOrders.add, {
+        session: null,
         serviceId,
         for: { account: ana.userId },
         lines: lines(1),
@@ -149,6 +159,7 @@ describe("staffOrders.add", () => {
     const { t, staff, serviceId, lasagne, lines } = await withDay(3);
     await expect(
       staff.as.mutation(api.staffOrders.add, {
+        session: null,
         serviceId,
         for: zoe,
         lines: lines(4),
@@ -157,6 +168,7 @@ describe("staffOrders.add", () => {
     ).rejects.toMatchObject({ data: { code: "soldOut", itemId: lasagne, left: 3 } });
     await expect(
       staff.as.mutation(api.staffOrders.add, {
+        session: null,
         serviceId,
         for: { name: " ", className: "" },
         lines: lines(1),
@@ -173,6 +185,7 @@ describe("staffOrders.add", () => {
     });
     await expect(
       staff.as.mutation(api.staffOrders.add, {
+        session: null,
         serviceId: menuDay,
         for: zoe,
         lines: lines(1),
@@ -187,19 +200,26 @@ describe("staffOrders.add", () => {
     const users = await Promise.all(["Bo", "Cy"].map((name) => signedIn(t, "user", name)));
     const results = await Promise.allSettled([
       staff.as.mutation(api.staffOrders.add, {
+        session: null,
         serviceId,
         for: zoe,
         lines: lines(2),
         observation: "",
       }),
       staff.as.mutation(api.staffOrders.add, {
+        session: null,
         serviceId,
         for: { name: "Léo Martin", className: "" },
         lines: lines(2),
         observation: "",
       }),
       ...users.map(({ as }) =>
-        as.mutation(api.orders.order, { serviceId, lines: lines(2), observation: "" }),
+        as.mutation(api.orders.order, {
+          session: null,
+          serviceId,
+          lines: lines(2),
+          observation: "",
+        }),
       ),
     ]);
     expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(2);
@@ -211,6 +231,7 @@ describe("staffOrders.update", () => {
   it("changes the lines, the remark and a typed name, and gives the stock back", async () => {
     const { t, staff, serviceId, lines } = await withDay();
     const bookingId = await staff.as.mutation(api.staffOrders.add, {
+      session: null,
       serviceId,
       for: zoe,
       lines: lines(3),
@@ -231,7 +252,12 @@ describe("staffOrders.update", () => {
 
   it("refuses to rename an account's order, and emails the account of a change", async () => {
     const { t, staff, ana, serviceId, lines } = await withDay();
-    await ana.as.mutation(api.orders.order, { serviceId, lines: lines(1), observation: "" });
+    await ana.as.mutation(api.orders.order, {
+      session: null,
+      serviceId,
+      lines: lines(1),
+      observation: "",
+    });
     const [order] = await ana.as.query(api.bookings.mine);
     if (order === undefined) throw new Error("no order");
     await expect(
@@ -258,12 +284,13 @@ describe("staffOrders.update", () => {
   it("is cancelled by staffBookings.cancel, which frees its portions", async () => {
     const { t, staff, serviceId, lines } = await withDay();
     const bookingId = await staff.as.mutation(api.staffOrders.add, {
+      session: null,
       serviceId,
       for: zoe,
       lines: lines(3),
       observation: "",
     });
-    await staff.as.mutation(api.staffBookings.cancel, { bookingId });
+    await staff.as.mutation(api.staffBookings.cancel, { session: null, bookingId });
     expect(await leftOf(t)).toEqual([10]);
     await expect(
       staff.as.mutation(api.staffOrders.update, { bookingId, lines: lines(1), observation: "" }),

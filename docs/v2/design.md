@@ -315,7 +315,11 @@ Details:
   (`src/telemetry.ts`, `convex/telemetry.ts`), and both stay silent without a project key, as in tests and local
   builds. The browser sends page views, clicks, web vitals, the errors nobody expected (a refusal of the backend is
   not one) and a recording of the session in which every text and every input is masked before it leaves the
-  device. The backend sends what was booked, ordered or cancelled, after the mutation commits. An account is known
+  device. The backend sends what was booked, ordered or cancelled, after the mutation commits; the mutation takes the
+  id of the browser's PostHog session (`session`, read by `telemetrySession()` when it is sent), which ties the event
+  to the visit and its recording. A browser that measures nothing (refused on `/privacy`, PostHog blocked or not
+  loaded) sends `null`, and the backend then records nothing: a refusal on a device covers both sides. A call by an
+  AI agent (§ 11) is recorded whatever a device said, marked `via: "agent"`. An account is known
   by its Convex id and its role: no name, address, class or observation is sent, and a test of each side says so.
   Feature flags are read through the same modules; a flag only shows or hides, the rule behind it stays on the
   server. « Signaler un problème » in the foot of the page opens PostHog's support widget, and shows while the flag
@@ -578,3 +582,11 @@ the site: the agent then reads and acts as that account, through tools, over the
   yet.
 - A connection outlives the session that approved it: signing out or changing the password does not disconnect an
   agent. Disconnecting is done in `/me`.
+- What agents do is measured in PostHog's MCP Analytics (decided on 30 November 2026). The component has no hook
+  and PostHog's SDK does not fit it, so `served` (`convex/mcpTool.ts`), which every tool goes through, sends one
+  `$mcp_tool_call` per call by hand: the tool, how long it took, whether the app refused it and with which code,
+  the name the client announced, under the id of the account. Never the arguments nor the result. A failure that
+  is not a refusal is also reported as an error, without its message, which can quote the arguments. The session
+  of an agent is a hash of its connection and the day: the endpoint is stateless. A call the component refuses
+  before the tool runs (unknown tool, arguments of the wrong shape, missing scope) is not recorded. The site
+  records `agent_allowed`, `agent_refused` and `agent_disconnected` from `/connect` and `/me`.

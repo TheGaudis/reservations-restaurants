@@ -13,7 +13,7 @@ import {
 import { userMutationTwins } from "./functions.ts";
 import { selection } from "./schema.ts";
 import { itemsOf, portionsOrdered } from "./seats.ts";
-import { track } from "./telemetry.ts";
+import { telemetrySession, track } from "./telemetry.ts";
 
 // An order of a takeaway day: lines of items, each with its quantity and the choices made on the item's options.
 // The mutation that writes one reads the portions the active orders hold, in the same transaction, so two
@@ -141,7 +141,12 @@ export async function writtenLines(
 
 /** Orders items of a takeaway day for the caller. The profile must have a name: staff read it on their lists. */
 export const [order, agentOrder] = userMutationTwins({
-  args: { serviceId: v.id("services"), lines: v.array(lineInput), observation: v.string() },
+  args: {
+    serviceId: v.id("services"),
+    lines: v.array(lineInput),
+    observation: v.string(),
+    session: telemetrySession,
+  },
   returns: v.id("bookings"),
   handler: async (ctx, args) => {
     const observation = observationOf(args.observation);
@@ -160,7 +165,7 @@ export const [order, agentOrder] = userMutationTwins({
       total,
     });
     await notifyWritten(ctx, bookingId, service, "confirmed");
-    await track(ctx, ctx.user._id, "order_placed", { date: service.date, total });
+    await track(ctx, "order_placed", { date: service.date, total }, args.session);
     return bookingId;
   },
 });
@@ -170,7 +175,12 @@ export const [order, agentOrder] = userMutationTwins({
  * an item added takes its price of now.
  */
 export const [update, agentUpdate] = userMutationTwins({
-  args: { serviceId: v.id("services"), lines: v.array(lineInput), observation: v.string() },
+  args: {
+    serviceId: v.id("services"),
+    lines: v.array(lineInput),
+    observation: v.string(),
+    session: telemetrySession,
+  },
   returns: v.null(),
   handler: async (ctx, args) => {
     const observation = observationOf(args.observation);
@@ -183,7 +193,7 @@ export const [update, agentUpdate] = userMutationTwins({
       detail: { mode: "items", lines },
       total,
     });
-    await track(ctx, ctx.user._id, "order_changed", { date: service.date, total });
+    await track(ctx, "order_changed", { date: service.date, total }, args.session);
     return null;
   },
 });

@@ -24,9 +24,24 @@ it("removes the test accounts, the far-future services and their bookings, and n
   const tester = await signedIn(t, "user", "E2E Tester");
   await t.run((ctx) => ctx.db.patch("users", tester.userId, { email: "tester@e2e.example" }));
   const guests = { students: 2, staff: 0, externals: 0 };
-  await camille.as.mutation(api.bookings.book, { serviceId: real, guests, observation: "" });
-  await camille.as.mutation(api.bookings.book, { serviceId: farAway, guests, observation: "" });
-  await tester.as.mutation(api.bookings.book, { serviceId: real, guests, observation: "" });
+  await camille.as.mutation(api.bookings.book, {
+    session: null,
+    serviceId: real,
+    guests,
+    observation: "",
+  });
+  await camille.as.mutation(api.bookings.book, {
+    session: null,
+    serviceId: farAway,
+    guests,
+    observation: "",
+  });
+  await tester.as.mutation(api.bookings.book, {
+    session: null,
+    serviceId: real,
+    guests,
+    observation: "",
+  });
 
   expect(await t.mutation(internal.testing.purge)).toEqual({ users: 1, services: 1, bookings: 2 });
 

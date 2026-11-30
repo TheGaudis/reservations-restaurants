@@ -102,6 +102,9 @@ A base component that no v2 screen uses goes away with its tests.
   recording. PostHog is reached only through `src/telemetry.ts` and `convex/telemetry.ts`; an account is its id and
   its role. A feature flag (`useFlag`, `posthog().isFeatureEnabled`) shows or hides, it never replaces a check of
   the server.
+- A mutation that records an event takes `session: telemetrySession` and hands it to `track`; the screen sends
+  `telemetrySession()` of `src/telemetry.ts`. A browser that refused to be measured sends `null`, and the backend
+  then records nothing. An event of the backend holds figures and codes only.
 - Money is integer cents. Prices are copied restaurant → service → booking, never read live from the parent.
 - Reference time is Europe/Paris (`domain/paris.ts`); business days are ISO strings; never `new Date()` or
   `Date.now()` during render.

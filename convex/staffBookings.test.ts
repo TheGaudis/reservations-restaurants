@@ -75,6 +75,7 @@ describe("access", () => {
       "add",
       (as, serviceId) =>
         as.mutation(api.staffBookings.add, {
+          session: null,
           serviceId,
           for: typed("Ana Petit"),
           guests: TWO_STUDENTS,
@@ -86,7 +87,10 @@ describe("access", () => {
       (as, _, bookingId) =>
         as.mutation(api.staffBookings.update, { bookingId, guests: TWO_STUDENTS, observation: "" }),
     ],
-    ["cancel", (as, _, bookingId) => as.mutation(api.staffBookings.cancel, { bookingId })],
+    [
+      "cancel",
+      (as, _, bookingId) => as.mutation(api.staffBookings.cancel, { session: null, bookingId }),
+    ],
     ["searchAccounts", (as) => as.query(api.staffBookings.searchAccounts, { text: "Flo" })],
   ];
 
@@ -104,6 +108,7 @@ describe("access", () => {
   )("staffBookings.%s for %s: %s", async (_name, who, expected, call) => {
     const { t, staff, serviceId } = await withService();
     const bookingId = await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: typed("Zoé Petit"),
       guests: TWO_STUDENTS,
@@ -118,6 +123,7 @@ describe("staffBookings.add", () => {
   it("writes a booking under a typed name and class, without an account, at the service's prices", async () => {
     const { t, staff, serviceId } = await withService();
     await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: typed("  Zoé Petit ", " 1 CAP "),
       guests: { students: 1, staff: 1, externals: 2 },
@@ -139,6 +145,7 @@ describe("staffBookings.add", () => {
   it("leaves out an empty class", async () => {
     const { t, staff, serviceId } = await withService();
     await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: typed("Zoé Petit", "  "),
       guests: TWO_STUDENTS,
@@ -152,6 +159,7 @@ describe("staffBookings.add", () => {
     const { t, staff, serviceId } = await withService();
     const camille = await signedIn(t, "user", "Camille Martin");
     await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: { account: camille.userId },
       guests: TWO_STUDENTS,
@@ -168,6 +176,7 @@ describe("staffBookings.add", () => {
     const camille = await signedIn(t, "user", "Camille Martin");
     await expect(
       staff.as.mutation(api.staffBookings.add, {
+        session: null,
         serviceId,
         // Outside the types, as a client could send it.
         for: JSON.parse(
@@ -184,6 +193,7 @@ describe("staffBookings.add", () => {
     const { t, staff, serviceId } = await withService();
     const camille = await signedIn(t, "user", "Camille Martin");
     await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: { account: camille.userId },
       guests: TWO_STUDENTS,
@@ -199,15 +209,21 @@ describe("staffBookings.add", () => {
       },
     ]);
     await expect(
-      camille.as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" }),
+      camille.as.mutation(api.bookings.book, {
+        session: null,
+        serviceId,
+        guests: TWO_STUDENTS,
+        observation: "",
+      }),
     ).rejects.toMatchObject({ data: { code: "alreadyBooked" } });
     await camille.as.mutation(api.bookings.update, {
+      session: null,
       serviceId,
       guests: { students: 3, staff: 0, externals: 0 },
       observation: "",
     });
     expect(await seatsBooked(t)).toBe(3);
-    await camille.as.mutation(api.bookings.cancel, { serviceId });
+    await camille.as.mutation(api.bookings.cancel, { session: null, serviceId });
     expect(await seatsBooked(t)).toBe(0);
   });
 
@@ -215,12 +231,14 @@ describe("staffBookings.add", () => {
     const { t, staff, serviceId } = await withService();
     const camille = await signedIn(t, "user", "Camille Martin");
     await camille.as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: TWO_STUDENTS,
       observation: "",
     });
     await expect(
       staff.as.mutation(api.staffBookings.add, {
+        session: null,
         serviceId,
         for: { account: camille.userId },
         guests: TWO_STUDENTS,
@@ -230,6 +248,7 @@ describe("staffBookings.add", () => {
     // A typed name is not an account: the same name may come twice.
     for (let index = 0; index < 2; index += 1) {
       await staff.as.mutation(api.staffBookings.add, {
+        session: null,
         serviceId,
         for: typed("Camille Martin"),
         guests: TWO_STUDENTS,
@@ -246,6 +265,7 @@ describe("staffBookings.add", () => {
       for: { account: staff.userId },
       guests: TWO_STUDENTS,
       observation: "",
+      session: null,
     };
     await staff.as.mutation(api.staffBookings.add, args);
     await expect(staff.as.mutation(api.staffBookings.add, args)).rejects.toMatchObject({
@@ -257,6 +277,7 @@ describe("staffBookings.add", () => {
     const { t, staff, serviceId } = await withService();
     vi.setSystemTime(AFTER_CUTOFF);
     await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: typed("Zoé Petit"),
       guests: TWO_STUDENTS,
@@ -268,6 +289,7 @@ describe("staffBookings.add", () => {
   it("applies the capacity, and says how many seats are left", async () => {
     const { t, staff, serviceId } = await withService(3);
     await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: typed("Zoé Petit"),
       guests: TWO_STUDENTS,
@@ -275,6 +297,7 @@ describe("staffBookings.add", () => {
     });
     await expect(
       staff.as.mutation(api.staffBookings.add, {
+        session: null,
         serviceId,
         for: typed("Noa Leroy"),
         guests: TWO_STUDENTS,
@@ -289,10 +312,16 @@ describe("staffBookings.add", () => {
     const users = await Promise.all(["Ana", "Bo", "Cy"].map((name) => signedIn(t, "user", name)));
     const results = await Promise.allSettled([
       ...users.map(({ as }) =>
-        as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" }),
+        as.mutation(api.bookings.book, {
+          session: null,
+          serviceId,
+          guests: TWO_STUDENTS,
+          observation: "",
+        }),
       ),
       ...["Di", "Eli", "Flo"].map((name) =>
         staff.as.mutation(api.staffBookings.add, {
+          session: null,
           serviceId,
           for: typed(name),
           guests: TWO_STUDENTS,
@@ -312,6 +341,7 @@ describe("staffBookings.add", () => {
     const { t, staff, serviceId } = await withService();
     await expect(
       staff.as.mutation(api.staffBookings.add, {
+        session: null,
         serviceId,
         for: person,
         guests: TWO_STUDENTS,
@@ -334,6 +364,7 @@ describe("staffBookings.add", () => {
     });
     await expect(
       staff.as.mutation(api.staffBookings.add, {
+        session: null,
         serviceId,
         for: { account },
         guests: TWO_STUDENTS,
@@ -347,6 +378,7 @@ describe("staffBookings.add", () => {
     await t.run((ctx) => ctx.db.patch("services", serviceId, { status: "cancelled" }));
     await expect(
       staff.as.mutation(api.staffBookings.add, {
+        session: null,
         serviceId,
         for: typed("Zoé Petit"),
         guests: TWO_STUDENTS,
@@ -359,6 +391,7 @@ describe("staffBookings.add", () => {
     const { staff, serviceId } = await withService();
     await expect(
       staff.as.mutation(api.staffBookings.add, {
+        session: null,
         serviceId,
         for: typed("Zoé Petit"),
         guests: { students: 0, staff: 0, externals: 0 },
@@ -373,11 +406,13 @@ describe("staffBookings.update", () => {
     const setup = await withService(capacity);
     const camille = await signedIn(setup.t, "user", "Camille Martin");
     const userBooking = await camille.as.mutation(api.bookings.book, {
+      session: null,
       serviceId: setup.serviceId,
       guests: TWO_STUDENTS,
       observation: "",
     });
     const typedBooking = await setup.staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId: setup.serviceId,
       for: typed("Zoé Petit", "1 CAP"),
       guests: TWO_STUDENTS,
@@ -459,7 +494,7 @@ describe("staffBookings.update", () => {
 
   it("refuses a cancelled booking", async () => {
     const { staff, typedBooking } = await withBooking();
-    await staff.as.mutation(api.staffBookings.cancel, { bookingId: typedBooking });
+    await staff.as.mutation(api.staffBookings.cancel, { session: null, bookingId: typedBooking });
     await expect(
       staff.as.mutation(api.staffBookings.update, {
         bookingId: typedBooking,
@@ -475,16 +510,19 @@ describe("staffBookings.cancel", () => {
     const { t, staff, serviceId } = await withService();
     const camille = await signedIn(t, "user", "Camille Martin");
     const bookingId = await camille.as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: TWO_STUDENTS,
       observation: "",
     });
     vi.setSystemTime(AFTER_CUTOFF);
-    await staff.as.mutation(api.staffBookings.cancel, { bookingId });
+    await staff.as.mutation(api.staffBookings.cancel, { session: null, bookingId });
     expect(await seatsBooked(t)).toBe(0);
     expect(await bookingsOf(t, serviceId)).toMatchObject([{ status: "cancelled" }]);
     expect(await camille.as.query(api.bookings.mine, {})).toMatchObject([{ status: "cancelled" }]);
-    await expect(staff.as.mutation(api.staffBookings.cancel, { bookingId })).rejects.toMatchObject({
+    await expect(
+      staff.as.mutation(api.staffBookings.cancel, { session: null, bookingId }),
+    ).rejects.toMatchObject({
       data: { code: "bookingNotFound" },
     });
   });
@@ -546,12 +584,14 @@ describe("services.forStaff with bookings typed by staff", () => {
     const { t, staff, serviceId } = await withService();
     const camille = await signedIn(t, "user", "Camille Martin");
     await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: typed("Zoé Petit", "1 CAP"),
       guests: TWO_STUDENTS,
       observation: "",
     });
     await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: { account: camille.userId },
       guests: TWO_STUDENTS,

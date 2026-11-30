@@ -52,7 +52,7 @@ describe("the orders of a takeaway day as staff", () => {
     await zoe.getByRole("button", { name: "Annuler la commande de Zoé Petit ?" }).click();
     await expect
       .poll(() => calls)
-      .toEqual([["staffBookings:cancel", { bookingId: "order-Zoé Petit-active" }]]);
+      .toEqual([["staffBookings:cancel", { bookingId: "order-Zoé Petit-active", session: null }]]);
     await expect.element(screen.getByText("Commande de Zoé Petit annulée.")).toBeVisible();
   });
 
@@ -72,6 +72,7 @@ describe("the orders of a takeaway day as staff", () => {
     expect(calls[0]).toEqual([
       "staffOrders:add",
       {
+        session: null,
         serviceId: service.id,
         for: { name: "Jules Petit", className: "" },
         lines: [

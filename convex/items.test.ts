@@ -178,6 +178,7 @@ describe("takeaway days", () => {
     const camille = await signedIn(t, "user");
     await expect(
       camille.as.mutation(api.bookings.book, {
+        session: null,
         serviceId,
         guests: { students: 1, staff: 0, externals: 0 },
         observation: "",

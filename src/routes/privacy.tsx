@@ -53,6 +53,20 @@ const measuredRecording = defineMessage({
   description: "page de confidentialité : enregistrement de session, textes masqués",
 });
 
+const measuredBookings = defineMessage({
+  id: "privacy.measured.bookings",
+  defaultMessage:
+    "Qu'une réservation ou une commande a été faite, modifiée ou annulée, avec sa date et son nombre de places ou son montant.",
+  description: "page de confidentialité : événements envoyés par le serveur",
+});
+
+const measuredAgents = defineMessage({
+  id: "privacy.measured.agents",
+  defaultMessage:
+    "Si vous connectez un agent IA : les actions qu'il demande, sans leur contenu. Refuser sur cet appareil ne les arrête pas, déconnecter l'agent si.",
+  description: "page de confidentialité : appels des agents IA connectés au compte",
+});
+
 const measuredAccount = defineMessage({
   id: "privacy.measured.account",
   defaultMessage:
@@ -117,7 +131,9 @@ function PrivacyPage() {
           <li>{intl.formatMessage(measuredPages)}</li>
           <li>{intl.formatMessage(measuredErrors)}</li>
           <li>{intl.formatMessage(measuredRecording)}</li>
+          <li>{intl.formatMessage(measuredBookings)}</li>
           <li>{intl.formatMessage(measuredAccount)}</li>
+          <li>{intl.formatMessage(measuredAgents)}</li>
         </ul>
       </section>
       <section className={styles["section"]} aria-labelledby="support-title">

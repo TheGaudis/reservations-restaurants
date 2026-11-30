@@ -6,6 +6,7 @@ import { lineInput } from "./orders.ts";
 import { guests, optionGroup, prices } from "./schema.ts";
 import { staffListDay, staffService } from "./services.ts";
 import { bookableAccountView, typedPerson } from "./staffBookings.ts";
+import { agentSession } from "./telemetry.ts";
 
 // What staff do from an agent: the days of both restaurants, their items, and everyone's bookings. Each tool calls
 // the twin of a staff function, which checks the account's role on every call.
@@ -210,7 +211,11 @@ export const staffTools: AgentTools = {
     annotations: WRITE,
     scope: "staff:write",
     handler: async (ctx, args, user) => ({
-      bookingId: await ctx.runMutation(internal.staffBookings.agentAdd, { ...args, user }),
+      bookingId: await ctx.runMutation(internal.staffBookings.agentAdd, {
+        ...args,
+        user,
+        session: await agentSession(user),
+      }),
     }),
   }),
 
@@ -237,7 +242,11 @@ export const staffTools: AgentTools = {
     annotations: DESTRUCTIVE,
     scope: "staff:write",
     handler: async (ctx, args, user) => {
-      await ctx.runMutation(internal.staffBookings.agentCancel, { ...args, user });
+      await ctx.runMutation(internal.staffBookings.agentCancel, {
+        ...args,
+        user,
+        session: await agentSession(user),
+      });
       return "Booking cancelled.";
     },
   }),
@@ -254,7 +263,11 @@ export const staffTools: AgentTools = {
     annotations: WRITE,
     scope: "staff:write",
     handler: async (ctx, args, user) => ({
-      bookingId: await ctx.runMutation(internal.staffOrders.agentAdd, { ...args, user }),
+      bookingId: await ctx.runMutation(internal.staffOrders.agentAdd, {
+        ...args,
+        user,
+        session: await agentSession(user),
+      }),
     }),
   }),
 

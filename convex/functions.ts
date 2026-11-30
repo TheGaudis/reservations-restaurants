@@ -25,38 +25,42 @@ import {
   requireUser,
   type AccessLevel,
 } from "./access.ts";
+import type { Via } from "./telemetry.ts";
+
+const SITE: Via = "site";
+const AGENT: Via = "agent";
 
 // Every Convex function of the app is declared with one of the builders below, so that its access level is in its
 // declaration and checked before its handler runs. Lint forbids `query` and `mutation` anywhere else. A guarded
-// handler reads the caller's account as `ctx.user`.
+// handler reads the caller's account as `ctx.user`, and where the call comes from as `ctx.via`.
 
 /** Readable by anyone, signed in or not: it must build its result field by field and never return a booking. */
 export const publicQuery = query;
 
 export const userQuery = customQuery(
   query,
-  customCtx(async (ctx) => ({ user: await requireUser(ctx) })),
+  customCtx(async (ctx) => ({ user: await requireUser(ctx), via: SITE })),
 );
 export const staffQuery = customQuery(
   query,
-  customCtx(async (ctx) => ({ user: await requireStaff(ctx) })),
+  customCtx(async (ctx) => ({ user: await requireStaff(ctx), via: SITE })),
 );
 export const adminQuery = customQuery(
   query,
-  customCtx(async (ctx) => ({ user: await requireAdmin(ctx) })),
+  customCtx(async (ctx) => ({ user: await requireAdmin(ctx), via: SITE })),
 );
 
 export const userMutation = customMutation(
   mutation,
-  customCtx(async (ctx) => ({ user: await requireUser(ctx) })),
+  customCtx(async (ctx) => ({ user: await requireUser(ctx), via: SITE })),
 );
 export const staffMutation = customMutation(
   mutation,
-  customCtx(async (ctx) => ({ user: await requireStaff(ctx) })),
+  customCtx(async (ctx) => ({ user: await requireStaff(ctx), via: SITE })),
 );
 export const adminMutation = customMutation(
   mutation,
-  customCtx(async (ctx) => ({ user: await requireAdmin(ctx) })),
+  customCtx(async (ctx) => ({ user: await requireAdmin(ctx), via: SITE })),
 );
 
 // An agent connected through the MCP endpoint (`mcp.ts`) calls the same handlers as the screens, through internal
@@ -102,7 +106,7 @@ function agentQuery(level: AccessLevel) {
   return customQuery(internalQuery, {
     args: agent,
     input: async (ctx, { user }) => ({
-      ctx: { user: await agentAccount(ctx, user, level, SCOPES[level].read) },
+      ctx: { user: await agentAccount(ctx, user, level, SCOPES[level].read), via: AGENT },
       args: {},
     }),
   });
@@ -112,7 +116,7 @@ function agentMutation(level: AccessLevel) {
   return customMutation(internalMutation, {
     args: agent,
     input: async (ctx, { user }) => ({
-      ctx: { user: await agentAccount(ctx, user, level, SCOPES[level].write) },
+      ctx: { user: await agentAccount(ctx, user, level, SCOPES[level].write), via: AGENT },
       args: {},
     }),
   });
@@ -133,7 +137,10 @@ const agentAdminMutation = agentMutation("admin");
 type Definition<Ctx, Args extends PropertyValidators, Returns extends GenericValidator> = {
   args: Args;
   returns: Returns;
-  handler: (ctx: Ctx & { user: Doc<"users"> }, args: ObjectType<Args>) => Promise<Infer<Returns>>;
+  handler: (
+    ctx: Ctx & { user: Doc<"users">; via: Via },
+    args: ObjectType<Args>,
+  ) => Promise<Infer<Returns>>;
 };
 
 export function userQueryTwins<Args extends PropertyValidators, Returns extends GenericValidator>(

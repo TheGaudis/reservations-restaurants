@@ -7,6 +7,7 @@ import { lineInput } from "./orders.ts";
 import { publicRestaurant } from "./restaurants.ts";
 import { guests } from "./schema.ts";
 import { publicService } from "./services.ts";
+import { agentSession } from "./telemetry.ts";
 
 // What any account does from an agent: read what is open, and book or order for itself. No argument says whose
 // booking: it is always the connected account's, found by the day.
@@ -71,7 +72,11 @@ export const dinerTools: AgentTools = {
     annotations: WRITE,
     scope: "bookings:write",
     handler: async (ctx, args, user) => ({
-      bookingId: await ctx.runMutation(internal.bookings.agentBook, { ...args, user }),
+      bookingId: await ctx.runMutation(internal.bookings.agentBook, {
+        ...args,
+        user,
+        session: await agentSession(user),
+      }),
     }),
   }),
 
@@ -81,7 +86,11 @@ export const dinerTools: AgentTools = {
     annotations: { ...WRITE, idempotentHint: true },
     scope: "bookings:write",
     handler: async (ctx, args, user) => {
-      await ctx.runMutation(internal.bookings.agentUpdate, { ...args, user });
+      await ctx.runMutation(internal.bookings.agentUpdate, {
+        ...args,
+        user,
+        session: await agentSession(user),
+      });
       return "Booking changed.";
     },
   }),
@@ -93,7 +102,11 @@ export const dinerTools: AgentTools = {
     annotations: WRITE,
     scope: "bookings:write",
     handler: async (ctx, args, user) => ({
-      bookingId: await ctx.runMutation(internal.orders.agentOrder, { ...args, user }),
+      bookingId: await ctx.runMutation(internal.orders.agentOrder, {
+        ...args,
+        user,
+        session: await agentSession(user),
+      }),
     }),
   }),
 
@@ -103,7 +116,11 @@ export const dinerTools: AgentTools = {
     annotations: { ...WRITE, idempotentHint: true },
     scope: "bookings:write",
     handler: async (ctx, args, user) => {
-      await ctx.runMutation(internal.orders.agentUpdate, { ...args, user });
+      await ctx.runMutation(internal.orders.agentUpdate, {
+        ...args,
+        user,
+        session: await agentSession(user),
+      });
       return "Order changed.";
     },
   }),
@@ -115,7 +132,11 @@ export const dinerTools: AgentTools = {
     annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
     scope: "bookings:write",
     handler: async (ctx, args, user) => {
-      await ctx.runMutation(internal.bookings.agentCancel, { ...args, user });
+      await ctx.runMutation(internal.bookings.agentCancel, {
+        ...args,
+        user,
+        session: await agentSession(user),
+      });
       return "Booking cancelled.";
     },
   }),

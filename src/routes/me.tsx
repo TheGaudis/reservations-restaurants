@@ -21,6 +21,7 @@ import type { Me } from "@/features/session/me";
 import { ProfileForm } from "@/features/session/ProfileForm";
 import { RequireRole } from "@/features/session/RequireRole";
 import { useSession } from "@/features/session/session-context";
+import { record } from "@/telemetry";
 import { Button } from "@/ui/button/Button";
 import { Note } from "@/ui/feedback/Alert";
 import { Skeleton } from "@/ui/feedback/Skeleton";
@@ -72,6 +73,7 @@ function Account({ me }: { me: Me }) {
   const revoke = useMutation({
     mutationFn: (connection: Connection) => revokeConnection({ id: connection.id }),
     onSuccess: (_, connection) => {
+      record("agent_disconnected", { kind: connection.kind, scopes: connection.scopes.join(" ") });
       showToast(intl.formatMessage(revokedText, { name: connection.name }));
     },
     onError: () => {

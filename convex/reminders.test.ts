@@ -31,7 +31,12 @@ async function bookedOn(opened: string, date: string, names: string[] = ["Ana Pe
   });
   for (const name of names) {
     const user = await signedIn(t, "user", name);
-    await user.as.mutation(api.bookings.book, { serviceId, guests: ONE_STUDENT, observation: "" });
+    await user.as.mutation(api.bookings.book, {
+      session: null,
+      serviceId,
+      guests: ONE_STUDENT,
+      observation: "",
+    });
   }
   await t.finishAllScheduledFunctions(vi.runAllTimers);
   return { t, staff, serviceId, confirmations: (await sentEmails(t)).length };
@@ -113,8 +118,9 @@ describe("the reminders", () => {
       return bookings[1]?._id;
     });
     if (bo === undefined) throw new Error("no booking");
-    await staff.as.mutation(api.staffBookings.cancel, { bookingId: bo });
+    await staff.as.mutation(api.staffBookings.cancel, { session: null, bookingId: bo });
     await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: { name: "Zoé Lambert", className: "" },
       guests: ONE_STUDENT,
@@ -135,6 +141,7 @@ describe("the reminders", () => {
     const carl = await signedIn(t, "user", "Carl Petit");
     for (const id of [cancelled, later]) {
       await carl.as.mutation(api.bookings.book, {
+        session: null,
         serviceId: id,
         guests: ONE_STUDENT,
         observation: "",

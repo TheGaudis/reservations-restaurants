@@ -54,6 +54,7 @@ describe("a booking of one's own", () => {
   it("is confirmed to its account, with the seats, the amount, the cutoff and the page of the service", async () => {
     const { t, ana, serviceId } = await withService();
     await ana.as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: { students: 1, staff: 0, externals: 2 },
       observation: "",
@@ -75,15 +76,21 @@ describe("a booking of one's own", () => {
 
   it("emails nothing when the account itself changes or cancels it", async () => {
     const { t, ana, serviceId } = await withService();
-    await ana.as.mutation(api.bookings.book, { serviceId, guests: ONE_STUDENT, observation: "" });
+    await ana.as.mutation(api.bookings.book, {
+      session: null,
+      serviceId,
+      guests: ONE_STUDENT,
+      observation: "",
+    });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     const confirmed = (await sentEmails(t)).length;
     await ana.as.mutation(api.bookings.update, {
+      session: null,
       serviceId,
       guests: { students: 2, staff: 0, externals: 0 },
       observation: "",
     });
-    await ana.as.mutation(api.bookings.cancel, { serviceId });
+    await ana.as.mutation(api.bookings.cancel, { session: null, serviceId });
     expect(await emailsAfter(t)).toHaveLength(confirmed);
   });
 });
@@ -92,12 +99,14 @@ describe("a booking staff write", () => {
   it("is confirmed to the account staff booked for, and to nobody else", async () => {
     const { t, staff, serviceId, ana } = await withService();
     await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: { account: ana.userId },
       guests: ONE_STUDENT,
       observation: "",
     });
     await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: { name: "Zoé Lambert", className: "" },
       guests: ONE_STUDENT,
@@ -118,6 +127,7 @@ describe("a booking staff write", () => {
   it("tells the account of a change or a cancellation by staff, with the booking as it now stands", async () => {
     const { t, staff, serviceId, ana } = await withService();
     const bookingId = await ana.as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: ONE_STUDENT,
       observation: "",
@@ -131,7 +141,7 @@ describe("a booking staff write", () => {
       guests: { students: 1, staff: 1, externals: 0 },
       observation: "",
     });
-    await staff.as.mutation(api.staffBookings.cancel, { bookingId });
+    await staff.as.mutation(api.staffBookings.cancel, { session: null, bookingId });
     const [changed, cancelled, ...others] = (await emailsAfter(t)).slice(before);
     expect(others).toEqual([]);
     expect(changed).toMatchObject({
@@ -156,6 +166,7 @@ describe("a booking staff write", () => {
   it("emails nobody about a booking typed by name", async () => {
     const { t, staff, serviceId } = await withService();
     const bookingId = await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: { name: "Zoé Lambert", className: "" },
       guests: ONE_STUDENT,
@@ -166,13 +177,14 @@ describe("a booking staff write", () => {
       guests: { students: 2, staff: 0, externals: 0 },
       observation: "",
     });
-    await staff.as.mutation(api.staffBookings.cancel, { bookingId });
+    await staff.as.mutation(api.staffBookings.cancel, { session: null, bookingId });
     expect(await emailsAfter(t)).toEqual([]);
   });
 
   it("emails nobody when staff book, change and cancel for themselves", async () => {
     const { t, staff, serviceId } = await withService();
     const bookingId = await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: { account: staff.userId },
       guests: ONE_STUDENT,
@@ -183,7 +195,7 @@ describe("a booking staff write", () => {
       guests: { students: 2, staff: 0, externals: 0 },
       observation: "",
     });
-    await staff.as.mutation(api.staffBookings.cancel, { bookingId });
+    await staff.as.mutation(api.staffBookings.cancel, { session: null, bookingId });
     expect(await emailsAfter(t)).toEqual([]);
   });
 });
@@ -192,11 +204,27 @@ describe("a cancelled service", () => {
   it("is told to every account with an active booking, and to nobody else", async () => {
     const { t, staff, serviceId, ana, bo } = await withService();
     const carl = await signedIn(t, "user", "Carl Petit");
-    await ana.as.mutation(api.bookings.book, { serviceId, guests: ONE_STUDENT, observation: "" });
-    await bo.as.mutation(api.bookings.book, { serviceId, guests: ONE_STUDENT, observation: "" });
-    await carl.as.mutation(api.bookings.book, { serviceId, guests: ONE_STUDENT, observation: "" });
-    await carl.as.mutation(api.bookings.cancel, { serviceId });
+    await ana.as.mutation(api.bookings.book, {
+      session: null,
+      serviceId,
+      guests: ONE_STUDENT,
+      observation: "",
+    });
+    await bo.as.mutation(api.bookings.book, {
+      session: null,
+      serviceId,
+      guests: ONE_STUDENT,
+      observation: "",
+    });
+    await carl.as.mutation(api.bookings.book, {
+      session: null,
+      serviceId,
+      guests: ONE_STUDENT,
+      observation: "",
+    });
+    await carl.as.mutation(api.bookings.cancel, { session: null, serviceId });
     await staff.as.mutation(api.staffBookings.add, {
+      session: null,
       serviceId,
       for: { name: "Zoé Lambert", className: "" },
       guests: ONE_STUDENT,
@@ -222,7 +250,12 @@ describe("an email that cannot leave", () => {
     const { t, ana, serviceId } = await withService();
     vi.stubEnv("SITE_URL", "");
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    await ana.as.mutation(api.bookings.book, { serviceId, guests: ONE_STUDENT, observation: "" });
+    await ana.as.mutation(api.bookings.book, {
+      session: null,
+      serviceId,
+      guests: ONE_STUDENT,
+      observation: "",
+    });
     expect(await emailsAfter(t)).toEqual([]);
     expect(await ana.as.query(api.bookings.mine, {})).toHaveLength(1);
     expect(warn).toHaveBeenCalled();
@@ -232,7 +265,12 @@ describe("an email that cannot leave", () => {
     const { t, ana, serviceId } = await withService();
     vi.stubEnv("ALLOWED_EMAIL_DOMAINS", "autre.example");
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
-    await ana.as.mutation(api.bookings.book, { serviceId, guests: ONE_STUDENT, observation: "" });
+    await ana.as.mutation(api.bookings.book, {
+      session: null,
+      serviceId,
+      guests: ONE_STUDENT,
+      observation: "",
+    });
     expect(await emailsAfter(t)).toEqual([]);
     expect(await ana.as.query(api.bookings.mine, {})).toHaveLength(1);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("outside ALLOWED_EMAIL_DOMAINS"));
@@ -241,6 +279,7 @@ describe("an email that cannot leave", () => {
   it("sends nothing for a booking that is refused", async () => {
     const { t, ana, bo, serviceId } = await withService();
     await ana.as.mutation(api.bookings.book, {
+      session: null,
       serviceId,
       guests: { students: 20, staff: 0, externals: 0 },
       observation: "",
@@ -248,7 +287,12 @@ describe("an email that cannot leave", () => {
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     const before = await sentEmails(t);
     await expect(
-      bo.as.mutation(api.bookings.book, { serviceId, guests: ONE_STUDENT, observation: "" }),
+      bo.as.mutation(api.bookings.book, {
+        session: null,
+        serviceId,
+        guests: ONE_STUDENT,
+        observation: "",
+      }),
     ).rejects.toThrow();
     expect(await emailsAfter(t)).toHaveLength(before.length);
   });
@@ -256,7 +300,12 @@ describe("an email that cannot leave", () => {
   it("is kept in devOutbox on a backend without a Resend key", async () => {
     const { t, ana, serviceId } = await withService();
     vi.stubEnv("RESEND_API_KEY", "");
-    await ana.as.mutation(api.bookings.book, { serviceId, guests: ONE_STUDENT, observation: "" });
+    await ana.as.mutation(api.bookings.book, {
+      session: null,
+      serviceId,
+      guests: ONE_STUDENT,
+      observation: "",
+    });
     expect(await emailsAfter(t)).toEqual([]);
     expect(
       await t.query(internal.email.lastKept, { to: anaAddress, containing: "/pedagogique/" }),

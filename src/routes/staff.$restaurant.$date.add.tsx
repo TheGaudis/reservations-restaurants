@@ -20,6 +20,7 @@ import { DayBackLink } from "@/features/staff/StaffBackLink";
 import { StaffBookingForm } from "@/features/staff/StaffBookingForm";
 import { StaffOrderForm } from "@/features/staff/StaffOrderForm";
 import { cancelAction } from "@/intl/common-messages";
+import { telemetrySession } from "@/telemetry";
 import { ButtonLink } from "@/ui/button/ButtonLink";
 import { Note } from "@/ui/feedback/Alert";
 import { showToast } from "@/ui/feedback/toast";
@@ -117,7 +118,12 @@ function AddBookingPage() {
           order={null}
           submitText={orderSubmit}
           onSubmit={async (values, input) => {
-            await addOrder.mutateAsync({ serviceId: service.id, for: personOf(values), ...input });
+            await addOrder.mutateAsync({
+              serviceId: service.id,
+              for: personOf(values),
+              ...input,
+              session: telemetrySession(),
+            });
             done(values.account === null ? values.name.trim() : values.account.name, orderAdded);
           }}
         />
@@ -132,6 +138,7 @@ function AddBookingPage() {
                 serviceId: service.id,
                 for: personOf(values),
                 ...bookingOf(values),
+                session: telemetrySession(),
               });
             } catch (error) {
               return staffBookingRefusal(intl, error);

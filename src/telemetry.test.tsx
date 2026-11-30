@@ -9,6 +9,8 @@ const posthog = vi.hoisted(() => ({
   onFeatureFlags: vi.fn(),
   isFeatureEnabled: vi.fn(),
   has_opted_out_capturing: vi.fn(() => false),
+  get_session_id: vi.fn(() => "0199b3a0-7c1e-7d3a-9a55-2f4c8e6b1d07"),
+  capture: vi.fn(),
   opt_out_capturing: vi.fn(),
   opt_in_capturing: vi.fn(),
   conversations: { open: vi.fn() },
@@ -108,5 +110,30 @@ describe("telemetry with a project key", () => {
     expect(posthog.opt_out_capturing).toHaveBeenCalledTimes(1);
     expect(listener).toHaveBeenCalledTimes(1);
     expect(measurementRefused()).toBe(true);
+  });
+});
+
+describe("what a booking tells the backend about the visit", () => {
+  it("gives no session without a project key, and records nothing", async () => {
+    const { telemetrySession, record } = await telemetry();
+    record("agent_allowed", { client: "Claude" });
+    expect(telemetrySession()).toBeNull();
+    expect(posthog.capture).not.toHaveBeenCalled();
+  });
+
+  it("gives the session of the visit once the library is there", async () => {
+    const { telemetrySession, record } = await telemetry("phc_test");
+    expect(telemetrySession()).toBeNull();
+    await vi.waitFor(() => expect(posthog.init).toHaveBeenCalledTimes(1));
+    expect(telemetrySession()).toBe("0199b3a0-7c1e-7d3a-9a55-2f4c8e6b1d07");
+    record("agent_allowed", { client: "Claude" });
+    expect(posthog.capture).toHaveBeenCalledWith("agent_allowed", { client: "Claude" });
+  });
+
+  it("gives no session on a browser that refused to be measured", async () => {
+    const { telemetrySession } = await telemetry("phc_test");
+    await vi.waitFor(() => expect(posthog.init).toHaveBeenCalledTimes(1));
+    posthog.has_opted_out_capturing.mockReturnValue(true);
+    expect(telemetrySession()).toBeNull();
   });
 });

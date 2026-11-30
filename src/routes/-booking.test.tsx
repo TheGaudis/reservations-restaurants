@@ -73,6 +73,7 @@ describe("booking on the service page", () => {
     expect(calls[0]).toEqual([
       "bookings:book",
       {
+        session: null,
         serviceId: menu.id,
         guests: { students: 0, staff: 1, externals: 0 },
         observation: "",
@@ -115,6 +116,7 @@ describe("booking on the service page", () => {
       serviceId: menu.id,
       guests: { students: 1, staff: 0, externals: 2 },
       observation: "Table ronde",
+      session: null,
     });
   });
 
@@ -238,6 +240,7 @@ describe("booking on the service page", () => {
     expect(calls[0]).toEqual([
       "bookings:update",
       {
+        session: null,
         serviceId: menu.id,
         guests: { students: 2, staff: 1, externals: 1 },
         observation: "Table ronde",
@@ -254,7 +257,7 @@ describe("booking on the service page", () => {
     await screen.getByRole("button", { name: "Annuler ma réservation" }).click();
     await screen.getByRole("button", { name: "Oui, annuler ma réservation" }).click();
     await expect.poll(() => calls).toHaveLength(2);
-    expect(calls[1]).toEqual(["bookings:cancel", { serviceId: menu.id }]);
+    expect(calls[1]).toEqual(["bookings:cancel", { serviceId: menu.id, session: null }]);
     await expect
       .element(view.getByText(/^Votre réservation est annulée\. Vous pouvez réserver de nouveau/u))
       .toBeVisible();

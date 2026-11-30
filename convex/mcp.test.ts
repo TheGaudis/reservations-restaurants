@@ -163,6 +163,7 @@ type Fixture = Awaited<ReturnType<typeof fixture>>;
 /** Arguments every tool accepts, on the days of `fixture`: a call with them reaches the function. */
 async function sampleArgs(f: Fixture): Promise<Record<string, object>> {
   const bookingId = await f.camille.as.mutation(api.bookings.book, {
+    session: null,
     serviceId: f.menuDay,
     guests: TWO_STUDENTS,
     observation: "",
@@ -501,11 +502,13 @@ describe("MCP diner tools", () => {
   it("neither reads nor changes another diner's bookings", async () => {
     const f = await fixture();
     await f.camille.as.mutation(api.bookings.book, {
+      session: null,
       serviceId: f.menuDay,
       guests: TWO_STUDENTS,
       observation: "Allergie aux noix",
     });
     await f.camille.as.mutation(api.orders.order, {
+      session: null,
       serviceId: f.itemsDay,
       lines: [{ itemId: f.itemId, quantity: 1, selections: [] }],
       observation: "",

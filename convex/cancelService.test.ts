@@ -33,14 +33,21 @@ async function withBookings() {
   });
   const camille = await signedIn(t, "user", "Camille Martin");
   await camille.as.mutation(api.bookings.book, {
+    session: null,
     serviceId,
     guests: TWO_STUDENTS,
     observation: "",
   });
   const sacha = await signedIn(t, "user", "Sacha Blanc");
-  await sacha.as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" });
-  await sacha.as.mutation(api.bookings.cancel, { serviceId });
+  await sacha.as.mutation(api.bookings.book, {
+    session: null,
+    serviceId,
+    guests: TWO_STUDENTS,
+    observation: "",
+  });
+  await sacha.as.mutation(api.bookings.cancel, { session: null, serviceId });
   await staff.as.mutation(api.staffBookings.add, {
+    session: null,
     serviceId,
     for: { name: "Zoé Petit", className: "" },
     guests: TWO_STUDENTS,
@@ -104,10 +111,16 @@ describe("services.cancel", () => {
       { status: "cancelled", service: { id: serviceId, status: "cancelled" } },
     ]);
     await expect(
-      camille.as.mutation(api.bookings.book, { serviceId, guests: TWO_STUDENTS, observation: "" }),
+      camille.as.mutation(api.bookings.book, {
+        session: null,
+        serviceId,
+        guests: TWO_STUDENTS,
+        observation: "",
+      }),
     ).rejects.toMatchObject({ data: { code: "serviceCancelled" } });
     await expect(
       staff.as.mutation(api.staffBookings.add, {
+        session: null,
         serviceId,
         for: { name: "Noa Leroy", className: "" },
         guests: TWO_STUDENTS,
