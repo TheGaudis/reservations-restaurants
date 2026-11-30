@@ -137,3 +137,20 @@ describe("what a booking tells the backend about the visit", () => {
     expect(telemetrySession()).toBeNull();
   });
 });
+
+describe("an error of the backend", () => {
+  it("is reported by its first line, without the arguments a development backend quotes after it", async () => {
+    const { reportError } = await telemetry("phc_test");
+    await vi.waitFor(() => expect(posthog.init).toHaveBeenCalledTimes(1));
+    const headline = "[CONVEX M(staffBookings:add)] [Request ID: a898a242c4c69da7] Server Error";
+    reportError(
+      new Error(
+        `${headline}\nArgumentValidationError: Object is missing the required field \`session\`.\n\nObject: {for: {name: "Camille Martin"}, observation: "Sans gluten"}`,
+      ),
+    );
+    const [sent] = posthog.captureException.mock.calls[0] ?? [];
+    expect(sent).toBeInstanceOf(Error);
+    expect(sent).toMatchObject({ message: headline });
+    expect(String(sent instanceof Error ? sent.stack : "")).not.toContain("Camille");
+  });
+});

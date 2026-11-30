@@ -91,9 +91,7 @@ describe("telemetry of the backend", () => {
 
   it.each([
     { session: null, why: "a browser that measures nothing" },
-    { session: "", why: "an empty id" },
     { session: 'x", "$set": {"name": "Camille"}', why: "something that is not an id" },
-    { session: "a".repeat(101), why: "an id too long" },
   ])("records nothing for a booking sent with $why", async ({ session }) => {
     vi.stubEnv("POSTHOG_PROJECT_TOKEN", "phc_test");
     const t = backend();

@@ -103,6 +103,9 @@ export default defineConfig({
         test: {
           name: "convex",
           environment: "edge-runtime",
+          // The first test of a file loads every module of `convex/`, and the one of `auth.test.ts` the password
+          // hashing too: beside the two browser projects that took 4.9 s, measured, against the default of 5 s.
+          testTimeout: 15_000,
           include: ["convex/**/*.test.ts"],
           server: { deps: { inline: ["convex-test", "@convex-dev/auth", "password-hash-wasm"] } },
         },

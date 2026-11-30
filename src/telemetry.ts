@@ -89,7 +89,25 @@ export function reportError(error: unknown): void {
     if (reported.has(error)) return;
     reported.add(error);
   }
-  client.captureException(error);
+  client.captureException(withoutArguments(error));
+}
+
+// An error of the backend reads « [CONVEX M(module:function)] [Request ID: …] Server Error », and on a development
+// backend goes on with the details, which quote the arguments of the call: a name or an observation among them.
+// Only that first line leaves the browser; the request id finds the rest in the logs of Convex.
+function withoutArguments(error: unknown): unknown {
+  if (!(error instanceof Error) || !error.message.startsWith("[CONVEX ")) return error;
+  const [headline = ""] = error.message.split("\n");
+  if (headline === error.message) return error;
+  const kept = new Error(headline);
+  kept.name = error.name;
+  const told = `${error.name}: ${error.message}`;
+  if (error.stack !== undefined) {
+    kept.stack = error.stack.startsWith(told)
+      ? `${error.name}: ${headline}${error.stack.slice(told.length)}`
+      : error.stack;
+  }
+  return kept;
 }
 
 /**

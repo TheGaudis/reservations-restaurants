@@ -644,7 +644,7 @@ Asked by Quentin on 28 November 2026, built beside the phases above (design § 1
 - [x] End-to-end flow in Playwright: a client registers, the person allows it on `/connect`, a tool answers,
       `/me` disconnects it
 - [x] Observability: each call of a tool in PostHog's MCP Analytics, failures as errors, agent bookings marked
-- [ ] In PostHog, on the development site: the tool calls show in MCP Analytics, a booking shows in its recording
+- [x] In PostHog, on the development site: the tool calls show in MCP Analytics, a booking shows in its recording
 - [ ] The whole flow from a real client (Claude, or the MCP Inspector) against the development site
 - [ ] Security audit of the component's own skill (`skills/convex-mcp-security`), with two accounts
 
@@ -655,6 +655,15 @@ it, and disconnects it from `/me`.
 
 Newest first. Date, what, why.
 
+- 2026-11-30, later: checked on the development site, through the connector of claude.ai and PostHog's own MCP: a
+  booking made by an agent, its tool calls (one refused with `full`) and the session they share show in MCP
+  Analytics; an order placed on the site carries the session of its recording. The flaky test was the first test of
+  `auth.test.ts` paying for the load of `convex/` and of the password hashing beside the browser projects (4.9 s
+  measured, 5 s allowed): the backend project now allows 15 s. Traps: a tab left open across a deploy that adds a
+  required argument is refused until it reloads; a development backend sends the browser the whole message of an
+  error, arguments quoted, so `reportError` keeps the first line of an error of Convex only; PostHog shows an
+  event a few minutes after it is sent, and not in order.
+
 - 2026-11-30: telemetry ties the backend to the browser, and measures agents. Asked by Quentin: the eight
   mutations that record an event take a required `session` (`telemetrySession`), the browser's PostHog session or
   `null`; from the site, `null` records nothing, so the refusal on `/privacy` covers the backend too (an ad blocker
@@ -662,7 +671,7 @@ Newest first. Date, what, why.
   (design § 11). Traps: the tool handler gets no request, so no protocol session and no client version; the
   message of a failed validation quotes the arguments, so an error goes to PostHog with its frames and without its
   message; `convex/auth.test.ts` « emails a French message… » timed out once at 5 s under the load of the whole
-  `pnpm check`, and passed alone and on a second run: not looked into.
+  `pnpm check`, and passed alone and on a second run (see the next entry).
 
 - 2026-11-28: MCP endpoint for AI agents (design § 11, phase 11), on `@convex-dev/mcp` pinned at `0.1.0-alpha.7`:
   npm's `latest` tag is still `alpha.0`, which lacks scopes linting and `deviceFlow`. Traps: the component types
